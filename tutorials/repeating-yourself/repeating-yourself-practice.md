@@ -10,10 +10,11 @@ worlds:
 
 # Repeating steps with loops — Practice
 
-These problems are on *loops*{.term}, with three from earlier pages. Before you write any loop,
-ask three questions: what am I collecting as I go, what does it start at,
-and what makes the loop stop? Try each problem before you open anything
-under it.
+These problems explore *loops*{.term} through counting, accumulating,
+searching and drawing patterns, with three connections to earlier pages.
+For each loop, we can ask what changes during an iteration, what must
+be true before the next iteration and how the loop ends. Predicting a
+few intermediate values can help us check our reasoning.
 
 ## 1. What range gives
 
@@ -30,7 +31,8 @@ type: text
 What will it print?
 ```
 
-Can you say what these give before you try them? `range(5)`,
+What lists would these four ranges produce? We can predict each one
+and then compare it with the output: `range(5)`,
 `range(1, 5)`, `range(0, 10, 3)`, `range(5, 0, -1)`.
 
 <details class="dl-answer"><summary>answer</summary>
@@ -48,15 +50,16 @@ How many numbers does `range(1, 101)` give? And `range(0, 100)`?
 <details class="dl-answer"><summary>answer</summary>
 
 100 each. They cover different numbers, but there are the same number of
-them. With a step of 1, the count is `stop - start`. Because the stop
-value is left out, that arithmetic is easy.
+them. With a step of 1 and `stop >= start`, the count is `stop - start`.
+What happens when the start is greater than the stop?
 
 </details>
 
 ## 3. The odd numbers
 
-Can you print the odd numbers from 1 to 99, all on one line? Then can you
-do it a second way?
+How could we display the odd numbers from 1 to 99 on one line? Could
+we find two approaches, one that visits only odd numbers and another
+that decides whether to display each number?
 
 ```python exec
 id: the-odd-numbers-1
@@ -69,13 +72,15 @@ for n in range(1, 100, 2):
 print()
 ---
 Or `for n in range(1, 100):` with `if n % 2 == 1:` inside. The first takes
-fifty steps; the second takes ninety-nine, with a test at each. Both work,
-and the first says what it means more directly.
+fifty steps; the second takes ninety-nine, with a test at each. Both produce the same sequence. Counting the iterations gives us one
+way to compare the work they do.
 ```
 
 ## 4. One to a hundred
 
-Can you add up the numbers from 1 to 100 with a loop, in `total`?
+Could we accumulate the integers from 1 through 100 in `total`? What
+would the accumulator contain after the first three iterations, and
+how could we check the final answer independently?
 
 ```python exec
 id: one-to-a-hundred-1
@@ -95,14 +100,16 @@ for i in range(1, 101):
 print(total)
 ---
 5050. The story goes that the young Gauss saw it as fifty pairs, each
-adding to 101, which gives the formula $\frac{n(n + 1)}{2}$. When a formula
-like that exists, it is a free test of your loop.
+adding to 101, which gives the formula $\frac{n(n + 1)}{2}$. The formula gives an independent way to check the sum. We can also
+compare the two methods for smaller values of $n$.
 ```
 
 ## 5. Two sigmas
 
-Can you calculate $\sum_{i=1}^{10} i^2$ in `squares`, and then
-$\sum_{i=1}^{10} \frac{1}{i}$ in `fractions`?
+Could we calculate $\sum_{i=1}^{10} i^2$ in `squares` and
+$\sum_{i=1}^{10} \frac{1}{i}$ in `fractions`? Both use the same indices
+but accumulate different expressions. Would one loop or two make
+your approach clearer?
 
 ```python exec
 id: two-sigmas-1
@@ -142,8 +149,9 @@ adds up `i ** 2` for each `i` in the range.
 
 ## 6. Ten factorial
 
-Can you calculate 10! with a loop, in `product`? Why does the accumulator
-start at 1, and not at 0?
+Could we calculate $10!$ with a loop, in `product`? Why does the
+accumulator start at 1 rather than 0? What would the same approach
+give for $0!$, when there are no factors to multiply?
 
 ```python exec
 id: ten-factorial-1
@@ -170,8 +178,9 @@ nothing: 0 for a sum, 1 for a product.
 ## 7. A sum that never settles
 
 The cell adds $1 + \frac{1}{2} + \frac{1}{3} + \dots$ for 1,000 terms.
-What does the sum come to? Can you change the cell to add 10,000 terms? Does
-the sum settle at some value?
+What does the sum come to? We could compare partial sums for 1,000,
+10,000 and 100,000 terms. Would an experiment with finitely many terms
+be enough to establish whether the series converges?
 
 ```python exec
 id: a-sum-that-never-settles-1
@@ -183,8 +192,10 @@ print(total)
 
 <details class="dl-answer"><summary>answer</summary>
 
-About 7.485, and about 9.788. It never settles. The sum grows without
-limit, but so slowly that it needs more than $10^{43}$ terms to reach 100.
+About 7.485, and about 9.788. The harmonic series diverges: its partial sums grow without bound.
+The growth is slow, however; even $10^{43}$ terms are not enough to
+reach 100. The finite computations illustrate this growth but do not
+prove divergence.
 So "the terms are getting smaller" is not enough to make a sum finite.
 [Limits: getting closer without arriving](tutorial:approaching-a-limit)
 returns to this.
@@ -193,8 +204,9 @@ returns to this.
 
 ## 8. The largest
 
-Can you find the largest number in `[3, 17, 4, 22, 8]` with a loop, without
-`max()`, in `largest`? The square brackets make a *list*, which
+Could we find the largest number in the non-empty list
+`[3, 17, 4, 22, 8]` with a loop, without `max()`, in `largest`? A list
+of negative numbers would give us a useful second test. The square brackets make a *list*, which
 [Lists and looping over them](tutorial:lists-and-sequences) meets
 properly. For now, `for n in numbers:` takes each number in turn, and
 `numbers[0]` is the first one.
@@ -236,9 +248,9 @@ while n > 0:
 <details class="dl-answer"><summary>answer</summary>
 
 It prints 10 forever. Nothing inside the loop changes `n`, so the condition
-never becomes `False`. Every `while` loop needs something inside it that
-moves it towards stopping. When a loop never stops, look for that
-first.
+never becomes `False`. If the intended behaviour is to stop, we need a way for the condition
+to become false or another way to exit the loop. What change would
+make this particular loop count down to 1?
 
 </details>
 
@@ -275,11 +287,11 @@ When should you use `while`, and when `for`?
 
 <details class="dl-answer"><summary>one good answer</summary>
 
-`for` is for a known count: every item in a list, or every number in
-a range. `while` is for a condition: until the guess matches, or until the
-answer stops changing. Each is awkward in the other's job. A `while`
-loop counting to ten needs its own counter, and a `for` loop that has to
-stop early needs a way to leave the loop.
+A `for` loop iterates over a collection or another iterable, such as a
+range of numbers. A `while` loop repeats while a condition holds. Both
+can solve many of the same problems; the choice can reflect what we
+know about the task. For example, would we rather describe counting to
+ten as a sequence of values or a condition on a counter?
 
 </details>
 
@@ -305,8 +317,8 @@ while power <= 1_000_000:
 print(power)
 ---
 1,048,576, which is $2^{20}$. Python lets you write `1_000_000` with
-underscores, to make big numbers easier to read. This is why a "megabyte"
-is sometimes 1,048,576 bytes, not a million.
+underscores, to make big numbers easier to read. The binary unit of 1,048,576 bytes is a mebibyte (MiB); a megabyte
+(MB) is 1,000,000 bytes. Older usage sometimes called both a megabyte.
 ```
 
 ## 13. A triangle, and a triangle the other way
@@ -364,8 +376,9 @@ off-by-one slips live at the edges.
 
 ## 14. Three or seven
 
-How many numbers from 1 to 100 can be divided by 3 *or* by 7? Can you
-count them in `count`?
+Among the integers from 1 through 100, how many are divisible by 3
+or 7, including those divisible by both? Could we calculate `count`
+using a loop and check it with a separate counting argument?
 
 ```python exec
 id: three-or-seven-1
@@ -405,8 +418,9 @@ This adds 1 for every `i` that passes the test, so it counts them.
 
 <div class="dl-world" data-world="secret-messages">
 
-Some of the simplest codes just write a message backwards. Can you reverse
-`"RETTO"`, with a loop?
+Reversing a message is a simple transformation. Could we reverse
+`"RETTO"` with a loop? What would happen if we reversed the result
+again, or started with an empty message?
 
 ```python exec
 id: backwards-1--secret-messages
@@ -441,7 +455,8 @@ ends up first: `OTTER`.
 <div class="dl-world" data-world="pixel-art">
 
 A row of pixels, written `#` for lit and `.` for dark, can be mirrored left
-to right. Can you mirror `"##..#."` with a loop?
+to right. Could we mirror `"##..#."` with a loop? What property would
+let us check the result without drawing the whole picture?
 
 ```python exec
 id: backwards-1--pixel-art
@@ -476,8 +491,10 @@ the other way.
 
 ## 16. Five hundred primes
 
-A prime is a whole number above 1 that only 1 and itself divide. Can you
-add up the first 500 primes, in `total`?
+A prime is an integer greater than 1 with exactly two positive divisors:
+1 and itself. Could we accumulate the first 500 primes in `total`?
+Before exploring 500, we could trace the algorithm for the first five
+primes and check their sum by hand.
 
 ```python exec
 id: five-hundred-primes-1
@@ -550,8 +567,9 @@ while n > 0:
     n = n // 10
 print(total)
 ---
-42. `% 10` takes the last digit, and `// 10` removes it. That pair walks
-through the digits of any number.
+42. `% 10` takes the last digit, and `// 10` removes it. That pair walks through the decimal digits of a non-negative integer.
+What should the sum be for zero, or for a number ending in several
+zeros?
 ```
 
 ## 18. Up and down to one
@@ -589,11 +607,11 @@ while n != 1:
         highest = n
 print(steps, highest)
 ---
-111 steps, and it climbs as high as 9,232. Nobody has proved that this rule
-reaches 1 for every starting number, and nobody has found one that does
-not. So this loop is known to stop for every number anyone has tried, but
-not known to stop in general, which is an unusual thing for a program this
-short.
+111 steps, and it climbs as high as 9,232. Whether the rule eventually reaches 1 for every positive integer is
+the Collatz conjecture, an unsolved problem. Running the loop for 27
+establishes that particular case, not the general claim. A step limit
+could make an experimental program return even when we do not know
+whether the mathematical process terminates.
 ```
 
 ## 19. From earlier: a remainder
@@ -662,8 +680,9 @@ below 0 back to the top of the scale. Check it forwards: 176 + 100 is
 
 ## 21. From earlier: the order of the questions
 
-From *Making decisions with if, elif and else*. This gives every
-temperature from 10 up the same word. Why?
+From *Making decisions with if, elif and else*. Which branch would
+run for 10, 20 and 30? How could we rearrange the tests so that the
+categories describe different intervals?
 
 ```python
 if temperature >= 10:
