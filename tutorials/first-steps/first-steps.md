@@ -16,8 +16,8 @@ covers:
 
 # Algorithms, pseudocode and your first Python
 
-Here is a line of Python. Before you run it, what do you think will appear
-under it?
+Our first example is a single line of Python. What do you expect to see
+beneath the code cell when it runs?
 
 ```python exec
 id: hello-1
@@ -40,39 +40,43 @@ What will appear under the cell?
 To run a cell, press its **Run** button, or hold Ctrl and press Enter. The
 first run on a page takes a few seconds, while Python starts.
 
-That one line is a complete program. A *program* is a set of clear steps,
-written carefully enough for a computer to follow. `print()` is a
-*function*: a named tool that does one job. The job of `print()` is to
-display what is inside its brackets. The quotes mark where the text starts
-and ends, so they are not shown.
+That single line is a complete program. A *program* is a set of instructions
+written in a language that a computer can follow. Here we use a *function*
+called `print()`: a named tool for displaying values. The parentheses
+hold the value we want to display, and the quotes identify that value as text.
+The output is the text itself: Hello, world!
 
-This is the first programming page, and everyone starts here. You do not
-need to know anything about computers or maths to begin. Over the coming
-weeks we learn to program, and some maths along the way. The two have a lot
-in common. A formula is also a set of steps, written for a
-person instead of a computer.
+This is our starting point for programming, whatever experience we have
+with computers or maths. Over the coming weeks, we'll explore how the two
+subjects relate: a mathematical formula, for example, can describe a
+calculation that we might express as a program.
 
-On this page you run a few lines of Python and change them. You learn the
-arithmetic Python can do. Then you plan a small program in plain English
-before you write it.
+We'll begin by experimenting with Python's arithmetic operators. By the
+end of this page, we'll have planned a small program in ordinary language
+and expressed that plan in Python.
 
 ## How this page works
 
-Most of this page is text to read. Between the paragraphs are *cells*: small
-boxes of Python you can change and run. The result appears underneath. The
-Python runs inside this browser tab, on the computer in front of you, and
-nobody else can see what you type. You do not need to install anything.
+Between the explanations are *cells*: small boxes of Python that we can
+edit and run. The result appears beneath each cell. Python runs inside
+this browser tab, so we can begin experimenting without installing anything.
 
-Under the title is a box called "Choose a world". This page offers two
-worlds: Secret messages (codes and hidden messages) and Pixel art (pictures
-made of small squares). The explanations are the same for everyone. Only the
-tasks follow your choice. You can change it at any time. Your work in each
-world is saved separately, so when you change back, your earlier work is
-still there.
+The "Choose a world" box beneath the title lets you explore programming
+through either of two contexts:
 
-The next cell has a few more lines. A line that starts with `#` is a
-*comment*: a note for the people who read the code. Python ignores
-everything on a line after the `#`.
+- Secret messages: codes, ciphers and hidden messages.
+- Pixel art: pictures made of small squares.
+
+Both worlds share the same explanations, with different problems to solve.
+Your work in each world is saved separately, so you're welcome to explore
+both and return to an earlier task at any point.
+
+The next cell contains three calculations. Above them is a *comment*:
+a note for people reading the code. In Python, a `#` outside a string
+marks the beginning of a comment, which continues to the end of the line.
+Comments help us explain our thinking.
+
+What result do you expect from the final calculation?
 
 ```python exec
 id: how-this-page-works-1
@@ -93,11 +97,11 @@ What will the last line show?
   - Without quotes, Python calculates the sum instead of showing it.
 ```
 
-The numbers have no quotes around them. Python works with numbers
-directly. Text needs quotes, and numbers do not. And `100 / 4` gives
-`25.0`, not `25`. Dividing with `/` always gives a number with a decimal
-point, even when the answer is whole. The next page explains why Python
-keeps two kinds of number.
+Compare these calculations with `print("Hello, world!")`. Quotes identify
+text, whereas numbers in a calculation are written directly. The expression
+`100 / 4` produces `25.0`: dividing integers with `/` produces a
+floating-point number, even when the mathematical answer is whole.
+We'll explore the difference between these kinds of number on the next page.
 
 {{include: setup/when-a-cell-does-not-do-what-you-expect.md}}
 
@@ -115,15 +119,16 @@ print(2 + 3 * 4)
 ```predict
 type: number
 
-What will it print?
+What number will this cell display?
 ```
 
-It prints 14. Python multiplies first, 3 × 4 is 12, and then adds the 2.
-To add first, put brackets round the part that comes first:
-`(2 + 3) * 4` is 20.
+The result is 14: Python multiplies 3 by 4 to get 12, then adds 2.
+Brackets let us change the order of operations. With `(2 + 3) * 4`,
+the addition happens first and the result is 20.
 
-Here are the rest of Python's arithmetic operators. Can you change the
-numbers and see what each one does with them?
+The next cell introduces four more arithmetic expressions. How do their
+results change when we use different numbers? The table below gives us
+a reference for the operators as we experiment.
 
 ```python exec
 id: more-operators-1
@@ -148,11 +153,16 @@ power, and `//` does something unexpected with negative numbers. The
 closer looks at [powers](tutorial:powers-in-python) and at
 [dividing](tutorial:dividing-in-python) test both.
 
-The last two work as a pair. Five goes into 17 three times, with 2 left
-over. `17 // 5` counts the whole fives, and `17 % 5` gives what is left.
-The remainder appears in many places. A number is even
-when its remainder after dividing by 2 is 0, and a clock goes back to 0
-after 23 because of a remainder.
+Floor division (`//`) and remainder (`%`) work as a pair. Five goes into
+17 three times, with 2 left over. The expression `17 // 5` counts those
+three groups of five, while `17 % 5` gives us the remaining two.
+
+Remainders help us recognise patterns. Even numbers have a remainder of
+zero when divided by two, and the remainder after division by 24 can
+describe the hour on a 24-hour clock.
+
+With that in mind, what remainder would you expect from the calculation
+in the next cell?
 
 ```python exec
 id: remainder-1
@@ -162,7 +172,7 @@ print(100 % 7)
 ```predict
 type: number
 
-What will it print?
+What remainder will this cell display?
 ```
 
 ```hint
@@ -175,8 +185,8 @@ Seven goes into 100 fourteen times, which uses up 98, so 2 is left over.
 
 ### Your turn
 
-Can you use the operators above to find these answers? Show each one with
-`print()`.
+In the cell for your chosen world, the goal is to calculate both answers
+using the operators we've explored and display each result with `print()`.
 
 <div class="dl-world" data-world="secret-messages">
 
@@ -249,31 +259,33 @@ them. Here is one for making a cup of tea:
 5. Wait three minutes.
 6. Take the tea bag out.
 
-It starts from a known point: a kettle, water, a cup and a tea bag. The
-steps come in a clear order. And it finishes. At the end, there is a cup of
-tea.
+This algorithm begins with a kettle, water, a cup and a tea bag. The
+sequence of steps has a clear endpoint: a cup of tea.
 
 Step 3 is different from the others. "While the water has not boiled, wait"
-repeats the waiting until the water boils. This is a *loop*: a step, or a
-group of steps, that repeats until something is true. We write loops in
+repeats the waiting until the water boils. This is an example of a *loop*: a step, or a
+group of steps, that repeats. Here, the water boiling is the condition
+that brings the loop to an end. We write loops in
 Python in [Repeating steps with loops](tutorial:repeating-yourself).
 
-When we program, we write algorithms carefully enough for a computer to
-follow them. A computer is very fast, but it cannot guess what you meant. It does
-exactly what you tell it, and nothing more.
+When we program, we need to express our algorithms precisely enough for
+the computer to carry out each step. Even a familiar activity can reveal
+how much detail that requires.
 
-Think of something you do most days: making breakfast, getting to college,
-logging in to a computer. Can you write it as numbered steps? How much
+What is something you do most days? Making breakfast, getting to college
+or logging in to a computer might be a good starting point. Could you
+describe that activity as a sequence of numbered steps? How much
 detail would somebody need who had never done it before? You could write
 the steps on paper, or in **Your notes**, in the **Notes** panel at the top
 right of the page.
 
 ## Pseudocode: planning before coding
 
-Before we write Python, it helps to plan the steps in plain English.
-*Pseudocode* is a plan for a program, written in plain English, sometimes
-with a little code-like structure. No computer runs it. Write pseudocode
-first. It is one of the most useful habits you can build.
+Before writing Python, we can work out the steps in ordinary language.
+*Pseudocode* is a plan for a program, sometimes written with a little
+code-like structure. Its audience is the person designing or reading the
+program. Planning this way helps us focus on the problem before we think
+about the details of Python syntax.
 
 Here is a plan for finding the middle of a wall 320 centimetres wide and 240
 centimetres tall:
@@ -285,8 +297,8 @@ DIVIDE the height by 2, to find the middle down
 DISPLAY both
 ```
 
-And here is the same plan in Python. It keeps the numbers under the names
-`width` and `height`. The next page,
+The same plan can be expressed in Python, with the numbers stored under
+the names `width` and `height`. The next page,
 [Variables, data types and text](tutorial:storing-and-computing), explains
 how names like these work.
 
@@ -303,18 +315,19 @@ them.
 
 This is the way of working we use all through these pages:
 
-1. Think about what you want to do.
-2. Write it as pseudocode.
-3. Turn the pseudocode into Python.
+1. We work out what the program needs to achieve.
+2. We describe a possible solution in pseudocode.
+3. We translate that plan into Python.
 
-For a small problem, the pseudocode adds a step. As problems
-get bigger, it keeps you from getting lost.
+As the problems become more complex, a written plan gives us something
+to return to when we lose track of how the pieces fit together.
 
 ### Your turn
 
-Can you write the plan first this time? In the cell, write your pseudocode
-as comments, one line of plain English for each step, each starting with
-`#`. Then write the Python for each step under its comment.
+For this task, we'll develop a plan and a program in the cell below.
+The plan can take the form of one comment for each step, beginning with
+`#`. Once we have a sequence that makes sense, we can translate those
+steps into Python. How closely does the finished code follow your plan?
 
 <div class="dl-world" data-world="secret-messages">
 
@@ -399,8 +412,8 @@ gives values names. It also shows how Python can split text into pieces.
 
 ## Where to read more
 
-Everything here is covered elsewhere too, often in a form that will suit you
-better than this one. These are worth your time.
+These resources offer different ways to explore Python arithmetic,
+pseudocode and algorithms.
 
 Downey, A. B. (2015). *Think Python: How to Think Like a Computer Scientist*
 (2nd ed.). Green Tea Press. Free at <https://greenteapress.com/wp/think-python-2e/>.
