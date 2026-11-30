@@ -23,8 +23,9 @@ covers:
 
 # Writing your own functions
 
-Here is a small *program*{.term}. What will appear under the cell when you
-run it?
+Suppose we want to reuse a welcome message in several parts of a
+*program*{.term}. The next cell describes the message using a new Python
+keyword, `def`. What do you expect to appear when the cell runs?
 
 ```python exec
 id: defining-a-function-1
@@ -43,9 +44,10 @@ What will appear under the cell?
   - This is what you would see if Python printed the name.
 ```
 
-Nothing appears. `def` teaches Python a new name, `welcome`, and what the
-name means. It does not run the lines under it. They run only when we
-*call* the *function*{.term}, with its name and a pair of brackets:
+The cell defines a *function*{.term} called `welcome`. Python now knows
+which steps belong to that function, but its body has yet to run. We
+*call* the function by writing its name followed by parentheses. How
+many times will the message appear when we run the next cell?
 
 ```python exec
 id: defining-a-function-2
@@ -53,15 +55,16 @@ welcome()
 welcome()
 ```
 
-We have used functions Python gives us from the start: `print()`, `int()`,
-`len()`, `range()`. Each has a name, takes something inside its brackets,
-and does one job. On this page we write our own, so that a piece of code
-we need again gets a name we can call as often as we like.
+We've already used several of Python's built-in tools, including
+`print()`, `int()`, `len()` and `range()`. Now we can create tools of our
+own. A function can give a useful piece of code a name, accept values to
+work with and return a result that other parts of a program can use.
 
 ## Defining a function
 
-A *function* is a named block of code. We define it once, then call it
-whenever we need it, with different values each time.
+A *function* groups code into a reusable operation. Once we have defined
+it, we can call it whenever we need that operation. The example below
+allows the caller to supply a different name each time.
 
 ```python exec
 id: functions-reusable-algorithms-1
@@ -73,7 +76,9 @@ greet("Grace")
 greet("Alan")
 ```
 
-Try adding a fourth call with your own name, and run it again.
+What would a fourth call using your own name look like in the cell above?
+How many lines of output would we expect if we added another call but left
+the definition unchanged?
 
 <details class="dl-answer"><summary>What each line does</summary>
 
@@ -86,14 +91,14 @@ Try adding a fourth call with your own name, and run it again.
 
 </details>
 
-`name` is a *parameter*: a placeholder for a value the function will be
-given. The indented code under `def` is the *function body*. And the value
-in a call, like `"Ada"`, is the *argument*: the actual value passed in,
-which Python puts into the parameter.
+The name `name` is a *parameter*: it identifies a value that the function
+will receive. The indented code beneath `def` forms the *function body*.
+In a call such as `greet("Ada")`, `"Ada"` is the *argument*, the actual
+value associated with the parameter for that call.
 
-A function can have more than one parameter, with commas between them, and
-we pass the same number of arguments, in the same order. What will the last
-line of this cell print?
+A function can accept several parameters, separated by commas. In the
+next example, each call supplies two positional arguments. What happens
+when those arguments appear in the opposite order?
 
 ```python exec
 id: defining-a-function-3
@@ -110,17 +115,23 @@ type: text
 What will the last line print?
 ```
 
-Python matches arguments to parameters by their position: the first
-argument goes into the first parameter. It does not know that `"Rex"` sounds
-like a name, so the last line prints `dog is a Rex.`
+Python matches positional arguments to parameters in order. The first
+argument is associated with `pet_name` and the second with `animal`.
+Reversing them in the second call therefore produces `dog is a Rex.`
+The parameter names communicate meaning to us as programmers; the
+positions determine which value each receives.
 
 ### Your turn
 
 <div class="dl-world" data-world="secret-messages">
 
-Can you write a function `print_code_table(shift)`, which prints every
-letter of the alphabet beside the letter a Caesar shift moves it to? Then
-call it with a shift of 3, and again with 13.
+In the previous tutorial, we built a table for a Caesar shift of 3.
+Could we turn that program into a function called `print_code_table(shift)`
+that produces a table for any shift? Each line should display an original
+letter beside its encoded counterpart.
+
+The cell below gives us space to define the function and compare two
+calls, using shifts of 3 and 13. What would happen if the shift were 26?
 
 ```python exec
 id: your-turn-1--secret-messages
@@ -153,8 +164,11 @@ any shift.
 
 <div class="dl-world" data-world="pixel-art">
 
-Can you write a function `draw_square(size)`, which prints a square of `#`,
-`size` pixels wide and `size` tall? Then call it with 3, and again with 5.
+A square pattern is useful at several sizes. In the cell below, could
+we write a function `draw_square(size)` that displays a square of `#`,
+with `size` rows and `size` characters on each row? Calls with 3 and 5
+give us two examples to compare. How many lit pixels would each square
+contain?
 
 ```python exec
 id: your-turn-1--pixel-art
@@ -183,8 +197,10 @@ Everything that changes from one square to the next is the parameter,
 
 ## Giving a value back: return
 
-A function can also *return* a value: send it back to the code that called
-it. Most useful functions return a value, so we can keep working with it.
+So far, our functions have displayed messages or pictures. A function
+can also *return* a value, making its result available to the code that
+called it. In the following example, `square` returns the result of a
+calculation.
 
 ```python exec
 id: functions-reusable-algorithms-2
@@ -196,11 +212,13 @@ print(result)
 print(square(12))
 ```
 
-The call `square(7)` then stands for the value 49, the same way `int("42")`
-stands for 42. We can store it, print it, or use it in more calculations.
+The expression `square(7)` evaluates to 49, just as `int("42")` evaluates
+to 42. We can associate that result with a name, display it, or use it in
+a larger expression. What value would `square(7) + square(12)` give?
 
-A `return` also ends the function straight away. Any lines after it do not
-run. Which `return` runs for `larger(5, 5)`?
+When Python reaches a `return`, that particular function call ends and
+control passes back to the caller. The next cell has two possible return
+paths. Which one do you expect each of the three calls to take?
 
 ```python exec
 id: giving-a-value-back-1
@@ -220,15 +238,24 @@ last line and returns `b`, which is 5.
 
 ### Your turn
 
-From here on, the cases of many tasks come with a column for your own
-guess. Before you compare your function with a solution, write what you
-think each call gives.
+The example calls below serve as test cases for your function. We can
+record our expected results in the prediction column and compare them
+with the actual results of our code. A useful test set includes ordinary
+inputs as well as cases where the behaviour might differ.
 
 <div class="dl-world" data-world="secret-messages">
 
-Can you write `encode(message, shift)`, which returns the message with
-every capital letter moved `shift` places along, and anything else, such as
-a space or a full stop, left as it is?
+Our goal in the cell below is to create `encode(message, shift)`, a tool
+that other programs can use. For messages consisting of English capital
+letters, spaces and punctuation, its returned string should follow two
+rules:
+
+- Each letter from A to Z moves `shift` places along the alphabet, wrapping
+  round after Z.
+- Every space or punctuation mark stays in its original position.
+
+Why might the empty message and a message containing Z be especially
+useful test cases?
 
 ```python exec
 id: your-turn-2--secret-messages
@@ -276,9 +303,11 @@ the accumulator. The function gives them one name.
 
 <div class="dl-world" data-world="pixel-art">
 
-A checkerboard is `#` where the column and the row add up to an even
-number, and `.` where they add up to an odd one. Can you write
-`checker(x, y)`, which returns the pixel for column `x` and row `y`?
+A checkerboard can be described by a rule for any integer coordinates:
+`#` where the column and row add up to an even number, and `.` where
+they add up to an odd number. Could we express that rule as a function
+`checker(x, y)` returning a single character? The cases below include a
+negative coordinate. Does the pattern extend beyond the visible picture?
 
 ```python exec
 id: your-turn-2--pixel-art
@@ -312,12 +341,10 @@ it to build a whole picture. We do that in a later section.
 
 ## Return or print?
 
-A function that prints a value and a function that returns a value can
-look the same when we run them. They are not the same, and nearly
-everyone confuses them at first.
-
-Here are two functions. Each one doubles a number, and the cell calls
-both with 5.
+When we calculate a result, we have a choice about where it goes. Should
+it appear on the screen immediately, or should it become available to
+another part of our program? The next cell defines two functions that
+both calculate double a number, but handle the result differently.
 
 ```python exec
 id: return-or-print-1
@@ -338,13 +365,14 @@ What will the cell show under it? Write each line you expect, or write
 "nothing".
 ```
 
-Only one line appears. `double_and_return(5)` did calculate 10, and it
-returned 10. But nothing on that line used the value, so Python did
-nothing with it. `double_and_print(5)` showed 10 on the screen, because `print`
-puts text on the screen.
+Only the second call displays a line. The expression
+`double_and_return(5)` produces the value 10, which the caller discards.
+The call to `double_and_print(5)` displays 10 as part of its own body.
+A displayed value and a returned value serve different purposes.
 
-Now let's keep what each function returns, and look at it. What do
-you think `a` holds?
+In the next cell, we associate the result of each call with a name.
+What do you expect `a` and `b` to refer to? Which one can we use in a
+further calculation?
 
 ```python exec
 id: return-or-print-2
@@ -355,10 +383,10 @@ print("b is", b)
 print("b + 1 is", b + 1)
 ```
 
-The first line printed 10, because the function body ran. But the
-function had no `return`, so it returned nothing. In Python, "nothing"
-is a value of its own. *`None`* is Python's value for "no value here".
-A function without a `return` always returns `None`.
+Calling `double_and_print(5)` displays 10. The function then reaches the
+end of its body and returns `None`, a special Python value representing
+the absence of a result. Consequently, `a` refers to `None`, whereas `b`
+refers to the integer 10.
 
 | | `print` inside the function | `return` inside the function |
 |---|---|---|
@@ -366,14 +394,18 @@ A function without a `return` always returns `None`.
 | Can we store it or calculate with it? | no | yes |
 | What does the call return? | `None` | the value |
 
-So when a function calculates an answer, return it. The code that calls
-the function can then decide what to do with the answer: print it,
-store it, or use it in a bigger calculation.
+Returning an answer gives the caller a choice: it can display the
+result, store it or use it in another calculation. A function designed
+specifically to display information may reasonably use `print()` instead.
+Some functions even do both, though separating calculation from display
+often makes our code easier to reuse.
 
 ### Your turn
 
-Before you run this cell, is it going to print a number, or stop with an
-error? Then, can you change `add_postage` so that the last line prints 48?
+The next cell brings the two ideas together. What does `add_postage(20)`
+display, and what value does it return to the multiplication expression?
+After investigating the original behaviour, our goal is to make
+`add_postage` usable in calculations so that the final line displays 48.
 
 ```python exec
 id: your-turn-4
@@ -421,15 +453,15 @@ last line can use it.
 
 ## Functions as input-output machines
 
-In mathematics, a function is a rule that gives *exactly one output* for
-each input. $f(x) = x^2$ takes 3 and gives 9, and takes −3 and also gives
-9. The same input always gives the same output. `square` is a rule like
-that, written in code, and so is `larger`. The same two numbers always
-give the same result.
+In mathematics, a function associates each input in its domain with
+*exactly one output*. For example, $f(x) = x^2$ gives 9 for both 3 and −3.
+Different inputs can share an output, but the same input always has the
+same output. Our Python functions `square` and `larger` behave this way
+for ordinary real numeric inputs.
 
-Not every Python function works this way. Some depend on things outside the
-function. What do you think this cell prints? The two calls have the same
-input.
+A Python function can also depend on information beyond its arguments.
+In the next cell, the two calls both use a price of 50. What else might
+influence their results?
 
 ```python exec
 id: functions-as-input-output-machines-1
@@ -443,28 +475,41 @@ discount_rate = 0.25
 print(with_discount(50))
 ```
 
-The same input, 50, gave 45.0 and then 37.5. The answer depends on
-`discount_rate`, a *variable*{.term} outside the function, so we cannot know what
-`with_discount(50)` gives by looking at the call. A *pure function* is one
-whose output depends only on its inputs. Pure functions are the easiest to
-understand, to test and to trust. `with_discount` becomes pure if the rate
-is passed in: `def with_discount(price, rate):`.
+The same argument, 50, produces 45.0 and then 37.5. The calculation also
+reads `discount_rate`, a *variable*{.term} outside the function. Its
+changing value explains the different results.
 
-In mathematics, the inputs a function is meant to take are its *domain*.
-The domain of `square` is every number. A function that divides by its
-input has every number except 0. When we write a function, we should
-ask which inputs make sense for it.
+A *pure function* depends only on its inputs for its result and has no
+side effects (changes to the outside world, such as modifying a shared
+list or printing). Passing the rate as a second parameter would make
+this calculation independent of the global variable. How could we
+rewrite the definition and both calls in the cell above to achieve that?
+Can we reproduce the two original results using the new function?
+
+The set of allowed inputs to a mathematical function is its *domain*.
+For real-valued squaring, any real number is an appropriate input; for
+$f(x) = 1/x$, zero is excluded. A Python function also has assumptions
+about its arguments. What should our discount function do with a rate of
+0, 1 or 1.5? Deciding which inputs make sense is part of designing a
+function, not just testing its syntax.
 
 ### Your turn
 
-A function that undoes another is called its *inverse*. The square root
-undoes the square of a positive number.
+Some functions have an *inverse*: a function that recovers the original
+input from the output. For example, on non-negative real numbers, taking
+the square root undoes squaring. The two worlds below offer operations
+whose inverses we can investigate.
 
 <div class="dl-world" data-world="secret-messages">
 
-Can you write `decode(message, shift)`, the inverse of `encode`? It should
-move each capital letter `shift` places back. Can you do it by calling
-`encode`?
+A cipher is useful only if its intended recipient can recover the
+message. For the alphabet and messages we've been working with, could
+we define `decode(message, shift)` as the inverse of `encode`? The goal
+is to reuse `encode` rather than reproduce its loop.
+
+One test case below encodes a word and then decodes it. How could we
+choose additional messages and shifts to investigate whether we always
+recover the original?
 
 ```python exec
 id: your-turn-5--secret-messages
@@ -567,20 +612,26 @@ print(hypotenuse(3, 4))
 Pythagoras' theorem. In a triangle with a square corner and sides 3 and 4,
 the longest side is 5.
 
-Each function does one small job, so we can test each one on its own, then
-build bigger ones out of the ones we trust. If we find a mistake in
-`square`, we fix it in one place, and every function that uses it is fixed
-too.
+Each function has a separate responsibility. We can test `square` first,
+then check that `sum_of_squares` combines its results correctly, and
+finally examine `hypotenuse`. If the error lies in a shared function,
+correcting it can fix every caller that depends on that behaviour.
+
+Consider a failing test for `hypotenuse(3, 4)`. Which smaller tests would
+help us identify the source of the problem?
 
 ### Your turn
 
 <div class="dl-world" data-world="secret-messages">
 
-A code-breaker who does not know the shift can try all 26. Can you write
-`try_every_shift(message)`, which returns one piece of text with 26 lines?
-Each line is a shift, a space, and the message decoded with that shift,
-using your `decode`. `"\n"` in a string starts a new line. Try it on
-`"WKLV LV D VHFUHW"`.
+A code-breaker can search all 26 possible shifts. In the next cell,
+`try_every_shift(message)` will combine our earlier decoding function
+with a loop. The result should be a string containing 26 lines, each
+with a shift followed by a space and its candidate decoded message.
+The escape sequence `"\n"` represents a new line within a string.
+
+Which candidate makes sense for `"WKLV LV D VHFUHW"`? Could a shorter
+message such as `"AB"` have several plausible decodings?
 
 ```python exec
 id: your-turn-7--secret-messages
@@ -632,9 +683,13 @@ them, search them, or pick one. `decode` and `encode` do the rest.
 
 <div class="dl-world" data-world="pixel-art">
 
-Can you write `draw_checkerboard(width, height)`, which returns a whole
-checkerboard as one piece of text, using your `checker` for each pixel?
-`"\n"` in a string starts a new line.
+Our `checker` function decides the value of a single pixel. Could we
+use it to build `draw_checkerboard(width, height)` in the cell below?
+The result should be one string with `height` rows, each containing
+`width` pixels and ending with `"\n"` (a new line).
+
+A rectangular checkerboard is a useful test: how would we notice if our
+program accidentally used `width` for both dimensions?
 
 ```python exec
 id: your-turn-7--pixel-art
@@ -680,9 +735,9 @@ store it, or change it first. `checker` decides each pixel;
 
 ## Scope: where variables live
 
-A variable's *scope* is the part of the program where that variable
-exists. A variable we create inside a function has *local scope*: it
-exists only while that function is running.
+A name's *scope* determines where in our code we can refer to it directly.
+A name assigned inside a function normally has *local scope*: it belongs
+to that function, with a separate local binding for each call.
 
 Look at the last line of the next cell. It is a *comment*{.term}, so it does not
 run. What do you think would happen if it did run?
@@ -701,21 +756,20 @@ print(result)
 # print(area)
 ```
 
-Try it: delete the `#` at the start of the last line, and run the cell
-again. Python stops with a `NameError`. The name `area` does not exist
-outside the function.
+We can investigate the prediction by removing the `#` at the start of
+the final line in the cell above. In this example Python raises a
+`NameError`, because `area` is local to `calculate_area`. The returned
+number, however, is available outside the function through `result`.
 
-Local scope helps us. Each function has its own workspace. A variable
-inside one function cannot be confused with a variable in another
-function, even when the two have the same name. A parameter is local
-too. `radius` exists only inside `calculate_area`.
+Local scope gives functions separate workspaces. We can use the same
+name for unrelated local values in different functions. Parameters are
+local too: the name `radius` in this example belongs to `calculate_area`.
 
-A variable we create outside any function has *global scope*: we can
-read it from anywhere in the program. `discount_rate`, earlier on this
-page, was a global variable. Even so, it is better to pass values into a
-function as parameters than to rely on global variables. Then the
-function does not depend on anything outside it, so we can move it to
-another program and test it on its own.
+A name assigned at the top level of a module has *global scope* within
+that module. A function can read that name when it is not shadowed by a
+local name. Earlier, `discount_rate` was an example of a global variable.
+Using parameters for the values a calculation needs makes its dependencies
+clear and can help us test or reuse the function independently.
 
 What happens when a function gives a new value to a name that also
 exists outside it? What do you think this cell prints?
@@ -732,21 +786,28 @@ set_count()
 print("outside:", count)
 ```
 
-The line `count = 10` inside the function made a new, local variable
-called `count`. The global `count` is still 0. Giving a name a value
-inside a function never changes a variable outside it. If we want a
-function to change a value, the clear way is to return the new value,
-and let the caller store it: `count = new_count()`.
+The assignment `count = 10` creates a local binding, which shadows the
+global name within this function. The global `count` still refers to 0.
+Python has mechanisms for assigning to outer names and changing shared
+objects, but in this example we can make the flow of values explicit:
+a function could return a new count, and the caller could store that
+result with `count = new_count()`.
 
 ### Your turn
 
-1. In the first cell, write two functions. Each one uses a variable
-   called `total` inside it, for a different job. For example, one could
-   add up the numbers from 1 to `n`, and the other could add up three
-   prices given to it as three parameters.
-2. In the second cell, set a global variable `total = 1000`. Then call
-   both functions and print their results.
-3. Print `total` at the end. Is it still 1000? Why?
+We can design our own experiment with three separate bindings called
+`total`. The first cell is for two functions, each using a local `total`
+for a different calculation. One might sum the integers from 1 to `n`;
+another might calculate the sum of three prices.
+
+The second cell is for testing our predictions:
+
+1. A global assignment of `total = 1000` establishes a starting value.
+2. Calls to both functions let us observe their individual results.
+3. Displaying the global `total` lets us see whether either call changed it.
+
+What results would convince us that the three names refer to independent
+values?
 
 ```python exec
 id: your-turn-9
@@ -766,9 +827,16 @@ shown your answer if the function had only printed it?
 
 <div class="dl-world" data-world="secret-messages">
 
-A challenge: `try_every_shift` gives 26 lines, and you find the English
-one by eye. Can you make the computer pick? Here is one way. English text has
-many E's, so the shift whose decoding has the most E's is probably the right one.
+A challenge: our search produces 26 candidates, and so far a person
+chooses which one makes sense. Can we use the frequency of E to rank the
+candidates automatically? The starting point below suggests keeping the
+shift with the highest count of E's.
+
+Once we have a working program, we can encrypt messages of our own with
+known shifts and see whether it recovers them. What happens for a very
+short message or an English sentence with no E's? Could two candidates
+have the same score? A frequency-based method is a heuristic: a useful
+guess, rather than a guarantee of the correct answer.
 
 ```python challenge
 # Which shift gives the decoding with the most E's?
@@ -791,9 +859,14 @@ print(best_shift, encode(message, -best_shift))
 
 <div class="dl-world" data-world="pixel-art">
 
-A challenge: `draw_checkerboard` always draws the same pattern. Can you
-draw a picture with a border instead, with `#` on the edge and `.` inside?
-Here is a starting point: it has a `pixel_at` function that you can change.
+A challenge: could the same drawing function generate several different
+patterns? In the cell below, `draw_picture` delegates the decision about
+each pixel to `pixel_at`. One possible design is a border, with `#` on
+the edge and `.` inside.
+
+How would you test that rule on a picture only one pixel wide, or one
+with different width and height? Once the border works, you could invent
+a different rule for `pixel_at` while keeping the drawing function intact.
 
 ```python challenge
 # Draw a border: "#" on the edge of the picture, "." inside.
@@ -813,9 +886,9 @@ print(draw_picture(8, 5))
 
 </div>
 
-From now on, when we solve a problem, we often put the solution inside a
-function, so we can use it again. Building large programs out of small,
-tested pieces is called *modular programming*. Next,
+As our programs grow, functions allow us to separate responsibilities,
+test pieces independently and combine them into larger solutions. This
+approach is an important part of *modular programming*. Next,
 [Lists and looping over them](tutorial:lists-and-sequences) keeps
 many values together, and our functions start to work on whole lists.
 
