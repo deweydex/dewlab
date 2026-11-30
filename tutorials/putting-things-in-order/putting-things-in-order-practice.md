@@ -10,17 +10,18 @@ worlds:
 
 # Sorting a list: bubble, insertion and selection sort — Practice
 
-Problems on sorting, and three from earlier pages. Try tracing the short
-ones by hand before you run anything. To *trace* a sort is to follow it
-step by step on paper, writing down the list after each step. Once you have
-traced a sort, you can find the mistakes in it. If you have only run it,
-you usually cannot.
+These problems compare sorting algorithms and the decisions that go
+into implementing them. To *trace* an algorithm is to follow its
+operations, recording intermediate states. We can compare a trace with
+what the program actually does, and check that the resulting list is
+ordered and contains the same elements as the original.
 
 ## 1. One pass
 
-Can you trace one full pass of *bubble sort*{.term} over `[5, 1, 4, 2, 8]`? What
-is the list after the pass? The cell prints the list after each *swap*{.term}, to check
-your trace.
+Could we trace one full pass of *bubble sort*{.term} over `[5, 1, 4, 2, 8]`?
+What is the list after the pass? The cell prints the list after each
+*swap*{.term}. How many comparisons did the pass make, including the
+one that did not lead to a swap?
 
 ```python exec
 id: one-pass-1
@@ -34,14 +35,17 @@ for i in range(len(items) - 1):
 <details class="dl-answer"><summary>answer</summary>
 
 The list is `[1, 4, 2, 5, 8]`. 5 is swapped with 1, then 4, then 2, and stops at 8.
-The 5 travelled to its place in one pass, which is what "bubbling" means.
+The 5 moved right past three smaller values. A left-to-right pass
+ensures that a maximum value reaches the final position, but it does
+not necessarily put every other value in its final place.
 
 </details>
 
 ## 2. How many passes
 
-How many passes does bubble sort need on `[5, 1, 4, 2, 8]` before the list
-is *sorted*{.term}? How many does a plain bubble sort do?
+After how many passes is `[5, 1, 4, 2, 8]` *sorted*{.term}? How many
+passes does the plain implementation carry out? How could the program
+recognise that there is no further work to do?
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -53,8 +57,9 @@ is sorted. Problem 6 fixes that.
 
 ## 3. Insertion, traced
 
-Can you trace *insertion sort*{.term} over `[3, 1, 4, 1, 5]`, and write down the
-list after each *element*{.term} is placed?
+Could we trace *insertion sort*{.term} over `[3, 1, 4, 1, 5]`, recording
+the sorted prefix after each *element*{.term} is placed? We could label
+the two occurrences of 1 differently to track their relative order.
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -69,7 +74,9 @@ sorted twice, by two different things, as in problem 12.
 
 ## 4. Selection, traced
 
-Can you trace *selection sort*{.term} over `[64, 25, 12, 22, 11]`?
+Could we trace *selection sort*{.term} over `[64, 25, 12, 22, 11]`?
+At the start of each pass, which part of the list is already in its
+final order?
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -78,8 +85,10 @@ Can you trace *selection sort*{.term} over `[64, 25, 12, 22, 11]`?
 3. Then 22: `[11, 12, 22, 25, 64]`.
 4. Then 25, already in place. The list is sorted.
 
-There is at most one swap for each place. Selection sort makes the fewest
-swaps of the three, which matters when it is slow to move an element.
+There is at most one swap for each place. Selection sort needs at most $n-1$ swaps of distinct positions, even
+on a reversed list. This can be useful when moving elements is costly.
+Insertion sort, in our implementation, shifts elements instead of
+swapping pairs, so comparisons and movements are separate measures.
 
 </details>
 
@@ -118,8 +127,10 @@ comparisons.
 
 ## 6. Stop when it is sorted
 
-Can you change `bubble_counted` so that it stops as soon as a pass swaps
-nothing, and still returns the number of comparisons?
+Could we change `bubble_counted` so that it stops after a pass with
+no swaps, while still returning the number of comparisons? Why is
+that sufficient to establish that the list is sorted? How many
+comparisons should an empty or single-element list require?
 
 ```python exec
 id: stop-when-it-is-sorted-1
@@ -174,8 +185,10 @@ def bubble_counted(items):
     return comparisons
 ---
 Ten items in order now cost one pass, 9 comparisons, not 45. Reversed,
-nothing changes: every pass swaps something. Real data is often nearly in
-order, and there the flag saves most of the work.
+nothing changes: every pass swaps something. On data that becomes sorted after a small number of passes, the flag
+can save work. A list that is almost sorted is worth investigating:
+would `[2, 3, 4, 5, 1]` need the same number of passes as
+`[5, 1, 2, 3, 4]`?
 ```
 
 ## 7. Best and worst on sorted data
@@ -198,23 +211,27 @@ sort.
 
 ## 8. A million items
 
-For a million items, about how many comparisons does an n² sort make? At
-ten million comparisons a second, how long does that take?
+For a million items, how many comparisons does the fixed-pass bubble
+sort make? If we assume a rate of ten million comparisons a second,
+how long would that take? Could we compare that estimate with an
+algorithm making approximately $n\log_2 n$ comparisons?
 
 <details class="dl-answer"><summary>answer</summary>
 
 About n(n − 1)/2, which is 500,000,000,000: five hundred billion. At ten
-million a second, that is 50,000 seconds, about fourteen hours. A sort
-that takes about n log n steps makes about twenty million comparisons on
-the same data, which takes two seconds. A faster computer does not help
+million a second, that is 50,000 seconds, about fourteen hours. A hypothetical sort making approximately $n\log_2 n$ comparisons
+would make around twenty million, or two seconds at that rate. These
+are illustrative estimates, not measured execution times. A faster computer does not help
 much with a difference that large.
 
 </details>
 
 ## 9. Selection sort from nothing
 
-Can you write `selection_sort(items)` without looking at the tutorial? It
-should return a new sorted list, and leave `items` as it was.
+Could we implement `selection_sort(items)` independently? Its contract
+is to return a new sorted list while leaving `items` unchanged. We can
+check the order, preservation of repeated values and the original
+list after calling the function.
 
 ```python exec
 id: selection-sort-from-nothing-1
@@ -263,8 +280,9 @@ a crash.
 
 ## 11. Why copy
 
-Why do `bubble_counted` and `selection_sort` above start with
-`items = items[:]`?
+What would change if `bubble_counted` and `selection_sort` omitted
+`items = items[:]`? How could we construct a test that detects an
+unintended mutation of the caller's list?
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -279,8 +297,9 @@ Python offers both: `sorted(x)` returns a new list, and `x.sort()` changes
 
 ## 12. Length, then letters
 
-Can you set `ordered` to these names sorted by length, with names of the
-same length in alphabetical order?
+Could we construct `ordered` by sorting these uppercase names by
+length, with alphabetical order breaking ties? What would change
+if we reversed the order of the two stable sorting operations?
 
 ```python exec
 id: length-then-letters-1
@@ -325,9 +344,9 @@ sort by their first value, and use the second only to break a tie.
 
 <div class="dl-world" data-world="secret-messages">
 
-A codebreaker tries every shift, and puts the decodings in order, so that
-the one that looks most like English comes first. A rough score for a
-decoding is how many of its letters are E, T, A, O, I or N. The cell
+A codebreaker tries every shift and ranks the decodings using a
+heuristic: the number of occurrences of E, T, A, O, I or N. This is a
+rough measure, not a guarantee of English text. The cell
 already holds `decode`, and the loop that makes `decodings`, the 26 ways to
 decode `message`. Can you write `score(text)`, which gives that count? Then
 can you set `best` to the decoding with the highest score?
@@ -391,9 +410,10 @@ for shift in range(26):
 best = sorted(decodings, key=score, reverse=True)[0]
 print(best)
 ---
-THE ENEMY IS AT THE BRIDGE, with 12. The runner-up scores 10. On a short
-message, a score this rough can tie, and then a person has to read the
-top few.
+THE ENEMY IS AT THE BRIDGE, with 12. The runner-up scores 10. A high score does not establish that the decoding is correct; even
+nonsense could receive a high score. We could inspect the leading
+candidates, or investigate how a different scoring rule changes the
+ranking.
 ```
 
 </div>
@@ -401,9 +421,9 @@ top few.
 <div class="dl-world" data-world="pixel-art">
 
 In `picture`, each row is a string of pixels: `#` is lit and `.` is dark.
-Can you write `lit(row)`, which counts the `#` in a row? Then can you set
-`busiest_first` to the rows of the picture, sorted from most lit to
-least?
+Could we write `lit(row)` to count the `#` characters, then construct
+`busiest_first` from most lit to least? What happens when two rows
+have equal scores, and how could we check that neither disappears?
 
 ```python exec
 id: the-best-first-1--pixel-art
@@ -451,7 +471,8 @@ the order they had, because the sort is stable.
 
 *Binary search*{.term} can be written so that it calls itself on a smaller range,
 in place of a *loop*{.term}. A *function*{.term} that calls itself uses *recursion*. What
-does every recursive function need, to stop?
+conditions allow this recursive search to stop? Could we trace the
+arguments of its successive calls for a missing target?
 
 ```python exec
 id: a-function-that-calls-itself-1
@@ -474,21 +495,24 @@ print(binary_search(numbers, 72, 0, len(numbers) - 1))
 It needs two things. The first is a case that returns without calling
 itself again. Here, that is an empty range, `low > high`, or the target
 found. The second is a call that always moves closer to that case. Here,
-each call has a smaller range. Leave either out, and the function calls
-itself until Python stops it with a `RecursionError`.
+each call has a smaller range. If the recursive calls never reach a terminating case, Python will
+eventually raise a `RecursionError`. The shrinking interval gives us
+a reason to expect termination for this algorithm.
 
 </details>
 
 ## 15. Better than n log n
 
-Can any sort beat about n log n comparisons, for any list?
+Can a comparison-based sorting algorithm guarantee fewer than order
+$n\log n$ comparisons in the worst case, for arbitrary inputs?
 
 <details class="dl-answer"><summary>answer</summary>
 
-No sort that works by comparing can do it, and that has been proved. Each
-comparison answers one yes-or-no question, so k comparisons can separate
-at most 2ᵏ orders. A list of n elements can be in n! orders, and you need
-about n log n questions to separate them all. Sorts that do not compare,
+No sort that works by comparing can do it, and that has been proved. For $n$ distinct elements there are $n!$ possible orders. A binary
+comparison distinguishes at most two outcomes, so a decision tree of
+height $k$ can distinguish at most $2^k$ orders. It must therefore have
+height at least $\lceil\log_2(n!)\rceil$, which grows on the order of
+$n\log n$. Sorts that do not compare,
 such as counting sort, can beat it, but only when something is known about
 the data, such as that it is whole numbers in a small range.
 
@@ -502,7 +526,8 @@ is the cheapest way to keep it sorted?
 <details class="dl-answer"><summary>answer</summary>
 
 Find its place with binary search, about 20 comparisons, and insert it
-there. A new sort of the whole list would take about twenty million. There
+there. A general-purpose sort has a worst-case cost on the order of $n\log n$,
+although an adaptive sort may exploit the existing order. There
 is still a cost. When you insert into the middle of a list, every element
 after it moves one place along, and that grows with n.
 
@@ -516,20 +541,19 @@ matter?
 
 <details class="dl-answer"><summary>answer</summary>
 
-It depends on the size. Both sorts give the same answers, and one is
-slower. Those are two different things. Is ten items the real size? Then
-the difference is millionths of a second, and code that is easy to read
-matters more. If the real input is ten million items, the difference
-matters a lot. First make it work, then measure it, then make it faster
-where the measurement says it matters.
+It depends on the size. The comparison counts alone do not tell us the elapsed time or how
+cost grows with input size. We could compare several list lengths and
+orders, using fresh copies of the same inputs. That evidence can help
+us decide whether the difference matters for the intended application,
+alongside readability and other costs.
 
 </details>
 
 ## 18. From earlier: at most how many looks
 
 From *Searching a list: linear and binary search*. What is the largest
-number of comparisons binary search can need on a sorted list of 64
-items?
+number of midpoint inspections binary search can need on a sorted list
+of 64 items?
 
 ```python exec
 id: from-earlier-at-most-how-many-looks-1
@@ -605,7 +629,6 @@ What will it print?
 
 <details class="dl-answer"><summary>why</summary>
 
-The answer is `None`, the same as `.sort()`. A method that changes its
-list in place returns nothing, so `row` is `[1, 2, 3]` and `result` is `None`.
+The answer is `None`, the same as `.sort()`. These two list methods mutate the list and return `None`, so `row` is `[1, 2, 3]` and `result` is `None`.
 
 </details>
