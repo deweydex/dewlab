@@ -10,14 +10,16 @@ worlds:
 
 # Comprehensions, grids and aliasing — Practice
 
-These problems are on comprehensions, *grids*{.term} and two names for one *list*{.term},
-with three from earlier pages. Comprehensions and *generator expressions*{.term} are this
-page's own tools, so the first solution to a problem may use them. Try each
-problem before you open anything under it.
+These problems connect comprehensions and *generator expressions*{.term}
+with *grids*{.term} and the behaviour of names that refer to the same
+*list*{.term}. We can compare different implementations and investigate
+not only the values they produce but also whether they change existing
+objects.
 
 ## 1. What each one gives
 
-What does each of these give? Try them in the cell.
+Could we predict the value and type of each expression, then compare
+our predictions with the results in the cell?
 
 - (a) `[n * 2 for n in range(4)]`
 - (b) `[n for n in range(10) if n % 3 == 0]`
@@ -46,7 +48,9 @@ says how many rows, and the number after `*` how long each row is.
 
 ## 2. There and back
 
-Can you write this *loop*{.term} as a comprehension, under the name `short`?
+Could we express the same *loop*{.term} as a comprehension, assigning
+its result to `short`? What should happen to words of exactly three
+letters?
 
 ```python exec
 id: there-and-back-1
@@ -80,7 +84,7 @@ The appended value goes at the front, the `for` line next, without its
 colon, and the `if` at the end.
 ```
 
-Then try the other direction. Can you write
+What about the other direction? How would we express
 `[len(word) * 10 for word in words]` as a loop?
 
 <details class="dl-answer"><summary>answer</summary>
@@ -118,9 +122,10 @@ sum(len(word) for word in words)              # 19
 ```
 
 (a) adds 1 for each word that passes the test: OTTER and HEDGEHOG. (c)
-adds 5 + 3 + 8 + 3. None of these builds a list. Each value goes straight
-to `sum()` or `join()`. With square brackets the answers are the same, and
-a list is built first.
+adds 5 + 3 + 8 + 3. The generator expressions produce values as they are requested, rather
+than explicitly constructing lists. `sum()` consumes them as it adds;
+`join()` may collect the strings internally. With square brackets the
+results are the same, but we construct a list before the call.
 
 </details>
 
@@ -145,9 +150,10 @@ What will it print?
 
 <details class="dl-answer"><summary>why</summary>
 
-`[1, 2, 3, 4]`. `b = a` did not copy the list. Both names label the same
-one, so a change through either shows through both. For a separate list,
-write `b = a[:]` or `b = list(a)`.
+`[1, 2, 3, 4]`. `b = a` did not copy the list. Both names refer to the same list, so a mutation through either is
+visible through the other. `b = a[:]` and `b = list(a)` instead create
+new outer lists. Could we distinguish these cases by comparing `a == b`
+and `a is b` before appending anything?
 
 </details>
 
@@ -176,8 +182,9 @@ What will it print?
 
 `['a', 'b', 'new']`. The *function*{.term} never gave `items` a new value with
 `=`, which would have stayed inside it. It changed the list `items` names,
-and that is the list `things` names too. It is problem 4 again, with the
-second name made by a call.
+and that is the list `things` names too. The parameter is another name for the object passed into the call.
+How would the outcome differ if the function returned a new list
+instead of appending to the existing one?
 
 </details>
 
@@ -204,6 +211,7 @@ What will it print?
 `[[7, 0, 0], [7, 0, 0]]`. `* 2` did not make two rows. It put one row into
 the outer list twice. A comprehension runs `[0] * 3` once for each row,
 so each row is a new list: `[[0] * 3 for _ in range(2)]`.
+What would `rows[0] is rows[1]` reveal in each implementation?
 
 </details>
 
@@ -229,15 +237,18 @@ What will it print?
 <details class="dl-answer"><summary>why</summary>
 
 `[[1, 0], [0, 0]]`. `grid[:]` made a new outer list, and put the same two
-rows in it. `copy[0]` and `grid[0]` are one row with two names. To copy
-the rows as well, copy each one: `copy = [row[:] for row in grid]`.
+rows in it. `copy[0]` and `grid[0]` are one row with two names. For this grid of integers, copying each row as well gives us
+independent rows: `copy = [row[:] for row in grid]`. Could we design a
+test that changes a cell in the copy and checks the original?
 
 </details>
 
 ## 8. A times table
 
-Can you build `times_table`, a 4 × 4 grid with a comprehension, where row
-1 is `[1, 2, 3, 4]` and row 4 is `[4, 8, 12, 16]`?
+Could we build `times_table`, a 4 × 4 multiplication table, with a
+comprehension? The first row is `[1, 2, 3, 4]` and the fourth is
+`[4, 8, 12, 16]`. What would we expect on the diagonal, and how could
+we check the shape of the whole grid?
 
 ```python exec
 id: a-times-table-1
@@ -269,8 +280,10 @@ square.
 
 <div class="dl-world" data-world="secret-messages">
 
-Can you write `encode(word, square)`, which gives the Polybius pairs for a
-word: each letter's row and column in the square, counting from 0?
+Could we write `encode(word, square)` to return each letter's row and
+column in the square, counting from 0? For now, the word contains only
+letters present in the square, each of which appears there once. What
+would we have to decide before supporting letters such as J?
 
 ```python exec
 id: in-the-square-1--secret-messages
@@ -363,8 +376,10 @@ written, like loops inside each other, and the value at the front is the
 
 <div class="dl-world" data-world="pixel-art">
 
-Can you write `mirror(picture)`, which gives a new picture with each row
-reversed, and leaves `picture` itself unchanged?
+Could we write `mirror(picture)` to return a new picture with each row
+reversed, leaving the original unchanged? A rectangular picture helps
+us distinguish horizontal reflection from transposition. Could we
+check both the shape and the result of reflecting twice?
 
 ```python exec
 id: in-the-square-1--pixel-art
@@ -427,7 +442,8 @@ reversed each row in place would change the caller's picture too.
 
 ## 10. Pair by pair
 
-Can you set `products` to the two lists multiplied *element*{.term} by element?
+Could we calculate `products` for two equally long lists, multiplying
+*element*{.term} by element?
 `[1, 2, 3]` and `[4, 5, 6]` give `[4, 10, 18]`.
 
 ```python exec
@@ -458,15 +474,17 @@ products = [x * y for x, y in zip(xs, ys)]
 print(products)
 ---
 `zip()` pairs up two lists: first with first, second with second. It stops
-at the end of the shorter one. Sometimes that is what you want. Other
-times, lists of different lengths should have been a mistake, and `zip()`
-hides it without a word.
+at the end of the shorter one. Sometimes that is what you want. Other times, unequal lengths indicate an invalid input. By default,
+`zip()` stops without reporting that mismatch. The next exercise
+investigates how our function could handle it.
 ```
 
 ## 11. Different lengths
 
-Can you write `dot_product(a, b)` so that it does something on purpose when
-the two lists have different lengths? What will it do, and why?
+Could we design `dot_product(a, b)` with an explicit contract for
+unequal lengths? We could return a sentinel value or raise an error.
+What should callers expect from our chosen approach, and how could we
+test both ordinary and mismatched inputs?
 
 ```python exec
 id: different-lengths-1
@@ -490,9 +508,8 @@ def dot_product(a, b):
         total = total + a[index] * b[index]
     return total
 ---
-`None` says "there is no answer" to whoever called it. It is better than
-quietly using the shorter list, which gives an answer to a question that
-was never asked.
+Here `None` represents an undefined result under our contract. A caller
+needs to check for it before doing further arithmetic.
 ```
 
 ```solution
@@ -502,15 +519,16 @@ def dot_product(a, b):
         raise ValueError("dot_product needs two lists of the same length")
     return sum(x * y for x, y in zip(a, b))
 ---
-`raise` stops the function with an error of its own. It is louder than
-`None`, which can travel a long way through a program before anything goes
-wrong. An error says so where the mistake happened.
+`raise` reports the invalid input at the point where it is detected.
+A caller can handle the exception if appropriate. Both contracts can
+be useful, provided callers know what the function promises.
 ```
 
 ## 12. Triangles make squares
 
-What do you get when you add each triangular number to the one after it:
-1 + 3, 3 + 6, 6 + 10, 10 + 15?
+What sequence might we obtain by adding adjacent triangular numbers:
+1 + 3, 3 + 6, 6 + 10, 10 + 15? Could we predict the next sum and then
+explain the pattern for any two consecutive terms?
 
 ```python exec
 id: triangles-make-squares-1
@@ -532,7 +550,8 @@ $\frac{n(n+1)}{2} + \frac{(n+1)(n+2)}{2} = (n+1)^2$.
 
 Can you write a rule, `odd(n)`, for the odd numbers 1, 3, 5, 7, …, so that
 `generate_sequence(odd, 5)` gives `[1, 3, 5, 7, 9]`? Then add up the first
-few odd numbers. What do you notice?
+few odd numbers. What relationship might hold between the number of
+terms and the sum? How could we justify it beyond the examples?
 
 ```python exec
 id: the-odd-numbers-1
@@ -621,8 +640,8 @@ What will the last line print?
 
 5. The `total = 10` inside the function made a local *variable*{.term}, which
 disappears when the function returns. The `total` outside was never
-touched. Compare problem 5. There, nothing was assigned, and a list was
-changed in place.
+touched. Compare problem 5. There, the parameter referred to a list that was changed in place.
+The distinction is between assigning a name and modifying an object.
 
 </details>
 
