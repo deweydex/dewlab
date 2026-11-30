@@ -44,17 +44,17 @@ What will the last line print?
   - They are two separate lists, so they cannot be equal.
 ```
 
-It prints `True`. `==` compares what two lists hold, *element*{.term} by element,
-and both hold `[1, 4, 9, 16, 25]`. The one-line version is a
-*comprehension*, and this page starts with it. Then a whole grid goes
-into a list of lists. Then we meet the thing about lists most likely to
-surprise you: two names for one list.
+Both lists contain `[1, 4, 9, 16, 25]`, so `==` reports `True`: it compares
+their contents, *element*{.term} by element. The shorter expression is a
+*comprehension*. We'll use comprehensions to transform collections and
+build grids, then investigate the distinction between equal lists and
+multiple names for the very same list.
 
 ## Comprehensions: a loop that builds a list
 
-A *list comprehension* is a loop that builds a list, written on one line
-inside square brackets. Here are the two versions from above, one over the
-other:
+A *list comprehension* describes the elements of a new list using an
+expression and one or more `for` clauses. Here are two ways of collecting
+the squares of the integers from 1 to 5:
 
 ```python
 squares = []
@@ -64,16 +64,17 @@ for n in range(1, 6):
 squares = [n * n for n in range(1, 6)]
 ```
 
-To turn the loop into a comprehension:
+We can recognise the same two parts in both versions:
 
-1. Write the value you would append: `n * n`.
-2. After it, write the `for` line, without its colon:
-   `for n in range(1, 6)`.
-3. Put square brackets round the whole thing.
+- `n * n` supplies the value of each new element.
+- `for n in range(1, 6)` supplies the inputs to that calculation.
 
-Read it out loud as "a list of `n * n`, for each `n` in `range(1, 6)`". A
-comprehension can use any list, and the value at the front can be
-any calculation. What do you think each line will show?
+The square brackets enclose both parts. We might read the expression as
+"a list of `n * n`, for each `n` in `range(1, 6)`".
+
+The inputs could also come from a string or a list. What does each of the
+three comprehensions in the next cell calculate? How many results will
+each produce?
 
 ```python exec
 id: comprehensions-a-loop-that-builds-a-list-1
@@ -103,9 +104,11 @@ sentence = "MEET AT NOON"
 print([letter for letter in sentence if letter != " "])
 ```
 
-An `if` at the end of a comprehension is a *filter*. It keeps only the
-values that pass a test. Here the tests are `mark >= 50` and
-`letter != " "`.
+An `if` after the `for` clause is a *filter*: it determines which inputs
+contribute an element to the new list. Here the tests are `mark >= 50`
+and `letter != " "`. Filtering can change the number of elements. How
+could we collect the marks lost by students who scored at least 50,
+combining a transformation with a filter?
 
 ### Inside sum(), max() and join()
 
@@ -127,11 +130,12 @@ print(" ".join(words))
 print("".join(word[0] for word in words))
 ```
 
-The first two lines both print 307. The second has no square brackets.
-When a comprehension is the only thing inside a *function*{.term}'s brackets, you
-can drop its square brackets. It is then a *generator expression*. It makes
-its values one at a time, and passes each one to the function, without building a
-list first.
+The first two calls both display 307. The first builds a list and passes
+it to `sum()`. The second passes a *generator expression*, which produces
+values as `sum()` requests them. A generator expression normally uses
+parentheses; when it is the sole argument of a *function*{.term} call,
+the call's parentheses are sufficient. We don't need an intermediate
+list for this calculation.
 
 The third line counts. It adds 1 for each mark of 50 or more, so it
 prints 4. In the last two lines, `" "` puts a space between the words, and
@@ -174,8 +178,10 @@ someone else spots it.
 
 <div class="dl-world" data-world="pixel-art">
 
-Can you set `brighter` to this row with 50 added to every pixel, but never
-above 255? `min(a, b)` gives the smaller of two values.
+Suppose we want to brighten an eight-bit grayscale image. In the next
+cell, `brighter` should contain one value per pixel, increased by 50 but
+capped at 255. `min(a, b)` gives the smaller of two values. Which original
+brightnesses will become indistinguishable after the transformation?
 
 ```python exec
 id: your-turn-1--pixel-art
@@ -199,7 +205,7 @@ brighter = [min(value + 50, 255) for value in row]
 print(brighter)
 ---
 `[80, 140, 255, 170, 255, 110]`. Without `min()`, 250 would become 300, a
-brightness no screen has.
+value outside our chosen eight-bit brightness range.
 ```
 
 </div>
@@ -208,10 +214,11 @@ brightness no screen has.
 
 <div class="dl-world" data-world="secret-messages">
 
-A radio operator sends a message as numbers, with `"A"` as 1 and `"Z"` as
-26. Static has made some numbers too big. Can you set `capped` to the list
-with every number above 26 brought down to 26? `min(a, b)` gives the
-smaller of two values.
+A radio operator represents A through Z with the numbers 1 through 26.
+Some received values exceed 26. One possible transformation is to cap
+every value above 26, using `min(a, b)` to choose the smaller value.
+Could we build that list as `capped`? Would this recover the original
+message, or merely produce valid codes for these positive inputs?
 
 ```python exec
 id: your-turn-1b--secret-messages
@@ -242,9 +249,12 @@ that the alphabet does not have.
 
 <div class="dl-world" data-world="pixel-art">
 
-A row of brightnesses can be drawn as text: `"#"` for a bright pixel, from
-128 up, and `"."` for a dark one. Can you set `drawn` to the row as one
-string, with `join()` and a generator expression?
+We can turn grayscale pixels into a two-colour picture by choosing a
+threshold. In the next cell, `drawn` should be one string with `"#"` for
+each brightness of 128 or more and `"."` otherwise. Here an `if ... else`
+expression chooses a value for every input, unlike a filter after the
+`for` clause. Could we use `join()` and a generator expression? How
+would a row containing 127, 128 and 129 help us test the threshold?
 
 ```python exec
 id: your-turn-1b--pixel-art
@@ -298,14 +308,16 @@ What will it print?
 - 1
   - The first index picks row 1, and the second picks column 3 in it.
 - 0
-  - Across 3 and down 1, the way a graph gives x before y.
+  - Across 1 and down 3, interpreting the first number as x.
 ```
 
-It prints 1. `grid[1]` is a whole row, `[0, 1, 0, 1, 1]`, and `[3]`
-picks one element from that row. So a grid's index is the row first, then
-the column: down, then across. A graph gives x first, across, so the two
-orders are easy to confuse. Swap the two numbers and run it again: it
-prints 0, because that is a different seat.
+The result is 1. `grid[1]` selects the second row, `[0, 1, 0, 1, 1]`,
+and `[3]` selects its fourth element. With this row-based representation,
+we index down and then across. If screen coordinates `(x, y)` count
+across and down from the top left, the corresponding value is `grid[y][x]`.
+
+What would `grid[3][1]` select? The rectangular shape gives us another
+useful test: `grid[0][4]` is valid, but is `grid[4][0]`?
 
 To print the grid, a loop visits each row, and a loop inside it visits
 each value in that row, as the *nested loops*{.term} did in
@@ -348,8 +360,11 @@ print(times_table)
 print(times_table[1][2])
 ```
 
-The comprehension runs `[0] * size` once each time round, so it makes a
-new row of zeros three times. `times_table` has a comprehension inside a
+The comprehension evaluates `[0] * size` separately on each iteration,
+creating three independent rows. How could we adapt it to create two
+rows of five columns?
+
+`times_table` has a comprehension inside a
 comprehension: the inner one builds one row, and the outer one does that
 for each `row` from 1 to 3. Counting from 0, `times_table[1][2]` is row 1,
 column 2, and that is 2 × 3, which is 6.
@@ -566,14 +581,14 @@ What will it print?
   - A list cannot be given a second name.
 ```
 
-It prints `['bread', 'eggs', 'tea']`. The line `copy = shopping` did not
-copy anything. It gave the same list a second name. Think of the list as a box and each
-name as a label on it: `copy = shopping` puts a second label on the same box,
-so a change made through one name shows through the other. Two names for
-one value is called *aliasing*.
+The result is `['bread', 'eggs', 'tea']`. The assignment `copy = shopping`
+associates another name with the existing list. We can picture a single
+box with two labels: a change through either name changes the contents
+of that same box. Sharing an object in this way is called *aliasing*.
 
-To get a separate list, make one. `shopping[:]`, a *slice*{.term} from the start to the
-end, is a new list with the same elements, and so is `list(row)`.
+A *slice*{.term} such as `shopping[:]` creates a new list containing the
+same elements. The next cell uses that approach. What will each of its
+two `print()` calls display?
 
 ```python exec
 id: two-names-for-one-list-2
@@ -584,8 +599,9 @@ print(shopping)
 print(copy)
 ```
 
-Numbers and strings never cause this. They cannot be changed in place, so
-`=` can only give a name a new value, and the other names keep the old one.
+Numbers and strings are immutable: we cannot change their contents in
+place. Reassigning a name changes which object that name refers to,
+rather than modifying the original object.
 
 ### Inside a function
 
@@ -605,15 +621,15 @@ add_ten(prices)
 print(prices)
 ```
 
-It prints `[20, 30, 40]`. The function changed the caller's list. It did
-not give `numbers` a new value with `=`. It changed the list that `numbers`
-names, which is the same list `prices` names. So there are two different
-actions. Giving a name a new value stays inside the function. Changing a
-list in place is seen by every name for that list.
+The result is `[20, 30, 40]`. Inside `add_ten`, the parameter `numbers`
+refers to the same list as `prices`. Assigning to `numbers[index]`
+replaces an element of that list. Reassigning the local name `numbers`
+itself would instead change which object it refers to.
 
-A function that changes what it was given can surprise the person who
-calls it. Decide on purpose whether a function returns a new list or
-changes the one it was given, and let its name say which.
+Changing a caller's list is a side effect. Sometimes that is exactly
+what we want; sometimes we need to preserve the original data. How could
+we write a second version of `add_ten` that returns a new list? A useful
+test would examine both the returned result and `prices` after the call.
 
 ### The grid that was one row
 
@@ -631,14 +647,18 @@ grid[0][0] = 5
 print(grid)
 ```
 
-In `shortcut`, one change appears in all three rows. `* 3` did not make
-three rows. It put the same row into the outer list three times. There is
-one row, with three names. The comprehension ran `[0] * 3` three times, and
-made three separate rows.
+In `shortcut`, one change appears in all three rows: the outer list
+contains three references to the same inner list. The comprehension
+instead evaluates `[0] * 3` three times, creating three separate rows.
 
-The same thing happens when a grid is copied with `grid[:]`. That makes a
-new outer list, and puts the same rows in it. To copy the rows too, copy
-each one: `[row[:] for row in grid]`.
+A slice such as `grid[:]` makes a *shallow copy*: a new outer list whose
+elements still refer to the original rows. For this grid of numbers,
+`[row[:] for row in grid]` also copies each row. If the rows contained
+further mutable objects, those could still be shared.
+
+We can investigate both kinds of copy in the cell above. Which changes
+would appear in `grid`? Would replacing an entire row behave differently
+from changing a value inside that row?
 
 ### Your turn
 
@@ -723,9 +743,9 @@ goes: `darker = [value // 2 for value in row]`.
 
 ## Mathematical sequences as functions
 
-In mathematics, a *sequence* is a list of numbers made by a rule. The rule
-is a function. It takes a position, $n$, and returns the value at that
-position. The square numbers $1, 4, 9, 16, 25, \ldots$ come from the rule
+In mathematics, a *sequence* is an ordered collection of terms, which may
+continue indefinitely. We can describe a sequence with a function that
+takes a position, $n$, and returns the value at that position. The square numbers $1, 4, 9, 16, 25, \ldots$ come from the rule
 $f(n) = n^2$. The triangular numbers $1, 3, 6, 10, 15, \ldots$ come from
 $f(n) = \frac{n(n+1)}{2}$, which is the same as $\sum_{i=1}^{n} i$, the sum
 of the whole numbers from 1 to $n$.
@@ -744,11 +764,15 @@ print([triangular_number(n) for n in range(1, 9)])
 
 ### Your turn
 
-A function can be passed to another function, like any other value.
-`square_number` without brackets is the function itself, and
-`square_number(3)` is what it returns for 3. Can you write
-`generate_sequence(rule, n)`, which returns a list of the first `n` terms
-of the sequence that `rule` makes?
+Both examples use the same process to collect terms; only the rule
+changes. Python lets us pass a function as an argument, so we can separate
+those responsibilities. `square_number` refers to the function itself,
+whereas `square_number(3)` calls it and produces a value.
+
+Could we define `generate_sequence(rule, n)` to return the first `n`
+terms using whichever rule the caller supplies? Once the examples work,
+we could invent a third rule and generate its terms without changing
+`generate_sequence` at all.
 
 ```python exec
 id: your-turn-4
@@ -805,11 +829,13 @@ times as the quantity bought.
 
 <div class="dl-world" data-world="secret-messages">
 
-A code can catch mistakes as well as hide things. An old book number, an
-ISBN-10, has ten digits. Weight them 10, 9, 8 and so on down to 1, and the
-dot product of the digits and the weights can always be divided by 11. If
-one digit is copied wrongly, it no longer can. Can you write
-`dot_product(a, b)`, and use it to check the number 0-306-40615-2?
+A code can catch mistakes as well as hide things. An ISBN-10 book
+identifier has ten characters; the last may be X, representing 10.
+For a valid identifier, the dot product of its numeric values and the
+weights 10 down to 1 is divisible by 11. This checksum detects any
+single substitution of one allowed value for another, but cannot detect
+every combination of errors. Could we implement `dot_product(a, b)` for
+equal-length numeric lists and check 0-306-40615-2?
 
 ```python exec
 id: your-turn-5--secret-messages
@@ -856,10 +882,12 @@ shows how to make it refuse on purpose.
 
 <div class="dl-world" data-world="pixel-art">
 
-An eye sees green as brighter than red, and red as brighter than blue. So
-a colour's brightness is a dot product: its red, green and blue, weighted
-0.299, 0.587 and 0.114. Can you write `dot_product(a, b)`, and use it to
-find how bright the colour (200, 40, 90) looks?
+One way to convert RGB colours to grayscale uses the weights 0.299,
+0.587 and 0.114 for red, green and blue respectively. This weighted sum
+estimates brightness for suitably encoded RGB values. Could we implement
+`dot_product(a, b)` for equal-length numeric lists and use it to calculate
+the grayscale value of (200, 40, 90)? How would equally strong red and
+green inputs compare?
 
 ```python exec
 id: your-turn-5--pixel-art
@@ -894,7 +922,7 @@ weights = [0.299, 0.587, 0.114]
 colour = [200, 40, 90]
 print(dot_product(weights, colour))
 ---
-About 93.5, where a plain average says 110: the red is strong, but red
+About 93.54, where a plain average says 110: the red is strong, but red
 counts for less than green. The weights add up to 1, so white comes out
 at 255. What should `dot_product` do when the two lists have different
 lengths? This one stops with an `IndexError` when `b` is shorter, and
@@ -907,17 +935,19 @@ shows how to make it refuse on purpose.
 
 ## Looking back
 
-Two names for one list is the idea on this page most likely to surprise
-you, weeks from now, in a *program*{.term} much longer than these. When is it
-useful that a function can change the list it was given? When does it
-cause trouble?
+As a *program*{.term} grows, the choice between modifying a collection
+and creating a new one becomes important. When would sharing a list be
+useful? When would an independent copy be necessary? Can you describe
+a test that distinguishes those two behaviours?
 
 <div class="dl-world" data-world="secret-messages">
 
-A challenge: write a message in rows of four letters, then read it down
-the columns. That is a *transposition cipher*, and the same move turns a
-grid on its side. Can you build the columns from the rows, and read the
-coded message from them? Can you decode the message again?
+A challenge: writing a message in rows of four letters and reading down
+the columns produces a *transposition cipher*. Unlike a Caesar shift,
+it changes positions rather than letters. Could we build the columns,
+assemble the encoded message and then recover the original? How would
+the decoder know the dimensions of the grid? The example is padded to
+fill a rectangle; what would we do with a message of a different length?
 
 ```python challenge
 # Write the message in rows of four, then read it down the columns.
@@ -933,13 +963,15 @@ for row in rows:
 
 <div class="dl-world" data-world="pixel-art">
 
-A challenge: turn a picture on its side, so that its rows become its
-columns. That is called a *transpose*, and it is the same move as reading a
-grid down instead of across. Can you build the columns from the rows? Can
-you turn the result back into the original?
+A challenge: a *transpose* exchanges rows and columns, reflecting a
+grid across its main diagonal rather than rotating it. Could we build
+the columns of the picture below as rows of a new grid? The original
+has three rows and four columns. What dimensions should the result have?
+A second transpose should recover the original; could we use that
+property to test our solution on several rectangular pictures?
 
 ```python challenge
-# Turn the picture on its side: rows become columns.
+# Transpose the picture: rows become columns.
 picture = [
     [1, 0, 0, 0],
     [1, 1, 0, 0],
@@ -959,8 +991,8 @@ name.
 
 ## Where to read more
 
-Everything here is covered elsewhere too, often in a form that will suit you
-better than this one.
+These resources explore the ideas here in greater depth, from Python's
+object model to the geometry of dot products.
 
 Batchelder, N. (2015). *Facts and myths about Python names and values*.
 PyCon 2015. <https://nedbatchelder.com/text/names.html>. This is the
@@ -970,8 +1002,8 @@ values, and why a function can change what it was given.
 Python Software Foundation. *The Python Tutorial*, sections 5.1.3 and
 5.1.4, "List Comprehensions" and "Nested List Comprehensions".
 <https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions>.
-This is the official reference for comprehensions, including one that turns a grid
-on its side.
+This is the official reference for comprehensions, including an example
+that transposes a grid.
 
 Sanderson, G. (3Blue1Brown) (2016). *Essence of Linear Algebra, Chapter 9:
 Dot Products and Duality*. <https://www.youtube.com/watch?v=LyGKycYT2v0>.
