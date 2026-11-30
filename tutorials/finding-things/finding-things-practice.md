@@ -10,10 +10,10 @@ worlds:
 
 # Searching a list: linear and binary search — Practice
 
-Problems on searching, and three from earlier pages. Several ask you to
-count comparisons without writing code. Try those on paper first. Try each
-problem before you open anything under it. Problems 10, 11 and 12 follow the
-world you chose on the page.
+These problems explore searching for a value, a position or a boundary.
+Some ask us to trace a search without writing code. We can then compare
+that reasoning with a program, investigate the assumptions it relies on
+and consider how much work each approach does.
 
 ## 1. Why -1
 
@@ -23,19 +23,20 @@ not `0`?
 <details class="dl-answer"><summary>answer</summary>
 
 `0` is a real index: the first *element*{.term}. A search that returned `0` for "not
-there" would look the same as one that found the target first. `-1` is never
-an index that a search finds, so it can only mean "not there". In Python
+there" would look the same as one that found the target first. Our search returns non-negative indices for matches, so `-1` can
+serve as a sentinel for "not there". In Python
 it is a real index too, the last element, so a caller who forgets to check
-for `-1` gets a wrong answer and no error.
+for `-1` may retrieve the last element instead of reporting a missing target.
+For an empty list, indexing at `-1` raises an error.
 
 </details>
 
 ## 2. Counting looks
 
-*Linear search*{.term} looks at a list of 100 items. How many comparisons does
-it make when the target is first? When it is last? When it is not there?
-And on average, when the target is there and equally likely to be
-anywhere?
+*Linear search*{.term} looks at a list of 100 items. How many elements does it inspect when the target occurs only at the
+first position, only at the last position, or nowhere? What is the
+average number of inspections if there is exactly one match, equally
+likely to occur at any position?
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -47,8 +48,10 @@ look at everything before it can say no.
 
 ## 3. The last one
 
-Can you write `last_index(items, target)`, which gives the *index*{.term} of the
-*last* place the target appears, or `-1` if it is not there?
+Could we write `last_index(items, target)` to return the *index*{.term}
+of the last match, or `-1` when there is no match? What should happen
+with an empty list? Could the search direction affect how much work
+we do?
 
 ```python exec
 id: the-last-one-1
@@ -91,7 +94,8 @@ last one in the list.
 
 *Binary search*{.term} looks for 72 in
 `[3, 7, 11, 15, 19, 23, 27, 31, 35, 40, 42, 55, 68, 72, 89]`. Which
-indexes does it look at, in order?
+indexes does it inspect, in order? We could trace `low`, `high` and
+`mid` at each step, checking that the target remains in the interval.
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -135,10 +139,10 @@ What will it print?
 <details class="dl-answer"><summary>why</summary>
 
 It returns `-1`, with no error. The middle is 9, and 3 is smaller, so
-binary search stops looking in the right half, where 3 is. On a list that
-is not sorted, binary search gives wrong answers without complaint.
-Nothing in the code checks the order. The code that calls it must do
-that.
+binary search stops looking in the right half, where 3 is. Without the sorted-order assumption, binary search can discard an
+interval containing the target. Nothing here checks that assumption.
+Could we construct an unsorted list where the search succeeds for one
+target but fails for another?
 
 </details>
 
@@ -149,30 +153,35 @@ Why does binary search calculate `mid = (low + high) // 2`, and not
 
 <details class="dl-answer"><summary>answer</summary>
 
-`/` always gives a *float*{.term}, even when the answer is whole: `(0 + 14) / 2` is
+For integer operands, `/` gives a *float*{.term}, even when the answer
+is mathematically a whole number: `(0 + 14) / 2` is
 `7.0`. A list index must be a whole number, so `items[7.0]` stops with a
-`TypeError: list indices must be integers or slices, not float`. `//`
-divides and rounds down, so it always gives a whole number.
+`TypeError: list indices must be integers or slices, not float`. With integer operands, `//` gives an integer rounded towards negative
+infinity, which is suitable for the midpoint index here.
 
 </details>
 
 ## 7. At most
 
-What is the largest number of comparisons binary search needs on 1,000
-items? On 1,000,000?
+What is the largest number of elements inspected by our binary search
+on 1,000 items? On 1,000,000? We count a visit to a midpoint once, even
+if the code performs two comparisons there.
 
 <details class="dl-answer"><summary>answer</summary>
 
-It needs 10 and 20. Ten halvings cover 2¹⁰ = 1,024 items, and twenty cover
-2²⁰ = 1,048,576. A thousand times more data costs ten more comparisons.
+The maximums are 10 and 20 inspections. With at most $k$ inspections,
+the search can cover up to $2^k-1$ elements. Increasing the list from
+1,000 to 1,000,000 adds just ten midpoint inspections in the worst case.
+What happens to the maximum when the length is exactly a power of 2?
 
 </details>
 
 ## 8. Where it would go
 
-Can you write `where_it_goes(items, target)`, which gives the index where
-`target` would go in the *sorted*{.term} list `items` to keep it sorted? If the
-target is there already, it gives the index of the first one.
+Could we write `where_it_goes(items, target)` to find the insertion
+position in an ascending *sorted*{.term} list, before any equal values?
+Unlike a search for a match, this function always returns a position
+between 0 and the length of the list, inclusive.
 
 ```python exec
 id: where-it-would-go-1
@@ -213,13 +222,17 @@ def where_it_goes(items, target):
     return low
 ---
 20 would go at index 5, between 19 and 23. When `low` and `high` meet,
-that is the place. Python has this in its standard library, as
+that is the place. We can check that all elements before the returned
+position are smaller than the target, and all elements from that
+position onwards are at least as large. Python has this in its standard library, as
 `bisect.bisect_left`.
 ```
 
 ## 9. Every place
 
-Can you set `places` to every index where `4` appears in `numbers`?
+Could we construct `places`, a list of every index where `4` appears
+in `numbers`, in ascending order? What should the result be when
+there are no matches?
 
 ```python exec
 id: every-place-1
@@ -249,8 +262,9 @@ numbers = [4, 2, 4, 4, 1]
 places = [index for index, number in enumerate(numbers) if number == 4]
 print(places)
 ---
-`[0, 2, 3]`. Finding every place has to look at every element, sorted or
-not, so this one is linear whichever way it is written.
+`[0, 2, 3]`. For an unsorted list, finding every match can require inspecting every
+element. Both implementations here are linear. For a sorted list, we
+could find the two boundaries of the matching block instead.
 ```
 
 ## 10. The first one past a line
@@ -295,8 +309,9 @@ words = ["AND", "ARE", "BIRD", "BRIDGE", "CODE", "DOOR", "EAST", "FROM",
 start = where_it_goes(words, "M")
 print(start, words[start])
 ---
-12, where MEET is. The words starting with M run from there up to
-`where_it_goes(words, "N")`, which is 13. For a letter no word starts
+12, where MEET is. For this uppercase A–Z word list, the words beginning
+with M occupy the slice ending just before `where_it_goes(words, "N")`,
+which is 13. For a letter no word starts
 with, both are the same place, and the range is empty.
 ```
 
@@ -339,7 +354,9 @@ print(start, brightnesses[start])
 ---
 5, where 128 is. Everything from there on is bright, so
 `len(brightnesses) - start`, 3, counts the bright pixels without looking
-at them one by one.
+at them one by one. What should the count be when every pixel is below
+128? In that case, `start` equals the length of the list, so we would
+need to avoid indexing at `start`.
 ```
 
 </div>
@@ -347,10 +364,10 @@ at them one by one.
 ## 11. What is missing
 
 Our `binary_search` gives `-1` for an item that is not there. Can you use
-that to find the items that are missing? The problem comes in the world you
-chose. If you have not written `binary_search`, problem 5 has one in its
-cell that you can copy. Can you set `missing` to a list of the items that
-`binary_search` does not find?
+that to find the items that are missing? Could we compose repeated calls to `binary_search` to construct
+`missing`, retaining the order of the requested items? Problem 5
+provides a working implementation if we need it. How would repeated
+requests for the same missing item be represented in the result?
 
 <div class="dl-world" data-world="secret-messages">
 
@@ -464,17 +481,18 @@ looks.
 
 ## 12. Searching with a limit
 
-A search does not have to ask whether an item is equal to the target. It
-can ask whether an item passes a limit. The list is in no order, so linear
-search is the one to use. The problem comes in the world you chose. Can you
-write the function, which gives back the *index* of the first item that
-passes the limit, or `-1` if none does?
+A search can look for the first element satisfying a condition rather
+than an exact match. For an unordered sequence, could we adapt linear
+search to return the *index* of the first item above a limit, or `-1`
+if there is none? The supplied cases test equality at the boundary,
+absence and an empty sequence.
 
 <div class="dl-world" data-world="secret-messages">
 
-Write `first_after(letters, limit)`. It gives back the index of the first
-letter in `letters` that comes after `limit` in the alphabet. Strings
-compare alphabetically, so `"X" > "M"` is `True`.
+Our `first_after(letters, limit)` works with uppercase English letters.
+It returns the index of the first letter that comes after `limit`.
+For these characters, Python's string ordering agrees with alphabetical
+order, so `"X" > "M"` is `True`.
 
 ```python exec
 id: searching-with-a-limit-1--secret-messages
@@ -512,9 +530,9 @@ before M, and X does not. It is the same loop as `linear_search`, with
 
 <div class="dl-world" data-world="pixel-art">
 
-Write `first_brighter(values, limit)`. It gives back the index of the first
-brightness in `values` that is above `limit`. A brightness is a number from
-0 to 255.
+Our `first_brighter(values, limit)` returns the index of the first
+brightness strictly above `limit`. Brightness values range from 0 to
+255. How would the contract change if equality also counted?
 
 ```python exec
 id: searching-with-a-limit-1--pixel-art
