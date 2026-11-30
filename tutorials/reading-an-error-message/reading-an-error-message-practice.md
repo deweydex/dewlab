@@ -7,12 +7,10 @@ version: 2026.10.09.1
 
 # Reading an error message — Practice
 
-Here your guess is the exercise. Before you run a cell, say which error you
-think it will raise, or whether it will run at all. Then run it, and read
-what comes back from the bottom up.
-
-Everything here uses only names, types, arithmetic, text, `print`, `input`
-and `if`. There are no new tools, only new messages to read.
+These problems use small programs to investigate different kinds of
+error. A prediction gives us a hypothesis to check against Python's
+output or traceback. When they disagree, what does the evidence tell
+us about the operation or value involved?
 
 ## 1. Which kind
 
@@ -29,8 +27,8 @@ or no error at all?
 (a) A syntax error: the colon is missing after `10`, so Python cannot read
 the line, and runs nothing. (b) A runtime error, a `TypeError`: the line is
 valid Python, but Python will not add a number to a string. (c) A runtime
-error, a `ValueError`: `int` wants a string and got one, but `"thirty"` is
-not written in digits. (d) A runtime error, a `ZeroDivisionError`. In real
+error, a `ValueError`: `int()` can convert suitable strings to integers,
+but `"thirty"` is not a valid integer representation. (d) A runtime error, a `ZeroDivisionError`. In real
 programs, this error usually comes from a count that is zero when the
 code expected it not to be.
 
@@ -38,7 +36,8 @@ code expected it not to be.
 
 ## 2. Five times two
 
-Somebody wanted the answer 10.
+A program is intended to double the number five. What result will
+the expression actually produce, and why?
 
 ```python exec
 id: five-times-two-1
@@ -59,10 +58,10 @@ What will it print?
 
 <details class="dl-answer"><summary>why</summary>
 
-It prints `55`, with no error. This is a logical error. `*` with a string repeats
-the string. The line looks as if it should work, because `5 * 2` gives 10,
-until you see that the value is a string. A value that came from `input()`
-is always a string.
+The output is `55`. Multiplication of a string by an integer repeats
+the string. Relative to the intended calculation, this is a logical
+error. A response returned by `input()` is also a string. Which
+conversion would let us perform numeric multiplication instead?
 
 </details>
 
@@ -82,7 +81,9 @@ What will it print?
 
 ## 4. Name the error
 
-Before you run each cell, write the error you expect in its *comment*{.term}.
+Each cell has a *comment*{.term} for our prediction. Could we identify
+the exception and the operation that causes it, then use the actual
+message to check our explanation?
 
 ```python exec
 id: naming-the-error-early-1
@@ -113,10 +114,9 @@ print(17 % 0)
 <details class="dl-answer"><summary>answer</summary>
 
 A `TypeError`: Python cannot add a string and a number, though `value * 3`
-would work and give `121212`. A `ValueError`: the type is right, because
-`int` wants a string, but the content is not a number. A `NameError`,
-ending `Did you mean: 'message'?`: read to the end of a message before you
-search yourself. And a `ZeroDivisionError`, described as
+would work and give `121212`. A `ValueError`: the string cannot be interpreted as an integer. A
+`NameError`: `mesage` has not been defined. Some Python versions may
+also suggest the spelling `message`. And a `ZeroDivisionError`, described as
 `integer modulo by zero`. A remainder is a kind of division, and nothing
 divides by zero.
 
@@ -136,10 +136,11 @@ print(price)
 
 <details class="dl-answer"><summary>answer</summary>
 
-A `ValueError`. Python only understands a decimal point, so `"12,50"` is
-the right type for `float`, with content it cannot read. If `typed` came
-from `input()`, the person using the program did nothing wrong. The
-program needs to say what to type, or check what it got.
+A `ValueError`. Python's built-in `float()` expects a decimal point in
+this representation. A person using a program may reasonably use a
+comma instead. We could specify the accepted input format or support
+locale-aware conversion. Why might replacing every comma with a point
+be unsuitable for a value such as `1,234`?
 
 </details>
 
@@ -151,12 +152,11 @@ you look?
 
 <details class="dl-answer"><summary>answer</summary>
 
-At the last line. It names the error and describes it. The lines above it
-say where, with the line number and a copy of the line.
-
-For the marker, look just before it. Python complains at the moment it
-becomes sure something is wrong, which is often a character or two after
-the real mistake, or on the next line.
+The last line usually identifies the exception and describes the
+problem. The frames above it identify the relevant calls and lines of
+code. A syntax-error marker identifies where the parser detected a
+problem; the cause can occur earlier, for example an unclosed bracket
+on a previous line.
 
 </details>
 
@@ -183,9 +183,10 @@ Which line failed, and which line is *responsible*?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Line 3 failed, `total = letters + extra`, with a `TypeError`. Line 2 is
-responsible: `extra = "5"` made `extra` a string. Line 3 is written the
-way it should be. It was given a value of a type it could not use.
+Line 3 raises a `TypeError` because it adds an integer to a string.
+Line 2 provides the string. If the intended result is the number 50,
+we could change the assignment or convert the string before adding.
+Which repair would suit a program where `extra` comes from user input?
 
 </details>
 
@@ -195,9 +196,10 @@ Some of your output appeared above a traceback. What does that tell you?
 
 <details class="dl-answer"><summary>answer</summary>
 
-It tells you it is a runtime error. Python read the whole program, started to run
-it, and got that far before it stopped. A syntax error prints nothing of
-yours at all, because nothing runs.
+If both the output and the traceback come from running this same cell,
+the output shows that execution reached those earlier statements. A
+syntax error in the cell prevents its execution altogether. In a shared
+session, output from other cells may still be visible.
 
 </details>
 
@@ -229,14 +231,17 @@ new = 60
 change = (new - old) / old * 100
 print("Change:", change, "%")
 ---
-It divided by the new value, and gave about 16.67% instead of 20%. That is
-close enough to look believable, which is why nobody notices it.
+The original divides by the new value, producing approximately 16.67%
+instead of 20%. Comparing against our independently calculated result
+reveals the disagreement. What should the program report if the old
+price is zero and percentage change is undefined?
 ```
 
 ## 10. Exactly on the line
 
-A gate opens when the weight on it is 128 or more. Run the cell with
-`weight` set to 127, then 128, then 129.
+A gate opens for a weight of 128 or more. For weights 127, 128 and 129,
+which results should we expect? We can compare the program's outputs
+with that rule and identify which case exposes a disagreement.
 
 ```python exec
 id: when-nothing-looks-wrong-practice-2
@@ -260,21 +265,22 @@ else:
     opened = False
 print(opened)
 ---
-With `>`, a weight of exactly 128 did not open the gate. Logical errors
-live at boundaries, so try the boundary itself, one below it and one above
-it.
+With `>`, a weight of exactly 128 does not open the gate. The boundary
+itself distinguishes the two conditions, while adjacent values help
+check the behaviour on either side.
 ```
 
 ## 11. The habit that catches them
 
-What is the one habit that catches logical errors?
+How could we investigate whether a program that runs without an
+exception actually does what we intended?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Try the program on answers you already know. Before you trust a program
-on numbers you cannot check, give it numbers you can: halfway between 100
-and 300 is 200, and ten percent of 50 is 5. If the program says something
-else, you have found something.
+One approach is to choose inputs with independently known results:
+halfway between 100 and 300 is 200, and ten percent of 50 is 5. If a
+result disagrees, we have a specific example to investigate. Several
+contrasting cases can provide stronger evidence than one example.
 [Designing and testing good functions](tutorial:building-reusable-tools),
 later in the series, turns that habit into tests.
 
@@ -282,7 +288,9 @@ later in the series, turns that habit into tests.
 
 ## 12. Two at once
 
-This program has two mistakes. Can you fix them? Run it after each fix.
+The following program contains two syntax-related mistakes. Could we
+use the messages to investigate them one at a time? After the first
+repair, a new message may tell us something about the next problem.
 
 ```python exec
 id: fixing-early-1
@@ -333,13 +341,15 @@ side, with no `str()` needed.
 
 ## 14. Better news
 
-Why is an error message better news than no error message?
+What can an error message tell us that a plausible but incorrect
+result cannot? What additional evidence would help us find a logical
+error?
 
 <details class="dl-answer"><summary>one good answer</summary>
 
-An error message says where and what. A syntax error stops you before
-anything happens, and a runtime error names the line and the reason. A
-logical error says nothing at all. It may not be found for weeks, and by
-then it has produced a great deal of confident output that nobody meant.
+An error message provides evidence about an operation that Python could
+not perform. A logical error may produce output without an exception,
+so we need another way to check it: a known result, a property the
+answer should satisfy or a comparison with an independent approach.
 
 </details>
