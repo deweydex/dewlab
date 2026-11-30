@@ -10,14 +10,16 @@ worlds:
 
 # How programming languages came to be — Practice
 
-Problems on *binary*{.term} and *hexadecimal*{.term}, on the history and the
-*paradigms*{.term}, and three from earlier pages. Try the conversions by hand
-before you use the cell to check them. The aim is that you can read the
-notation yourself, without Python reading it for you.
+These problems connect *binary*{.term} and *hexadecimal*{.term} with the
+history of programming languages and their *paradigms*{.term}. Working
+through a few conversions by hand helps us explain the notation; we can
+then use Python to check our reasoning and explore other examples.
 
 ## Tools
 
-Run this cell first. It builds the tutorial's two tools.
+This cell defines the tutorial's two conversion functions. Once it
+has run, we can use them to check our answers for non-negative integers
+and strings of binary digits.
 
 ```python exec
 id: tools-1
@@ -47,8 +49,8 @@ with `from_binary`: `1101`, `10000`, `11111`, `10101010`.
 <details class="dl-answer"><summary>answer</summary>
 
 They are 13, 16, 31 and 170. `11111` is 31, not 32. A row of ones is always one less
-than the next power of two. That is why a byte holds 0 to 255, and not 0
-to 256.
+than the next power of two. That is why eight bits can represent the 256 unsigned integer values
+from 0 to 255, rather than 0 to 256.
 
 </details>
 
@@ -72,8 +74,7 @@ Can you change these to hexadecimal by hand? Then check with `hex()`: 15,
 
 <details class="dl-answer"><summary>answer</summary>
 
-They are F, 10, FF, 100 and FFF. FF is eight binary digits, one byte, and FFF is
-twelve.
+They are F, 10, FF, 100 and FFF. FF represents eight bits, or one byte, and FFF represents twelve bits.
 
 </details>
 
@@ -86,7 +87,8 @@ base 10?
 
 They are `11111111`, `10100000` and `01111110`. Each hex digit becomes four binary
 digits on its own: F is 1111, A is 1010, 0 is 0000, 7 is 0111 and E is
-1110, so no base 10 is needed. That is the main reason hex exists.
+1110, so no base 10 is needed. The direct correspondence is one reason hexadecimal is useful when
+working with binary representations.
 
 </details>
 
@@ -148,8 +150,9 @@ They are 255, 127 and 80. This colour is called coral.
 
 ## 7. Reading hex without int
 
-Can you write `read_hex(text)`, which gives the value of a hex string like
-`"2A"`, without `int(text, 16)`? `digits.index(character)` gives where a
+Could we implement `read_hex(text)` for a non-empty string of uppercase
+hexadecimal digits, without `int(text, 16)`? Could we use Python's
+built-in conversion to check our result afterwards? `digits.index(character)` gives where a
 character is in the string `digits`.
 
 ```python exec
@@ -187,25 +190,30 @@ the same function reads base 7.
 
 ## 8. Why binary
 
-Why do computers use binary, and not base 10?
+Why do most modern digital computers represent information using
+binary rather than decimal digits?
 
 <details class="dl-answer"><summary>answer</summary>
 
-The hardware has two states. A transistor is on or off, high voltage or
-low, and base 2 matches that exactly. A circuit that had to separate ten
-voltage levels would be harder to build and easier to fool. Base 10 is about people's fingers, not about machines.
+Digital logic circuits distinguish two ranges of voltage, representing
+0 and 1. Distinguishing two states reliably is generally simpler than
+distinguishing many closely spaced states. Transistors are used to
+build such circuits, although their physical behaviour is more complex
+than just two states. Binary and decimal are both ways of representing
+numbers; a computer can calculate and display decimal values too.
 
 </details>
 
 ## 9. Why hex
 
-Why does hexadecimal exist, when computers do not use it?
+Why might we choose hexadecimal to inspect data stored as bits?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Hex exists for people. One hex digit is exactly four binary digits, so a byte is two
-hex digits, and a long binary pattern becomes short enough to read and
-copy without losing count. It is binary, written shorter.
+Hexadecimal provides a compact representation: one hex digit
+corresponds to four bits, so two hex digits can represent one byte.
+For example, `FF` and `11111111` denote the same unsigned integer.
+Hexadecimal does not change the underlying data.
 
 </details>
 
@@ -216,12 +224,12 @@ never built?
 
 <details class="dl-answer"><summary>answer</summary>
 
-She wrote a step-by-step method for the Analytical Engine to calculate a
-*sequence*{.term} of numbers, with loops and conditional branching, in notes to a
-translation that became longer than the paper. The machine was never
-built, and that matters. A program does not need a working machine to
-exist. It is a list of exact instructions, whether or not anything can
-follow them yet.
+In her 1843 notes accompanying a translation about Charles Babbage's
+Analytical Engine, Lovelace described a method for calculating a
+*sequence*{.term} of Bernoulli numbers. The complete engine was not
+built in her lifetime. We can nevertheless examine the algorithm as
+a description of a computation, independently of whether that
+particular machine was available to execute it.
 
 </details>
 
@@ -235,27 +243,31 @@ high-level languages, *machine code*{.term} and *assembly language*{.term}.
 1. Machine code, in the 1940s: binary the hardware runs directly.
 2. Assembly, in the 1950s: short names like `ADD` in place of binary,
    turned back into binary by an *assembler*{.term}.
-3. *High-level languages*{.term}, from 1957: code that reads like English or
-   mathematics, no longer tied to one kind of machine.
+3. *High-level languages*{.term}, developed from the 1940s and 1950s
+   onwards: abstractions that let programmers express computations
+   without describing every machine instruction.
 
-Each step made things easier for people. The hardware never needed any of
-them.
+These approaches overlap historically and coexist today. Assembly
+and high-level languages need a suitable implementation to execute
+on particular hardware.
 
 </details>
 
 ## 12. Compiled or interpreted
 
-Why does a compiled *program*{.term} usually run faster? And why is an interpreted
-language usually quicker to find and fix mistakes in?
+What are some potential advantages of compiling a *program*{.term}
+before execution, and of using an interactive interpreter while
+investigating it?
 
 <details class="dl-answer"><summary>answer</summary>
 
-A compiled program was translated before it ran, so no time is spent
-translating while it runs, and the *compiler*{.term} could look at the whole
-program to make it faster. An interpreted program is translated as it
-runs, which takes time, but there is no extra step before you see what a
-changed line does. When you are hunting a *bug*{.term}, that is worth a great
-deal.
+A *compiler*{.term} translates code into another representation, often
+optimising it. An interpreter executes instructions from a representation
+of the program. These approaches can be combined: CPython compiles
+source to bytecode before interpreting it. Performance depends on the
+implementation and the task. An interactive environment can let us
+investigate a *bug*{.term} one expression at a time, whether or not
+compilation occurs internally.
 
 </details>
 
@@ -266,10 +278,11 @@ language from the table on the tutorial page would you expect to find doing that
 
 <details class="dl-answer"><summary>answer</summary>
 
-You would expect COBOL, and a surprising amount of this work still runs on
-it. It was built in 1959 for business data, and banks adopted it early.
-Code that has worked, and been checked, for decades is not replaced
-without a very good reason.
+COBOL is a plausible choice: it was designed for business data
+processing and has a long history in banking. The workload alone
+cannot tell us which language a particular bank uses. Existing
+systems, their reliability, maintenance and replacement costs all
+influence that choice.
 
 </details>
 
@@ -311,15 +324,17 @@ on who is reading it.
 
 ## 16. Is one of them right
 
-Is any of the four paradigms the right one?
+How could we choose among the four approaches for a particular
+problem? Could a program use more than one?
 
 <details class="dl-answer"><summary>answer</summary>
 
-No. They are habits of thought. A procedural loop is clearer for a
-beginner. A declarative line is clearer once you are used to it. An
-object helps when there is data to remember between steps, and makes
-things harder when there is not. A program that mixes all four without a plan
-is harder to read than one that keeps to one.
+Paradigms provide different ways to organise a computation. A loop
+can make intermediate steps explicit; a declarative expression can
+emphasise the desired result. Objects can associate data with
+operations, and functional techniques can help compose transformations.
+A program may use several approaches. We can compare them by asking
+what each communicates and how readily we can test or change it.
 
 </details>
 
@@ -332,11 +347,11 @@ and what might they tell you about the file?
 
 <details class="dl-answer"><summary>answer</summary>
 
-They are 80 and 75, which are P and K. `PK` starts every ZIP file. They
-are the
-initials of Phil Katz, who wrote the ZIP format in 1989. Many formats
-start with a few fixed bytes like these, a *magic number*, and software
-often reads them to decide what a file is, without trusting its name.
+They are 80 and 75, which are P and K. Many ZIP records begin with
+these bytes, named after Phil Katz. A file beginning with `PK` might
+therefore be a ZIP archive or a ZIP-based format, but the two bytes
+alone are not proof. More complete signatures and structural checks
+can help identify a format independently of its extension.
 
 </details>
 
@@ -362,8 +377,9 @@ four bits: 3 is 0011, C is 1100, 4 is 0100, 2 is 0010, 8 is 1000 and 1 is
 
 <div class="dl-world" data-world="secret-messages">
 
-Can you write `to_hex_message(text)`, which returns a list with each
-character's ASCII code as two hex digits, the way the 1958 memory dump was written?
+Could we write `to_hex_message(text)` for a string of ASCII characters,
+returning each character's code as exactly two hex digits? The result
+should also preserve leading zeros for ASCII codes below 16.
 `hex(number)[2:]` is the hex without its `0x`, and `.upper()` makes it capitals.
 
 ```python exec
@@ -381,27 +397,32 @@ to_hex_message("")
 
 ```hint
 after: 3 runs
-`ord(character)` gives a character's code, and `hex()` writes that code in
-hex. Add each result to a list, and give the list back.
+For an ASCII character, `ord(character)` gives its code. We can use
+`hex()` and `.zfill(2)` to represent it with two digits, then collect
+the results in a list.
 ```
 
 ```solution
 def to_hex_message(text):
     groups = []
     for character in text:
-        groups.append(hex(ord(character))[2:].upper())
+        groups.append(hex(ord(character))[2:].upper().zfill(2))
     return groups
 ---
-`ord()` gives the code, and `hex()` writes it in hex. For capital letters,
-the codes are 65 to 90, so two hex digits are always enough.
+`ord()` gives a Unicode code point, which agrees with ASCII for ASCII
+characters. `.zfill(2)` preserves the two-digit width even for a code
+of 0 or 10. For text outside ASCII, an encoding such as UTF-8 would
+be a different contract.
 ```
 
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
-Can you write `row_to_hex(row)`, which turns a row of eight pixels, `#`
-and `.`, into the two hex digits a game would store it as?
+Could we write `row_to_hex(row)` for exactly eight pixels represented
+by `#` and `.`, returning two hex digits? We could test all-dark and
+all-lit rows, then check whether decoding a result recovers the
+original row.
 `hex(number)[2:]` is the hex without its `0x`, and `.upper()` makes it capitals.
 
 ```python exec
