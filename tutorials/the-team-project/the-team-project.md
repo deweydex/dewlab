@@ -15,18 +15,15 @@ covers:
 
 # The Team Project
 
-This page is a brief, not a tutorial. A *brief* is a description of a
-piece of work you are asked to do. This one is for a project you will do
-over several weeks, in a group of three to five. It is written down here
-so that you can come back to it. How your class runs the project, the
-dates, what is handed in and how it is assessed, is your teacher's to say.
-This page is the part that stays the same: what to build, how to build it
-together, and questions to look back with.
+This *brief* describes a project in which a group of three to five people
+will design, develop, release and review a program over several weeks.
+It gives us a shared starting point for choosing a project, organising
+our work and examining what we learn. Your teacher will provide the
+class-specific dates, submission requirements and assessment details.
 
-The learning outcome behind the project asks you to design, develop,
-release and review software **over time, in a team**. Every word of that
-matters. The two that people most often underestimate are *over time* and
-*review*.
+The learning outcome is as much about the development process as the
+finished software: we will make decisions together, share working
+versions, review evidence and develop the program over time.
 
 ## What you are being asked to do
 
@@ -41,45 +38,45 @@ of the worlds, and release it three times. Here are some that fit:
 - **A quiz** about dinosaurs, planets, or anything your team knows well:
   questions in a list, answers checked with care, and a score.
 
-Or propose your own, with the same shape: a loop, a way to quit, and some
-data the program keeps. Everything these need is in Programming
-Foundations and [From cells to a program](tutorial:from-cells-to-a-program).
+Your team could also propose its own interactive game or tool, with a
+loop, a way to quit and some data the program keeps. Programming
+Foundations and [From cells to a program](tutorial:from-cells-to-a-program)
+offer tools for developing these ideas.
 
-**Small is important.** A project that is too big fails early, in week
-two, not at the end. Nobody can see how the pieces fit together, and
-everyone quietly stops working on it. A good size is something one of you
-could finish alone in a weekend. For a team over several weeks, that is
-about right, because most of what you learn here is not how to write the
-code.
+**What is the smallest useful version of your idea?** A project that
+could be implemented by one person over a weekend is a useful starting
+point for a team working over several weeks. The extra time gives us
+room to explore alternatives, develop pieces independently, test their
+interfaces and respond to feedback.
 
-Some ideas go wrong in the same ways, whoever tries them: anything that
-needs a login, anything that depends on somebody else's service, and
-anything where the interesting part is a library you have not used yet.
+If the idea involves a login, an external service or an unfamiliar
+library, could a first version use local data instead? We can keep the
+central problem interesting while making its dependencies manageable.
 
 ## Three releases, not one deadline
 
-Three releases make this a project and not an assignment. A
-*release* is a version of your program that somebody outside the team
-could use on the day it comes out. It is a working thing, however little
-it does. A plan is not a release, and neither is most of a program.
+A *release* is a version of the program that somebody outside the team
+can use. Three releases give us three opportunities to see how our
+ideas work in practice and use that evidence to guide the next version.
 
 | | What it is | The question it answers |
 |---|---|---|
-| **Release 1** | The smallest thing that does anything at all | Does the shape of this work? |
-| **Release 2** | The main feature, done properly | Can we build the thing we described? |
-| **Release 3** | Finished, tidied, and documented | Would we give this to somebody? |
+| **Release 1** | A small, usable version with the pieces connected | Does our design work as a whole? |
+| **Release 2** | The main features, developed and tested | Does it meet the purpose we agreed on? |
+| **Release 3** | A revised, documented release | Can somebody use and understand it independently? |
 
 **Every release:**
 
 - [ ] works, so that somebody outside the team could use it;
 - [ ] has a version number and a date;
 - [ ] has a line in the change log saying what changed;
-- [ ] is kept after the next release comes out.
+- [ ] is kept after the next release comes out;
+- [ ] includes a short record of the tests and feedback that informed it.
 
-**Most teams make Release 1 too big.** It should feel almost too
-small to show anyone. Here is a Release 1 of a text adventure: two rooms,
-one way between them, and a way to quit. Run it, and type `north`, then
-`east` (the library has no exit that way), then `south`, then `quit`.
+Consider a first release of a text adventure: two rooms, a connection
+between them and a way to quit. The sequence `north`, `east`, `south`,
+`quit` exercises both valid and invalid moves. Could we predict which
+room the player will be in after each input?
 
 ```python exec
 id: three-releases-not-one-deadline-1
@@ -101,93 +98,91 @@ while True:
 print("Goodbye.")
 ```
 
-That is enough. It proves that the pieces work together: the rooms, the
-loop, the code that asks, and the code that moves the player. Release 2 might add rooms, things to pick up, and a
-way to win. Release 3 adds docstrings, tests for the parts that can be
-tested, and a change log a stranger could follow. Because Release 1 was
-so small, you find out in week two, not week six, when two people's code
-does not fit together.
+The example connects the room data, the interaction and the movement
+rules into a playable program. Release 2 might add rooms, objects to
+collect and a condition for winning. Release 3 could improve the
+interface in response to feedback, extend the tests and document the
+program for another player. Connecting the pieces early gives the team time to discover incompatible
+assumptions while the program is still small.
 
 ## Working on one thing at once
 
-When three to five people edit the same project, their changes will
-clash. No way of organising a team stops this completely, but you can be
-ready for it.
+Working on the same program means coordinating decisions as well as
+code. The team can reduce unnecessary dependencies and make integration
+a regular part of its work.
 
-1. **Split the work by what each piece does,** not by who is good at what.
-   "Ciara does the rooms, Dev does the menu, Maeve does the score" gives
-   everyone something to build, and a clear edge where one piece meets
-   the next. "Ciara does the hard parts" gives you one person doing the
-   project and three watching.
-2. **Agree the edges before anybody writes code.** If Dev's menu will call
-   Ciara's function, decide now what it is called, what goes in, and what
-   comes out.
-3. **Write that agreement down,** in the interface agreement from
-   [From cells to a program](tutorial:from-cells-to-a-program#templates-for-a-team).
-   Now both people can build against it, and neither has to wait.
-4. **Tell the team what you are working on.** A week's work is most often
-   lost when two people edit the same file at the same time. A
-   short message like "I'm in the scoring code this evening" prevents
-   nearly all of it.
+1. **Responsibilities.** How could we divide the program into meaningful
+   pieces, giving every member opportunities to design and write code?
+   For example, Ciara could develop the rooms, Dev the menu and Maeve
+   the scoring rules. Responsibilities can rotate as the project grows.
+2. **Interfaces.** If Dev's menu calls Ciara's function, both can agree
+   on its name, inputs, return value and any side effects. Could a small
+   example or test express that agreement?
+3. **Shared decisions.** The interface agreement from
+   [From cells to a program](tutorial:from-cells-to-a-program#templates-for-a-team)
+   gives us a place to record the contract and revisit it if it changes.
+4. **Integration.** Regularly combining and testing small changes helps
+   reveal conflicting assumptions. A short update about the work in
+   progress also helps others coordinate their own changes.
 
-The agreement in steps 2 and 3 is worth more than any amount of planning
-about features. It lets four people work at the same time, instead of
-one after another.
+An interface agreement makes parallel work possible. For example, Dev
+could test the menu with a temporary movement function while Ciara
+implements the room logic. When the real function is available, both
+can run the agreed tests and see whether the pieces fit.
 
 ## Reviewing each other's work
 
-**Before each release, read each other's code.** The point is to find out
-whether the code can be read, not to find fault. If you cannot follow what
-a function does, that tells you something about the function, not about
-you, and it is much cheaper to find out now than later.
+Each release gives us an opportunity to review code together. We can
+consider readability, correctness and how well the implementation serves
+the program's purpose. A question from another reader can reveal an
+assumption worth discussing.
 
-A polite review says "looks fine". A useful one asks questions:
+Some questions that can guide a review:
 
 1. **Can I tell what this does without asking?** If not, the fix is
    usually a better name or one sentence of docstring, not more code.
 2. **What happens if this gets something unexpected?** An empty list, a
-   zero, a word where a number was expected.
-   [Reading an error message](tutorial:reading-an-error-message) and
-   [Finding bugs in bigger programs](tutorial:when-it-goes-wrong) are the
-   pages for this. Somebody using your program will meet every one of
-   them.
+   zero, a word where a number was expected. Which of these inputs are
+   meaningful for this particular function, and what does its contract
+   promise? [Reading an error message](tutorial:reading-an-error-message)
+   and [Finding bugs in bigger programs](tutorial:when-it-goes-wrong)
+   offer approaches to investigating them.
 3. **Have we already written this somewhere else?** Two people often solve
    the same problem separately. That is normal, and worth catching.
 
-Then **write down what you agreed**, in a line or two: "We are keeping the
-two scoring functions separate for now." In three weeks, nobody will
-remember whether that was a decision or an accident. The review checklist
+A short record of the decisions and their reasons will help us revisit
+them later. For example: "We are keeping the two scoring functions
+separate because their rules may change independently." The review checklist
 on [From cells to a program](tutorial:from-cells-to-a-program#templates-for-a-team)
 has these questions ready to copy.
 
 ### After the last release
 
-The review that matters most comes at the end, and it is about how you
-worked together, more than about what you built. These are for you to
-answer, in your own words:
+At the end, the versions, tests, reviews and change log give us evidence
+of how the work developed. These questions offer a way to reflect on
+both the software and the experience of building it together:
 
 - What went differently from what you expected?
 - Where did the time go, compared with where you thought it would go?
 - With the same brief and a fresh start, what would you do differently?
-- What did somebody else in the team do that you would like to be able to
-  do?
-
-Take the last one seriously. Building something with three to five people
-is the closest this course comes to how software is made in real jobs, and
-most of what people learn from it is something they watched somebody
-else do.
+- What did you learn from another member of the team, and what did you
+  contribute to their learning?
+- Which change between releases illustrates something the team learned?
+- Did everyone have opportunities to write and review code? How might
+  you organise another project differently?
 
 ## A last thing
 
-The hardest problem in a team project is almost never technical. It is
-almost always somebody who is stuck and does not say so, for two weeks,
-because they think everybody else understands. It happens in professional
-teams all the time, and it is the most expensive thing that goes wrong.
+Technical problems and coordination problems often overlap. A function
+that is difficult to implement might also be blocking another member's
+work. How can we make it easy to ask for help early, offer help and
+explain a difficulty without taking over somebody else's contribution?
 
-If you are stuck, say so on the same day. If somebody in your team has
-stopped talking to the group, ask them how their work is going. These
-are more than small kindnesses. Together, they are the skill this
-learning outcome is about.
+The team charter can establish a routine for sharing progress and
+questions. If a member encounters a problem, we could investigate it
+together, agree a smaller next step or temporarily adjust the plan.
+Learning to develop software collaboratively is part of the project,
+not separate from the technical work.
 
 ## Where to read more
 
