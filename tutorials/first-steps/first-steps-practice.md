@@ -10,9 +10,11 @@ worlds:
 
 # Algorithms, pseudocode and your first Python — Practice
 
-These are problems on the operators, `print()`, *algorithms*{.term} and *pseudocode*{.term}. Most are
-short. Try each one before you open anything under it. Say what you think
-first, then run it.
+These problems revisit operators, `print()`, *algorithms*{.term} and
+*pseudocode*{.term}. We can use each small program to investigate an
+idea: predict a result, compare it with Python's output and work out
+why the two agree or differ. Some questions invite us to invent a new
+example or consider what happens at a boundary.
 
 ## 1. Which comes first
 
@@ -28,8 +30,10 @@ tolerance: 0.01
 What will it print?
 ```
 
-Now try `9 + 4 * 2`, `(9 + 4) * 2` and `(20 - 6) / 3` in the *cell*{.term}. What does
-each give, and why?
+We can compare `9 + 4 * 2`, `(9 + 4) * 2` and `(20 - 6) / 3` in the
+*cell*{.term}. How do the brackets change the calculation? Could we
+invent two expressions with the same numbers and operators but different
+results because of where the brackets go?
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -37,15 +41,16 @@ each give, and why?
 2.0 is 18.0. The others are 17, 26 and 4.666…
 
 Multiplication and division happen before addition and subtraction, unless
-brackets say otherwise. And division with `/` always gives a number with a
-decimal point, even when the answer is whole.
+brackets say otherwise. For ordinary integer operands, `/` returns a floating-point result,
+even when the mathematical answer is a whole number.
 
 </details>
 
 ## 2. Hours and minutes
 
-A film is 143 minutes long. Can you print how many whole hours that is, and
-how many minutes are left over?
+A film is 143 minutes long. How could we display that duration in whole
+hours and remaining minutes? Our result should also work for a film of
+exactly 120 minutes, or a short film of 45 minutes. What would each give?
 
 ```python exec
 id: hours-and-minutes-1
@@ -79,7 +84,9 @@ type: number
 What will it print?
 ```
 
-And `5 % 17`? Try it once you have a guess.
+What would `5 % 17` give? We can compare the quotient and remainder
+for 5, 17 and 18 divided by 17. How do the two results change as we
+cross the boundary?
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -105,8 +112,9 @@ What will it print?
 
 It prints 2, not −1.
 
-In Python, the result of `%` always has the same sign as the number on the
-right, or is 0. Python makes `(a // b) * b + (a % b)` always equal `a`.
+For integers in Python and a nonzero divisor, the result of `%` has
+the sign of the divisor or is zero. Python ensures that
+`(a // b) * b + (a % b)` equals `a`.
 And `-7 // 3` is −3, not −2, because `//` rounds down, and down from −2.33
 is −3. So (−3 × 3) + 2 = −7.
 
@@ -117,8 +125,10 @@ worth knowing before you move code from one language to another.
 
 ## 5. Powers
 
-Can you say what each of these gives, before you try them in the cell? `2 ** 10`,
-`10 ** 2`, `2 ** 0.5` and `2 ** -1`.
+The operator `**` expresses powers. Before comparing our predictions
+with the cell, what do `2 ** 10`, `10 ** 2`, `2 ** 0.5` and `2 ** -1`
+mean? Which could we check by multiplying the result by itself or by
+the original base?
 
 ```python exec
 id: powers-1
@@ -127,8 +137,9 @@ print(2 ** 10)
 
 <details class="dl-answer"><summary>answer</summary>
 
-They give 1024, 100, 1.4142… and 0.5. A power of 0.5 is a square root,
-and a negative power is one divided by the number. Both are main ideas of
+They give 1024, 100, 1.4142… and 0.5. For positive real bases, a power of 0.5 is a square root, and a
+negative exponent gives the reciprocal of the corresponding positive
+power. Both are main ideas of
 [Number types, powers and logarithms](tutorial:numbers-and-their-families),
 and you meet them early here.
 
@@ -153,9 +164,9 @@ Will it print 64 or 512?
 <details class="dl-answer"><summary>why</summary>
 
 Powers group from the right, so Python reads this as `2 ** (3 ** 2)`, which
-is `2 ** 9`. Almost every other operator in Python groups from the left,
-and `**` is the one that does not. When you are not sure, add brackets.
-Then nobody who reads your code needs to know this rule.
+is `2 ** 9`. Unlike consecutive subtraction or division, exponentiation groups
+from the right. Parentheses can make the intended grouping explicit.
+What would `(2 ** 3) ** 2` produce?
 
 </details>
 
@@ -185,8 +196,9 @@ happens to contain a plus sign.
 
 ## 8. Let Python do the sum
 
-Can you write one `print()` that displays `The answer is 42`, with Python
-calculating the 42 from `6 * 7` rather than you typing it?
+Could we combine text and a calculation in a single `print()` call?
+The desired output is `The answer is 42`, with the number produced by
+`6 * 7`. How would the result change if we replaced 7 with 8?
 
 ```python exec
 id: let-python-work-it-out-1
@@ -218,7 +230,7 @@ What will it print?
 - second and third
   - The first line starts with #, so it does not run.
 - second
-  - Everything after a # on a line is a comment, even code.
+  - A # outside a string begins a comment that continues to the end of the line.
 ```
 
 ## 10. A toast algorithm
@@ -234,10 +246,11 @@ following it?
 
 <details class="dl-answer"><summary>one good answer</summary>
 
-Step 2 does not say how long to wait, or what to wait *for*. A machine
-cannot follow "Wait". It can follow "While the toaster has not popped,
-wait", because that step names what ends the waiting. Every *loop*{.term} needs
-something like this.
+Step 2 leaves the stopping condition unspecified. A machine could
+follow a rule such as "while the toaster has not popped, wait" if it
+can detect that event. A complete design would also consider what to
+do if the toaster never pops. When we write a *loop*{.term}, we need to
+consider when and how it should stop.
 
 Something else is missing too: nobody switches the toaster on.
 
@@ -245,8 +258,10 @@ Something else is missing too: nobody switches the toaster on.
 
 ## 11. The largest number
 
-Can you write an algorithm, as numbered steps, to find the largest number
-in a list written on paper? You can look at only one number at a time.
+Imagine being shown the numbers of a non-empty list one at a time.
+Could we describe an algorithm in numbered steps for finding the
+largest? How much information would we need to remember as we go?
+A list consisting entirely of negative numbers would be a useful test.
 
 <details class="dl-answer"><summary>one good answer</summary>
 
@@ -259,8 +274,9 @@ in a list written on paper? You can look at only one number at a time.
 
 Because you can see only one number at a time, you have to remember one
 number as you go, the "largest so far". That is a variable, which the
-next page explains. Python's own `max()` finds the largest value for you,
-and inside, it follows this same algorithm.
+next page explains. Python's own `max()` provides this operation. Starting with the first
+number rather than zero also lets our algorithm work on lists of
+negative numbers.
 
 </details>
 
@@ -271,23 +287,21 @@ other gets a cup, then boils the kettle. Are they the same algorithm?
 
 <details class="dl-answer"><summary>one good answer</summary>
 
-No, even though they make the same tea. The order of the steps is part of
-an algorithm. Some steps cannot swap places. If the second step needs the
-first, the algorithm breaks when you swap them. When you read an algorithm,
-look for the steps whose order matters, and the steps whose order does not.
-
-In real life you would probably do something faster than either: switch the
-kettle on, then get the cup while the water boils. When you do two things
-at the same time like this, it is called concurrency. It is a topic for
-later.
+These are different sequences of steps that can produce the same result.
+If one step depends on the result of another, the order matters. Other
+steps may be independent. For instance, getting a cup can overlap with
+waiting for the water to boil. Concurrency is a way of organising tasks
+so that their progress can overlap. Which other steps in making tea
+could happen independently?
 
 </details>
 
 ## 13. From a plan to Python
 
-Can you turn this plan into Python, one line for each step? Give each value
-a name, the way `width` and `height` named the wall's measurements in the
-tutorial.
+The plans below describe a calculation in stages. Could we express each
+stage in Python, using names for the values we want to remember, as we
+did with `width` and `height` in the tutorial? Once our first example
+works, we can test other starting values to see whether the plan is general.
 
 <div class="dl-world" data-world="secret-messages">
 
@@ -315,7 +329,8 @@ moved = moved % 26
 print(moved)
 ---
 It prints 2, which is C: X moves on to Y, Z, then round to A, B and C. The
-remainder is what makes the alphabet go round like a clock.
+remainder is what makes the alphabet go round like a clock. What shift
+would bring X back to X?
 ```
 
 </div>
@@ -348,7 +363,7 @@ print(moved)
 ---
 It prints 20: the dot passes pixel 799, then comes in at the left edge, at
 pixel 0, and carries on to 20. The remainder is what makes the row go round
-like a clock.
+like a clock. What would happen if the dot moved left by 30 instead?
 ```
 
 </div>
@@ -360,22 +375,20 @@ Python straight away?
 
 <details class="dl-answer"><summary>one good answer</summary>
 
-Programming has two hard parts. If you do both at once, it is a lot
-to hold at the start. When you decide *what* the steps are, you think
-about the problem. When you decide how to say them in Python, you think
-about Python. Pseudocode lets you finish the first before you start the
-second. Then, when the code does something you did not expect,
-you know which of the two to look at.
-
-For a three-line *program*{.term}, pseudocode is more than you need. Keep the habit
-anyway. You will not notice the moment a problem grows past three lines.
+Pseudocode gives us a way to discuss an algorithm separately from
+Python's syntax. We can trace the plan, compare it with another approach
+and revise it as we develop the code. A plan for a short *program*{.term}
+might be only a line or two; a larger project may benefit from a more
+detailed description. Which part of the toast algorithm would we want
+to clarify before translating it into code?
 
 </details>
 
 ## 15. Even or odd
 
-A number is even when its remainder after dividing by 2 is 0. Can you check
-whether 1234567 is even, using only what the tutorial covered?
+An integer is even when its remainder after dividing by 2 is 0. How
+could we use Python to investigate whether 1234567 is even? What would
+the same calculation return for zero or a negative odd integer?
 
 ```python exec
 id: even-or-odd-1
