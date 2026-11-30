@@ -18,7 +18,10 @@ covers:
 
 # Lists and looping over them
 
-Here is a sentence, kept as a list of words. What will the cell print?
+Until now, we have worked with individual values and strings of characters.
+Suppose we wanted to work with the words of a message individually. The
+next cell groups four words together under one name. Which word do you
+expect `words[1]` to select?
 
 ```python exec
 id: a-list-of-words-1
@@ -37,17 +40,18 @@ What will it print?
   - A list has no word 1, only a first word.
 ```
 
-It prints `ME`. The list keeps four words under one name, in order, and
-Python counts their positions from 0. Most *programs*{.term} work with many values,
-not one: every word of a sentence, every price in a shop. Here we keep them
-in a list, choose the ones we want, and do something with each of them in
-turn.
+The output is `ME`, the second word. Python numbers positions from zero.
+Grouping values in a list lets our *programs*{.term} work with a whole
+collection: the words of a sentence, the prices in a shop or the pixels
+in a picture. We'll explore how to select, change and process individual
+values without losing track of the collection they belong to.
 
 ## Lists: ordered collections
 
-A *list* is a row of values, written inside square brackets with commas
-between them. Each value in it is an *element*. `len()` counts them, the
-way it counted the characters in a string.
+A *list* is an ordered collection of values. In Python, we can write a
+list using square brackets around comma-separated values. Each item is
+called an *element*, and `len()` tells us how many elements the list
+contains, just as it tells us the number of characters in a string.
 
 ```python exec
 id: lists-ordered-collections-1
@@ -57,8 +61,10 @@ print(len(letters))
 ```
 
 Each element has a position, called its *index*. Python uses *zero-based
-indexing*: the first element is at index 0, so the last of ten is at
-index 9. A negative index counts from the end, and -1 is the last element.
+indexing*: the first element has index 0, and the last of ten has index 9.
+Negative indices count backwards from the end, beginning with -1 for the
+last element. Which pairs of expressions in the cell below refer to the
+same letter?
 
 ```python exec
 id: lists-ordered-collections-2
@@ -68,13 +74,17 @@ print(letters[-1])    # the last, counted from the end
 print(letters[-2])    # the one before it
 ```
 
-A string can be indexed in the same way. `"NOON"[0]` is `"N"`, and so is
-`"NOON"[-1]`.
+Strings support indexing in the same way. In `"NOON"`, indices 0 and -1
+both select the character `"N"`, although they refer to different positions.
+What index would select the last element of any non-empty list using
+`len()`? What happens if that index is increased by one?
 
 ### Taking a slice
 
-A *slice* takes a part of a list. It is written with two numbers and a
-colon between them. What will this cell print?
+Sometimes we want several consecutive elements rather than just one.
+A *slice* selects a portion of a list, with a colon separating the start
+and stop in the brackets. Which letters do you expect the next cell
+to select?
 
 ```python exec
 id: lists-ordered-collections-3
@@ -92,9 +102,9 @@ What will it print?
   - Counting from 1, the second letter is L.
 ```
 
-From 2 to 5 looks like four elements, and there are three. The two numbers
-do not point at elements. They point at
-the gaps between them.
+The result is `['G', 'O', 'R']`: three elements. A useful way to picture
+slicing is to imagine cuts between the elements. The start and stop
+indices describe the boundaries of the portion we want.
 
 ```python exec
 id: lists-ordered-collections-4
@@ -105,21 +115,23 @@ print(letters[7:])     # no second number: to the end
 
 ![The ten letters A, L, G, O, R, I, T, H, M and S in a row. Above each one is its index, 0 to 9. Below, along the boundaries between them, are the eleven cut positions, 0 to 10, offset from the indices above. Underneath, each of the three slices is drawn as a band running between the two cuts it names: 2 to 5 takes G, O and R; the start-to-3 slice takes A, L and G; and the 7-to-end slice takes H, M and S.](where-the-cuts-are.svg)
 
-Ten elements have eleven places to cut. A slice names two of those places
-and takes everything between them. So `letters[2:5]` means "cut before G,
-cut before I, and keep the middle", and that is three letters. The end
-index is not left out by a special rule. A cut is a gap, and there is
-nothing in a gap to take.
+Ten elements have eleven possible cut positions. For the positive indices
+shown here, `letters[2:5]` selects everything from the cut before G to the
+cut before I. This includes the element at index 2 and excludes the one
+at index 5. As with `range()`, the second number is an exclusive boundary.
 
-The picture also shows why `letters[:3]` and `letters[3:]` fit back
-together, with nothing missing and nothing repeated. Both meet at the same
-cut. Try changing the numbers in the slices, and see which letters each
-one takes.
+The slices `letters[:3]` and `letters[3:]` meet at the same cut, so together
+they contain every element in its original order. Could we choose any
+other cut and put the two resulting lists back together? In the cell
+above, we can also investigate the boundary cases `letters[:0]` and
+`letters[10:]`. What do we expect each to contain?
 
 ## Changing a list
 
-A list can be changed after it is made. A value that can be changed like
-this is *mutable*.
+Lists are *mutable*: we can change their contents after creating them.
+The next cell makes two kinds of change. One replaces an element at an
+existing index; the other adds an element to the end. Which of these
+operations changes the length of the list?
 
 ```python exec
 id: changing-a-list-1
@@ -131,9 +143,10 @@ print(letters)
 print(len(letters))
 ```
 
-`append()` adds one element to the end of a list. It changes that list,
-and returns nothing. A string can be indexed like a list. Can it be
-changed like one?
+The method `append()` adds an element to the existing list and returns
+`None`. Replacing an element, by contrast, leaves the length unchanged.
+Strings also support indexing. What happens when we attempt an indexed
+assignment on a string in the next cell?
 
 ```python exec
 id: changing-a-list-2
@@ -153,19 +166,28 @@ What will it print?
   - A string cannot be changed once it is made.
 ```
 
-It stops with a `TypeError`: `'str' object does not support item
-assignment`. A string is *immutable*. Once it is made, it cannot be
-changed. To get MOON, build a new string from pieces of the old one:
-`"M" + word[1:]`.
+Python raises a `TypeError`: `'str' object does not support item
+assignment`. Strings are *immutable*, so changing the text means creating
+a new string. The expression `"M" + word[1:]` combines the new first
+character with the remaining characters of the original. How could we
+use a similar expression to replace a character in the middle?
 
 ### Your turn
 
 <div class="dl-world" data-world="secret-messages">
 
-A spy's message is kept as a list of words called `message`. The meeting
-place has moved. Can you change `"BRIDGE"` to `"STATION"`, and then add
-`"TONIGHT"` at the end? After that, can you print the first word, the last
-word, and a slice that takes `"BY"`, `"THE"` and `"STATION"`?
+A spy has already prepared a message, but the meeting arrangements have
+changed. The list in the next cell contains the original words. Could we
+revise it so that `"STATION"` replaces `"BRIDGE"` and `"TONIGHT"` appears
+at the end?
+
+We can inspect the revised message in three ways:
+
+- The first word.
+- The last word.
+- A slice containing `"BY"`, `"THE"` and `"STATION"`.
+
+Which of those expressions would still work if we appended another word?
 
 ```python exec
 id: your-turn-1--secret-messages
@@ -200,10 +222,16 @@ nobody has to count it.
 
 <div class="dl-world" data-world="pixel-art">
 
-A row of a picture is kept as a list called `row`, of brightnesses from 0
-for black to 255 for white. Can you print the three pixels in the middle of
-the row, and the last pixel? Then can you make the first pixel white, add a
-black pixel at the end, and print the row?
+A row of pixels in the cell below contains seven brightness values, from
+0 (black) to 255 (white). We're going to inspect part of the row and then
+modify it. The order matters for this investigation:
+
+1. Display the middle three pixels and the last pixel of the original row.
+2. Make the first pixel white and append a black pixel.
+3. Display the modified row.
+
+What would change if we inspected the middle of the row after extending
+it instead?
 
 ```python exec
 id: your-turn-1--pixel-art
@@ -238,10 +266,12 @@ are in the middle.
 
 ## Building lists with loops
 
-An empty list, `[]`, can be filled one element at a time. Here a *loop*{.term}
-builds the alphabet, with `chr()` from
-[Variables, data types and text](tutorial:storing-and-computing). How long
-will the list be?
+An empty list, `[]`, is a useful starting point when we want to collect
+values during a calculation. The *loop*{.term} below builds the alphabet
+using `chr()` from
+[Variables, data types and text](tutorial:storing-and-computing).
+What will the list contain after three iterations? How long will it be
+when the loop ends?
 
 ```python exec
 id: building-lists-with-loops-1
@@ -258,20 +288,24 @@ type: number
 How long will the list be?
 ```
 
-It is 26 long, from A to Z. `range(26)` gives 0 to 25: 26 numbers, one for
-each letter. This is the *accumulator pattern*{.term} from
-[Repeating steps with loops](tutorial:repeating-yourself), with a list
-where the total was. It starts empty, and gets one more value each time
-round.
+The first three iterations produce `['A', 'B', 'C']`, and the completed
+list contains 26 letters. This is another example of the
+*accumulator pattern*{.term} from
+[Repeating steps with loops](tutorial:repeating-yourself): instead of
+adding numbers to a running total, we append elements to a growing
+collection.
 
 ### Your turn
 
 <div class="dl-world" data-world="secret-messages">
 
-Can you build `shifted`, the alphabet moved three places along, so that it
-starts `"D"`, `"E"`, `"F"` and ends `"A"`, `"B"`, `"C"`? The cell sets
-`shift` to 3 for you. Kept beside the plain alphabet, `shifted` turns a
-message into code one letter at a time.
+A cipher table can be represented by two lists: the plain alphabet and
+its shifted counterpart. In the cell below, our goal is to build the
+second list, `shifted`. With a shift of 3, it should begin with `"D"`,
+`"E"`, `"F"` and end with `"A"`, `"B"`, `"C"`.
+
+How could we use the index of a letter in the plain alphabet to look up
+its replacement? Would the same program work for a negative shift?
 
 ```python exec
 id: your-turn-2--secret-messages
@@ -306,10 +340,14 @@ shift of 13: that table undoes itself, because 13 and 13 make 26.
 
 <div class="dl-world" data-world="pixel-art">
 
-A pixel's brightness is kept in one byte, and a byte holds only the
-values 0 to 255. One more than 255 wraps round to 0. Can you build `glow`, a
-row of 8 pixels that starts at 0 and gets 60 brighter with each pixel, with
-anything past 255 wrapping round? The cell sets `increase` to 60 for you.
+An eight-bit brightness value ranges from 0 to 255. We can deliberately
+use wraparound to generate a repeating pattern of brightnesses. In the
+cell below, could we build `glow`, a list of eight pixels starting at 0
+and increasing by `increase` (initially 60) at each position, wrapping
+around at 256?
+
+Which pixel first wraps around? What pattern would an increase of 128
+produce?
 
 ```python exec
 id: your-turn-2--pixel-art
@@ -336,8 +374,8 @@ for step in range(8):
 print(glow)
 ---
 The sixth pixel would be 300, and `% 256` takes it back round to 44. A
-byte has 256 values, so a program that adds past 255 without a limit gets
-this wrap.
+byte has 256 possible unsigned values. Here `% 256` explicitly gives us
+the wraparound behaviour; Python integers themselves can exceed 255.
 ```
 
 </div>
@@ -354,12 +392,13 @@ for word in words:
     print(word, len(word))
 ```
 
-A string's `.split()` makes a list like this one from a sentence, cutting
-it wherever there are spaces: `"MEET ME AT NOON".split()` gives
+The string method `.split()` creates a list of words by separating text
+at whitespace (spaces, tabs or line breaks). For instance,
+`"MEET ME AT NOON".split()` gives
 `['MEET', 'ME', 'AT', 'NOON']`.
 
-Sometimes we need the index as well as the element. `enumerate()` gives
-both, as a pair, each time round the loop.
+For tasks where the position matters as much as the value, `enumerate()`
+provides both. Each iteration supplies a pair: an index and its element.
 
 ```python exec
 id: looping-over-lists-2
@@ -368,8 +407,8 @@ for index, word in enumerate(words):
     print(index, word)
 ```
 
-Try `enumerate(words, 1)` in place of `enumerate(words)`, and see what
-changes.
+What difference would `enumerate(words, 1)` make in the cell above?
+Would the numbers it supplies still be suitable for indexing `words`?
 
 <details class="dl-answer"><summary>What each line does</summary>
 
@@ -392,17 +431,23 @@ for index in range(len(words)):
     print(index, words[index])
 ```
 
-`range(len(words))` gives every index of the list, from 0 to one less than
-its length. Both loops print the same thing. `enumerate()` says what it
-means more plainly. Loop by index when the loop needs another element too,
-such as the next one, at `index + 1`.
+Both examples produce the same pairs. Using `enumerate()` expresses the
+idea of visiting each element alongside its index directly.
+`range(len(words))` gives us the indices themselves, which is particularly
+useful if we need to compare neighbouring elements.
+
+If a loop looks up the next element at `index + 1`, what happens when it
+reaches the last element? How could we choose a range that visits each
+adjacent pair exactly once?
 
 ### Your turn
 
 <div class="dl-world" data-world="secret-messages">
 
-Where does the letter `"E"` appear in this message? Can you build `places`, a
-list of the index of every `"E"` in `message`?
+Counting the E's in a message tells us how frequently the letter appears.
+Keeping their positions tells us something about the message's structure,
+too. In the next cell, could we build `places`, a list containing the
+index of every `"E"` in `message`? What would a message with no E's produce?
 
 ```python exec
 id: your-turn-3--secret-messages
@@ -437,8 +482,11 @@ which is why the second word's E is at 6.
 
 <div class="dl-world" data-world="pixel-art">
 
-Which pixel in this row is the brightest? Can you set `brightest` to its
-index, with a loop, and without `max()`?
+Imagine a sensor that reports the brightness at each position in a row.
+In the cell below, our goal is to use a loop to find the index of a
+brightest pixel and store it as `brightest`. The example contains two
+pixels of equal maximum brightness. Which should our program choose?
+Could we design the search to prefer either the first or the last?
 
 ```python exec
 id: your-turn-3--pixel-art
@@ -476,8 +524,10 @@ so the code decides, and it is worth saying which way it went.
 
 <div class="dl-world" data-world="secret-messages">
 
-How many letters does this message have, not counting the spaces between
-the words? Can you set `total` with a loop, without `sum()`?
+The message below has already been separated into words. Could we use an
+accumulator loop to find the total number of letters and store it as
+`total`? The words themselves are the input, so the same code should
+work if the message contains more or fewer words.
 
 ```python exec
 id: your-turn-4--secret-messages
@@ -505,8 +555,11 @@ print(total)
 
 <div class="dl-world" data-world="pixel-art">
 
-What is the average brightness of this row? Can you set `average` with a
-loop, without `sum()`?
+A single number summarising the brightness of a row could help us compare
+pictures. In the next cell, we can use a loop to accumulate the brightness
+values and calculate their mean, stored as `average`. What happens when
+all the pixels have the same brightness? For an empty row, is there a
+mean to calculate?
 
 ```python exec
 id: your-turn-4--pixel-art
@@ -537,19 +590,24 @@ not by 6, keeps the code right when the row changes length.
 
 ## Looking back
 
-A slice stops before its second number, and so does `range()`. So
-`letters[0:len(letters)]` is the whole list, and `range(len(letters))`
-gives every index of it. What would go wrong if one of them stopped *at*
-its second number instead?
+The exclusive stopping boundary links slicing and `range()`.
+`letters[0:len(letters)]` selects the entire list, while
+`range(len(letters))` visits all of its valid indices. Why is the length
+a useful boundary even though it is outside the range of valid indices?
 
-Here is a challenge.
+The following challenges explore a different idea: separating alternating
+elements and recovering the original sequence.
 
 <div class="dl-world" data-world="secret-messages">
 
-A rail-fence cipher writes a message's letters in a zig-zag across two
-rails, then reads the top rail and then the bottom. The letters at even
-indexes go on the top rail, and the rest on the bottom. Can you encode a
-message this way with a loop? Can you decode it again?
+A two-rail fence cipher writes the letters of a message alternately on
+two rails, then reads the top rail followed by the bottom. The top rail
+contains the even indices; the bottom contains the odd indices.
+
+Could we encode the message in the cell below and recover the original
+from the encoded text alone? How many letters belong to each rail when
+the original message has an odd length? A round-trip test with messages
+of several lengths would help us check our decoding rule.
 
 ```python challenge
 # A rail-fence cipher: even indexes on the top rail, odd on the bottom.
@@ -564,9 +622,11 @@ bottom = []
 
 <div class="dl-world" data-world="pixel-art">
 
-A row of pixels can be split into two rows: the pixels at even indexes in
-one, and the rest in the other. Can you split a row this way with a loop?
-Can you weave the two rows back into the original?
+Imagine sending a row of pixels across two channels, alternating which
+channel receives each pixel. In the cell below, we can collect pixels from
+even and odd indices into separate lists. Could we weave the two lists
+back into the original row? What would our reconstruction need to do when
+the lists have different lengths?
 
 ```python challenge
 # Split a row: even indexes into one list, odd indexes into the other.
@@ -586,8 +646,8 @@ and shows what happens when two names share one list.
 
 ## Where to read more
 
-Everything here is covered elsewhere too, often in a form that will suit you
-better than this one.
+These resources explore lists from several perspectives, including their
+implementation and their use in Python programs.
 
 Downey, A. B. (2015). *Think Python: How to Think Like a Computer Scientist*
 (2nd ed.). Green Tea Press. Free at <https://greenteapress.com/wp/think-python-2e/>.
