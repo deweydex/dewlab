@@ -65,8 +65,8 @@ the loop begins. The starting totals become 0, 10 and 20, with 30 at the end.
 
 ## What the line does under each idea
 
-Idea A treats `total = 0` as a declaration of a starting value. That
-interpretation can feel familiar from maths, where "let $t = 0$" fixes a
+Idea A treats `total = 0` as a declaration of a starting value. This
+resembles a convention in mathematics: "let $t = 0$" establishes a
 value for the duration of an argument.
 
 Idea B treats the same expression as an assignment: associate `total`
