@@ -10,10 +10,10 @@ worlds:
 
 # Lists and looping over them — Practice
 
-These problems are on *lists*{.term}, and three more are from earlier pages. With indexing
-and slicing, you learn more by trying things than by solving them in your
-head, so run the cells, change them, and test your guesses. Try each problem before you
-open anything under it.
+These problems explore *lists*{.term} through indexing, slicing, building
+sequences and searching them, with three connections to earlier pages.
+We can use the cells to investigate our predictions, especially what
+happens at the beginning and end of a list.
 
 ## 1. Which element
 
@@ -29,8 +29,8 @@ type: number
 What will it print?
 ```
 
-Then, with the same `xs`, what does each of these give? Try them in the
-cell.
+What would each expression give for the same `xs`? We can compare our
+predictions with the results in the cell.
 
 - (a) `xs[0]`
 - (b) `xs[2]`
@@ -43,15 +43,15 @@ cell.
 (a) 10. (b) 30. (c) 50. (d) An `IndexError`: `list index out of range`.
 (e) 5.
 
-A list of 5 *elements*{.term} has indexes 0 to 4, so the last one is always
+A list of 5 *elements*{.term} has indexes 0 to 4, so its last non-negative index is
 `len(xs) - 1`. There is no index 5, so asking for it is an error.
 
 </details>
 
 ## 2. Slices
 
-With `xs = [10, 20, 30, 40, 50]`, what does each *slice*{.term} give? Try
-them in the cell under the list.
+With `xs = [10, 20, 30, 40, 50]`, what would each *slice*{.term} give? Could we predict the number of
+elements as well as their values?
 
 - (a) `xs[1:3]`
 - (b) `xs[:2]`
@@ -95,17 +95,17 @@ What will it print?
 
 <details class="dl-answer"><summary>why</summary>
 
-`[40, 50]`, with no error. A slice stops at the ends of the list, so it
-never goes out of range. An index that is out of range fails. That is
-useful, but it can also hide a mistake. A slice that asks for more than
-there is gives less, and says nothing.
+`[40, 50]`, with no error. Python adjusts slice boundaries that extend beyond the list, whereas
+an out-of-range index raises an error. A slice can therefore produce
+fewer elements than requested. What would `xs[100:200]` return?
 
 </details>
 
 ## 4. MOON from NOON
 
 A string cannot be changed, but a new one can be built from pieces of it.
-Can you set `new_word` to `"MOON"`, using `word`?
+Could we build `new_word` as `"MOON"` using part of `word`? How could
+we check that the original word remains unchanged?
 
 ```python exec
 id: moon-from-noon-1
@@ -129,7 +129,8 @@ is still `"NOON"`.
 
 ## 5. Ten squares
 
-Can you build `squares`, the first ten square numbers, with a *loop*{.term}?
+Could we build `squares`, the squares of the integers 1 through 10,
+with a *loop*{.term}? What should its length and last element be?
 
 ```python exec
 id: ten-squares-1
@@ -155,8 +156,9 @@ stops before 11.
 ## 6. Fibonacci
 
 The Fibonacci sequence starts 1, 1. After that, each term is the sum of
-the two before it: 1, 1, 2, 3, 5, 8, 13, and so on. Can you build `fibs`,
-the first fifteen terms?
+the two before it: 1, 1, 2, 3, 5, 8, 13, and so on. Could we build `fibs`, the first fifteen terms? We already
+have two terms. How many more are needed, and how can we locate the
+last two after each new term is appended?
 
 ```python exec
 id: fibonacci-1
@@ -208,8 +210,9 @@ for index in range(1, len(fibs)):
 <details class="dl-answer"><summary>answer</summary>
 
 They get closer to 1.6180339887…, the *golden ratio*, which is exactly
-(1 + √5)/2. The answers go above it, then below it, then above again, and
-each time they come closer. That is a limit, found in a very different way from the one in
+(1 + √5)/2. The ratios alternate below and above this value, getting closer to it.
+The finite list illustrates a limit; establishing it mathematically
+requires an argument about the whole sequence. This connects to
 [Limits: getting closer without arriving](tutorial:approaching-a-limit).
 
 The loop goes by index because each step needs two elements: this one, and
@@ -219,8 +222,9 @@ the one before it.
 
 ## 8. Backwards
 
-Can you build `result`, the list `xs` backwards, without `reverse()` or
-`[::-1]`?
+Could we build `result`, a new list containing the elements of `xs` in
+reverse order, without `reverse()` or `[::-1]`? What should happen with
+an empty list?
 
 ```python exec
 id: backwards-1
@@ -262,7 +266,8 @@ A slice with a step of -1 walks backwards through the whole list.
 
 ## 9. The longest word
 
-Can you set `longest` to the longest word in the list?
+Could we set `longest` to a longest word in this non-empty list? If two
+words have the same maximum length, could our rule keep the first one?
 
 ```python exec
 id: the-longest-word-1
@@ -291,13 +296,15 @@ words = ["OTTER", "OWL", "HEDGEHOG", "BAT"]
 longest = max(words, key=len)
 print(longest)
 ---
-`key=len` tells `max()` to compare the words by their length. It is much
-easier to read once you have written the loop yourself.
+`key=len` tells `max()` to compare the words by their length. Both approaches keep the first word of maximum length. A pair of words
+of equal length would let us test that behaviour.
 ```
 
 ## 10. Above the average
 
-How many of these numbers are above their average? Can you set `above`?
+How many of these numbers are strictly above their arithmetic mean?
+Could we calculate `above` for this non-empty list, then try a list
+whose elements are all equal?
 
 ```python exec
 id: above-the-average-1
@@ -323,15 +330,16 @@ for number in numbers:
         above = above + 1
 print(above)
 ---
-The average is 18, and two numbers are above it. It takes two passes
-through the list: the first finds the average, and the second compares
-each number with it. One pass cannot do it, because the average depends on
-numbers the loop has not reached yet.
+The average is 18, and two numbers are above it. This approach makes two passes: the first calculates the mean, and the
+second compares each number with it. The comparison uses the final
+mean, not the running mean as each number is visited.
 ```
 
 ## 11. Most often
 
-Can you set `most` to the number that appears most often in the list?
+Could we set `most` to the most frequent number in this non-empty list,
+keeping the first occurrence if several numbers tie? What examples
+would distinguish the most frequent value from the largest value?
 
 ```python exec
 id: most-often-1
@@ -359,14 +367,16 @@ print(most)
 ---
 3, three times. `numbers.count()` walks the whole list, inside a loop that
 walks the whole list too, so the work grows with the square of the length.
-For seven numbers, nobody notices. For a million, you would wait. If two
-numbers tie, the first one found wins here: the problem did not say.
+For a list twice as long, this approach does roughly four times the
+work. Later, dictionaries will give us another way to count frequencies.
+The strict comparison keeps the first occurrence when counts tie.
 ```
 
 ## 12. Once each
 
-Can you build `once`, the list with its repeated values removed, keeping
-the order they first appear in?
+Could we build `once`, a new list containing each distinct value in
+the order it first appears? What would the result be if every element
+were identical? What if we applied the same operation twice?
 
 ```python exec
 id: once-each-1
@@ -399,7 +409,8 @@ when `number` is not in the list yet.
 
 Doubled letters are a clue when breaking a code. In English, EE, LL, SS and
 OO are common. Can you build `doubles`, a list of the *index*{.term} of every
-letter that is the same as the one after it?
+letter that is the same as the one after it? In `"EEE"`, should the
+result identify one matching pair or two overlapping pairs?
 
 ```python exec
 id: next-door-1--secret-messages
@@ -434,9 +445,10 @@ stops one early, so `index + 1` never runs off the end.
 
 <div class="dl-world" data-world="pixel-art">
 
-An *edge* in a picture is where dark meets light. Can you build `edges`,
-a list of the *index*{.term} of every pixel below 128 whose right-hand
-neighbour is 128 or more?
+For this exercise, an edge is a transition from a pixel below 128 to
+one at or above 128 on its right. Could we build `edges`, a list of the
+*index*{.term} of each such pixel? The values 127 and 128 would help us
+check the boundary.
 
 ```python exec
 id: next-door-1--pixel-art
@@ -464,8 +476,9 @@ for index in range(len(row) - 1):
 print(edges)
 ---
 `[1, 4]`. `range(len(row) - 1)` stops one early, so `index + 1` never runs
-off the end. Photo software finds edges this way, in every row and every
-column.
+off the end. This is a simple threshold-based transition detector. More general
+image edge detectors can consider changes in several directions and
+the magnitude of those changes.
 ```
 
 </div>
@@ -486,10 +499,10 @@ else:
 
 <details class="dl-answer"><summary>answer</summary>
 
-`or` joins whole conditions, and `"E"` on its own is not a comparison.
-Python treats a non-empty string as true, so the whole condition is always
-`True`. Each part needs its own comparison:
-`letter == "A" or letter == "E" or ...`. Or, shorter, `letter in "AEIOU"`.
+`or` evaluates its operands in order, and `"E"` on its own is not a
+comparison. Python treats a non-empty string as truthy, so this
+condition always selects the first branch. Each part needs its own comparison:
+`letter == "A" or letter == "E" or ...`. Or, for a single character, `letter in "AEIOU"`.
 
 </details>
 
