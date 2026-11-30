@@ -10,10 +10,9 @@ worlds:
 
 # Variables, data types and text — Practice
 
-These problems are about names, types and text. Take your time with the
-ones about types. In your first term, most confusing errors come from a
-value whose type you did not expect. Try each one before you open anything
-under it.
+These problems explore names, types and text. Several use the same
+written value in different ways. Predicting the type as well as the
+result can help explain why two expressions behave differently.
 
 ## 1. Allowed names
 
@@ -39,8 +38,8 @@ Allowed: `total`, `_hidden`, `Total`, `total_2`.
 - `class`: this is a reserved word, which Python keeps for its own use.
 - `my-name`: the hyphen is a minus sign, so Python reads it as `my - name`.
 
-`Total` is allowed, and it is a different variable from `total`. If you
-confuse the two, you can lose an afternoon.
+`Total` and `total` are distinct names because Python is case-sensitive.
+Could we give them different values and display both to test that idea?
 
 </details>
 
@@ -62,16 +61,20 @@ What will it print?
 
 <details class="dl-answer"><summary>why</summary>
 
-`y` is still 5. The line `y = x` gave `y` the value 5 at the moment it ran.
-It did not tie `y` to `x`. In an equation, `y = x` stays true. In Python,
-it was a single instruction, and Python ran it once.
+`y` still refers to 5. The line `y = x` associates `y` with the object
+that `x` refers to when the assignment runs. Reassigning `x` afterwards
+does not change that association. Unlike an equation used as a constraint,
+this is an operation that happens at a particular point in execution.
+What would change if the final assignment came before `y = x`?
 
 </details>
 
 ## 3. Swap them
 
-Can you swap the values of `a` and `b`, so that `a` gets what `b`
-had, and `b` gets what `a` had?
+Could we swap the values of `a` and `b` without losing either original
+value? We can trace the assignments and check that `a` ends up as
+`"right"` and `b` as `"left"`. What would happen if we performed the
+swap twice?
 
 ```python exec
 id: swap-them-1
@@ -113,8 +116,9 @@ right before it gives either name a new one.
 
 ## 4. Names that explain
 
-Can you rename these so that a person reading the code can tell what it
-does?
+The arithmetic in the next cell could represent several different
+situations. Could we choose one and rename the three variables to
+communicate what each value represents?
 
 ```python exec
 id: names-that-explain-1
@@ -133,14 +137,15 @@ area = width * height
 print(area)
 ```
 
-The arithmetic is the same, and now the code says what it is about.
+The calculation is unchanged, but these names describe the dimensions
+and area of a rectangle. Another context might call for different names.
 
 </details>
 
 ## 5. What type is it
 
-Can you say the type of each of these? Then check with `type()` in the
-*cell*{.term}: `42`, `42.0`, `"42"`, `True`, `4 / 2`, `4 // 2`, `"4" + "2"`.
+Could we predict the types of the following expressions and check them
+with `type()` in the *cell*{.term}? `42`, `42.0`, `"42"`, `True`, `4 / 2`, `4 // 2`, `"4" + "2"`.
 
 ```python exec
 id: what-type-is-it-1
@@ -151,8 +156,8 @@ print(type(4 / 2))
 
 `int`, `float`, `str`, `bool`, `float`, `int`, `str`.
 
-Look closely at `4 / 2`. Division with `/` always gives a
-float, even when the answer is whole: `2.0`, not `2`.
+Look closely at `4 / 2`. For these integer operands, `/` returns a float even when the result
+is a whole number: `2.0` rather than `2`.
 
 </details>
 
@@ -174,7 +179,9 @@ What will it print?
   - This treats text times a number as an operation Python does not define.
 ```
 
-What do `"5" + "3"` and `"5" + 3` do? Try them.
+What would `"5" + "3"` and `"5" + 3` do? We can compare their behaviour
+with the multiplication above. What determines which operation Python
+performs?
 
 <details class="dl-answer"><summary>why</summary>
 
@@ -217,8 +224,9 @@ What will it print?
 
 −3. `int()` cuts off the part after the decimal point, which moves the
 number towards zero. That is called truncating. Rounding would give −4,
-and `round(-3.7)` does. The two agree on positive numbers and differ on
-negative ones. This difference can hide in code for months.
+and `round(-3.7)` does. Truncation and rounding can differ for either sign: `int(3.7)` is 3,
+whereas `round(3.7)` is 4. Floor division rounds towards negative
+infinity, giving us another behaviour to compare.
 
 </details>
 
@@ -240,10 +248,11 @@ What will it print?
 
 <details class="dl-answer"><summary>why</summary>
 
-`True`. Zero and empty things are false, and everything else is true.
-`"False"` is a piece of text that is not empty, so it counts as true.
-Python does not read what the text says. Try `bool(0)`, `bool("")` and
-`bool(-5)` too.
+`True`. In Python, numeric zero and empty strings are false in a
+Boolean context. A non-empty string is true regardless of its contents,
+so `"False"` counts as true. `bool(0)`, `bool("")` and `bool(-5)` offer
+three useful comparisons. Would `bool()` be a suitable way to interpret
+a person's typed answer of "yes" or "no"?
 
 </details>
 
@@ -254,9 +263,11 @@ prints `251` instead of `26`. What happened?
 
 <details class="dl-answer"><summary>answer</summary>
 
-`input()` always returns a string, so `"25" + "1"` joined two pieces of
-text. The fix is `int(input(...))`, which turns the text into a number the
-moment it arrives.
+If the result was `251`, the program probably concatenated `"25"` and
+`"1"`. The expression `"25" + 1` would instead raise a `TypeError`.
+For arithmetic we need to convert the input to an integer, for example
+with `int(input(...))`, then add the integer 1. What happens if the
+person types a word instead of digits?
 
 </details>
 
@@ -297,10 +308,10 @@ used it online to hide the end of a joke or a spoiler.
 
 <div class="dl-world" data-world="pixel-art">
 
-A pixel has a brightness of 200. The cell holds `brightness` and `step`. Can
-you use the brightness program from the tutorial to find what the brightness
-becomes when it is made 128 steps brighter? Then use that answer as
-`brightness`, and make it 128 steps brighter again. What do you notice?
+Suppose our pixel values cycle through 0 to 255. Starting at 200, what
+value would we reach after advancing by 128? Could we calculate that
+as `new_brightness` and then apply the same transformation again?
+What is special about 128 in a cycle of 256 values?
 
 ```python exec
 id: going-round-1--pixel-art
@@ -321,8 +332,8 @@ print(new_brightness)
 ---
 200 becomes 72, and 72 made 128 steps brighter becomes 200 again. There are
 256 steps, so two moves of 128 go all the way round, and the pixel is back
-where it began. A real paint program would stop at 255 instead of going
-round. [Making decisions with if, elif and
+where it began. A paint program that intends to brighten a pixel might cap the value
+at 255 instead of wrapping around. [Making decisions with if, elif and
 else](tutorial:making-decisions) shows how.
 ```
 
@@ -351,14 +362,14 @@ What will the last line print?
 0.1 and 0.2 cannot be stored exactly in binary, in the same way that a
 third cannot be written exactly in decimal (0.333…). The computer stores
 each as the nearest number it can, and the two small differences do not
-cancel. The sum is 0.30000000000000004, which is wrong in the seventeenth
-decimal place. That rarely matters, except when you ask whether two values are
-exactly equal.
+cancel. The displayed sum is `0.30000000000000004`. The small discrepancy can
+matter when testing exact equality or when errors accumulate across
+many calculations.
 
-To compare two floats, ask whether they are close enough:
-`abs(a - b) < 1e-9`. The limit depends on what the numbers
-are. Money in cents needs a different limit from the distance between
-stars. Python has `math.isclose()` too, with a limit of its own.
+When approximate equality is appropriate, we can compare the absolute
+difference with a chosen tolerance, for example `abs(a - b) < 1e-9`.
+The tolerance should reflect the scale and purpose of the calculation.
+Python's `math.isclose()` also supports relative and absolute tolerances.
 
 </details>
 
@@ -369,18 +380,20 @@ Which of these can binary floating point store exactly? `0.5`, `0.25`,
 
 <details class="dl-answer"><summary>answer</summary>
 
-`0.5`, `0.25` and `0.75` are exact. `0.1` and `0.3` are not. A number is
-exact in binary when it is made of halves, quarters, eighths and so on. A
-tenth is not, because 10 has a factor of 5, and binary has only 2s to work
-with. A third is not exact in decimal for the same reason.
+`0.5`, `0.25` and `0.75` are exact. `0.1` and `0.3` are not. A fraction has a finite binary expansion if its reduced denominator
+is a power of 2. A tenth has a factor of 5 in its denominator, so its
+binary expansion repeats. A third repeats in decimal because 3 is
+not a factor of any power of 10. A finite floating-point format also
+has limits on precision and magnitude.
 
 </details>
 
 ## 14. Hours and minutes
 
-Can you change a number of minutes into hours and minutes, and print it
-with an *f-string*{.term}? Please keep the whole hours in `hours` and the
-minutes left over in `minutes`.
+Could we express a duration as whole `hours` and remaining `minutes`,
+then display both in an *f-string*{.term}? The next cell starts with 500
+minutes. We could check the calculation by reconstructing the original
+duration as `hours * 60 + minutes`.
 
 ```python exec
 id: hours-and-minutes-1
@@ -409,10 +422,11 @@ A shop's till stores prices in euro as *floats*{.term}. Adding up fifty items at
 
 <details class="dl-answer"><summary>answer</summary>
 
-Whole cents, as integers. Fifty lots of 10 cents is exactly 500, and the
-till divides by 100 only when it shows the total. Real payment systems work
-this way. When a quantity is made of whole small units, store the whole
-units. Floats are for measurements. For counting, use integers.
+One approach is to store whole cents as integers. Fifty items at ten
+cents give exactly 500 cents, which can be formatted as €5.00 for display.
+Decimal arithmetic is another option for financial calculations,
+particularly when a calculation involves fractions of a cent and an
+explicit rounding policy.
 
 </details>
 
@@ -476,7 +490,9 @@ type: number
 What will it print?
 ```
 
-Then try `:.2f` and `:.4f`, and `f"{5:.2f}"`.
+What would the same value look like with `:.2f` and `:.4f`? Could we
+use `f"{5:.2f}"` to distinguish formatting from changing the number
+itself?
 
 <details class="dl-answer"><summary>why</summary>
 
@@ -488,8 +504,9 @@ as well as remove them. That is useful for prices.
 
 ## 19. A price from cents
 
-The till's total is `total_cents = 1234`. Can you print it as
-`Total: €12.34`?
+The till stores `total_cents = 1234`. Could we display it as
+`Total: €12.34`? A useful test is a value such as 500 cents, where the
+format should still display two decimal places.
 
 ```python exec
 id: a-price-from-cents-1
@@ -582,9 +599,10 @@ From [Powers: a closer look at `**` and `^`](tutorial:powers-in-python).
 
 <div class="dl-world" data-world="secret-messages">
 
-A friend wants to count every four-letter code that can be made from the 26
-letters of the alphabet. They wrote this, and it prints `30`. Can you change
-one line so it counts every code?
+A friend wants to count all four-letter codes using the 26-letter
+alphabet, allowing letters to repeat. The cell prints `30`. Could we
+use a smaller case, perhaps two letters and two positions, to work out
+which operation describes the intended calculation?
 
 ```python exec
 id: counting-every-option-1--secret-messages
@@ -618,9 +636,10 @@ from logic, not a power.
 
 <div class="dl-world" data-world="pixel-art">
 
-A friend wants to count every colour a pixel can show, when its red, green
-and blue values each have 256 steps. They wrote this, and it prints `259`.
-Can you change one line so it counts every colour?
+An RGB pixel has three channels with 256 possible values each. The
+cell is intended to count the combinations, but displays `259`. Could
+we test the same idea using only two values per channel, then identify
+which operator gives the correct count?
 
 ```python exec
 id: counting-every-option-1--pixel-art
