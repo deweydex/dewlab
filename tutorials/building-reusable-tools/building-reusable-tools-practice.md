@@ -10,14 +10,16 @@ worlds:
 
 # Designing and testing good functions — Practice
 
-Problems on *docstrings*{.term}, *edge cases*{.term} and *tests*{.term}, and three from earlier
-pages. Where a problem has a cell of tests under it, those tests are
-yours. Add to them, and they run against your function and against a
-solution. Try each problem before you open anything under it.
+These problems explore *docstrings*{.term}, *edge cases*{.term} and
+*tests*{.term}. A function's contract describes the behaviour we expect;
+tests help us investigate whether its implementation meets that
+contract. Where a problem includes a test cell, we can extend it with
+our own examples and run them against our function and a solution.
 
 ## 1. A docstring for f
 
-Can you write a docstring for this function, and give it a better name?
+What does this function calculate? Could we choose a name and a
+docstring that explain its purpose to someone using it?
 
 ```python
 def f(a, b):
@@ -32,9 +34,8 @@ def midpoint(a, b):
     return (a + b) / 2
 ```
 
-Here the new name does more than the docstring. A good name can make a
-docstring almost unnecessary, which is a success, and no reason to skip
-the name.
+The name `midpoint` identifies the operation, and the docstring explains
+its result. We might also specify that the two inputs are real numbers.
 
 </details>
 
@@ -46,9 +47,9 @@ should it tell them?
 <details class="dl-answer"><summary>answer</summary>
 
 It should say what the function does, what it expects as input, and what
-it returns, including what it does when the input is not what it expects. The last is
-the part most often left out, and the part a reader most often needs.
-"Raises ValueError for an empty list" can save somebody an hour.
+it returns, including what it does when the input is not what it expects. For example, "Raises ValueError for an empty list" gives the caller
+information needed to handle that case. Any side effects, such as
+modifying an input list, also belong in the contract.
 
 </details>
 
@@ -65,18 +66,20 @@ def average(numbers):
 <details class="dl-answer"><summary>answer</summary>
 
 On an empty list it stops with a `ZeroDivisionError`. The docstring
-promises something the code does not do. A wrong docstring is worse than
-none, because people trust it. Either add the check or change the
-sentence. If you cannot decide which, you have found a question about what
-the function is for.
+promises something the code does not do. The implementation and the contract disagree. We could implement the
+specified behaviour, or revise the contract. Which would make sense
+for a program calculating a student's mean mark when no marks have
+been entered?
 
 </details>
 
 ## 4. The middle value
 
 The *median* is the middle value of a list once it is *sorted*{.term}. With an even
-number of values, it is the mean of the two in the middle. Can you write
-`median(numbers)`, and add tests of your own?
+number of values, it is the mean of the two in the middle. Could we implement
+`median(numbers)` for a non-empty list of numbers? The test cell is a
+place to explore odd and even lengths, repeated values and negative
+numbers. Can we also check that the input list is unchanged?
 
 ```python exec
 id: the-middle-value-1
@@ -118,8 +121,9 @@ change the order of the caller's list. `[4, 1, 3, 2]` gives 2.5.
 
 ## 5. What breaks them
 
-Can you find an input that breaks each of these: `mean`, `median` from
-problem 4, and Python's own `max`?
+Could we find inputs outside the supported domains of `mean`, `median`
+from problem 4, and Python's own `max`? Which errors occur, and which
+assumptions about the input differ among the three functions?
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -138,15 +142,17 @@ by returning a default value. When is each one right?
 
 <details class="dl-answer"><summary>answer</summary>
 
-**Raise** when the call itself was a mistake, and continuing would hide
-it: `mean([])` almost always means a bug earlier in the program.
+**Raise** when the input violates a contract that the caller expects
+to hold. For example, an empty list could be invalid for a function
+whose contract requires a non-empty list.
 
 **Return `None`** when "no answer" is a normal result the caller should deal
 with, such as a search for something that may not be there.
 
-**Return a default** only when the default is right, and not because it
-is easy. When `sum([])` gives 0, that is right. When `mean([])` gives 0,
-that is wrong, and that wrong 0 appears in somebody's report.
+**Return a default** when it has a defined meaning in the application.
+The sum of an empty collection is 0, but its arithmetic mean is
+undefined. A default mean of 0 would need to be an explicit application
+policy, not a mathematical result.
 
 </details>
 
@@ -199,9 +205,9 @@ What will it do?
 
 It stops with an `AssertionError`, though the function is fine.
 `(0.1 + 0.2) / 2` is `0.15000000000000002`: most decimals cannot be
-stored exactly. A test that checks two *floats*{.term} for exact equality tests
-how the computer stores numbers, not your code. Check that they are close
-instead: `assert abs(mean([0.1, 0.2]) - 0.15) < 1e-9`.
+stored exactly. Exact equality can be appropriate for some *floats*{.term}, but here
+rounding changes the representation of the result. If the contract
+allows an approximation, we can test an appropriate tolerance instead: `assert abs(mean([0.1, 0.2]) - 0.15) < 1e-9`.
 
 </details>
 
@@ -211,11 +217,11 @@ You write a test, and it passes the first time. What should you check?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Check that it would fail if the code were wrong. Break the function on
-purpose:
-return the wrong thing, or turn a `<` into a `>`. Then make sure the test
-complains. A test that passes on broken code tests nothing, and the
-bug hunt on the tutorial page had three versions ready to show it.
+We could temporarily make a small change to the function, such as
+replacing `<` with `>`, and see whether the test detects it. A passing
+test does not establish that all possible implementations are correct.
+The bug hunt on the tutorial page gives us three alternative
+implementations to investigate.
 
 </details>
 
@@ -239,8 +245,9 @@ else:
     print("did not raise: the check is missing")
 ```
 
-A test that checks for a failure is as important as a test that checks
-that it works.
+This checks the promised behaviour for an invalid input. In an automated
+test we could use an assertion or raise an error in the `else` block,
+so that a missing exception registers as a test failure.
 
 </details>
 
@@ -249,8 +256,9 @@ that it works.
 <div class="dl-world" data-world="secret-messages">
 
 A *palindrome* reads the same forwards and backwards, like NOON. Can you
-write `is_palindrome(text)`, which ignores spaces and capital letters, so
-that `"Never odd or even"` counts? Add tests of your own.
+write `is_palindrome(text)`, which ignores ordinary spaces and differences in letter case, so that
+`"Never odd or even"` counts? Could we design examples that distinguish
+ignoring case, ignoring spaces and reversing the text?
 
 ```python exec
 id: reads-the-same-both-ways-1--secret-messages
@@ -287,8 +295,9 @@ def is_palindrome(text):
             letters = letters + character
     return letters == letters[::-1]
 ---
-An empty string reads the same both ways, so it counts. Is that what you
-wanted? Your tests are the place to say so.
+The empty string equals its own reversal, so it counts under this
+contract. We could include that case in the tests. What would change
+if we also wanted to ignore punctuation?
 ```
 
 </div>
@@ -296,10 +305,11 @@ wanted? Your tests are the place to say so.
 <div class="dl-world" data-world="pixel-art">
 
 A row of pixels is a list of brightness numbers, from 0 for dark up to 255
-for bright. A row is *symmetric* if it looks the same mirrored. Two
-brightness values that differ by less than 10 look the same. Can you write
-`is_symmetric(picture)`, which gives `True` when every row of the picture is
-symmetric? Add tests of your own.
+for bright. For this exercise, a row is *symmetric* if each pair of reflected
+brightness values differs by less than 10. Could we implement
+`is_symmetric(picture)` to return `True` when every row meets that
+rule? Values that differ by 9 and 10 would give us useful boundary
+tests.
 
 ```python exec
 id: reads-the-same-both-ways-1--pixel-art
@@ -340,17 +350,18 @@ def is_symmetric(picture):
 ---
 An empty picture has no row that breaks the rule, so it gives `True`.
 That is how "every" works in mathematics too, and it is still worth a
-test, so that nobody changes it by accident. A pair that is exactly 10
-apart does not look the same, and that is worth a test too.
+test, so that nobody changes it by accident. A pair that differs by exactly 10 fails our chosen rule. That is
+another case we can record in the tests.
 ```
 
 </div>
 
 ## 12. The longest word
 
-`sentence.split()` gives a list of the words in a sentence, cut wherever
-there are spaces. Can you write `longest_word(sentence)`, and decide what
-it gives for a sentence with no words?
+`sentence.split()` separates the text at runs of whitespace. Could we
+write `longest_word(sentence)` to find a longest resulting token?
+We need a rule for ties and for a sentence that contains no words.
+How could our tests express those decisions?
 
 ```python exec
 id: the-longest-word-1
@@ -390,9 +401,10 @@ The docstring now says so, and says what an empty sentence gives.
 
 ## 13. The most frequent
 
-The *mode* is the value that appears most often. Can you write
-`mode(numbers)`, say in its docstring what happens with a tie, and test
-it?
+A *mode* is a value of maximum frequency. Could we implement
+`mode(numbers)` for a non-empty list of numbers, returning a single
+mode? We can record how the function resolves ties in its docstring
+and design a test where that choice matters.
 
 ```python exec
 id: the-most-frequent-1
@@ -429,8 +441,8 @@ def mode(numbers):
             best = number
     return best
 ---
-`[2, 1, 1, 2]` gives 2, because 2 comes first. A tie rule nobody wrote
-down is a rule nobody can test.
+`[2, 1, 1, 2]` gives 2, because 2 comes first. A documented tie rule lets us distinguish intended behaviour from
+an implementation detail.
 ```
 
 ## 14. From earlier: sorting a string
@@ -492,8 +504,9 @@ What will it print?
 
 The answer is `HERON`, with no error. The search said "not there" with
 −1, and the caller used it as an *index*{.term}, which picks the last element. A
-caller must check for −1 before using the answer. If the search raised
-an error in place of returning −1, nobody could forget the check.
+caller must check for −1 before using the answer. A search that raises an exception instead would report the failure
+before indexing. Both conventions require the caller to understand
+the contract.
 
 </details>
 
@@ -520,7 +533,7 @@ What will it print?
 
 <details class="dl-answer"><summary>why</summary>
 
-The answer is `None`. `.get()` never raises a `KeyError`. With no
-default, it returns `None`. `counts.get("pears", 0)` gives 0.
+The answer is `None`. For an absent key, `.get()` returns the default instead of raising a
+`KeyError`. With no explicit default, it returns `None`. `counts.get("pears", 0)` gives 0.
 
 </details>
