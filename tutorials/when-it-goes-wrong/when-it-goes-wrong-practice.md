@@ -10,9 +10,10 @@ worlds:
 
 # Finding bugs in bigger programs — Practice
 
-Here your prediction is the exercise. Before you run a cell, say which
-error it will raise, or what wrong answer it will give. Then run it, and
-find out why. There are three problems from earlier pages at the end.
+These problems use predictions to investigate errors and unexpected
+results. We can make a hypothesis about what will happen, compare it
+with the actual behaviour and use the evidence to locate the cause.
+The final three problems connect to earlier pages.
 
 ## 1. Which error
 
@@ -67,7 +68,9 @@ that is not there yet. `counts.get("fig", 0) + 1` starts it at 0.
 
 ## 3. A name that was a function
 
-What will this do? Can you say which line is the problem, and what name would fix it?
+What would happen here? Could we distinguish the line where an error
+occurs from the earlier statement that causes it? What change would
+preserve the intended behaviour?
 
 ```python exec
 id: a-name-that-was-a-function-1
@@ -81,15 +84,17 @@ print(letters)
 It raises a `TypeError: 'list' object is not callable`. `list` was
 Python's function for making lists, and the first line gave the name to a
 list. From then on, `list(...)` tries to call a list. A different name,
-such as `numbers`, fixes it. Restart Python, or reload the page, to get
-`list` back.
+such as `numbers`, fixes it. In an interactive session, restarting Python or reloading the page
+restores the original binding. Removing the shadowing name with
+`del list` also works if it was defined at the top level.
 
 </details>
 
 ## 4. Two things to find
 
-Run this, and read the *traceback*{.term}. Which line failed, and which line is
-responsible?
+Could we predict the two calls' behaviour? If an exception occurs,
+what does its *traceback*{.term} tell us about the failed operation and
+the arguments that led to it?
 
 ```python exec
 id: two-things-to-find-1
@@ -111,10 +116,10 @@ print(basket_prices(["fig", "pear"], prices))
 
 <details class="dl-answer"><summary>answer</summary>
 
-`return prices[item]` failed, with `KeyError: 'pear'`. The line
-responsible is the last one, whose basket has a `"pear"` that `prices` does not
-know. Or `prices` is responsible, for not knowing it. Which one to
-change depends on whether `"pear"` was meant to be there.
+`return prices[item]` failed, with `KeyError: 'pear'`. The final call includes a pear, but the price dictionary has no pear
+entry. The appropriate change depends on the contract: should the
+basket contain only known products, or should we handle a missing
+price explicitly?
 
 </details>
 
@@ -125,10 +130,10 @@ that failed?
 
 <details class="dl-answer"><summary>answer</summary>
 
-The line that failed is often not where the mistake began. The cause is earlier in the
-*program*{.term}. A value is made in one place and used in another. The chain shows
-how the bad value travelled, call by call, so you can trace it to where
-it came from.
+The failing operation may be far from the source of the problem in
+the *program*{.term}. The traceback records the active chain of calls,
+helping us identify where to inspect arguments and assumptions. It
+is not a complete history of every earlier value or statement.
 
 </details>
 
@@ -158,7 +163,8 @@ What will the first line print?
 
 It prints `3 4`, three times. Both loops use the name `i`, so the inner loop
 overwrites the outer one's, and when the `print` runs, `i` is the inner
-loop's last value. Give each loop its own name: `group` and `round_number`, say.
+loop's last value. Separate names such as `group` and `round_number` would keep the two
+values distinct. Could we predict the output after that change?
 
 </details>
 
@@ -166,9 +172,10 @@ loop's last value. Give each loop its own name: `group` and `round_number`, say.
 
 <div class="dl-world" data-world="secret-messages">
 
-This is meant to count the Es in a word. It runs, and gives 0 for every
-word. Can you find the bug and fix it? Then add a *test*{.term} that
-catches it.
+This function is intended to count uppercase Es in a word. It runs
+but returns 0 even for words containing E. Which supplied example
+exposes the bug? Could we explain the cause, repair it and add a
+*test*{.term} that distinguishes the two implementations?
 
 ```python exec
 id: counting-in-the-wrong-thing-1--secret-messages
@@ -217,9 +224,10 @@ is why a test on `"SKY"` passes the bug.
 
 <div class="dl-world" data-world="pixel-art">
 
-This is meant to return one column of a picture, top to bottom. It
-works on some pictures. Can you find the bug and fix it? Then add a *test*{.term}
-that catches it.
+This function should return a column of a rectangular picture from
+top to bottom, given a valid column index. Some inputs conceal the
+bug. Could we find a counterexample, explain the cause and add a
+*test*{.term} that would catch it again?
 
 ```python exec
 id: counting-in-the-wrong-thing-1--pixel-art
@@ -260,17 +268,21 @@ def column(picture, c):
 ---
 The two indexes were swapped, so it gave back part of row `c`. On a
 2 × 2 picture that is still a list of two numbers, and wrong, with no
-error. On a picture wider than it is tall, it stops with an `IndexError`,
-which is lucky: that at least says something is wrong.
+error. On a picture wider than it is tall, asking for a column whose index
+exceeds the last row index raises an `IndexError`. A rectangular grid
+with distinct values lets us investigate both incorrect results and
+invalid indexing.
 ```
 
 </div>
 
 ## 8. Where it stops being right
 
-This is meant to count the words longer than four letters. It gives 0.
-Can you add a labelled `print` inside the *loop*{.term}, and find where it
-goes wrong?
+This function should count whitespace-separated words longer than
+four characters, but returns 0 for the example. Could we inspect
+what each iteration of the *loop*{.term} treats as a word? A labelled
+`print` might give us evidence about where our reasoning differs from
+what the code actually does.
 
 ```python exec
 id: where-it-stops-being-right-1
@@ -295,9 +307,10 @@ the answer 2: "walked" and "harbour".
 
 ## 9. Test the pieces
 
-This is meant to turn temperatures in Celsius into Fahrenheit. It gives
-nonsense. Can you test each piece on its own, with a value whose answer you
-know, and find the one with the *bug*{.term}?
+This program should convert a list of Celsius temperatures into
+Fahrenheit, but its results do not all agree with the conversion rule.
+Could we test each function independently with a known value and
+locate the *bug*{.term}?
 
 ```python exec
 id: test-the-pieces-1
@@ -321,8 +334,9 @@ print(convert_all([0, 100]))
 gives about 87.6. The `5 / 9` is the wrong way up. With `9 / 5`, it
 gives 212.0. `to_fahrenheit(0)` gives 32 either way, so a test on 0 alone
 would pass the bug. `convert_all` was fine from the start. A test of
-`convert_all` would have pointed at the bug too. A test of the smallest
-piece says exactly which line.
+`convert_all` would have pointed at the bug too. Testing the conversion directly isolates the failing calculation
+from the list-processing logic. Which additional input would help
+check the repair?
 
 </details>
 
@@ -335,10 +349,9 @@ help?
 <details class="dl-answer"><summary>answer</summary>
 
 When you explain a line, you have to say what it does, not what you meant
-it to do. The bug is in the gap between the two. Halfway through an
-explanation, people often stop and say "oh". The duck does nothing, and
-that helps. It does not interrupt, and it does not already know what the
-code is supposed to do. A classmate who lets you finish works as well.
+it to do. The bug is in the gap between the two. Describing the actual operations can expose an assumption that we
+had not examined. A rubber duck, a classmate or even a written trace
+can give us a way to make that reasoning explicit.
 
 </details>
 
@@ -377,13 +390,14 @@ own, with its own message, at the place the problem was found.
 ## 12. From earlier: nearly in order
 
 From *Sorting a list: bubble, insertion and selection sort*. A list is
-already *sorted*{.term} except for its last *element*{.term}. Which of the three sorts does
-least work on it?
+already *sorted*{.term} except for its last *element*{.term}. How might the three algorithms compare on this input? We can count
+comparisons and movements separately.
 
 <details class="dl-answer"><summary>answer</summary>
 
-*Insertion sort*{.term} does least work. Every element but the last is already in place, so each
-costs one comparison, and only the last is moved back to where it belongs.
+In this situation, *insertion sort*{.term} needs only one comparison
+per earlier insertion, then moves the last element into the sorted
+prefix. The exact work depends on where that last element belongs.
 *Selection sort*{.term} still searches the whole unsorted part every time, and
 *bubble sort*{.term}, without a flag, still makes every comparison.
 
