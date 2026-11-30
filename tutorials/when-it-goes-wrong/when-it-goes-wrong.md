@@ -19,8 +19,9 @@ covers:
 
 # Finding bugs in bigger programs
 
-This function is meant to count how often each item appears in a list. It
-runs with no error. What does it print?
+The function below is intended to count how often each item appears in
+a list. Can we predict the dictionary it actually returns by tracing
+the first two iterations and the last one?
 
 ```python exec
 id: a-count-that-forgets-1
@@ -45,34 +46,39 @@ What will it print?
   - `counts` is made inside the loop, so `return` cannot see it.
 ```
 
-It prints `{'pear': 1}`. `counts = {}` is inside the *loop*{.term}, so every time
-round, the *dictionary*{.term} is deleted and started again, and only the last
-item survives. One line is indented one step too far, and nothing
-complains.
+The result is `{'pear': 1}`. Each iteration of the *loop*{.term} assigns
+a new empty *dictionary*{.term} to `counts`, replacing the reference to
+the dictionary built in the previous iteration. Only the last item's
+count remains. Moving one line changes the behaviour, as we saw in
+[A total that starts again](tutorial:a-total-that-starts-again).
+What would this function do with an empty list?
 
-[Reading an error message](tutorial:reading-an-error-message) met the three
-kinds of wrong in *programs*{.term} of a few lines. Since then, programs have grown:
-loops, lists, dictionaries, and functions that call functions. Bigger
-programs bring new errors, longer *tracebacks*{.term}, and *logical errors*{.term} that hide
-much better. Most cells on this page are meant to fail, or to give a wrong
-answer. The exercise is to see why.
+In [Reading an error message](tutorial:reading-an-error-message), we
+investigated three kinds of error in short *programs*{.term}. Now our
+programs combine loops, collections and functions that call other
+functions. We'll use *tracebacks*{.term}, tests and traces of intermediate
+values to investigate deliberately faulty examples, including
+*logical errors*{.term} that produce results without raising exceptions.
 
 ## Errors from lists and dictionaries
 
-A list and a dictionary each give a new way to ask for something that is
-not there.
+The error types below give us clues about what operation Python was
+trying to perform and which values were involved.
 
 | Error | What it means |
 |---|---|
 | `IndexError` | You asked for a position the list does not have. |
 | `KeyError` | You asked for a *key*{.term} the dictionary does not have. The message shows the key you asked for. |
 | `AttributeError` | You asked a value for something it does not have, such as a method. Often the value is not the type you thought. |
-| `TypeError: '...' object is not callable` | You put brackets after something that is not a function. Often a name you gave a value was already the name of a function. |
+| `TypeError: '...' object is not callable` | Python tried to call an object that cannot be called. For example, a name previously referring to a function might now refer to an integer. |
 
 ### Your turn
 
-Before you run each cell, decide which error it will raise, and write it in
-the *comment*{.term}. Then run it, and read the last line.
+The four cells below offer four opportunities to connect an operation
+with the exception it raises. We can record our predictions in the
+*comment*{.term} at the end of each cell, then compare them with the
+last line of the actual traceback. How could we preserve the intended
+operation while correcting each error?
 
 ```python exec
 id: errors-from-lists-and-dictionaries-1
@@ -121,15 +127,18 @@ with `append`.
 
 It raises a `TypeError: 'int' object is not callable`. The loop works, but
 `max = 0` gave the name `max` to a number, so `max` is no longer Python's
-function. Any name can be reused this way, which is a good reason never to
-call a *variable*{.term} `max`, `sum`, `list` or `str`.
+function. A *variable*{.term} called `largest` would communicate the purpose of
+the accumulator and leave the built-in function available. In a shared
+session, the original assignment can affect later cells until the name
+is restored or the session restarted.
 
 </details>
 
 ## Tracebacks through several functions
 
-When the error happens inside a function called by another function,
-Python shows the whole chain, one step for each call.
+When an exception propagates through several function calls, its
+traceback records the chain of calls that led to it. In the example
+below, which argument changes between the two calls to `basket_total`?
 
 ```python exec
 id: reading-a-traceback-1
@@ -151,19 +160,18 @@ print(basket_total([10, 20], "0.5"))
 The first call works. The second prints several lines of traceback, and
 they come in a deliberate order.
 
-**Read it from the bottom.** The last line names the error. Above it, the
-steps run from the outermost call down to the innermost, so the place the
-error happened is nearest the bottom. Your program started at the top,
-and it broke at the bottom. `in <module>` is the main part
-of the program, and `in basket_total` and `in add_tax` mean a line inside
-that function.
+A useful starting point is the last line: it names the exception and
+usually describes the problem. Above it, the frames run from the
+outermost call to the innermost call shown. The frame nearest the bottom
+identifies the operation that failed. `in <module>` denotes top-level
+code; the other frame names identify the functions involved.
 
-The error is in `add_tax`, on the arithmetic. But is the fault in
-`add_tax`? It adds a rate to 1, which works for a number. The problem is
-the rate it was given, `"0.5"`, which is a string. It came from the line at
-the top. In a real program, it would come from `input()`, which always gives a
-string. The bottom says *what* happened, and the lines above say *how* it
-came to happen.
+The failing operation is `1 + rate` in `add_tax`. Following the calls
+backwards reveals that `rate` was supplied as the string `"0.5"` rather
+than a number. This could also happen with a rate obtained from
+`input()`, which returns text. Where should conversion or validation
+take place? The answer depends on the contract of each function, not
+just the location where Python raised the exception.
 
 <div class="dl-drawn dl-traceback">
 <p class="dl-tb-edge">The program started here, at the top.</p>
@@ -185,8 +193,11 @@ came to happen.
 
 ### Your turn
 
-Run the cell, and read the traceback. Which line failed? Which line is
-responsible? Write both in the comments at the end.
+In the next example, the first call produces a result and the second
+raises an exception. Could we trace the input through `best_group` to
+`average` and predict which operation will fail? The comments at the
+end provide space to record both the failing line and the origin of
+the problematic input.
 
 ```python exec
 id: tracebacks-through-several-functions-1
@@ -223,9 +234,10 @@ question about the whole program, not one line.
 
 ## The dangerous kind
 
-Logical errors hide better in bigger programs: inside a function, a loop,
-or a condition written weeks ago. Here are three kinds that appear once
-programs work with lists and functions. What does this one print?
+A logical error can occur even when every operation is valid Python.
+We'll investigate three different ways this can happen: returning too
+early, modifying shared data and changing a collection during iteration.
+In the next cell, how many letters does each call actually inspect?
 
 ```python exec
 id: the-dangerous-kind-1
@@ -248,13 +260,15 @@ What will it print?
   - The function gives its answer after looking at one letter.
 ```
 
-It prints `True False False`. `return` ends the function at once, so the
-`else` stops the search after the first letter. T is not a vowel, and TREE is
-never looked at again. The `return False` belongs after the loop, once
-every letter has been checked. It passes a *test*{.term} on `"EGG"` and on
-`"SKY"`, which is why it survives.
+The output is `True False False`. Each branch returns during the first
+iteration. In `TREE`, the initial T is enough for the current function
+to return `False`, even though E occurs later. Moving `return False`
+after the loop lets us rule out every letter before returning that
+answer. A *test*{.term} with `"EGG"` or `"SKY"` alone would pass; an
+empty string would reveal another consequence of the misplaced return.
 
-The second kind changes something the caller did not expect to change.
+The next example calculates a median. What will the caller's `readings`
+list contain after the call?
 
 ```python exec
 id: the-dangerous-kind-2
@@ -267,11 +281,16 @@ print(median(readings))
 print(readings)
 ```
 
-The median it gives back is the one we want, but the caller's list has
-been sorted as a side effect. There are two names for one list, as in
-[Comprehensions, grids and aliasing](tutorial:comprehensions-and-grids).
-If the order of `readings` mattered, the time they were taken, say, it is
-now lost, and nothing said so. `sorted(numbers)` would have left it alone.
+For this odd-length list, the returned median is correct, but the
+caller's list is sorted as a side effect. As in
+[Comprehensions, grids and aliasing](tutorial:comprehensions-and-grids),
+the parameter and the caller's name refer to the same list. If the order
+represents the times at which readings were taken, that order is lost.
+Using the list returned by `sorted(numbers)` would preserve it.
+
+There is a second question about the contract: what should the median
+of `[10, 20]` be? The usual median of an even-length collection is the
+mean of its middle two values. Which tests would reveal both issues?
 
 The third kind changes a list while a loop uses it. `.remove(value)`
 takes the first *element*{.term} equal to `value` out of a list. This is meant to
@@ -286,26 +305,31 @@ for value in scores:
 print(scores)
 ```
 
-It prints `[7, 0]`. One 0 survives. Each removal moves the rest of the
-list one place left, under the loop, so the loop skips the element that
-moved into the gap. A new list is safer:
-`[value for value in scores if value != 0]`.
+The result is `[7, 0]`. After the first removal the list is `[0, 7, 0]`;
+the next iteration visits index 1, which now holds 7. The loop later
+visits another 0, and `remove(0)` removes the first matching zero, not
+necessarily the element just visited. Building a new list with
+`[value for value in scores if value != 0]` avoids changing the list
+we are traversing. Could we design a test where all the elements are zero?
 
-**This is why we check answers we already know.** Each of these gives a
-believable answer. Only an answer you can check for yourself, on a case
-chosen to catch it, shows that it is wrong.
+In each case, a useful test expresses an expected property: a vowel
+anywhere in the word counts; a read-only calculation preserves its
+input; a filter removes every matching element. We can choose inputs
+that distinguish those properties from the buggy behaviour.
 
 ### Your turn
 
-Each task has a cell with a bug in it, and a second cell for your tests. A
-test is an `assert` line. It does nothing when its two sides are equal, and
-it stops with an `AssertionError` when they are not.
+Each task has a cell containing a faulty function and a separate cell
+for tests. An `assert` checks a condition and raises an `AssertionError`
+if it is false. Could we make a test fail on the original code, explain
+why, and then use that same test to check our repair?
 
 <div class="dl-world" data-world="secret-messages">
 
-This function is meant to reverse a key, so that a code letter looks up
-its plain letter. It runs, and it is wrong. Can you find the bug, and fix
-it? Then add a test that would have caught it.
+The goal of `reverse_key` is to map each code letter back to its plain
+letter. For a key with distinct code letters, reversing twice should
+recover the original. Could we find a smaller test that exposes the
+bug directly? The function and tests below give us space to investigate.
 
 ```python exec
 id: your-turn-1--secret-messages
@@ -354,9 +378,10 @@ one pair, and a pair where the two letters differ.
 
 <div class="dl-world" data-world="pixel-art">
 
-This function is meant to count the lit pixels in a row. It runs, and it
-is wrong. Can you find the bug, and fix it? Then add a test that would
-have caught it.
+The intended result of `lit_count` is the number of `#` characters in
+a row. Some inputs already produce the right result. What distinguishes
+those inputs from the ones that fail? Could a row containing just one
+pixel expose the bug?
 
 ```python exec
 id: your-turn-1--pixel-art
@@ -407,11 +432,12 @@ pixel is dark: a test needs a row that starts lit.
 
 ## Debugging habits
 
-A mistake in a program is often called a *bug*. When we find bugs and fix
-them, we call it *debugging*. When a program gives a wrong answer and no error,
-where do we start? Two habits help more than any others.
+Finding and correcting a *bug* in a program is called *debugging*.
+When an answer disagrees with our expectations, we can form a hypothesis
+about the cause, gather evidence and then change the code. Two approaches
+are particularly useful in programs composed of several steps.
 
-**The first habit: print the values in the middle.** This is meant to give
+**Inspect intermediate values.** This function is intended to calculate
 the average length of the words in a sentence. The words in
 `"play is at noon"` have 4, 2, 2 and 4 letters, so the average is 3. What
 does it print?
@@ -428,9 +454,10 @@ def average_word_length(sentence):
 print(average_word_length("play is at noon"))
 ```
 
-It prints 3.75. Somewhere a number is wrong, but which? Make the program
-tell you. Add a labelled `print` for each value in the middle, just before
-the `return`:
+The result is 3.75. Is the difference caused by the number of words,
+the number of letters or the division itself? The next version adds a
+labelled `print()` just before the return, so we can inspect the values
+used in that calculation:
 
 ```python exec
 id: debugging-habits-2
@@ -445,14 +472,18 @@ def average_word_length(sentence):
 print(average_word_length("play is at noon"))
 ```
 
-`words` is 4, and there are four words. `letters` is 15, and there are
-only 12 letters. The loop counted the three spaces too. A label on each `print`
-matters, because a column of bare numbers is hard to read. When the bug is
-fixed, take the extra `print` out again.
+The trace gives us `words = 4` and `letters = 15`. There are only 12
+letters in the sentence, so the evidence points to the loop counting
+spaces. Labels connect each printed value to a hypothesis. Could we
+repair the function using the words returned by `split()`? We can
+then test sentences with repeated spaces and decide how to handle an
+empty sentence. Diagnostic output can be removed once it has served
+its purpose.
 
-**The second habit: test the small pieces.** A long function can go wrong
-in many places. Short functions, each tested on its own with `assert`, can
-each go wrong in only one, and a failing test points straight at it.
+**Test the pieces independently.** A smaller function with a clear
+contract gives us a narrower question to investigate. Its tests can
+help distinguish a bug in the calculation itself from a bug in how
+several functions are combined.
 
 ### Your turn
 
@@ -546,13 +577,17 @@ finished.
 
 ## Looking back
 
-Which of this page's bugs would a test have caught first, and which would
-only a person reading the output notice? What does that say about the
-tests worth writing?
+Which properties did our tests check: the returned value, the contents
+of a collection after a call, or the behaviour at the boundary of the
+input domain? What could we automate, and which questions about the
+program's usefulness would still benefit from somebody trying it?
 
-Here is a challenge. This program has three bugs, and it runs. The comment says
-what it is meant to do. Can you find all three, and write a test that
-catches each one?
+A challenge: the comment in the starter cell describes the intended
+behaviour of `top_group`. There are three separate bugs. Could we
+isolate each with a small test, beginning with `pass_count`? A good
+investigation might include a pass at the last position, a group that
+wins late in the search, and two groups with equal pass counts.
+After the repair, can we rerun all the tests together?
 
 ```python challenge
 # top_group gives back the first group with the most passes (marks of 40 or more).
@@ -580,8 +615,7 @@ programming possible, and at what the machine underneath is doing.
 
 ## Where to read more
 
-Everything here is covered elsewhere too, often in a form that will suit you
-better than this one.
+These resources explore debugging techniques and handling exceptions.
 
 Evans, J. (2022). *The Pocket Guide to Debugging*. Wizard Zines.
 <https://wizardzines.com/zines/debugging-guide/>. It is short and
