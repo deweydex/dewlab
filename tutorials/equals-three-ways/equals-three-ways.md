@@ -1,7 +1,7 @@
 ---
 title: "The equals sign: a closer look at =, == and maths"
 year: "2026-2027"
-version: 2026.11.04.3
+version: 2026.11.30.1
 ---
 
 # The equals sign: a closer look at =, == and maths

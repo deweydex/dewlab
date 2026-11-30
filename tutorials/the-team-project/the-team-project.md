@@ -1,7 +1,7 @@
 ---
 title: "The Team Project"
 year: "2026-2027"
-version: 2026.09.27.1
+version: 2026.11.30.1
 covers:
   what-you-are-being-asked-to-do:
     covers: [PDP-LO12]

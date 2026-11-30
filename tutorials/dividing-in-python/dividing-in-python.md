@@ -1,7 +1,7 @@
 ---
 title: "Dividing: a closer look at //, / and 0.1"
 year: "2026-2027"
-version: 2026.11.04.3
+version: 2026.11.30.1
 ---
 
 # Dividing: a closer look at //, / and 0.1

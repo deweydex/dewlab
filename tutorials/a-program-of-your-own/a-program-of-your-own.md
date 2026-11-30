@@ -1,7 +1,7 @@
 ---
 title: "A program of your own"
 year: "2026-2027"
-version: 2026.10.09.2
+version: 2026.11.30.1
 worlds:
   secret-messages: Codes and hidden messages, the kind spies and puzzle-setters make.
   pixel-art: Pictures made of small squares, the way a screen draws them.

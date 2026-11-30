@@ -16,7 +16,7 @@ practice_across:
   - when-it-goes-wrong
   - how-we-got-here
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.11.30.1
 ---
 
 # Mixed problems: programming

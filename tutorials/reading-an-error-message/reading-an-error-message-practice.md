@@ -2,7 +2,7 @@
 title: "Reading an error message — Practice"
 practice_for: reading-an-error-message
 year: "2026-2027"
-version: 2026.10.09.1
+version: 2026.11.30.1
 ---
 
 # Reading an error message — Practice

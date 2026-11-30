@@ -1,7 +1,7 @@
 ---
 title: "Reviewing code and reflecting on your work"
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.11.30.1
 covers:
   part-1-reading-your-own-code:
     covers: [PDP-LO11]
