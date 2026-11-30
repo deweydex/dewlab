@@ -10,13 +10,16 @@ worlds:
 
 # Writing your own functions — Practice
 
-These problems are on *functions*{.term}, with three from earlier pages. Where a problem gives
-you cases to try, write what you think each one gives in the guess column
-first, then try them on your code.
+These problems explore *functions*{.term} as reusable pieces of a
+program, with three connections to earlier pages. The guess column is
+a place to record expected results before running the examples. We can
+then compare what the function returns, what it displays and what
+changes outside it.
 
 ## 1. Three ways to write wave
 
-What does each of these print?
+Which of these defines a function, which calls it, and which evaluates
+a reference to it? What would each display?
 
 (a)
 
@@ -65,8 +68,9 @@ def describe_pet(pet_name, animal):
 describe_pet("Tom", "cat")
 ```
 
-What happens with `describe_pet("cat", "Tom")`? With `describe_pet("Tom")`?
-And `describe_pet("Tom", "cat", "grey")`? Try them.
+Could we predict the behaviour of `describe_pet("cat", "Tom")`,
+`describe_pet("Tom")` and `describe_pet("Tom", "cat", "grey")` before
+running them? Which calls have the right number of arguments?
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -92,16 +96,19 @@ def shout(word):
 
 <details class="dl-answer"><summary>answer</summary>
 
-`NameError: name 'shout' is not defined`. Python runs a *program*{.term} from the
-top down, and on the first line the `def` has not run yet. Put the `def`
-first, and the call after it.
+In a fresh session this raises `NameError: name 'shout' is not defined`.
+The statements of this *program*{.term} run in order, and the function
+has not been defined when the call is reached. Moving the definition
+before the call would change that. What might happen if an earlier
+cell had already defined a function named `shout`?
 
 </details>
 
 ## 4. Countdown
 
-Can you write `countdown(start)`, which prints the whole numbers from
-`start` down to 1, one on each line, and then `Go!`?
+Could we write `countdown(start)` for a non-negative integer, displaying
+numbers from `start` down to 1 on separate lines, followed by `Go!`?
+What should be displayed for a start of 1, or 0?
 
 ```python exec
 id: countdown-1
@@ -132,8 +139,9 @@ every number.
 
 ## 5. Is it even
 
-Can you write `is_even(n)`, which returns `True` when `n` is even and
-`False` when it is not?
+Could we write `is_even(n)` that returns whether an integer is even?
+The supplied cases include zero and a negative integer. What other
+cases would help us establish that the rule works for both signs?
 
 ```python exec
 id: is-it-even-1
@@ -160,8 +168,9 @@ says the same thing in one line.
 
 ## 6. Factorial
 
-Can you write `factorial(n)`, which returns $n!$? What should `factorial(0)`
-give?
+Could we write `factorial(n)` that returns $n!$ for a non-negative
+integer? What should `factorial(0)` give? Once the function works, we
+could check whether `factorial(6)` equals `6 * factorial(5)`.
 
 ```python exec
 id: factorial-1
@@ -195,8 +204,9 @@ reason to start the accumulator at 1.
 
 ## 7. Found, or not found
 
-This function asks whether `n` has a factor between 2 and `n - 1`. Before
-you try the cases, write what you think each gives.
+This function asks whether an integer `n` has a factor between 2 and
+`n - 1`. For each case, could we predict the result and count how many
+divisors are tested before the function returns?
 
 ```python exec
 id: found-or-not-found-1
@@ -227,7 +237,8 @@ straight to `return False`.
 ## 8. One step too far in
 
 Somebody wrote `has_factor` with the last line indented one step further,
-inside the *loop*{.term}. Can you find what goes wrong, and fix it?
+inside the *loop*{.term}. Which of the supplied cases distinguishes this version from the
+previous one? Could we explain that difference and repair the function?
 
 ```python exec
 id: one-step-too-far-in-1
@@ -299,17 +310,17 @@ What will the last line print?
 <details class="dl-answer"><summary>why</summary>
 
 `hi`, then `None`. Python runs the inner call first. `print("hi")`
-shows `hi`, and, like every function without a `return` value, returns
-`None`. The outer `print` then shows that `None`. `print` is a function
+shows `hi`, and, returns `None`. The outer `print` then shows that `None`. `print` is a function
 whose job is to show things. It returns nothing useful.
 
 </details>
 
 ## 11. Two rooms
 
-Can you change `floor_area` so that
-`floor_area(4, 3) + floor_area(5, 2)` gives the total floor area of two
-rooms?
+We would like to compose two calls to `floor_area` in the expression
+`floor_area(4, 3) + floor_area(5, 2)`. What does each call currently
+produce, and how could we change the function so the expression
+calculates the combined area?
 
 ```python exec
 id: two-rooms-1
@@ -347,11 +358,11 @@ these are pure?
 <details class="dl-answer"><summary>answer</summary>
 
 (a) and (d). (b) depends on `tax_rate`, outside the function, so changing
-it changes the answer for the same price. (c) gives a different answer
-each time. A change a function makes outside itself, such as printing or
-changing a variable elsewhere, is called a *side effect*. Pure functions
-are the easiest to test, but the others are needed too. A dice game needs
-`roll`.
+it changes the answer for the same price. (c) can return different answers on different calls, even with no
+arguments. A change a function makes outside itself, such as printing or
+changing a variable elsewhere, is called a *side effect*. Pure functions allow us to test results without controlling external
+state. We also need functions with effects and randomness, such as
+`roll` in a dice game. Could we make (b) pure by changing its parameters?
 
 </details>
 
@@ -362,8 +373,9 @@ you started with.
 
 <div class="dl-world" data-world="secret-messages">
 
-Can you write `reverse(message)`, which returns the message backwards? Then
-what is `reverse(reverse("OTTER"))`?
+Could we write `reverse(message)` to return a message backwards? The
+result of `reverse(reverse("OTTER"))` gives us one way to check the
+transformation. What other strings could we use to test this property?
 
 ```python exec
 id: its-own-inverse-1--secret-messages
@@ -395,7 +407,9 @@ whole 26.
 <div class="dl-world" data-world="pixel-art">
 
 A photo negative turns each brightness, from 0 to 255, into `255 - brightness`.
-Can you write `invert(brightness)`? Then what is `invert(invert(200))`?
+Could we write `invert(brightness)` to return the transformed value?
+What would `invert(invert(200))` give? Could we check the same property
+for every integer brightness from 0 to 255?
 
 ```python exec
 id: its-own-inverse-1--pixel-art
@@ -432,9 +446,8 @@ with that input?
 
 <details class="dl-answer"><summary>answer</summary>
 
-0. `reciprocal(0)` stops with `ZeroDivisionError: division by zero`. When a
-function has an input it cannot handle, decide on purpose what should
-happen.
+0. `reciprocal(0)` stops with `ZeroDivisionError: division by zero`. A function's contract can state which inputs it supports and what
+happens outside that domain.
 [Designing and testing good functions](tutorial:building-reusable-tools)
 returns to such inputs, called edge cases.
 
@@ -458,8 +471,9 @@ def is_prime(n):
 print(is_prime(7), is_prime(9), is_prime(1))
 ```
 
-Why does `is_prime` need the line `if n < 2`? Then can you use `is_prime`
-to count the primes below 50?
+What would `is_prime(1)` return without the `if n < 2` guard? Could we
+use the function to count the primes below 50, without rewriting the
+factor-checking logic?
 
 ```python exec
 id: counting-primes-1
@@ -488,8 +502,8 @@ and `has_factor(1)` finds nothing. But 1 is not a prime.
 
 Two places on a flat map are at `(x1, y1)` and `(x2, y2)`. You can find the
 distance between them with Pythagoras again. It is the square root of the
-difference across, squared, plus the difference down, squared. Can you write
-`distance(x1, y1, x2, y2)`?
+difference across, squared, plus the difference down, squared. Could we express that calculation as `distance(x1, y1, x2, y2)`?
+Would exchanging the two places change the result?
 
 ```python exec
 id: distance-on-a-map-1
@@ -516,8 +530,9 @@ the formula.
 
 ## 17. Two answers at once
 
-Can you write `divide_with_remainder(a, b)`, which returns two values: how
-many whole times `b` goes into `a`, and what remains?
+Could we write `divide_with_remainder(a, b)` for non-negative integers
+`a` and positive integers `b`, returning the quotient and remainder?
+How could we reconstruct `a` from the returned values?
 
 ```python exec
 id: two-answers-at-once-1
@@ -562,9 +577,10 @@ What will it print?
 <details class="dl-answer"><summary>why</summary>
 
 `10 0`. The line `count = 10` inside the function made a new variable,
-which exists only while the function runs. An assignment inside a function
-never changes a variable outside it. If you want a function to change a
-value, return the new value, and let the caller keep it.
+which is local to this function call. Ordinary assignment to a local
+name does not reassign the name outside the function. Returning a
+value lets the caller decide what to do with it. Later we will also
+see how modifying a shared mutable object can affect the caller.
 
 </details>
 
@@ -598,12 +614,12 @@ associated with a value".
 
 A function may *read* a variable from outside, as `greet` reads
 `greeting`. But `add` gives `total` a new value, and when a function
-assigns to a name anywhere in its body, Python treats that name as local
-in the whole function. So on the right of `total = total + n`, Python looks
+assigns to a name in its body, Python normally treats that name as
+local throughout the function (unless declared `global` or `nonlocal`). So on the right of `total = total + n`, Python looks
 for a local `total`, and there is none yet. The clear fix is to pass the
 value in and return the new one:
-`def add(total, n): return total + n`. This error surprises experienced
-programmers too.
+`def add(total, n): return total + n`. We could then use `total = add(total, 5)` at the call site and trace
+which value each name refers to.
 
 </details>
 
@@ -661,6 +677,7 @@ From *Variables, data types and text*. What does `f"{2 / 3:.2f}"` give?
 <details class="dl-answer"><summary>answer</summary>
 
 `0.67`. That is the value of `2 / 3`, shown with two decimal places. The
-value itself keeps every place. `:.2f` only changes how it is shown.
+formatting does not change the stored floating-point value; that value
+is already a finite approximation of two thirds.
 
 </details>
