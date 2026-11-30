@@ -12,8 +12,11 @@ covers:
 
 # Dictionaries: looking things up by name
 
-Here is a small phrasebook, kept as a dictionary. Each Irish word is
-joined to its English word. What will the cell print?
+Imagine a phrasebook made from two lists, one of Irish words and the
+other of their English translations. To translate a word, we would
+first need to find its position in one list and then use that
+position in the other. The following cell represents the same
+information differently. What will its three lookups produce?
 
 ```python exec
 id: a-phrasebook-1
@@ -32,23 +35,21 @@ What will it print?
   - A dictionary is looked up by position, like a list.
 ```
 
-The output is `dog cow horse`. With a *list*{.term}, we select an element
-by its position. A dictionary lets us select a value by a key we choose,
-here an Irish word. Notice that the order of the requested words in the
-`print()` call determines the output, not their order in the dictionary.
+The translations appear in the order we requested them: dog, cow,
+horse. We could rearrange the pairs in the phrasebook without changing
+that result. Unlike the elements of a *list*{.term}, these values have
+keys of their own.
 
-We'll use that distinction to build lookup tables and count things whose
-names we may not know in advance.
+We call this collection a *dictionary*. It lets us represent a
+relationship between one set of values and another. We will explore
+how to make such relationships, reverse them and discover new ones by
+examining data.
 
 ## Making a dictionary
 
-A *dictionary* is a collection of pairs. Each pair joins a *key*, the name
-we look something up by, to a *value*, what is stored under that key. We
-write a dictionary like this:
-
-- curly brackets, `{` and `}`, surround the whole dictionary;
-- a colon, `:`, joins each key to its value;
-- commas go between the pairs.
+Each entry in a dictionary associates a *key* with a *value*.
+The key is what we supply when looking something up; the value is
+what comes back. Here the keys are short size labels.
 
 ```python exec
 id: making-a-dictionary-1
@@ -58,24 +59,32 @@ print(sizes["M"])
 print(len(sizes))
 ```
 
-The expression `sizes["M"]` looks up the value associated with `"M"`.
-The square brackets are familiar from a list *index*{.term}, but here
-we supply a key rather than a position. `len(sizes)` counts the pairs.
-The single quotes in the displayed dictionary represent the same strings
-we wrote with double quotes.
+There are a few pieces of notation to recognise:
 
-The name comes from a paper dictionary. You look up a word, and find its
-meaning beside it. Each key appears only once in a dictionary, but two keys
-can share a value. Values can themselves be collections, including lists
-and other dictionaries. What might a phrasebook store if an Irish word
-has more than one English translation?
+- Curly brackets, `{` and `}`, enclose the dictionary.
+- A colon joins each key to its value.
+- Commas separate the pairs.
+
+The expression `sizes["M"]` resembles a lookup using a list
+*index*{.term}, but its argument is a key rather than a position.
+The call to `len()` counts the pairs. Python displays the strings
+using single quotes, which represent the same values as double quotes.
+
+In a dictionary, a key can have only one associated value. That
+value could itself be a collection. If we were making a more
+extensive phrasebook, an Irish word might have several translations;
+a list of translations could be its value.
 
 ### Your turn
 
 <div class="dl-world" data-world="secret-messages">
 
-This key joins each plain letter to its code letter. Can you set `coded` to
-the word BEAD, written in the code this key gives?
+This dictionary represents part of a substitution cipher. We can
+find the code for any of its five letters by looking that letter
+up. The word BEAD can be encoded using those letters alone.
+Our task is to store the resulting code in `coded`.
+
+What other words could we encode with this small dictionary?
 
 ```python exec
 id: your-turn-1--secret-messages
@@ -106,10 +115,14 @@ for a word of any length, and it does, further down.
 
 <div class="dl-world" data-world="pixel-art">
 
-In this eight-bit RGB palette, each colour is represented by three values
-between 0 and 255, for red, green and blue respectively. We can look up
-`palette["o"]` to retrieve a whole colour. How could we then select just
-the green component and store it as `green`?
+A palette associates a character with a colour. Each colour in the
+dictionary below is a list of three eight-bit values, representing
+red, green and blue. In an image represented by characters, we could
+look up the colour of any pixel using this palette.
+
+The cell asks for just the green component of the colour represented
+by `"o"`. We have two kinds of lookup available: by key, and by
+position. How can we use them together to calculate `green`?
 
 ```python exec
 id: your-turn-1--pixel-art
@@ -139,8 +152,10 @@ its second number. Two lookups in a row: first by key, then by index.
 
 ## Adding and changing values
 
-A dictionary is *mutable*{.term}, like a list. The two middle lines here have the
-same shape. How many pairs will the dictionary have at the end?
+A dictionary is *mutable*{.term}: like a list, its contents can
+change while the dictionary itself remains the same object. There
+are two assignments in the following cell that look similar.
+What effect will they have on the number of entries?
 
 ```python exec
 id: adding-and-changing-values-1
@@ -157,15 +172,17 @@ type: number
 How many pairs will it have at the end?
 ```
 
-Four pairs. The first assignment adds `"XL"`, a new key. The second
-replaces the value for the existing key `"M"`. Dictionaries preserve
-insertion order in Python 3.7 and later, so updating `"M"` leaves it in
-its original position. What would happen to the length if we added a
-second assignment to `"XL"` with a different value?
+The length is now four. The assignment to the new key `"XL"`
+creates an entry, and the assignment to `"M"` changes the value of
+an existing entry. Dictionaries in modern Python preserve insertion
+order; changing the value for M leaves its entry in the same position.
 
-A value can be used to calculate its own new value, the way
-`total = total + n` did in
-[Repeating steps with loops](tutorial:repeating-yourself):
+As an experiment, we might assign yet another value to XL and
+see whether the dictionary grows again.
+
+We can also use an existing value in the calculation of its
+replacement. Consider a café keeping track of the number of
+drinks ordered. A customer orders another tea:
 
 ```python exec
 id: adding-and-changing-values-2
@@ -174,20 +191,25 @@ orders["tea"] = orders["tea"] + 1
 print(orders)
 ```
 
-The right-hand side is evaluated first: the lookup returns 4, and the
-addition produces 5. The assignment stores 5 under `"tea"`. In effect,
-each key can have its own running total, which we can use to count
-several kinds of things at once.
+Python first looks up the current number of tea orders, 4, and adds
+1. The assignment stores the result under the same key. This is the
+accumulation we saw in [Repeating steps with loops](tutorial:repeating-yourself),
+but now there can be a separate running total for each drink.
 
 ### Your turn
 
 <div class="dl-world" data-world="secret-messages">
 
-Previously we looked up a handful of letters. Could we generate a full
-Caesar cipher table using a loop? For a shift of 3, each of the 26 letters
-should map to the letter three places along, wrapping at Z. A second loop
-can use the table to encode HELLO as `coded`. How could we test whether
-the table handles the end of the alphabet correctly?
+We previously encoded a word using a dictionary containing just five
+letters. Instead of making a dictionary by hand, we could generate
+the complete alphabet's mapping using our Caesar shift formula.
+The next cell starts with an empty dictionary. The finished
+`key` should have 26 entries, and `coded` should contain the
+encoded form of HELLO.
+
+One advantage of this representation is that we can build the key
+once and use it to encode several messages. Which letters should we
+look up to check that the alphabet wraps around?
 
 ```python exec
 id: your-turn-2--secret-messages
@@ -228,11 +250,15 @@ only a shift.
 
 <div class="dl-world" data-world="pixel-art">
 
-A screen draws a shade of grey as a brightness from 0 to 255. Can you build
-`shades`, a dictionary from a level, 0 to 4, to a brightness, with a loop?
-Level 0 has brightness 0, and level 4 has 255. Each level in between is
-255 / 4 brighter than the one before, rounded to a whole number. Then add a
-level 5, which is also 255.
+Suppose an image uses five levels of gray, but the display expects
+brightnesses from 0 to 255. We can generate a palette, `shades`,
+that converts each level to its corresponding brightness.
+
+The keys are the levels 0 through 4, and the values are
+the nearest integers to equally spaced brightnesses between
+0 and 255. Finally, we can add a sixth level, 5, that also
+represents 255. Will two keys with the same value still occupy
+two entries?
 
 ```python exec
 id: your-turn-2--pixel-art
@@ -267,9 +293,8 @@ strings work, as do tuples of hashable values, but lists cannot be keys.
 
 ## Checking whether a key is there
 
-What happens if we look up a key that isn't in the dictionary? Before
-running the next cell, could we predict which key Python will report in
-the error message?
+So far, every key we have looked up has been present. What happens
+when a requested key is absent?
 
 ```python exec
 id: checking-whether-a-key-is-there-1
@@ -277,12 +302,14 @@ sizes = {"S": "small", "M": "medium", "L": "large"}
 print(sizes["XL"])
 ```
 
-A `KeyError` means that Python looked for a key and did not find it. The
-last line names the key it looked for, here `'XL'`. The key might be present under a different spelling: `"m"` and `"M"`
-are different keys. Or the requested data might simply be absent.
+The exception is a `KeyError`, and the last line of the message
+identifies the missing key, XL. Depending on the program, that
+might tell us about a mistake in our data, or simply about a
+request that we cannot fulfil.
 
-We can ask before we look. `in` checks whether a key is in a dictionary,
-and gives `True` or `False`. What will the last line print?
+We can ask a dictionary whether a key is present using `in`.
+The last line of the next cell supplies a value instead of one
+of the keys.
 
 ```python exec
 id: checking-whether-a-key-is-there-2
@@ -301,9 +328,9 @@ What will the last line print?
   - `in` checks the keys, and small is a value.
 ```
 
-The last call displays `False` because `in` checks the keys, not the
-values. Together with `if`, this lets a *program*{.term} distinguish
-between a known key and an unknown one before attempting a lookup:
+The last result is `False`: membership in a dictionary checks
+the keys. Our *program*{.term} can use that result to decide
+what to do before looking anything up.
 
 ```python exec
 id: checking-whether-a-key-is-there-3
@@ -317,9 +344,9 @@ else:
 
 ### Looking up with a default
 
-`.get()` does that check and the lookup in one. `sizes.get(size, default)`
-returns the size's value if it is a key. If it is not, it returns
-the *default*, the value we choose to get when nothing else is there.
+Another approach is to supply a value to use if the key is
+absent. The method `.get()` takes the key and an optional
+second argument, our *default*.
 
 ```python exec
 id: looking-up-with-a-default-1
@@ -329,23 +356,26 @@ print(sizes.get("XL", "?"))
 print(sizes.get("XL"))
 ```
 
-With no explicit default, an absent key makes `.get()` return `None`,
-Python's value for the absence of a result. Choosing a lookup depends on
-what absence means in our program:
+The first call retrieves the stored value. The next returns our
+chosen default, and the last returns `None`, Python's default
+when we have not supplied one.
 
-- A required key that is missing may indicate a mistake; square brackets
-  give us a `KeyError` at that point.
-- An optional key may have a meaningful default, which `.get()` supplies.
+Which lookup suits a program depends on what the data represents.
+If we expect every product to have a price, a missing entry might
+be a problem worth reporting with an exception. If we are counting
+the orders for drinks, zero could be a meaningful default for a
+drink nobody has ordered yet.
 
-What if a dictionary stores `None` as a value? How could we distinguish
-that stored value from a missing key?
+Here is a further question: suppose a dictionary actually contains
+`None` as one of its values. Which of the tools we have seen
+could distinguish that entry from an absent key?
 
 ## Looping over a dictionary
 
-A `for` loop can loop over a dictionary. Each time the loop runs, it gives a key.
-`.items()` gives each pair instead, as a key and a value together, the way
-`enumerate()` gave an index and an *element*{.term} in
-[Lists and looping over them](tutorial:lists-and-sequences).
+Sometimes our program needs to examine every pair, rather than
+look up one particular value. In a `for` loop, iterating over
+the dictionary itself gives us its keys. The method `.items()`
+provides key-value pairs instead.
 
 ```python exec
 id: looping-over-a-dictionary-1
@@ -356,15 +386,28 @@ for size, name in sizes.items():
     print(size, "is", name)
 ```
 
+The second loop has two variables, receiving the two parts of
+each pair. This resembles the way `enumerate()` gave us a
+position and an *element*{.term} in
+[Lists and looping over them](tutorial:lists-and-sequences).
+
+Having access to both parts of each pair opens up some interesting
+possibilities. What if we wanted to look things up in the opposite
+direction?
+
 ### Your turn
 
 <div class="dl-world" data-world="secret-messages">
 
-To decode a message, we need a lookup in the opposite direction: from
-code letters to plain letters. Could we build `decode_key` from the
-existing `key` and use it to recover `plain`? A good test would encode a
-word and then decode it to recover the original. Would that still work
-if two original letters were assigned the same code?
+Our cipher key tells us which code letter represents each plain
+letter. To read a coded message, we need the reverse relationship.
+The task is to construct `decode_key` from the existing key,
+then use it to recover the message as `plain`.
+
+We can investigate whether this works for other messages as well.
+What happens if the original key maps two different letters to
+the same code letter? Would the encoded message contain enough
+information for us to distinguish them?
 
 ```python exec
 id: your-turn-3--secret-messages
@@ -407,11 +450,16 @@ first, and the message could not be read back.
 
 <div class="dl-world" data-world="pixel-art">
 
-Our palette maps picture characters to colour names. To write a picture
-from a list of names, we need a lookup in the other direction. Could we
-build `symbol_for` from `palette`, then create `row` with one character
-per colour? What would happen if the palette used two different
-characters for red?
+Our palette tells us the colour of each picture character. Suppose
+we want to construct a picture starting with the names of colours.
+A second dictionary, `symbol_for`, could associate each colour
+with its character. We can use it to convert the list of colours
+into the string `row`.
+
+What if two different characters in our original palette both
+represented red? We could still choose a character for red,
+but could we recover the original character after converting
+it to a colour name?
 
 ```python exec
 id: reverse-a-palette--pixel-art
@@ -454,10 +502,11 @@ colour name could no longer identify its original character uniquely.
 
 ## Counting things
 
-How often does each character appear in a piece of text? We may not know
-which characters will appear, and introducing a separate *variable*{.term}
-for every possible one would be impractical. We can instead keep a
-running count under each character's key, introducing keys as needed.
+What letters appear in a piece of text, and how often does each
+occur? We could have a separate *variable*{.term} for every letter,
+but the characters in a text might include things we have not
+anticipated. A dictionary lets us introduce a new count whenever
+we encounter a new character.
 
 ```
 START with an empty dictionary
@@ -467,9 +516,10 @@ FOR each letter in the text
 DISPLAY the dictionary
 ```
 
-We can trace the first four iterations using `MEET`: what keys will
-exist, and what will their counts be? The remaining characters in the
-cell let us check our prediction and extend it to a longer text.
+Imagine tracing the first four iterations for the text in the
+next cell. Which keys will exist after MEET, and what counts
+will they have? The program lets us extend our trace to the
+rest of the text.
 
 ```python exec
 id: counting-things-1
@@ -483,8 +533,10 @@ for letter in text:
 print(counts)
 ```
 
-This is the *accumulator pattern*{.term} again, with one accumulator for each key.
-`.get()` makes the *loop*{.term} shorter. Why is the default 0 here?
+We have used the *accumulator pattern*{.term}, with one running
+total per key. A missing key represents something we have not
+encountered so far. The default 0 in a call to `.get()` could
+therefore stand for its count.
 
 ```python exec
 id: counting-things-2
@@ -495,19 +547,25 @@ for letter in text:
 print(counts)
 ```
 
-On a character's first appearance, `.get()` supplies 0, so the new
-count is 1. Later appearances retrieve the count so far. Both cells
-produce the same dictionary. A useful check: the sum of all the counts
-should equal the length of the text, including its spaces.
+Now the *loop*{.term} treats both cases in one line. The first
+time we encounter a character, the expression gives 0 + 1;
+on subsequent visits it increases the stored count.
+
+Both implementations count every character, including spaces.
+Their results should agree, and the sum of all the counts
+should equal the length of the text. These two properties
+give us ways to investigate our implementation.
 
 ### Your turn
 
-Could we turn the counting loop into a reusable function? For
-`count_letters(text)`, we'll count the characters for which Python's
-`.isupper()` returns `True`, leaving out lowercase letters, spaces and
-ordinary punctuation. The supplied calls cover repeated characters,
-spaces and an empty string. What additional test would reveal whether
-we are ignoring lowercase letters?
+We can develop a reusable function `count_letters(text)` from
+this approach. This time we want counts only for characters
+Python recognises as uppercase (the ones for which
+`.isupper()` returns `True`).
+
+The supplied cases give us repeated letters, a space and an
+empty string. A text with both uppercase and lowercase letters
+would help us investigate the filtering rule.
 
 ```python exec
 id: your-turn-4
@@ -543,12 +601,17 @@ gives an empty dictionary, `{}`: no letters, so no counts.
 
 <div class="dl-world" data-world="secret-messages">
 
-In large samples of English text, E is usually the most frequent letter.
-A Caesar cipher preserves frequencies while changing the letters. This
-gives us a hypothesis: the most frequent coded letter may represent E.
-Could we find `most`, the letter with the greatest count in this message?
-For a short message the hypothesis might fail; decoding and checking
-whether the result makes sense gives us more evidence.
+A Caesar cipher changes letters but preserves their frequencies.
+In a large sample of English text, E is usually the most frequent
+letter. Perhaps the most frequent letter in a coded English message
+represents E.
+
+The cell counts the letters in an intercepted message. Our task
+is to find the letter with the greatest count, storing it as
+`most`. Once we have that letter, we can propose a shift and see
+whether the resulting decoded text makes sense. A short message
+might have quite different frequencies from English as a whole,
+so the most frequent letter offers a clue rather than a conclusion.
 
 ```python exec
 id: your-turn-5--secret-messages
@@ -593,10 +656,16 @@ largest count, this loop would keep the one encountered first.
 
 <div class="dl-world" data-world="pixel-art">
 
-The cell has collected the frequencies of all picture characters. Could
-we find `most`, the character with the largest count? Suppose black and
-red occur equally often in a different picture. What would our program
-return, and what would be a useful way to represent the tie?
+The dictionary in this cell records how many pixels use each
+character in a picture. A picture editor might use that
+information to describe its colour usage. Our task is to find
+the most frequent character, storing it as `most`.
+
+If two colours share the highest count, there are several ways
+an editor might present the result. It could choose the first
+one encountered, show both, or apply another rule. We can try a
+picture with equally many red and black pixels to see which
+behaviour our implementation has.
 
 ```python exec
 id: most-used-character--pixel-art
@@ -650,25 +719,26 @@ palette of the colours it uses, and each pixel as a short key into it.
 
 ## Dictionary or list?
 
-Lists and dictionaries both keep many values together. Here they are side
-by side.
+We now have several ways of representing a collection. A list and
+a dictionary differ in how we address their contents.
 
 | | List | Dictionary |
 |---|---|---|
 | We find a value by | its position: `row[0]` | its key: `key["A"]` |
 | We write it with | square brackets, `[ ]` | curly brackets, `{ }` |
-| It is a good choice when | positions and sequence matter, including repeated elements | values are associated with distinct keys |
-| An example | the scores in a game, in order | a phone's contacts |
-| A missing item gives | `IndexError` | `KeyError` |
+| Useful when | positions and repeated elements matter | values are associated with distinct keys |
+| Example | a sequence of scores | a collection of named contacts |
+| An absent position or key | `IndexError` | `KeyError` |
 
-Both collections preserve order, but their ways of addressing data
-differ. A useful design question is how the program will need to access
-its data: by position, by key, or perhaps both. For instance, a dictionary
-could associate each player's ID with a list of scores.
+Both preserve an order, and both can hold other collections.
+A dictionary could associate a player's ID with a list of scores
+from successive games. The player's ID and the game number would
+then give us two different ways of looking things up.
 
-Which representation would suit each of these situations? In the cell,
-we can use a *comment*{.term} to describe our choice and the operations
-we would need it to support.
+Consider the following collections. What operations might a
+program perform on each of them? Our choice of representation
+could follow from the operations we want to support. We can
+use a *comment*{.term} in the cell to record our reasoning.
 
 1. The ten songs in a playlist, in the order they play.
 2. The number of goals each player on a team has scored.
@@ -687,34 +757,46 @@ id: dictionary-or-list-1
 
 <details class="dl-answer"><summary>one way to answer</summary>
 
-1. A list. The order the songs play in matters most.
-2. A dictionary. A unique player ID is the key, and the goal count is
-   the value. Two players might share a name.
-3. A list. The position is the day: index 0 is the 1st of March.
-4. A dictionary. You look up an Irish word, and find the English word
-   under it.
-5. A list. A queue is all about order: who is first, and who is next.
+A list could represent the playlist, since we want to retrieve the
+next song and perhaps repeat a song at another position. A dictionary
+could associate each player's unique ID with their goal count,
+letting us update that count directly.
 
-Some could be either. The rainfall could be a dictionary with the date
-as its key. Your reason matters more than which one you picked.
+The rainfall could be a list whose index 0 represents 1 March,
+or a dictionary whose keys are dates. The second version might
+be especially useful if there are days when no measurements
+were recorded.
+
+The phrasebook gives us a relationship between words and
+translations, for which a dictionary is useful. A list could
+represent the queue, where the order of the people determines
+who is served next.
 
 </details>
 
 ## Looking back
 
-A list answers "what is at position 3?", and a dictionary answers "what
-goes with this name?". Think of a program you use every day: a phone's
-contacts, a shopping app, a game. Where do you think it keeps values under
-names, and where in order?
+We have used dictionaries both to represent relationships we
+already know and to discover information about a collection as
+we examine it. Think of a program you might want to make. What
+information would it need to keep? Which parts would it access
+by position, and which by key?
+
+The next challenge is an opportunity to develop one of the
+tools we have explored into something more useful.
 
 <div class="dl-world" data-world="secret-messages">
 
-A challenge: can we crack a Caesar shift without knowing its key? The
-starter code collects frequencies. From them we can propose a shift and
-try decoding the message. What if there is a tie for the most common
-letter, or our guess about E is wrong? Could our program produce several
-candidate messages for comparison? There are only 26 possible shifts,
-so trying every one is also a reasonable strategy.
+Can we decode a Caesar cipher without knowing the shift?
+The starter below counts the letters in a new message.
+From those counts we might propose a shift, decode the
+message and inspect the result.
+
+One approach would use a frequency clue. Another would
+try every possible shift and compare the candidate messages.
+We could build either approach, or combine them. How might
+we decide which of our candidate messages is worth showing
+a person first?
 
 ```python challenge
 # Crack this Caesar shift: count, guess E, find the shift, decode.
@@ -730,11 +812,16 @@ print(counts)
 
 <div class="dl-world" data-world="pixel-art">
 
-A challenge: could we build a text bar chart of a picture's colours?
-Each colour name should be displayed beside a bar with one `*` per pixel.
-We can check that the combined bar lengths equal the number of pixels.
-How should the chart handle a palette colour that is unused, or a picture
-character that isn't in the palette?
+Imagine a picture editor with a report that tells us how much
+of the picture each colour occupies. The starter has already
+counted the characters. We want a text bar chart, with each
+colour's name and one star for each corresponding pixel.
+
+Would our report include palette colours that are unused?
+What if a character in the picture has no entry in the
+palette? The sum of the bar lengths gives us one possible
+check on the resulting report. A more ambitious version might
+also report the proportion of the picture using each colour.
 
 ```python challenge
 # Count the characters, then print each colour's name and a row of stars.
@@ -754,36 +841,36 @@ print(counts)
 
 </div>
 
-The next page, [A program of your own](tutorial:a-program-of-your-own), is
-a chance to build something with everything so far.
+On [A program of your own](tutorial:a-program-of-your-own),
+we will have an opportunity to develop a project using the
+ideas we have met so far.
 
 ## Where to read more
 
-These resources explore dictionaries, lookup tables and their applications.
-
 Python Software Foundation. *The Python Tutorial*, section 5.5,
 "Dictionaries". <https://docs.python.org/3/tutorial/datastructures.html#dictionaries>.
-This is the official reference for dictionaries, including the methods this page
-does not cover.
+The reference gives examples of constructing, updating and
+iterating over dictionaries.
 
 <div class="dl-world" data-world="secret-messages">
 
 Singh, S. (1999). *The Code Book: The Secret History of Codes and
-Codebreaking*. Fourth Estate. Chapter 1 tells how Arab scholars in the
-ninth century cracked substitution ciphers by counting letters, which is
-the challenge above, done by hand.
+Codebreaking*. Fourth Estate. The first chapter discusses the
+development of frequency analysis for deciphering substitution
+ciphers.
 
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
 Wikipedia. *Indexed color*. <https://en.wikipedia.org/wiki/Indexed_color>.
-It describes the palette method used in the tasks above: a picture stores a
-short number for each pixel, and a table of the real colours.
+This article describes a way of storing images using a palette
+and a small index for each pixel, related to the representation
+in our exercises.
 
 </div>
 
 SimonDev (2021). *Hash Tables, Associative Arrays, and Dictionaries.*
-<https://www.youtube.com/watch?v=S5NY1fqisSY>. This video shows how a
-dictionary finds a value from its key without looking at everything, and what happens
-when two keys land in the same place. About twelve minutes.
+<https://www.youtube.com/watch?v=S5NY1fqisSY>. This twelve-minute
+video explores an underlying data structure that supports
+key-based lookups, including what happens when keys collide.
