@@ -15,68 +15,72 @@ covers:
 
 # The Team Project
 
-This *brief* describes a project in which a group of three to five people
-will design, develop, release and review a program over several weeks.
-It gives us a shared starting point for choosing a project, organising
-our work and examining what we learn. Your teacher will provide the
-class-specific dates, submission requirements and assessment details.
+Over the next several weeks, a group of three to five of us will design,
+develop, release and review a program together. We have already built
+programs of our own. This time, part of the challenge is to develop
+something whose individual pieces may have been written by different
+people, and to understand how those pieces work together.
 
-The learning outcome is as much about the development process as the
-finished software: we will make decisions together, share working
-versions, review evidence and develop the program over time.
+The dates, submission arrangements and assessment details come from your
+teacher. This brief describes the project itself and offers a way of
+organising the work so that everyone has a part in designing it.
 
 ## What you are being asked to do
 
-As a group of three to five, you will build a small game or tool in one
-of the worlds, and release it three times. Here are some that fit:
+Your team will choose an interactive game or tool and share three working
+releases. The following ideas are starting points, rather than lists of
+features that every project must include.
 
-- **A text adventure.** Rooms kept in a dictionary, and a `while True`
-  loop that asks where to go next.
-- **A cipher tool.** Code, decode and crack messages, from a menu.
-- **A pixel-art editor.** A picture kept as a list of lists, with commands
-  to draw on it, mirror it and print it.
-- **A quiz** about dinosaurs, planets, or anything your team knows well:
-  questions in a list, answers checked with care, and a score.
+- **A text adventure.** Imagine a place somebody can explore. A dictionary
+  can describe the rooms and their connections. Could a player discover
+  information in one room that helps them solve a puzzle in another?
+- **A cipher tool.** A program might help two people exchange puzzles.
+  What would a person trying to decipher a message need? Perhaps they
+  could compare possible decodings, or create a puzzle of their own.
+- **A pixel-art editor.** A picture can be represented as a grid, with
+  operations for drawing and transforming it. What would let somebody
+  create a new picture rather than work only with the examples we supply?
+- **A quiz or guessing game.** What could a player discover over several
+  rounds? The game might offer clues, vary its questions or remember
+  earlier guesses.
 
-Your team could also propose its own interactive game or tool, with a
-loop, a way to quit and some data the program keeps. Programming
-Foundations and [From cells to a program](tutorial:from-cells-to-a-program)
-offer tools for developing these ideas.
+Your own proposal is also welcome. The program needs an interaction that
+can be repeated, a way to finish, and data that it uses or keeps during
+the interaction. [From cells to a program](tutorial:from-cells-to-a-program)
+has examples of these pieces working together.
 
-**What is the smallest useful version of your idea?** A project that
-could be implemented by one person over a weekend is a useful starting
-point for a team working over several weeks. The extra time gives us
-room to explore alternatives, develop pieces independently, test their
-interfaces and respond to feedback.
-
-If the idea involves a login, an external service or an unfamiliar
-library, could a first version use local data instead? We can keep the
-central problem interesting while making its dependencies manageable.
+It helps to imagine a particular person using the first version. What
+would they be able to accomplish? A small working example, such as a
+puzzle with two rooms, gives us something to develop and investigate
+early on. If a larger idea needs an external service or unfamiliar
+library, a version with local data may allow us to explore its central
+problem first.
 
 ## Three releases, not one deadline
 
-A *release* is a version of the program that somebody outside the team
-can use. Three releases give us three opportunities to see how our
-ideas work in practice and use that evidence to guide the next version.
+A *release* is a version that somebody outside the team can use. A
+program may change quite considerably between its first and third
+releases. Each version gives us an opportunity to examine what we have
+built and make decisions about what comes next.
 
-| | What it is | The question it answers |
+| | What it is | A question for the team |
 |---|---|---|
-| **Release 1** | A small, usable version with the pieces connected | Does our design work as a whole? |
-| **Release 2** | The main features, developed and tested | Does it meet the purpose we agreed on? |
-| **Release 3** | A revised, documented release | Can somebody use and understand it independently? |
+| **Release 1** | A small, usable version with the pieces connected | What have we learned about our initial design? |
+| **Release 2** | The main features, developed and tested | How well does the program serve its purpose? |
+| **Release 3** | A revised, documented version | Can somebody use and understand it independently? |
 
 **Every release:**
 
-- [ ] works, so that somebody outside the team could use it;
+- [ ] can be run and used by somebody outside the team;
 - [ ] has a version number and a date;
 - [ ] has a line in the change log saying what changed;
-- [ ] is kept after the next release comes out;
-- [ ] includes a short record of the tests and feedback that informed it.
+- [ ] is kept when the next version comes out;
+- [ ] has a record of the tests and feedback that informed it.
 
-Consider a first release of a text adventure: two rooms, a connection
-between them and a way to quit. The sequence `north`, `east`, `south`,
-`quit` exercises both valid and invalid moves. Could we predict which
-room the player will be in after each input?
+Here is a first release of a text adventure. Two rooms and their exits
+are enough to have a place a player can move around. What sequence of
+rooms would we visit if we entered `north`, `east`, `south` and
+`quit`? The program lets us try it.
 
 ```python exec
 id: three-releases-not-one-deadline-1
@@ -98,102 +102,131 @@ while True:
 print("Goodbye.")
 ```
 
-The example connects the room data, the interaction and the movement
-rules into a playable program. Release 2 might add rooms, objects to
-collect and a condition for winning. Release 3 could improve the
-interface in response to feedback, extend the tests and document the
-program for another player. Connecting the pieces early gives the team time to discover incompatible
-assumptions while the program is still small.
+Even a small version gives us interesting questions. Does every exit
+lead to a room that exists? What happens when a player uses a direction
+that isn't available? Could we create a map with a one-way passage?
+
+In a second release, we might add a puzzle, objects to collect or a goal
+for the player. A third might develop the clues in response to feedback,
+improve the menu, and give someone else enough information to create
+their own map. Our first release can help us discover which of those
+directions is worth pursuing.
 
 ## Working on one thing at once
 
-Working on the same program means coordinating decisions as well as
-code. The team can reduce unnecessary dependencies and make integration
-a regular part of its work.
+Suppose three of us choose the text adventure. Ciara is creating rooms,
+Dev is developing the menu and Maeve is working on the player's
+inventory. If the menu needs to call a function that moves the player,
+how could Dev begin before Ciara has finished writing that function?
 
-1. **Responsibilities.** How could we divide the program into meaningful
-   pieces, giving every member opportunities to design and write code?
-   For example, Ciara could develop the rooms, Dev the menu and Maeve
-   the scoring rules. Responsibilities can rotate as the project grows.
-2. **Interfaces.** If Dev's menu calls Ciara's function, both can agree
-   on its name, inputs, return value and any side effects. Could a small
-   example or test express that agreement?
-3. **Shared decisions.** The interface agreement from
-   [From cells to a program](tutorial:from-cells-to-a-program#templates-for-a-team)
-   gives us a place to record the contract and revisit it if it changes.
-4. **Integration.** Regularly combining and testing small changes helps
-   reveal conflicting assumptions. A short update about the work in
-   progress also helps others coordinate their own changes.
+We can agree on an *interface*: the information one part of the program
+supplies to another and the result it expects in return. Here is one
+possible agreement for movement.
 
-An interface agreement makes parallel work possible. For example, Dev
-could test the menu with a temporary movement function while Ciara
-implements the room logic. When the real function is available, both
-can run the agreed tests and see whether the pieces fit.
+| | |
+|---|---|
+| Function | `move_player(room, direction, exits)` |
+| Inputs | A room name, a direction and the dictionary of exits |
+| Return value | The destination room, or the current room if there is no exit in that direction |
+| Side effects | The exits dictionary remains unchanged |
+
+The first two rooms already give us examples of each kind of result.
+Dev could use a temporary function while building the menu; Ciara could
+develop and test the movement rules separately. When their pieces are
+combined, the same examples can help both of them check that the
+agreement holds.
+
+Each project will have its own interfaces. The templates in
+[From cells to a program](tutorial:from-cells-to-a-program#templates-for-a-team)
+offer a place to record them, as well as a shared plan and team charter.
+Those agreements can change as the team learns more about its design.
+
+There are several decisions to make as the work develops:
+
+1. How can we share the work so that each person has opportunities to
+   design, write, test and review code?
+2. Which parts need to be developed together, and which can be worked on
+   independently?
+3. How often can we combine our changes and run the program together?
+4. Where can we record a question or a change that affects another
+   person's work?
+
+We can revisit these decisions between releases. Rotating
+responsibilities may also give members a chance to investigate a part
+of the program they have not worked on before.
 
 ## Reviewing each other's work
 
-Each release gives us an opportunity to review code together. We can
-consider readability, correctness and how well the implementation serves
-the program's purpose. A question from another reader can reveal an
-assumption worth discussing.
+In [Reviewing code and reflecting on your work](tutorial:critique-and-reflection),
+we explored a partner's program. Now the code we review is part of a
+program that we are developing together. Understanding somebody else's
+piece may help us make our own piece work with it.
 
-Some questions that can guide a review:
+A review might begin with a particular example: a player chooses an
+exit that leads to the library. Can we trace that action through the
+menu and movement function? We might then explore an invalid direction
+or a room with no exits. The interface agreement gives us something
+against which to compare our predictions.
 
-1. **Can I tell what this does without asking?** If not, the fix is
-   usually a better name or one sentence of docstring, not more code.
-2. **What happens if this gets something unexpected?** An empty list, a
-   zero, a word where a number was expected. Which of these inputs are
-   meaningful for this particular function, and what does its contract
-   promise? [Reading an error message](tutorial:reading-an-error-message)
-   and [Finding bugs in bigger programs](tutorial:when-it-goes-wrong)
-   offer approaches to investigating them.
-3. **Have we already written this somewhere else?** Two people often solve
-   the same problem separately. That is normal, and worth catching.
+Other questions arise as we read:
 
-A short record of the decisions and their reasons will help us revisit
-them later. For example: "We are keeping the two scoring functions
-separate because their rules may change independently." The review checklist
-on [From cells to a program](tutorial:from-cells-to-a-program#templates-for-a-team)
-has these questions ready to copy.
+- Does the code communicate its purpose through its names and structure?
+- Are there assumptions about inputs that the other pieces need to know?
+- Have two of us implemented related operations in different ways?
+  Could the program share one function, or is there a reason to keep
+  them separate?
+
+[Reading an error message](tutorial:reading-an-error-message) and
+[Finding bugs in bigger programs](tutorial:when-it-goes-wrong) offer
+ways of investigating unexpected behaviour. The review checklist in
+[From cells to a program](tutorial:from-cells-to-a-program#templates-for-a-team)
+can serve as a starting point for the team's conversations.
+
+A short record of the decision and its reason is useful. For example,
+"We are keeping the two scoring functions separate because the two
+games may develop different rules." That record helps us understand
+the design when we return to the program for its next release.
 
 ### After the last release
 
-At the end, the versions, tests, reviews and change log give us evidence
-of how the work developed. These questions offer a way to reflect on
-both the software and the experience of building it together:
+By now we have three versions, a change log, tests and perhaps feedback
+from somebody who used the program. These give us material for reflecting
+on the work.
 
-- What went differently from what you expected?
-- Where did the time go, compared with where you thought it would go?
-- With the same brief and a fresh start, what would you do differently?
-- What did you learn from another member of the team, and what did you
+- Where did our understanding of the problem change? Which release
+  shows that change?
+- Which technical decision are we particularly interested in, and why?
+- What did you learn from another member of the team? What did you
   contribute to their learning?
-- Which change between releases illustrates something the team learned?
-- Did everyone have opportunities to write and review code? How might
-  you organise another project differently?
+- How did we organise the work? Did our arrangements give everyone
+  opportunities to design and develop software?
+- If we were beginning another project together, what would we retain
+  or change about our approach?
 
 ## A last thing
 
-Technical problems and coordination problems often overlap. A function
-that is difficult to implement might also be blocking another member's
-work. How can we make it easy to ask for help early, offer help and
-explain a difficulty without taking over somebody else's contribution?
+There will be occasions when a part of the program takes longer than
+expected or two pieces rely on different assumptions. A routine for
+sharing progress and questions can make those occasions an opportunity
+to learn together.
 
-The team charter can establish a routine for sharing progress and
-questions. If a member encounters a problem, we could investigate it
-together, agree a smaller next step or temporarily adjust the plan.
-Learning to develop software collaboratively is part of the project,
-not separate from the technical work.
+What would help a member of your team ask for help with a difficult
+function? Perhaps two people could trace an example, compare alternative
+solutions or agree on a smaller version to investigate. The person
+working on the function can then continue with the benefit of that
+conversation. Learning how to support one another's work is part of
+learning to develop software as a team.
 
 ## Where to read more
 
 Fowler, M. (2006). *Continuous Integration*.
 <https://martinfowler.com/articles/continuousIntegration.html>. This
-article describes the professional version of "release early, release
-small". Teams merge and test everyone's work together all the time,
-rather than once at the end.
+article describes a way for developers to combine and test their work
+regularly, rather than integrating all the pieces at the end of a
+project.
 
 Tantacrul (2025). *How We Designed Audacity 4.*
-<https://www.youtube.com/watch?v=QYM3TWf_G38>. This video shows how a
-team changed a program millions of people already use, a little at a
-time, and then released a new version. It is about fifty-three minutes
-long.
+<https://www.youtube.com/watch?v=QYM3TWf_G38>. This video follows the
+design of a new version of a widely used program, including the
+decisions about existing behaviour and proposed changes. It is about
+fifty-three minutes long.
