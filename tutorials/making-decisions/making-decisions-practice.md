@@ -10,15 +10,15 @@ worlds:
 
 # Making decisions with if, elif and else — Practice
 
-Before you write an `if`, find which values its condition is `True`
-for. When a decision goes a way you did not expect, look first at the
-condition, not the lines under it. Try each problem before you
-open anything under it.
+These problems investigate the conditions that determine a program's
+behaviour. We can predict which values make a condition true, compare
+that prediction with the output and look for examples that distinguish
+one condition from another.
 
-Many problems say "set" a name, such as `between`. Its cell prints that name
-and gives it no value, so the lines you write go between the line that
-sets the starting values and the `print`. Problem 15 follows the world you
-chose.
+Several cells display a name such as `between` before it has been
+assigned a value. The space before `print()` is where we can develop
+that calculation. Once a condition works for the supplied starting
+values, we can change them to investigate its boundaries.
 
 ## 1. Capitals and small letters
 
@@ -36,12 +36,14 @@ What will it print?
   - They are the same word, so neither comes first.
 ```
 
-Then try `"apple" < "banana"`, `10 == 10.0` and `"10" == 10`.
+What would `"apple" < "banana"`, `10 == 10.0` and `"10" == 10` return?
+What does each comparison tell us about the types involved?
 
 <details class="dl-answer"><summary>why</summary>
 
 `True`. Python compares strings character by character, using each
-character's number, and capitals come before small letters. That is why a
+character's Unicode code point; the English uppercase letters A–Z
+precede a–z. That is why a
 simple sort puts `Zoe` before `adam`. `"apple" < "banana"` is `True` too.
 `10 == 10.0` is `True`, because both are the number ten, and `"10" == 10`
 is `False`, because one is text and the other a number.
@@ -54,17 +56,20 @@ What is the difference between `=` and `==`?
 
 <details class="dl-answer"><summary>answer</summary>
 
-`=` gives a name a value. `==` asks a question, and returns `True` or
-`False`. In Python, `if x = 5:` stops with a syntax error, and that helps
-you. In some other languages that line is allowed. It sets `x` to 5 with
-no warning, and the condition is then always true.
+`=` is used for assignment; `==` compares values for equality. In these
+examples the comparison returns `True` or `False`. Python rejects
+`if x = 5:` with a syntax error. Some other languages allow assignment
+inside a condition, where its result may also determine the branch.
+Which of the two operators would we use to change `x`, and which to
+check its value?
 
 </details>
 
 ## 3. Strictly between
 
-Can you set `between` to `True` when `n` is strictly between 10 and 20, and
-to `False` otherwise?
+Could we set `between` to `True` precisely when `n` is greater than 10
+and less than 20? The values 10 and 20 themselves are excluded. Which
+values would distinguish this rule from one that includes the endpoints?
 
 ```python exec
 id: strictly-between-1
@@ -90,8 +95,9 @@ n = 15
 between = 10 < n < 20
 print(between)
 ---
-Python allows chained comparisons like this one, and they mean what they
-look like. Most other languages need the first form.
+Python's chained comparison checks both inequalities, with the middle
+expression evaluated once. For this simple variable, both versions
+produce the same result.
 ```
 
 ## 4. Three ifs instead of elif
@@ -115,15 +121,19 @@ How many lines will it print for a temperature of 20? And for 30?
 
 Two lines for 20, `cool` and `warm`, and three for 30. Separate `if`
 statements are separate questions, and Python asks each one in turn.
-`elif` means "otherwise, ask this", so only one path runs. A day should
-get one word, so it needs `elif`, with the biggest threshold first.
+Within an `if`/`elif` chain, Python selects the first true branch. If
+our goal is one category per day, testing the largest threshold first
+would give a different result from the three independent statements.
+Could the three independent checks be useful if we wanted to display
+all thresholds reached?
 
 </details>
 
 ## 5. Positive, negative or zero
 
-Can you set `sign` to `"positive"`, `"negative"` or `"zero"`, whatever `n`
-holds?
+The sign of a real number falls into three categories. Could we set
+`sign` to `"positive"`, `"negative"` or `"zero"` as appropriate? What
+would we expect for values just below and just above zero?
 
 ```python exec
 id: positive-negative-or-zero-1
@@ -147,14 +157,14 @@ else:
 print(sign)
 ---
 There are three cases, and zero has to be one of them. With
-`if n >= 0: sign = "positive"`, zero gets the name `"positive"`, and zero is
-exactly the value a tester tries first.
+`if n >= 0: sign = "positive"`, zero gets the name `"positive"`, so zero is a particularly useful boundary test.
 ```
 
 ## 6. Even and positive
 
-Can you set `description` to something like `"even and positive"` or `"odd
-and negative"`, from two separate decisions?
+Could we describe an integer using both its parity and its sign? The
+result `description` might be `"even and positive"` or `"odd and negative"`.
+What description should zero receive?
 
 ```python exec
 id: even-and-positive-1
@@ -202,8 +212,8 @@ gives `"even"` when the condition is true, and `"odd"` when it is not.
 ## 7. And, or, not
 
 This cell prints every result of `and` and `or`. It uses a *loop*{.term}, which is
-in [Repeating steps with loops](tutorial:repeating-yourself). For now, you
-only need its output.
+in [Repeating steps with loops](tutorial:repeating-yourself). We can focus on the four pairs of inputs and the two corresponding
+outputs, then use them as a reference for our own predictions.
 
 ```python exec
 id: boolean-operators-1
@@ -223,8 +233,9 @@ Can you say what each of these gives: `True and False`, `True or False`,
 
 ## 8. Half price
 
-A cinema charges half price to anyone under 16 or over 65. Can you set
-`half_price` for any `age`?
+A cinema offers half price to anyone under 16 or over 65. Could we
+express that rule as `half_price`? How would we test ages 15, 16, 65 and
+66 to distinguish the strict boundaries from inclusive ones?
 
 ```python exec
 id: half-price-1
@@ -249,9 +260,13 @@ at the operator first.
 
 ## 9. A good password
 
-A password is acceptable when it has at least 8 characters and contains a
-digit. `len(password)` gives the number of characters. Can you set
-`acceptable`?
+For this exercise, a password meets our example rule if it has at
+least eight characters and contains a digit. The cell supplies
+`has_digit` as a Boolean rather than calculating it. Could we combine
+it with `len(password)` to determine `acceptable`? When testing a
+different password, we would also need to update `has_digit`.
+This simple rule is an exercise in conditions, not a complete password
+security policy.
 
 ```python exec
 id: a-good-password-1
@@ -277,8 +292,8 @@ There is no `== True` on the end. `has_digit` is already `True` or
 
 ## 10. A leap year
 
-A year is a leap year when it can be divided by 4, except that a century is
-not, unless it can also be divided by 400. So 2024 is, 1900 is not, and 2000
+In the Gregorian calendar, a year is a leap year if divisible by 4,
+except that a century year must also be divisible by 400. So 2024 is, 1900 is not, and 2000
 is. Can you set `is_leap` for any `year`?
 
 ```python exec
@@ -308,12 +323,14 @@ They are there for the reader. Try 2024, 2000, 2023 and 1600 too.
 
 ## 11. Two opposites
 
-Can you write `not (a > b)` in a simpler way? And `not (a and b)`?
+For ordinary real numbers, could we express `not (a > b)` as a single
+comparison? For Boolean values, what expression is equivalent to
+`not (a and b)`? We can check the latter against all four input pairs.
 
 <details class="dl-answer"><summary>answer</summary>
 
 `a <= b`. The opposite of "greater than" is "less than *or equal to*".
-People often forget the equal case.
+Equality is the boundary case that distinguishes `<=` from `<`.
 
 `(not a) or (not b)`. The opposite of "both" is "at least one is not". This
 is De Morgan's law. Its other half says the opposite of "either" is "neither".
@@ -356,8 +373,9 @@ division. Swap the two conditions, and the *program*{.term} stops with a
 
 ## 13. Opposite signs
 
-Can you set `opposite` to `True` when one of `a` and `b` is negative and the
-other is positive?
+Could we set `opposite` to `True` exactly when one of the two real
+numbers is strictly negative and the other strictly positive? Zero is
+neither. The initial values in the cell help test that boundary.
 
 ```python exec
 id: opposite-signs-1
@@ -383,14 +401,13 @@ print(opposite)
 title: a shorter way you'll meet later
 a = 0
 b = -5
-opposite = (a < 0) != (b < 0)
+opposite = a != 0 and b != 0 and ((a < 0) != (b < 0))
 print(opposite)
 ---
-This asks whether "`a` is negative" and "`b` is negative" differ. The two
-give different answers for zero: here, with 0 and −5, the first says
-`False` and this one `True`. The question did not say what to do with
-zero. When a question has a gap, whoever writes the code fills it, and
-should say how.
+This version first rules out zero, then compares whether the two
+numbers are negative. For real numbers, the two nonzero signs differ
+exactly when one is positive and the other negative. Without the zero
+checks, the expression would wrongly accept zero paired with a negative.
 ```
 
 ## 14. Near a hundred
@@ -422,9 +439,9 @@ two comparisons for each target.
 
 <div class="dl-world" data-world="secret-messages">
 
-The tutorial's Caesar shift moves capitals. Can you set `moved` so that a
-small letter moves too, counting from `"a"`, and anything else stays as it
-is?
+Could we extend our Caesar shift to both A–Z and a–z, preserving the
+case and leaving other characters unchanged? The cell begins with `q`.
+What should happen to `Z`, `z`, a space or an accented letter?
 
 ```python exec
 id: one-more-path-1--secret-messages
@@ -439,16 +456,16 @@ moved
 ```
 
 ```hint
-Three paths: a capital counts from `"A"`, a small letter from `"a"`, and
-anything else is left alone.
+Three paths: A–Z counts from `"A"`, a–z from `"a"`, and other
+characters are preserved. A chained comparison can identify each range.
 ```
 
 ```solution
 character = "q"
 shift = 3
-if character.isupper():
+if "A" <= character <= "Z":
     moved = chr((ord(character) - ord("A") + shift) % 26 + ord("A"))
-elif character.islower():
+elif "a" <= character <= "z":
     moved = chr((ord(character) - ord("a") + shift) % 26 + ord("a"))
 else:
     moved = character
@@ -463,10 +480,11 @@ different starting letter.
 <div class="dl-world" data-world="pixel-art">
 
 The tutorial's challenge changed a pixel's brightness. Now the brightness
-comes from colour. A colour pixel has a red, a green and a blue, each from 0
-to 255, and its brightness is roughly the average of the three. Can you set
-`pixel` to `"#"` when the brightness is 170 or more, to `"+"` when it is 85
-to 169, and to `"."` when it is lower?
+comes from colour. An RGB pixel has three channels from 0 to 255. For
+this exercise, we use their arithmetic mean as a simple brightness
+estimate. Could we set `pixel` to `"#"` for a mean of at least 170,
+`"+"` for a mean from 85 up to but excluding 170, and `"."` otherwise?
+What if the mean is 169.5?
 
 ```python exec
 id: one-more-path-2--pixel-art
@@ -499,9 +517,9 @@ else:
     pixel = "."
 print(pixel)
 ---
-The brightness is 110, so it is `+`. An eye sees green as brighter than
-red or blue, so real programs weigh the three differently. The plain
-average is a place to start.
+The brightness is 110, so it is `+`. Weighted grayscale conversions often give green a larger weight than
+red or blue. Here we are testing the classification rule using a
+simple mean.
 ```
 
 </div>
@@ -546,21 +564,24 @@ true?
 
 <details class="dl-answer"><summary>one good answer</summary>
 
-For the floats themselves, yes. Apart from a few special values, such as
-infinity, every float is a whole number times a power of two, and that is
-a fraction.
+Every finite Python float represents a rational number: an integer
+multiplied by a power of two. Infinity and NaN are special values and
+are not rational numbers.
 
-For the numbers the floats *represent*, no. `math.pi` is a float, and π is
-irrational, so the float is only a rational number close to π. A computer
-cannot store an irrational number exactly. Every number it stores is
-rational, even when the number it represents is not.
+`math.pi` is a finite float approximating the irrational number π.
+A computer can also represent π symbolically, for example as a
+mathematical expression, rather than as an exact finite binary
+floating-point value. What does our classifier tell us about the
+stored approximation, rather than the number we intended to represent?
 
 </details>
 
 ## 18. A possible triangle
 
-A triangle is possible when each side is shorter than the other two added
-together. Can you set `possible` for any three sides?
+Three positive lengths form a non-degenerate triangle when each is
+less than the sum of the other two. Could we express this as `possible`?
+The supplied values do not form a triangle. How would we test lengths
+such as 3, 4 and 7, or the same three lengths in another order?
 
 ```python exec
 id: a-possible-triangle-1
@@ -582,6 +603,7 @@ c = 2
 possible = a + b > c and a + c > b and b + c > a
 print(possible)
 ---
-All three comparisons are needed. Checking only `a + b > c` lets 1, 10, 2
-through, because the long side is not the one in the `c` place.
+Checking only `a + b > c` would accept 1, 10, 2, because the longest
+side is `b`. We can check all three inequalities, or identify the
+longest side first and compare it with the sum of the other two.
 ```
