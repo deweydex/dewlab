@@ -18,8 +18,9 @@ covers:
 
 <div class="dl-world" data-world="secret-messages">
 
-Here is a complete *program*{.term} that uses the same function twice.
-What will the second line of its output be?
+Imagine sending somebody a message that they can read only if they know
+the shift you used. This little *program*{.term} both encodes a message
+and tries to recover it. What will the second line of output be?
 
 ```python exec
 id: a-whole-program-1--secret-messages
@@ -51,22 +52,24 @@ What will the second line be?
   - This shifts the coded message forward by 3 again. The second call uses -3.
 ```
 
-The two calls use the same function but opposite shifts. The first takes
-our original message and produces a coded one, and the second recovers
-the original. The program brings together a function that does the work,
-data (a message and a shift), and a few lines that use the function and
-show the results.
+The two calls use the same function with opposite shifts. We recover
+the original message by supplying the result of the first call to the
+second. This also gives us a way to test an encoder: if we encode and
+decode a message, we should get the same message back.
 
-We can use the second call as a test of the first: does encoding and
-then decoding recover the message for any shift? This version shifts A
-through Z and preserves other characters, including accented letters.
+There is room to investigate that property with other messages and
+shifts. Our function shifts the letters A through Z and preserves
+everything else, including accented letters. Would you keep those
+rules if you were making a cipher tool for somebody else?
 
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
-Here is a whole *program*{.term}. Before you run it, what do you think the
-last row of the second picture will be?
+The letter P in this small picture is represented by four strings.
+Our *program*{.term} reflects the picture from left to right, then
+reflects the result again. What will the last row of the second
+picture be?
 
 ```python exec
 id: a-whole-program-1--pixel-art
@@ -103,80 +106,94 @@ What will the last row of the second picture be?
   - Mirroring moves pixels from one side to the other. Does it remove any?
 ```
 
-The second picture is the original again. The two functions have
-separate responsibilities: `mirror` returns a new picture, and `show`
-displays a picture. The last few lines combine them using a picture made
-of rows of text. Could we use the same functions on a picture of your
-own, and check that mirroring twice always recovers the original?
+Reflecting twice recovers the original picture. We can use that property
+to test our transformation with any picture we invent. Notice the two
+separate functions: `mirror` produces a new picture, and `show`
+displays one. A program with other transformations could reuse
+`show` without changing it.
+
+What picture or transformation would you like to try with these tools?
+That question might become the starting point for your own program.
 
 </div>
 
-Functions, data and the code that connects them are enough to build a
-useful program. Over the next week or two, we'll design and release a
-first version of a program of your own choosing. The ideas from earlier
-pages are available to use, alongside anything else you discover.
+The example brings together ideas we have met separately: a
+representation of data, functions that work with that representation
+and a few lines that combine the functions into a useful operation.
+We now have enough to begin designing programs that answer questions
+of our own.
 
-A successful first version has a purpose, gives us results we can check,
-and offers something we can share with another person.
+Over the next week or two, we'll work towards a first release of a
+program. You can draw on the earlier tutorials and explore other tools
+and ideas as the project develops.
 
 ## Choosing what to build
 
-A project can begin with something small enough to finish in an evening
-and still have *room to grow*. Here are some possibilities for a first
-version and directions we might take it afterwards.
+What might you enjoy investigating or making? A first version can be
+quite small while offering several interesting directions to explore.
 
 <div class="dl-world" data-world="secret-messages">
 
-**A cipher tool.** The first version codes and decodes one message with a
-Caesar shift, like the program above. It has room to grow:
+**A cipher tool.** Our opening program could become a way for two people
+to exchange puzzles. A first version might encode one message and
+recover it given the shift. Other possibilities include:
 
-- a key of your own, kept in a *dictionary*{.term}, in place of a shift;
-- small letters, spaces and punctuation handled on purpose;
-- cracking a shift with no key, by counting letters;
-- a keyword cipher, where each letter has its own shift, taken from a
-  word the two spies share.
+- exchanging messages using a substitution key stored in a
+  *dictionary*{.term};
+- designing a puzzle that another person can solve by inspecting
+  patterns or counting letters;
+- exploring a keyword cipher in which the shift changes from letter
+  to letter according to a shared word.
+
+What information should be available to each person? How might somebody
+tell whether a proposed decoding is the one they were looking for?
 
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
-**A pixel-art maker.** The first version draws one picture from a list of
-strings, with `#` and `.`, like the program above. It has room to grow:
+**A pixel-art maker.** A first version might take a picture represented
+as strings and offer one way of changing it. The same representation
+opens up other possibilities:
 
-- a palette dictionary, with more characters and more colours;
-- functions that change a picture: turn it upside down, make its
-  negative;
-- a function that makes a picture twice as big, each pixel becoming a
-  2 × 2 square;
-- a picture made by a rule, such as a checkerboard, a border or a circle.
+- a palette dictionary with more characters and colours;
+- transformations such as reflection, inversion or scaling;
+- pictures generated by a mathematical rule, perhaps a border,
+  checkerboard or a circle;
+- combining two pictures, deciding what happens where they overlap.
+
+What would somebody need in order to create a picture of their own?
+How might we let them combine two or more of these operations?
 
 </div>
 
-**Something of your own.** It could be a tool for a thing you do by hand,
-a small quiz or game, or a program that answers a question you have. A few questions help us explore its scope:
+**Something of your own.** Perhaps there is a game you would like to
+invent, a calculation you do repeatedly, a dataset you want to explore
+or a question that a program could help you answer. Here are three
+questions that can help shape that idea:
 
-- Who would use the first version, and what would they be able to do?
-- What is the smallest example of a useful result?
-- Which parts could we build using what we already know, and which would
-  require investigation?
+1. Who might use the first version, and for what purpose?
+2. What is an example of a useful input and the result they would want?
+3. Which part of the idea interests you enough to spend time exploring?
 
-A project involving a login, an external service or an unfamiliar library
-may be worth exploring. Could the first version work with sample data or
-local files instead, so that we can investigate the interesting part
-before adding those dependencies?
+The answers may suggest a small first version. If your idea involves
+a login, another service or a new library, you might be able to explore
+the central calculation first using a few examples of your own data.
+We can add the other pieces as we learn what the program needs.
 
 ## Planning before you code
 
-A plan gives us something to test against as our code develops. As in
-[Algorithms, pseudocode and your first Python](tutorial:first-steps), we
-can describe the steps in plain English, identify the functions we need,
-and consider what each takes in and returns. The plan can change as we
-learn more about the problem.
+A plan helps us express a problem in terms of things we can investigate.
+We first met this idea in
+[Algorithms, pseudocode and your first Python](tutorial:first-steps).
+For a larger program, it can also help us decide where one function's
+responsibility ends and another's begins.
 
 <div class="dl-world" data-world="secret-messages">
 
-`encode` above takes a message and a shift, and returns the coded message.
-Its plan, one step per line, could be:
+The `encode` function takes a message and a shift and returns the
+transformed message. We can describe its algorithm independently of
+Python's syntax:
 
 ```
 1. Start with an empty coded message.
@@ -191,8 +208,9 @@ Its plan, one step per line, could be:
 
 <div class="dl-world" data-world="pixel-art">
 
-`mirror` above takes a picture, and returns the mirrored picture. Its plan,
-one step per line, could be:
+The `mirror` function takes a picture and returns a new picture.
+Here is one way of describing that transformation before choosing
+the Python statements:
 
 ```
 1. Start with an empty list of mirrored rows.
@@ -205,10 +223,14 @@ one step per line, could be:
 
 </div>
 
-When we identify the inputs and expected outputs, each function becomes
-something we can test independently. What is one small example with a
-result we already know? Are there any inputs our function won't support?
-The next cell gives us space to work on those decisions.
+Notice that we can consider a function's input and expected output
+before implementing it. That lets us invent small examples to test
+our approach. The plan itself can change: a first attempt might
+reveal that we need another function, or that a different way of
+representing the data would simplify several operations.
+
+The next cell offers a place to describe your program, sketch an
+algorithm and consider which functions it might need.
 
 ```python exec
 id: planning-before-you-code-1
@@ -221,8 +243,10 @@ id: planning-before-you-code-1
 #
 ```
 
-The Notebook offers more space for a program that grows beyond a few
-cells. This starter opens there with space for your plan and functions:
+The Notebook provides more room to develop the program beyond a few
+cells. The starter below opens there. Alongside the code, you might
+keep examples of inputs and expected results, or a note of a question
+you are investigating.
 
 ```python challenge
 # Name:
@@ -235,71 +259,69 @@ cells. This starter opens there with space for your plan and functions:
 
 ## Release 1
 
-A *release* is a version of your program that somebody else can use.
-Release 1 is a small but complete version of the idea you have chosen.
-The following checklist offers a way to see whether it is ready to share.
+A *release* is a version of a program that somebody else can use.
+Our first release gives us something we can share, investigate and
+develop further. We can use the following checklist when preparing it.
 
-- [ ] it runs from the top in a fresh session, with no errors;
-- [ ] it does one thing a person could use, however small;
-- [ ] a *comment*{.term} at the top gives its name, a version number and the date;
-- [ ] each function's name says what it does, and a comment under its
-  `def` line says what goes in and what comes out;
-- [ ] you have tried at least three inputs with known expected results,
-  including a boundary case, and recorded what happened;
-- [ ] somebody else has tried the program using the instructions you
-  provide, and you have gathered feedback about their experience;
-- [ ] you have kept a copy of it before you change it for Release 2. On
-  this page, **Export a copy**, in the Notes panel, does that.
+- [ ] The program runs from the beginning in a fresh session.
+- [ ] It performs the useful operation described in our plan.
+- [ ] A *comment*{.term} at the top identifies the program, its version
+  and date.
+- [ ] The names and explanations of the functions communicate their
+  purpose, inputs and outputs.
+- [ ] We have recorded at least three examples with expected results,
+  including a boundary case.
+- [ ] Somebody else has tried the program and we have gathered feedback
+  about their experience.
+- [ ] We have kept a copy of the release. On this page, **Export a copy**
+  in the Notes panel offers one way to do that.
 
-Keeping Release 1 gives us a reference point. When we develop Release 2,
-we can rerun the original tests alongside new ones to check whether the
-behaviour we intended to preserve still works.
+A copy of this version and its tests provides a reference point for
+Release 2. When we add something, we can investigate both the new
+behaviour and the behaviour we intended to retain.
 
 ## Looking back
 
-The **Your notes** area in the **Notes** panel is a place to record what
-we learn while building and sharing the first version. These questions
-can help us reflect on the work:
+What have you learned about the problem by trying to solve it?
 
-- What did you plan that you did not build? What did you build that you
-  had not planned?
-- Where did you get stuck, and what helped you continue: a hint, an
-  earlier page, a person, or a break?
-- Which part of the code best communicates its purpose? Which would you
-  revisit, and what would you change?
-- When somebody else ran it, what did they do that you did not expect?
-- What would Release 2 add, and what is the smallest version of that?
+The **Your notes** area in the **Notes** panel offers a place to record
+a few observations. Perhaps an example exposed an assumption, a
+function turned out to be useful in two different places, or somebody
+used the program in a way you had not anticipated. Is there a part of
+the code or an earlier plan that helps explain what you discovered?
 
-The next page, [Searching a list: linear and binary search](tutorial:finding-things),
-looks at a question every program meets at some point: how to find one
-thing among many, and how long it takes.
+Our next tutorial,
+[Searching a list: linear and binary search](tutorial:finding-things),
+explores how to find something among many values. As we encounter
+new algorithms, we can also return to our own program and consider
+whether any of them would help us extend it.
 
 ## Where to read more
 
 Downey, A. B. (2015). *Think Python: How to Think Like a Computer Scientist*
 (2nd ed.). Green Tea Press. Free at <https://greenteapress.com/wp/think-python-2e/>.
-Chapter 4 is a case study in designing functions and developing a program
-in small steps.
+Chapter 4 develops a program through functions and successive designs.
 
 <div class="dl-world" data-world="secret-messages">
 
 Singh, S. (1999). *The Code Book: The Secret History of Codes and
-Codebreaking*. Fourth Estate. Chapters 1 and 2 are full of ciphers a
-cipher tool could grow into, including the keyword cipher above.
+Codebreaking*. Fourth Estate. The first two chapters introduce ciphers
+that could become the subject of your own program.
 
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
 Ben Eater. *The world's worst video card?*
-<https://www.youtube.com/watch?v=l7rce6IQDWs>. He builds a screen that
-draws pictures from numbers kept in memory. It shows what a pixel-art
-maker is doing, one level down. The video is about 33 minutes long.
+<https://www.youtube.com/watch?v=l7rce6IQDWs>. He builds a circuit that
+generates video signals using numbers stored in memory. We can see
+how a representation of pixels becomes a picture on a screen. The
+video is about 33 minutes long.
 
 </div>
 
 DevDuck (2020). *When is it Time to Move On from a Personal Project?*
-<https://www.youtube.com/watch?v=4f3Ss5n7SRQ>. A developer talks about
-losing the will to work on a project he started. He covers creative
-blocks, burnout, and what to do about them. The video is about seven
+<https://www.youtube.com/watch?v=4f3Ss5n7SRQ>. A developer reflects on
+the experience of working on a creative project, including what might
+happen when our interest in it changes. The video is about seven
 minutes long.
