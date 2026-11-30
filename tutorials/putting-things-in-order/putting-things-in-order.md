@@ -37,22 +37,30 @@ What will the last line print?
   - Strings are compared character by character, from the first.
 ```
 
-The numbers sort as numbers, and the strings as text. `"10"` and `"100"`
-both start with 1, which comes before 9, so both go first. The same thing
-puts `file10` before `file9` in a folder of files. Every sort needs a rule
-that says which of two things comes first.
+The numbers are compared by their numeric value, while the strings are
+compared character by character. `"10"` and `"100"` both start with `1`,
+which precedes `9`. If we used that same rule on filenames, `file10`
+would precede `file9`, although some file browsers use a different rule.
+What should determine the order in a program that sorts numbered files?
 
-In a real *program*{.term}, `sorted()` is the way to sort. This page builds three
-sorts by hand anyway: bubble sort, insertion sort and selection sort. Each
-is short enough to remember all at once. When you build them, you see what
-sorting costs, and why some ways are far slower than others.
-[Searching a list](tutorial:finding-things) showed why it matters. Binary
-search needs *sorted*{.term} data.
+Python provides efficient sorting tools for our *programs*{.term}.
+By building bubble sort, insertion sort and selection sort ourselves,
+we can investigate how different algorithms solve the same problem,
+what work they do, and how to check the results. Sorting also gives us
+the *sorted*{.term} data that binary search needs, as we saw in
+[Searching a list](tutorial:finding-things).
+
+A successful sort has two properties: the elements are in the requested
+order, and the result contains exactly the original elements, including
+any repeats. Merely producing an ascending list is not enough.
 
 ## The swap
 
-Every sort here moves *elements*{.term} by *swapping* two of them: exchanging their
-places. Python does it in one line.
+Bubble sort and selection sort move *elements*{.term} by *swapping* two
+of them. Insertion sort, as we'll write it, shifts elements along to make
+room for another. Python allows us to exchange two elements in a single
+assignment. Which positions will have different values after the next
+cell runs?
 
 ```python exec
 id: the-swap-1
@@ -88,11 +96,13 @@ for i in range(len(data) - 1):
 print("After one pass:", data)
 ```
 
-64 moves one place right at every swap, until it meets 90. A pass carries
-the largest element it meets along with it, so after each pass, one more
-element is in its final place, and a list of n elements needs at most
-n − 1 passes. Here is the whole sort. A bar, `|`, marks the part that has
-settled.
+64 moves to the right until it meets 90. In each pass, the largest value
+in the part still being sorted reaches the end of that part. After $k$
+passes, the last $k$ elements are in their final positions. This gives
+us a reason to stop the inner loop a little earlier on each pass.
+
+The next cell shows the whole sort. A bar, `|`, separates the part still
+being processed from the elements known to be in their final positions.
 
 ```python exec
 id: bubble-sort-let-things-rise-2
@@ -114,17 +124,20 @@ for pass_number in range(len(data) - 1):
 print("Comparisons in total:", comparisons)
 ```
 
-Look for three things. The bar moves one place left on every pass. Each
-pass makes one comparison fewer than the last. And the last pass swaps
-nothing, because the list was sorted before it ran, and bubble sort had no
-way to know. Try a list of your own: one already sorted, and one in reverse
-order.
+The bar moves one place left per pass, and the next pass makes one fewer
+comparison. With this implementation, a pass that makes no swaps does
+not stop the outer loop. Could we use the `swaps` count to finish early?
+
+We can compare an ascending list with a descending list of the same
+length. Which counts change: comparisons, swaps, or both?
 
 ### Your turn
 
-Here are the lines of `bubble_sort(items)`, in the wrong order. Each line
-has the right indentation already. Can you put them in order, so that it
-returns the list sorted from smallest to largest?
+The starter cell contains the lines of `bubble_sort(items)`, with their
+indentation intact. Could we reconstruct the algorithm from the two
+loops and the swap? It should modify the supplied list and return it
+in ascending order. How would we test both the order and the preservation
+of duplicate values?
 
 ```python exec
 id: your-turn-1
@@ -164,11 +177,14 @@ many elements have settled at the end. With one element or none,
 
 ## Insertion sort: sort like you sort cards
 
-*Insertion sort* works the way most people sort a hand of cards: pick up
-the cards one at a time, and put each new one into its place among the
-cards already sorted. In a list, it keeps a sorted part at the start. It
-takes the next element, and moves each larger element in the sorted part
-one place right, until the gap is where the new element belongs.
+Imagine building an ordered hand of cards one card at a time. Each new
+card can be inserted into its place among the cards already in order.
+*Insertion sort* uses this idea: the part at the start of the list stays
+sorted as we take the next element, shift larger elements one place to
+the right, and insert it into the resulting gap.
+
+For `[5, 2, 9, 1]`, the sorted prefix starts as `[5]`, grows to `[2, 5]`,
+then `[2, 5, 9]`, and finally contains the entire list.
 
 ```
 FOR each index i from 1 to the end:
@@ -183,8 +199,9 @@ RETURN items
 
 ### Your turn
 
-Here are the lines of `insertion_sort(items)`, in the wrong order, with
-their indentation. Can you put them in order?
+Could we reconstruct `insertion_sort(items)` from the lines below and
+the pseudocode? Notice the role of `current`: why must we save it before
+moving other elements into its place?
 
 ```python exec
 id: your-turn-2
@@ -224,8 +241,9 @@ def insertion_sort(items):
     return items
 ---
 The `while` stops at the first element that is not larger than `current`,
-so an already sorted list costs one comparison per element, and nothing
-moves. That is where insertion sort beats the other two.
+so an already sorted list of $n$ elements needs only $n-1$ element
+comparisons and no rightward shifts. Equal elements also need no shift.
+This is one reason insertion sort works well on nearly sorted data.
 ```
 
 ## Selection sort: find the smallest
@@ -237,9 +255,11 @@ for the lowest, put it first, and then search the rest.
 
 ### Your turn
 
-This selection sort is broken. It sorts some lists and not others, so one
-list that comes out sorted does not show that it works. Can you find a list
-it gets wrong, and then fix it?
+The selection sort in the cell below has a subtle bug. Our task is to
+find evidence of it, explain why it happens, and repair the algorithm.
+We can begin with the supplied test cases. What should `smallest` refer
+to at each point in the inner loop? Can we construct the smallest possible
+counterexample to the current implementation?
 
 ```python exec
 id: your-turn-3
@@ -284,9 +304,10 @@ A reversed list is a good test, and not enough on its own.
 
 ## Sorting with a key
 
-`sorted()` can sort by anything. Give it a *function*{.term} as `key=`, and it sorts
-by what that function returns for each element. `reverse=True` puts the
-largest first.
+The order we need is not always the natural numeric or text order of
+the elements themselves. `sorted()` accepts a *function*{.term} as its
+`key=` argument, using the comparable values that function returns.
+With `reverse=True`, it sorts those keys in descending order.
 
 ```python exec
 id: sorting-with-a-key-1
@@ -304,7 +325,9 @@ print(sorted(words, key=last_letter))
 function is passed without brackets, as `generate_sequence` was given a
 rule in [Comprehensions, grids and aliasing](tutorial:comprehensions-and-grids).
 `sorted()` calls it on each element. Words with the same length keep the
-order they came in, so `"OWL"` stays before `"BAT"`.
+order they came in, so `"OWL"` stays before `"BAT"`. A sort with that
+property is called *stable*. Could we find a way to sort these words by
+length first, with alphabetical order breaking ties?
 
 A list also has a `.sort()` method, which sorts that list in place. What
 will this print?
@@ -327,9 +350,9 @@ What will it print?
   - `result` holds the list from before it was sorted.
 ```
 
-It prints `None`. `.sort()` changes `numbers` itself, like `append()`, and
-returns nothing. `sorted()` leaves the old list alone, and returns a
-new one. The difference is the one from
+The result displayed is `None`. Like `append()`, `.sort()` modifies
+`numbers` in place. By contrast, `sorted()` returns a new list and does
+not reorder the original. The difference is the one from
 [Comprehensions, grids and aliasing](tutorial:comprehensions-and-grids):
 change the list you were given, or return a new one.
 
@@ -337,11 +360,11 @@ change the list you were given, or return a new one.
 
 <div class="dl-world" data-world="secret-messages">
 
-The dictionary `counts` holds how many times each letter appears in a
-coded message. Can you set `by_count` to its letters, most common first?
-`how_often` gives the count for one letter. Then look at the first two. In
-English, the most common letters are E, then T. What do your first two tell
-you?
+The dictionary `counts` holds the frequency of each coded letter. Could
+we use `how_often` as a sorting key to obtain `by_count`, from most to
+least frequent? E and T are often among the most frequent English
+letters. What shift would each of the top two suggest? How could we
+check those hypotheses against a decoded message?
 
 ```python exec
 id: your-turn-4--secret-messages
@@ -375,20 +398,21 @@ by_count = sorted(counts, key=how_often, reverse=True)
 print(by_count)
 ---
 H, then W. If H is a coded E and W a coded T, both are three letters on,
-so the shift is probably 3. Two letters agreeing is much stronger evidence
-than one.
+so a shift of 3 is a plausible hypothesis. The two frequencies agree
+with that hypothesis, but checking whether the decoded message is
+meaningful remains important.
 ```
 
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
-Each colour in `colours` is a list of three amounts, red, green and blue,
-from 0 to 255. `brightness` turns one colour into a single number, by
-weighing the three the way an eye does. A bigger number looks brighter.
-Can you set `brightest_first` to the colours sorted by that number,
-largest first? Then look at the order. Does it match how you would sort
-them by eye?
+Each colour in `colours` has three components, red, green and blue, from
+0 to 255. Our `brightness` function computes the weighted grayscale
+estimate from [Comprehensions, grids and aliasing](tutorial:comprehensions-and-grids).
+Could we sort the colours by that estimate, largest first, and store
+the result as `brightest_first`? How does the order differ from sorting
+the three-component lists directly?
 
 ```python exec
 id: your-turn-4--pixel-art
@@ -419,20 +443,21 @@ def brightness(colour):
 brightest_first = sorted(colours, key=brightness, reverse=True)
 print(brightest_first)
 ---
-Yellow, green, grey, red, blue. Pure green looks brighter than mid-grey,
-and pure blue looks darker than pure red. Without `key=`, `sorted()` would
-compare the lists element by element, red first, which is not how an eye
-sees them.
+Yellow, green, grey, red, blue. The weighted estimate ranks pure green
+above mid-grey and pure blue below pure red. Without `key=`, `sorted()`
+would compare the RGB lists lexicographically, starting with red, rather
+than using our grayscale estimate.
 ```
 
 </div>
 
 ## Comparing our sorts
 
-All three sorts give the same sorted list. Which does less work? A good
-measure is the number of comparisons. This cell counts them for bubble
-sort, on lists of 10, 50, 100 and 200 items, each in reverse order. What do
-you think happens to the count when the size doubles?
+All three algorithms should produce the same ascending values. How much
+work does each need? We can count comparisons between elements as one
+measure of cost. The next cell measures bubble sort on reversed lists
+of 10, 50, 100 and 200 elements. What happens to the count when the size
+doubles?
 
 ```python exec
 id: comparing-our-sorts-1
@@ -456,17 +481,26 @@ When the size doubles, the comparisons go up about four times: 4,950 for
 $\frac{n(n-1)}{2}$ comparisons in its worst case, and that grows in
 proportion to $n^2$, written $O(n^2)$.
 
-| Items | Comparisons, about | Time |
-|---|---|---|
-| 10 | 45 | instant |
-| 1,000 | 500,000 | still quick |
-| 1,000,000 | 500,000,000,000 | a long wait |
+| Items | Worst-case element comparisons |
+|---|---:|
+| 10 | 45 |
+| 1,000 | 499,500 |
+| 1,000,000 | 499,999,500,000 |
 
-Faster sorts exist. Merge sort takes about $n \log n$ steps, and Python's
-own `sorted()` is built on the same idea. Can you add a counter to your
-insertion sort and your selection sort, and run all three on the same
-lists: random, already sorted, and reversed? Does each one always make the
-same number of comparisons, or does it depend on the list?
+An actual running time depends on the computer, the comparison operation
+and the implementation. Counting operations lets us compare the growth
+without relying on a particular machine.
+
+Faster algorithms exist. Merge sort has worst-case time complexity
+$O(n \log n)$, and Python's built-in sorting uses an adaptive, stable
+sorting algorithm based on merging ordered runs.
+
+Could we design a fair experiment using the cell below? We can count
+element comparisons in each of our three sorts on ascending, descending
+and shuffled lists of the same size. Each algorithm should receive its
+own copy of the same input so that an earlier sort cannot change the
+next experiment. Which algorithm's comparison count depends on the
+original order? What other operations might be worth counting?
 
 ```python exec
 id: comparing-our-sorts-2
@@ -475,15 +509,20 @@ id: comparing-our-sorts-2
 
 ## Looking back
 
-Insertion sort is quick on a list that is nearly in order, and bubble sort
-makes the same number of comparisons whatever it is given. What would you
-want to know about your data before you chose one?
+Insertion sort can take advantage of nearly sorted data. Our basic
+bubble sort and selection sort implementations make the same number
+of element comparisons regardless of the initial order. What would you
+want to know about the data, the required output and the cost of moving
+items before choosing an algorithm?
 
-Here is a challenge. *Shell sort* improves insertion sort. It first compares
-elements a gap apart, say 4, then a smaller gap, and finishes with a gap of
-1, which is an ordinary insertion sort. By then the list is nearly in
-order, where insertion sort is at its quickest. Can you build it, and count
-its comparisons against insertion sort's?
+A challenge: *Shell sort* extends insertion sort by first sorting
+subsequences of elements separated by a gap, such as 4, then reducing
+the gap until it reaches 1. The final pass is ordinary insertion sort,
+which may then have less work to do. Could we adapt our insertion sort
+using the starter below? We can test that the result matches `sorted()`
+for several inputs, then compare its element-comparison counts with
+ordinary insertion sort. Do different gap sequences change the result
+of the experiment?
 
 ```python challenge
 # Shell sort: insertion sort on elements `gap` apart, for smaller and smaller gaps.
@@ -504,8 +543,8 @@ mistakes, into tests a program runs for you.
 
 ## Where to read more
 
-Everything here is covered elsewhere too, often in a form that will suit you
-better than this one.
+These resources explore the behaviour, implementation and cost of sorting
+algorithms.
 
 Bingmann, T. (2013). *15 Sorting Algorithms in 6 Minutes*.
 <https://www.youtube.com/watch?v=kPRA0W1kECg>. It shows sorting as sound
