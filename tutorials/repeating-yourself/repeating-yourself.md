@@ -22,10 +22,11 @@ covers:
 
 <div class="dl-world" data-world="secret-messages">
 
-On [Variables, data types and text](tutorial:storing-and-computing), moving
-a whole word three places along meant writing the same line once for every
-letter. Here is a *loop*{.term} that does it for every letter, however long the
-word. What will it print?
+In [Variables, data types and text](tutorial:storing-and-computing), we
+shifted letters three places along the alphabet. Encoding an entire word
+meant repeating the calculation for each letter. A *loop*{.term} lets us
+express that repetition once. Before running the cell below, can you work
+out how `coded` will grow as each letter of `CAT` is processed?
 
 ```python exec
 id: a-loop-that-codes-1--secret-messages
@@ -40,23 +41,33 @@ print(coded)
 ```predict
 type: text
 
-What will it print?
+What will `coded` contain at the end of the loop?
 ```
 
-It prints `FDW`: C moved to F, A to D, and T to W. The indented lines ran
-three times, once for each letter of `CAT`, and each time round `letter`
-held the next one. Change the word to your own name, in capitals, and run
-it again. The loop does not care how long it is.
+The output is `FDW`. Following the value of `coded` helps us see how the
+result was assembled:
+
+| Letter | Shifted letter | `coded` after this iteration |
+|---|---|---|
+| C | F | `F` |
+| A | D | `FD` |
+| T | W | `FDW` |
+
+Each repetition of the loop body is called an *iteration*. The name
+`letter` refers to a different character on each iteration. How many times
+would the body run if `word` were your own name in capitals? What about an
+empty string? We can investigate both using the cell above.
 
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
-On [Variables, data types and text](tutorial:storing-and-computing), working
-on a picture meant writing the same line once for every pixel. Here is a
-*loop*{.term} that turns a whole row of pixels into its negative, whatever
-the width of the row. Every `#` becomes `.`, and every `.` becomes `#`. What
-will it print?
+In [Variables, data types and text](tutorial:storing-and-computing), we
+worked with individual pixels. What if we wanted to transform an entire
+row, perhaps hundreds of pixels wide? A *loop*{.term} can create its
+negative: every `#` becomes `.` and every `.` becomes `#`. Before running
+the next cell, what would `negative` contain after the first three pixels?
+What would it contain at the end?
 
 ```python exec
 id: a-loop-that-flips-1--pixel-art
@@ -73,27 +84,32 @@ print(negative)
 ```predict
 type: text
 
-What will it print?
+What will `negative` contain at the end of the loop?
 ```
 
-It prints `..##.#`: the two lit pixels at the start went dark, and the dark
-ones lit up. The indented lines ran six times, once for each pixel of the
-row, and each time round `pixel` held the next one. Change the row to one of
-your own, using only `#` and `.`, and run it again. The loop does not care
-how wide it is.
+The negative grows from `.` to `..` to `..#` and eventually `..##.#`.
+Each repetition of the loop body is called an *iteration*. During an
+iteration, `pixel` refers to the next character of the row, and one of
+the two branches adds its opposite to `negative`.
+
+What would happen if we gave the cell above a longer row of our own,
+using `#` and `.`? An interesting experiment is to use the output as the
+new input. What picture would we get after applying the operation twice?
 
 </div>
 
-Our *programs*{.term} can run lines in order, and make decisions. This page adds
-the third thing every program is built from: repetition. We meet two kinds
-of loop: one that repeats until a condition changes, and one that goes
-through a sequence. Then we put one loop inside another.
+So far, our *programs*{.term} have used sequence (steps in order) and
+selection (choosing between paths). Repetition gives us a third way of
+organising those steps. We'll explore loops controlled by a condition,
+loops that visit the items in a sequence, and what happens when we place
+one loop inside another.
 
 ## While loops: repeat until done
 
-A *while loop* runs its body again and again, for as long as a condition
-stays `True`. It is for "keep going until…". Here a length called `side`
-keeps doubling, until the next doubling would go past 64.
+A *while loop* checks a condition before each iteration and runs its body
+while that condition is `True`. In the next example, a length called
+`side` doubles as long as the new length will be at most 64. Which values
+will satisfy the condition, and which value will bring the loop to an end?
 
 ```python exec
 id: while-loops-repeat-until-done-1
@@ -110,27 +126,33 @@ type: number
 What is the last number it prints?
 ```
 
-It prints 2, 4, 8, 16, 32 and 64, then `Done`. After 64, doubling again
-would make 128, so the condition is `False` and the loop stops.
+The values displayed are 2, 4, 8, 16, 32 and 64, followed by `Done`. Once
+`side` reaches 64, the next check compares 128 with 64. The condition is
+`False`, so Python continues with the unindented line after the loop.
 
-A while loop needs three things:
+For this kind of while loop, three parts work together:
 
 1. a starting state: `side = 1`
 2. a condition that Python checks before each time round: `side * 2 <= 64`
 3. a change inside the body that, in the end, makes the condition `False`:
    `side = side * 2`
 
-What happens without the third one? The condition never becomes `False`,
-so the loop never stops. It is worth seeing once. Can you try it? In the
-first cell of this section, delete the line `side = side * 2` and run the
-cell. While a cell is running, its **Run** button changes to **Stop**. Press
-it to stop the loop. (If you do not see a Stop button, reloading the page
-stops it too.)
+The third part makes progress towards the stopping condition. What would
+happen if `side` stayed at 1? Would the condition ever become `False`?
+This is an example of an *infinite loop*.
+
+We can explore stopping conditions safely by changing the initial value
+in the first cell of this section to 32, 64 or 100. How many iterations
+would each produce? A `while` loop can run zero times. If a cell ever
+continues running unexpectedly, its **Stop** button (or reloading the
+page) allows us to interrupt it.
 
 ### Trace it by hand
 
-Before you run the next cell, write the values of `total` and `n` for each
-time round in the *comments*{.term} at the bottom. What will it print at the end?
+Tracing a program means following its state as it runs. In the next cell,
+the *comments*{.term} at the bottom provide space for a trace of both
+`total` and `n`. Before running the code, can you fill in those values
+for each iteration? Which value of `n` finally makes the condition false?
 
 ```python exec
 id: your-turn-1
@@ -150,21 +172,28 @@ print(total)
 # n=4: total becomes ?, n becomes ?
 ```
 
-It adds 1 + 2 + 3 + 4. It starts a total at zero, then adds to it again and
-again. This is the *accumulator pattern*, one of the most common shapes in
-programming. The text built up in the first cell on this page was an
-accumulator too, of characters instead of numbers.
+The sum grows through 1, 3, 6 and 10. Meanwhile, `n` advances to 5, ending
+the loop. This is the *accumulator pattern*: a value begins in an initial
+state and grows or changes as we process more information. The string in
+the opening example was also an accumulator, built from characters rather
+than numbers.
+
+Would changing the order of the two assignments inside this loop change
+the answer? A trace can help us explain the difference before testing it.
 
 ### Your turn
 
 <div class="dl-world" data-world="secret-messages">
 
-Moving every letter of a message the same number of places along the
-alphabet is called a *Caesar shift*. In English, E is the most common
-letter. So in a message moved along by a Caesar shift, the most common
-letter is probably the moved E. Suppose the most common letter in a coded
-message is Q. Can you use a loop to try `shift` as 0, 1, 2 and so on, until
-moving Q back by `shift` gives E? Which shift is it?
+A *Caesar shift* moves each letter the same number of places along the
+alphabet. E tends to be the most frequent letter in English text, so a
+code-breaker might guess that the most frequent letter in an encrypted
+message represents E. This is a useful clue, rather than a guarantee.
+
+Suppose Q is the most frequent encrypted letter. In the cell below, can
+we find a candidate shift by starting at 0 and increasing `shift` until
+moving Q backwards gives E? How could we tell whether this guess actually
+decodes the message correctly?
 
 ```python exec
 id: your-turn-2--secret-messages
@@ -207,9 +236,13 @@ count the letters.
 
 <div class="dl-world" data-world="pixel-art">
 
-A pattern starts 3 pixels wide, and each step makes it 5 pixels wider. How
-many steps until it is at least 64 pixels wide? The cell starts with
-`width` and `steps`.
+Imagine a pixel pattern growing across a 64-pixel-wide screen. Starting
+at 3 pixels, it grows by 5 pixels at a time. How many steps does it take
+to reach or exceed the width of the screen? The cell below already has
+names for the current `width` and the number of `steps`.
+
+Once the loop works, what happens with an initial width of 64? Could it
+reach exactly 64 from its original starting width?
 
 ```python exec
 id: your-turn-2--pixel-art
@@ -245,10 +278,11 @@ this because nobody knew the number of steps in advance: the loop found it.
 
 ## For loops: when you know how many times
 
-When we know how many times to repeat, or have items to use one at a time,
-a *for loop* is simpler. It runs its body once for each item
-in a sequence: each character of a string, as in the first cell, or each number
-`range()` gives.
+When we have a collection of items or a known range of values, a *for loop*
+lets us describe what should happen for each one. We saw this with the
+characters of a string at the beginning of the tutorial. The next cell
+uses `range()` to supply a sequence of integers. Which integers do you
+expect to see?
 
 ```python exec
 id: for-loops-when-you-know-how-many-times-1
@@ -262,12 +296,14 @@ type: number
 What will the last line be?
 ```
 
-`range(5)` gives five numbers, 0, 1, 2, 3 and 4, starting from 0. So the
-last line is 4, not 5. Starting from 0 is very useful, and
-[Lists and looping over them](tutorial:lists-and-sequences) shows
-why.
+The five numbers supplied by `range(5)` are 0, 1, 2, 3 and 4. The argument
+5 marks the exclusive stopping boundary. Starting from zero is a useful
+convention that we'll meet again in
+[Lists and looping over them](tutorial:lists-and-sequences).
 
-`range()` can also take a start and a step:
+By supplying a starting value and a step, we can describe other sequences,
+including a countdown. Before running the three examples below, how many
+values do you expect in each sequence?
 
 ```python exec
 id: for-loops-when-you-know-how-many-times-2
@@ -288,7 +324,7 @@ print("Liftoff!")
 |---|---|
 | `range(stop)` | from 0 up to, but not including, `stop` |
 | `range(start, stop)` | from `start` up to, but not including, `stop` |
-| `range(start, stop, step)` | from `start`, jumping by `step`, stopping before `stop` |
+| `range(start, stop, step)` | from `start`, advancing by `step` while the values remain below `stop` (positive step) or above it (negative step) |
 
 ### Your turn
 
@@ -324,8 +360,10 @@ decodes a message.
 
 <div class="dl-world" data-world="pixel-art">
 
-Can you print one row of a checkerboard 16 pixels wide: `#` in the even
-columns and `.` in the odd ones, all on one line?
+A 16-pixel row of a checkerboard alternates between `#` in even columns
+and `.` in odd columns. How could we generate this row in the cell below,
+with all 16 characters on one line? Once that works, how might we generate
+a row with repeating groups of three lit pixels and three dark pixels?
 
 ```python exec
 id: your-turn-3--pixel-art
@@ -375,8 +413,9 @@ for i in range(1, 6):     # 1 through 5
 print("Sum:", total)       # should be 15
 ```
 
-The notation is not a new subject. It writes down the same five
-decisions you already make when you write that loop:
+The notation expresses the same accumulation as our Python loop. We can
+map the parts of the mathematical expression to the corresponding parts
+of the program:
 
 | The decision | In $\sum_{i=1}^{5} i$ | In the loop |
 |---|---|---|
@@ -386,18 +425,15 @@ decisions you already make when you write that loop:
 | What gets accumulated | the $i$ after the sigma | the `+ i` in `total = total + i` |
 | What the total starts at | nothing — it is assumed | `total = 0`, written out |
 
-Two of those rows need a closer look.
-
-The stopping row needs a closer look. Sigma stops **at** 5,
-and `range` stops **before** 6. So the two numbers differ by one, but
-they describe the same five values. The number in `range` marks a
+The stopping boundary is worth considering. Sigma includes the upper
+index 5, whereas `range` excludes 6. Both describe the same five values. The number in `range` marks a
 boundary, not an item. We will see the same idea again with slices, in
 [Lists and looping over them](tutorial:lists-and-sequences).
 
-The last row is a real difference between the two. Sigma never writes
-down that the total starts at zero. A sum of nothing is zero, and
-mathematicians do not write it. A loop has to say it. So `total = 0`
-sits above every accumulator you write.
+The initial value is another important distinction. Sigma notation takes
+zero as the starting value of a sum; our program expresses that choice
+with `total = 0`. Other kinds of accumulation can require a different
+starting value, as we'll see with products.
 
 We can make this more general. $\sum_{i=1}^{n} i^2$ means "add up the
 squares of all the *integers*{.term} from 1 to n":
@@ -437,11 +473,11 @@ multiplication.
 
 ### Your turn
 
-Can you calculate each of these with a loop? For each one, write
-*pseudocode*{.term} first (the steps in plain words, as comments), then the
-code.
+Each of the following expressions describes a repeated calculation. In
+the three cells below, we can explore how to turn each expression into a
+loop, beginning with a short *pseudocode*{.term} plan in comments.
 
-1. $\sum_{i=1}^{100} i$, the sum of the first 100 *natural numbers*{.term}. (There
+1. $\sum_{i=1}^{100} i$, the sum of the integers from 1 through 100. (There
    is a famous story that the young Gauss found this in moments.)
 2. $\sum_{i=1}^{10} \frac{1}{i}$, the first 10 terms of the *harmonic
    series*. The harmonic series is the sum
@@ -474,12 +510,14 @@ id: your-turn-5
 
 ## Nested loops
 
-A loop can hold another loop. These are *nested loops*. For each single
-time round the outer loop, the inner loop runs all the way through.
+A *nested loop* is a loop inside another loop. One way to imagine it is
+moving through a picture: for every row, we visit each column in turn.
+Each iteration of the outer loop starts a fresh traversal of the inner loop.
 
 <div class="dl-world" data-world="secret-messages">
 
-What do you think this one prints?
+How many letters will the next cell display, and where will the second
+row begin? A sketch of the grid might help with the prediction.
 
 ```python exec
 id: nested-loops-1--secret-messages
@@ -499,7 +537,8 @@ runs 4 times, and for each of those the inner loop runs 5 times, so the
 
 <div class="dl-world" data-world="pixel-art">
 
-What do you think this one draws?
+The next cell uses both the row and the column to choose a pixel. Can you
+sketch its first two rows before running the code?
 
 ```python exec
 id: nested-loops-1--pixel-art
@@ -520,8 +559,9 @@ down the picture as well as along it.
 
 </div>
 
-If the outer loop runs $n$ times, and the inner loop runs $n$ times for
-each, the total is $n \times n$, or $n^2$. Counting the steps an *algorithm*{.term}
+When the outer loop runs $n$ times and the inner loop runs $m$ times for
+each, its innermost body runs $n \times m$ times. A square grid with $n$
+rows and columns therefore requires $n^2$ visits. Counting the steps an *algorithm*{.term}
 takes matters a great deal when we come to searching and sorting, in
 [Searching a list: linear and binary search](tutorial:finding-things) and
 [Sorting a list: bubble, insertion and selection sort](tutorial:putting-things-in-order).
@@ -559,8 +599,9 @@ sent coded messages by hand.
 
 <div class="dl-world" data-world="pixel-art">
 
-Can you draw a hollow square, 6 pixels by 6: `#` round the edge, and `.`
-inside?
+Could we use nested loops to draw a hollow 6 by 6 square in the next
+cell, with `#` around the edge and `.` inside? How many pixels should
+belong to the border? What happens for a square of size 1 or 2?
 
 ```python exec
 id: your-turn-6--pixel-art
@@ -591,8 +632,10 @@ row 0 and row `size - 1`, because the rows are numbered from 0.
 
 ## Building up gradually: counting with conditions
 
-An `if` inside a loop lets us count, or add, only some of the values. This
-loop counts the numbers from 1 to 100 that can be divided by both 3 and 7.
+Selection and repetition become particularly useful together. In the
+next cell, an `if` inside a loop determines which integers from 1 to 100
+contribute to the count. Can you predict which numbers are divisible by
+both 3 and 7?
 
 ```python exec
 id: building-up-gradually-counting-with-conditions-1
@@ -611,15 +654,22 @@ type: number
 How many numbers does it find?
 ```
 
-There are four: 21, 42, 63 and 84. A number divided by both 3 and 7 is divided by 21,
-so the loop could have asked `i % 21 == 0`, and found the same four.
+The four matches are 21, 42, 63 and 84. Since 3 and 7 have no common
+factor greater than 1, their product 21 is their least common multiple.
+The condition `i % 21 == 0` would therefore find the same values.
+
+Would the same reasoning work with 4 and 6? We can test whether replacing
+two divisibility checks with a single check using their product always
+works. What example might disprove that idea?
 
 ### Your turn
 
 <div class="dl-world" data-world="secret-messages">
 
-Code-breakers count letters. How many E's are in this message? Can you
-count them with a loop, in `count`?
+A code-breaker's first step might be to count the occurrences of a
+particular letter. In the cell below, our goal is for `count` to contain
+the number of E's in the message. Once the loop works, how would we adapt
+it to count a different letter?
 
 ```python exec
 id: your-turn-7--secret-messages
@@ -660,9 +710,10 @@ somebody else.
 
 <div class="dl-world" data-world="pixel-art">
 
-A row of a picture is written as text: `#` for a lit pixel and `.` for a
-dark one. How many pixels are lit in this row? Can you count them with a
-loop, in `count`?
+A row of pixels can be described as text, with `#` for a lit pixel and `.`
+for a dark one. In the cell below, can we use a loop to count the lit
+pixels? How would we test the same code with an entirely dark row, or
+with an empty row?
 
 ```python exec
 id: your-turn-7--pixel-art
@@ -702,15 +753,19 @@ somebody else.
 
 ## Looking back
 
-Sigma writes down a loop, and a loop with an accumulator calculates a sum.
-Which parts of $\sum_{i=1}^{5} i$ does a mathematician not write, that
-a program has to write?
+Sigma notation and an accumulator loop describe the same sum in different
+ways. What choices are implicit in $\sum_{i=1}^{5} i$ but explicit in
+Python? Could we calculate the same sum by visiting the integers in the
+opposite order?
 
 <div class="dl-world" data-world="secret-messages">
 
-A challenge: this message was moved along by a Caesar shift, but nobody
-told you by how much. Can you try all 26 shifts, and print what each one
-gives? One of them reads as English.
+A challenge: someone has encrypted the message below using a Caesar
+shift. We could guess the shift from letter frequencies, or search the
+entire space of 26 possible shifts. How can we use nested loops to display
+each candidate message beside its shift? Which candidate is readable?
+Would this method still identify a unique answer for a message of just
+one letter?
 
 ```python challenge
 # Try every shift. Which one reads as English?
@@ -727,9 +782,10 @@ for shift in range(26):
 
 <div class="dl-world" data-world="pixel-art">
 
-A challenge: can you draw a picture 8 pixels wide and 8 tall, with a line
-of `#` along the diagonal from one corner to the opposite corner? Then can
-you add the other diagonal, to make an X?
+A challenge: can we design a rule that lights the pixels along one
+diagonal of an 8 by 8 picture? A second rule could add the other diagonal,
+forming an X. Which pixels satisfy both rules when the size is 7? What
+changes when the size is 8?
 
 ```python challenge
 # Draw the diagonal. Which pixels are on it?
@@ -743,9 +799,10 @@ for row in range(size):
 
 </div>
 
-The loops on this page repeat steps. Next,
-[Writing your own functions](tutorial:writing-your-own-functions) gives a
-loop a name, so you can use it again without writing it out.
+Some of the loops we've written are useful in several different programs.
+In [Writing your own functions](tutorial:writing-your-own-functions), we'll
+see how to give a reusable piece of code a name and work with different
+inputs each time we use it.
 
 ## Where to read more
 
