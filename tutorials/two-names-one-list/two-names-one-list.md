@@ -7,9 +7,9 @@ version: 2026.11.04.3
 # Two names, one list: a closer look at copying
 
 In [Comprehensions, grids and aliasing](tutorial:comprehensions-and-grids#two-names-for-one-list),
-`copy = row` did not copy anything, and a change to `copy` appeared in
-`row`. Here are two ideas about what `=` does when the value on the right
-already has a name. Both are reasonable, and they cannot both be true.
+we saw a change made through `copy` appear when we displayed `row`.
+What does an assignment such as `copy = row` actually do when the value
+already has a name? We can investigate two possible interpretations.
 
 **Idea A.** `other = width` makes a copy. After it, `other` and `width` are
 separate, and a change to one does not change the other.
@@ -19,8 +19,9 @@ copied.
 
 ## An experiment
 
-This cell does the same thing twice: once with a number, and once with a
-*list*{.term}.
+The cell below compares two kinds of value: a number and a *list*{.term}.
+In each case, we begin with one name, give the value a second name, then
+make a change. What difference might the type of value make?
 
 ```python exec
 id: an-experiment-1
@@ -35,7 +36,8 @@ other_row[0] = 7
 print(row)
 ```
 
-Idea A says nothing changes: `width` is still 5, and `row` is still `[5]`.
+Under idea A, the original values should remain unchanged: `width` would
+still be 5 and `row` would still be `[5]`.
 
 Idea B says something different for each half. In the first half,
 `other = 7` gives the name `other` a new value, so `width` still names 5.
@@ -54,19 +56,21 @@ What will the two lines print?
 - 7, then [7]
 ```
 
-Run it. It prints 5, then `[7]`, as idea B predicts. Look at what the
-third line of each half does.
+The cell displays 5 followed by `[7]`, supporting idea B. The important
+distinction is between the two lines that make a change:
 
-- `other = 7` gives the name `other` a new value. The name moves to 7.
-  `width` still names 5.
-- `other_row[0] = 7` does not give `other_row` a new value. It changes the
-  list itself, in place, and `row` names that same list.
+- `other = 7` associates `other` with a different value, while `width`
+  continues to refer to 5.
+- `other_row[0] = 7` changes an item of the existing list. Both names
+  still refer to that list, so the change is visible through either name.
 
-With numbers you never see the second name, because a number cannot be
-changed in place. A list can change in place, so the second name shows
-the change.
+Numbers are *immutable*: their values cannot be changed in place. Lists
+are *mutable*, which means we can change their contents while keeping
+the same list object. Sharing a mutable object lets changes made through
+one reference become visible through another.
 
-Can you change one line of the list half so that `row` stays `[5]`?
+How might we change one line in the list example above so that `row`
+still displays `[5]`?
 
 <details class="dl-answer"><summary>two changes that do it</summary>
 
@@ -78,7 +82,8 @@ the name to a new list and leaves `row` alone.
 
 ## What each idea counts
 
-After `other_row = row`, the two ideas count different things.
+After `other_row = row`, the two ideas disagree about how many list objects
+exist.
 
 Idea A counts two lists, `row` and `other_row`. Each holds `[5]`, and a
 change to one list leaves the other as it was.
@@ -98,7 +103,9 @@ there is only one document.
 
 ## Where else it happens
 
-A *grid*{.term} made with `*` has the same surprise. What will this print?
+The same distinction matters when we use `*` to construct a *grid*{.term}.
+Does repeating a row create separate lists, or several references to one
+list? What output would each interpretation predict in the next cell?
 
 ```python exec
 id: where-else-it-happens-1
@@ -116,13 +123,14 @@ What will it print?
 - [[1, 0], [1, 0]]
 ```
 
-It prints `[[1, 0], [1, 0]]`. `* 2` did not make two rows. It put one row
-into the grid twice, with two names: `grid[0]` and `grid[1]`.
+The result is `[[1, 0], [1, 0]]`. Repeating the outer list with `* 2`
+creates two positions, each containing a reference to the same inner list.
+Changing an item through `grid[0]` is therefore visible through `grid[1]`.
 
-Let's change the number after `*`. The slider sets how many rows the grid
-has. The last line uses `id()`, which gives each list its own number. Two
-names for one list give the same number, so the last line counts how many
-different lists the grid holds.
+In the following experiment, a slider controls the number of row positions.
+The function `id()` returns an identifier for an object during its lifetime.
+References to the same list produce the same identifier, allowing the last
+line to count the distinct list objects in the grid.
 
 ```python exec
 id: where-else-it-happens-2
@@ -135,15 +143,14 @@ print("rows in the grid:", len(grid))
 print("different lists in the grid:", len({id(line) for line in grid}))
 ```
 
-Move the slider from 1 to 6. What happens to the first number as the grid
-grows, and what happens to the second? Can you change the cell so that
-only the first row shows a 1?
+As we vary the slider from 1 to 6, how does the number of row positions
+compare with the number of distinct list objects? Our next challenge is to
+change the cell above so that only the first row displays a 1.
 
 <details class="dl-answer"><summary>one change that does it</summary>
 
 `grid = [[0, 0] for _ in range(rows)]` makes a new row each time round, so
-the grid holds as many different lists as it has rows. Here is one answer.
-Yours may be different and work too.
+the grid holds as many distinct list objects as it has row positions.
 
 </details>
 
