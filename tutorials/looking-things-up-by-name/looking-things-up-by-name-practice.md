@@ -10,14 +10,16 @@ worlds:
 
 # Dictionaries: looking things up by name — Practice
 
-These problems are on dictionaries, and three more are from earlier pages. Try each problem
-before you open anything under it, and run the cells to test your guesses.
-Problem 11 follows the world you chose on the page.
+These problems use dictionaries for lookup, counting, grouping and
+representing relationships, with three connections to earlier pages.
+When working with a dictionary, it helps to consider what its keys and
+values represent, and what should happen when a key is missing.
 
 ## 1. Five lookups
 
 With `sizes = {"S": "small", "M": "medium", "L": "large"}`, what does each
-of these give? Try them in the cell.
+of these give? Could we predict which lookups succeed and which
+report an error, then check our predictions in the cell?
 
 - (a) `sizes["M"]`
 - (b) `len(sizes)`
@@ -61,8 +63,9 @@ What will it print?
 <details class="dl-answer"><summary>why</summary>
 
 `{'E': 2, 'T': 4}`. Each key appears only once, and the second `"E"`
-replaces the first one's value, as `counts["E"] = 2` would. Python gives
-no warning, so a repeated key can lose a value without you noticing.
+replaces the first one's value, as `counts["E"] = 2` would. The later value replaces the earlier one without an error. When would
+that behaviour be useful? If we needed to keep both values for E,
+what other representation could we use?
 
 </details>
 
@@ -86,8 +89,9 @@ What will it print?
 <details class="dl-answer"><summary>why</summary>
 
 A `KeyError: 0`. Python looked for the key `0`, and there is none. A
-dictionary finds values by key, never by position, even though it keeps
-its pairs in order.
+dictionary finds values by key, not by position, even though it keeps
+its pairs in insertion order. What would change if we added a pair
+whose key actually was the integer 0?
 
 </details>
 
@@ -122,7 +126,9 @@ at 1 with no error. `counts["T"] + 1` would have stopped with a
 
 ## 5. How many in all
 
-Can you set `total` to the number of pieces of fruit counted in `counts`?
+Could we calculate `total`, the number of pieces of fruit represented
+by the counts? What should the same calculation give for an empty
+dictionary?
 
 ```python exec
 id: how-many-in-all-1
@@ -157,8 +163,10 @@ print(total)
 
 ## 6. The rarest
 
-A café kept a count of the drinks it sold in a day. Which drink sold least
-often? Can you set `rarest`?
+A café recorded its drinks sales. Could we set `rarest` to the name
+of the least frequently sold drink, keeping the first one in the
+record when counts tie? The dictionary is non-empty. What would a
+useful answer be if there were no recorded drinks?
 
 ```python exec
 id: the-rarest-1
@@ -192,8 +200,10 @@ would stop with a `KeyError` on the first comparison.
 
 ## 7. By first letter
 
-Can you set `groups` to a *dictionary*{.term} that keeps the words in *lists*{.term}, by
-their first letter?
+Could we construct `groups`, a *dictionary*{.term} whose values are
+*lists*{.term} of words grouped by first letter? Assume each word is
+non-empty. How could we check that every input word appears in the
+appropriate group?
 
 ```python exec
 id: by-first-letter-1
@@ -228,8 +238,9 @@ values are lists, so `append()` changes the list inside the dictionary.
 
 ## 8. Counting a vote
 
-A class voted for the colour of a poster. Can you set `votes` to how many
-votes each colour got?
+A class voted for the colour of a poster. Could we construct `votes`,
+a dictionary of counts for the colours that occur in `ballots`? A useful
+check is that the sum of those counts equals the number of ballots.
 
 ```python exec
 id: counting-a-vote-1
@@ -257,9 +268,11 @@ appears.
 
 ## 9. Two lists into one dictionary
 
-A phrasebook has been kept as two lists, in matching order. Can you set
-`phrasebook` to one dictionary, with each Irish word as a *key*{.term} and its
-English word as the *value*{.term}?
+A phrasebook is represented by two equally long lists in matching
+order, with distinct Irish words. Could we construct `phrasebook`, a
+dictionary whose *key*{.term} is each Irish word and whose *value*{.term}
+is the corresponding English word? What assumptions would break if we
+added an alternative translation for an existing word?
 
 ```python exec
 id: two-lists-into-one-1
@@ -291,8 +304,10 @@ english = ["dog", "horse", "cow", "lamb"]
 phrasebook = dict(zip(irish, english))
 print(phrasebook)
 ---
-Two lists in matching order are easy to break: sort one, and the pairs no
-longer match. One dictionary keeps each pair together.
+Sorting either list independently would change the correspondence.
+A dictionary represents the pairs directly, though each key still
+has just one associated value. If we allowed multiple translations,
+we could instead associate each word with a list.
 ```
 
 ## 10. List or dictionary
@@ -306,8 +321,8 @@ For each of these, would you use a list or a dictionary, and why?
 
 <details class="dl-answer"><summary>one way to answer</summary>
 
-1. A list, because the order matters. 2. A dictionary, because you look a
-number up by the person's name. 3. A dictionary. Each word is a key, and its
+1. A list, because the order matters. 2. A dictionary, if we have a unique identifier for each contact.
+Names alone can collide, and a person may have multiple phone numbers. 3. A dictionary. Each word is a key, and its
 count the value. 4. A list, because the order matters, though each entry might
 be a small dictionary holding a name and a score.
 
@@ -317,9 +332,10 @@ be a small dictionary holding a name and a score.
 
 <div class="dl-world" data-world="secret-messages">
 
-This key has only the letters it needs. Can you write `decode(message,
-key)`, which decodes each letter that is in the key, and leaves anything
-else, such as a space, as it is?
+This key contains a partial mapping of characters. Could we write
+`decode(message, key)` to substitute characters that are keys and
+preserve all others, including spaces? How could we test that applying
+the mapping leaves the message length unchanged?
 
 ```python exec
 id: letting-things-through-1--secret-messages
@@ -360,9 +376,10 @@ The default in `.get()` can be the thing being looked up. Here that means
 <div class="dl-world" data-world="pixel-art">
 
 A picture's rows are strings of characters, and `shades` joins each
-character to a brightness. Can you write `brightness(row, shades)`, which
-turns a row of characters into a list of brightnesses, and makes any
-character that is not in `shades` 0?
+character to a brightness. Could we write `brightness(row, shades)` to return a list of brightness
+values, with 0 for characters not present in `shades`? What would happen
+if a row contained an unrecognised symbol or a symbol explicitly
+mapped to 0?
 
 ```python exec
 id: letting-things-through-1--pixel-art
@@ -395,8 +412,9 @@ def brightness(row, shades):
     return values
 ---
 `brightness("# x", shades)` gives `[255, 0, 0]`: a space and an x are
-both unknown, so both are black. Is black a good choice? For a space,
-probably. For an x, it might hide a mistake in the picture.
+both unknown, so both are black. Is black a good choice? A default of 0 can be appropriate for a blank space, but it can also
+conceal an unexpected symbol. Could we use a stricter contract for a
+picture editor that needs to report invalid characters?
 ```
 
 </div>
@@ -426,7 +444,9 @@ What will it print?
 
 `{'S': 'small', 'M': 'medium'}`. A dictionary is *mutable*{.term}, like a
 list, so the same thing happens. `spare = sizes` gives one dictionary a
-second name. For a separate copy, write `spare = dict(sizes)`.
+second name. `spare = dict(sizes)` creates a separate dictionary, but its values
+are still references to the original objects. Here the values are
+strings. How would a value that was itself a list behave?
 
 </details>
 
@@ -466,8 +486,7 @@ From *Reading an error message*. Which error does each of these raise?
 
 <details class="dl-answer"><summary>answer</summary>
 
-(a) A `ValueError`, because `int()` wants a whole number written in
-digits, and 12.5 has a point. `float("12.5")` works. (b) An `IndexError`,
+(a) A `ValueError`, because `int()` cannot interpret that string as an integer literal. `float("12.5")` works. (b) An `IndexError`,
 because three *elements*{.term} have indexes 0 to 2. (c) A `TypeError`, because
 `+` will not join a string to a number.
 
