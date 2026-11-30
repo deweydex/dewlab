@@ -18,15 +18,15 @@ covers:
 
 <div class="dl-world" data-world="secret-messages">
 
-Here is a whole *program*{.term}. Before you run it, what do you think the second
-line of its output will be?
+Here is a complete *program*{.term} that uses the same function twice.
+What will the second line of its output be?
 
 ```python exec
 id: a-whole-program-1--secret-messages
 def encode(message, shift):
     coded = ""
     for character in message:
-        if character.isupper():
+        if "A" <= character <= "Z":
             position = ord(character) - ord("A")
             coded = coded + chr((position + shift) % 26 + ord("A"))
         else:
@@ -51,12 +51,15 @@ What will the second line be?
   - This shifts the coded message forward by 3 again. The second call uses -3.
 ```
 
-It codes a message, and then decodes it again, by shifting back the other
-way. It is twelve lines long, and it uses nothing from after
-[Writing your own functions](tutorial:writing-your-own-functions). It has a
-function, `encode`, that does the work. It has the data the function works
-on, a message and a shift. And it has a few lines at the end that use the
-function and show the result.
+The two calls use the same function but opposite shifts. The first takes
+our original message and produces a coded one, and the second recovers
+the original. The program brings together a function that does the work,
+data (a message and a shift), and a few lines that use the function and
+show the results.
+
+We can use the second call as a test of the first: does encoding and
+then decoding recover the message for any shift? This version shifts A
+through Z and preserves other characters, including accented letters.
 
 </div>
 
@@ -100,36 +103,27 @@ What will the last row of the second picture be?
   - Mirroring moves pixels from one side to the other. Does it remove any?
 ```
 
-It draws a picture, mirrors it, and then mirrors the mirrored picture, which
-turns it back. It is sixteen lines long, and it uses only what the pages
-before this one covered. It has two functions: `mirror` changes a picture, and `show` draws
-one. It has the data they work on, a picture made of rows of text. And it
-has a few lines at the end that use the functions.
+The second picture is the original again. The two functions have
+separate responsibilities: `mirror` returns a new picture, and `show`
+displays a picture. The last few lines combine them using a picture made
+of rows of text. Could we use the same functions on a picture of your
+own, and check that mirroring twice always recovers the original?
 
 </div>
 
-A program that does a real job is made of pieces like these: functions that
-each do one job, the data they work on, and a few lines that put them
-together and show the result. That is enough to count as a program.
-Something goes in, something is done to it, and something useful comes out.
+Functions, data and the code that connects them are enough to build a
+useful program. Over the next week or two, we'll design and release a
+first version of a program of your own choosing. The ideas from earlier
+pages are available to use, alongside anything else you discover.
 
-This page is not like the others. It has no tasks to check and no
-solutions to open. It asks you to build a small program of your own, over
-a week or two, and to release a first version of it. Everything from the
-pages before this one is yours to use, and so is anything you look up.
-
-Under the title is a box called "Choose a world". This page offers two
-worlds: Secret messages (codes and hidden messages) and Pixel art (pictures
-made of small squares). The explanations are the same for everyone. Only the
-example program and the first project follow your choice. You can change it
-at any time.
+A successful first version has a purpose, gives us results we can check,
+and offers something we can share with another person.
 
 ## Choosing what to build
 
-Choose something with a first version you could finish in an evening. And
-choose something with *room to grow*: a next step, and a step after that,
-each one small. Here are two starting points. The first follows the world
-you chose.
+A project can begin with something small enough to finish in an evening
+and still have *room to grow*. Here are some possibilities for a first
+version and directions we might take it afterwards.
 
 <div class="dl-world" data-world="secret-messages">
 
@@ -159,24 +153,25 @@ strings, with `#` and `.`, like the program above. It has room to grow:
 </div>
 
 **Something of your own.** It could be a tool for a thing you do by hand,
-a small quiz or game, or a program that answers a question you have. Two questions decide
-whether it is the right size:
+a small quiz or game, or a program that answers a question you have. A few questions help us explore its scope:
 
-- Can you say, in one sentence, what its first version will do?
-- Does that first version need only what you have met, or what you can
-  look up in an afternoon?
+- Who would use the first version, and what would they be able to do?
+- What is the smallest example of a useful result?
+- Which parts could we build using what we already know, and which would
+  require investigation?
 
-Some ideas go wrong in the same ways, whoever tries them: anything that
-needs a login, or somebody else's service, or a library you have not used
-yet. The interesting part of those is hard to reach, and the first version
-never arrives.
+A project involving a login, an external service or an unfamiliar library
+may be worth exploring. Could the first version work with sample data or
+local files instead, so that we can investigate the interesting part
+before adding those dependencies?
 
 ## Planning before you code
 
-Before you write any Python, write the plan, the way
-[Algorithms, pseudocode and your first Python](tutorial:first-steps) did:
-one line of plain English for each step. Then name the functions the
-program needs, and for each one, write what goes in and what comes out.
+A plan gives us something to test against as our code develops. As in
+[Algorithms, pseudocode and your first Python](tutorial:first-steps), we
+can describe the steps in plain English, identify the functions we need,
+and consider what each takes in and returns. The plan can change as we
+learn more about the problem.
 
 <div class="dl-world" data-world="secret-messages">
 
@@ -185,10 +180,11 @@ Its plan, one step per line, could be:
 
 ```
 1. Start with an empty coded message.
-2. Take the message one character at a time.
-3. If the character is a capital letter, move it along the alphabet by the
-   shift. If not, keep it as it is.
-4. Add it to the coded message, and give the coded message back.
+2. For each character in the message:
+   a. If it is between A and Z, shift it, wrapping around the alphabet.
+      Otherwise, keep the character as it is.
+   b. Add the resulting character to the coded message.
+3. Return the coded message after all characters have been processed.
 ```
 
 </div>
@@ -200,16 +196,19 @@ one step per line, could be:
 
 ```
 1. Start with an empty list of mirrored rows.
-2. Take the picture one row at a time.
-3. Build the flipped row by taking its pixels one at a time and putting
-   each one at the front.
-4. Add the flipped row to the list, and give the list back.
+2. For each row in the picture:
+   a. Begin with an empty flipped row.
+   b. For each pixel in the row, put it at the front of the flipped row.
+   c. Add the flipped row to the list.
+3. Return the list after all rows have been processed.
 ```
 
 </div>
 
-If you decide what goes in and what comes out first, you can write the
-function and try it on its own.
+When we identify the inputs and expected outputs, each function becomes
+something we can test independently. What is one small example with a
+result we already know? Are there any inputs our function won't support?
+The next cell gives us space to work on those decisions.
 
 ```python exec
 id: planning-before-you-code-1
@@ -222,8 +221,8 @@ id: planning-before-you-code-1
 #
 ```
 
-For a program longer than a few cells, the Notebook is a better place. This
-starter opens there, ready for your plan and your first function:
+The Notebook offers more space for a program that grows beyond a few
+cells. This starter opens there with space for your plan and functions:
 
 ```python challenge
 # Name:
@@ -236,41 +235,38 @@ starter opens there, ready for your plan and your first function:
 
 ## Release 1
 
-A *release* is a version of your program that somebody else could use on
-the day it comes out, however little it does. A plan is not a release, and
-neither is most of a program. Release 1 is the smallest thing that does
-anything at all. It should feel almost too small to show anyone.
+A *release* is a version of your program that somebody else can use.
+Release 1 is a small but complete version of the idea you have chosen.
+The following checklist offers a way to see whether it is ready to share.
 
-**Before you call it Release 1, check that:**
-
-- [ ] it runs from the top, on a freshly loaded page, with no errors;
+- [ ] it runs from the top in a fresh session, with no errors;
 - [ ] it does one thing a person could use, however small;
 - [ ] a *comment*{.term} at the top gives its name, a version number and the date;
 - [ ] each function's name says what it does, and a comment under its
   `def` line says what goes in and what comes out;
-- [ ] you have tried it on at least three inputs whose answers you knew
-  already, and one of them was at an edge, such as an empty input or the smallest
-  one there could be;
-- [ ] somebody else has run it, before you explained anything, and you
-  watched where they got stuck;
+- [ ] you have tried at least three inputs with known expected results,
+  including a boundary case, and recorded what happened;
+- [ ] somebody else has tried the program using the instructions you
+  provide, and you have gathered feedback about their experience;
 - [ ] you have kept a copy of it before you change it for Release 2. On
   this page, **Export a copy**, in the Notes panel, does that.
 
-The last one matters more than it looks. Release 2 will break something
-that Release 1 did, and with a copy, you can see what changed.
+Keeping Release 1 gives us a reference point. When we develop Release 2,
+we can rerun the original tests alongside new ones to check whether the
+behaviour we intended to preserve still works.
 
 ## Looking back
 
-These questions have no answers to open. Write yours in **Your notes**, in
-the **Notes** panel at the top right of the page, where they are saved with
-the page.
+The **Your notes** area in the **Notes** panel is a place to record what
+we learn while building and sharing the first version. These questions
+can help us reflect on the work:
 
 - What did you plan that you did not build? What did you build that you
   had not planned?
 - Where did you get stuck, and what helped you continue: a hint, an
   earlier page, a person, or a break?
-- Which part of your program would you most like somebody to read? Which
-  part would you least like them to?
+- Which part of the code best communicates its purpose? Which would you
+  revisit, and what would you change?
 - When somebody else ran it, what did they do that you did not expect?
 - What would Release 2 add, and what is the smallest version of that?
 
@@ -282,8 +278,8 @@ thing among many, and how long it takes.
 
 Downey, A. B. (2015). *Think Python: How to Think Like a Computer Scientist*
 (2nd ed.). Green Tea Press. Free at <https://greenteapress.com/wp/think-python-2e/>.
-Chapter 4 builds a small program one step at a time, and names the steps:
-a plan, a first version, and a better one.
+Chapter 4 is a case study in designing functions and developing a program
+in small steps.
 
 <div class="dl-world" data-world="secret-messages">
 
