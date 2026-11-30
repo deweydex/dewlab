@@ -11,50 +11,54 @@ covers:
 
 # Reviewing code and reflecting on your work
 
-On [A program of your own](tutorial:a-program-of-your-own) you built
-something of your own choosing, and released a first version of it. Before
-the team project, this page looks back at it twice: once through your own
-eyes, and once through somebody else's.
+In [A program of your own](tutorial:a-program-of-your-own), we worked
+towards a first release of a program. Before moving on to a team project,
+we have an opportunity to consider that work from two perspectives:
+our own, and that of somebody encountering the program for the first time.
 
-To *reflect* is to look back at your own work and ask what it can teach
-you. Professional developers do it all the time, and courses rarely give
-time to it. There are no cells to run here, and nothing is marked. Write your
-answers in **Your notes**, in the **Notes** panel at the top right of the
-page, where they are saved with the page, in this browser.
+To *reflect* is to examine our own work and decisions to understand
+what we have learned and what we might do differently. Our code, earlier
+plans, test results and conversations can provide evidence for that
+reflection. **Your notes**, in the **Notes** panel, offers a space for
+recording these observations in this browser.
 
-There is no single right time for this page. Come back to it whenever you
-finish something big enough to be worth a second look.
+We can revisit these questions after any substantial piece of work.
 
 ## Part 1: reading your own code
 
-Open your program beside this page, and read it as if you were seeing it
-for the first time.
+Having a copy of the program alongside our original plan and tests will
+help us connect the following questions to particular parts of the work.
 
-**If you started again, what would you change?** Put it this way:
-"What would I do differently, now that I have been through it once?" That
-question helps you plan your next program.
+**If you started again, what would you change?** Which decisions helped
+you get to a working release? Which might you make differently, given
+what you now know? A particular example from the code or plan can help
+explain why.
 
-**Where did you get stuck, and what got you moving again?** A hint, an
-earlier page, a person, a break? You learn most when you are stuck. If
-you know how you tend to get stuck, you can find a way forward faster
-next time.
+**Where did you encounter a difficulty, and what helped you continue?**
+Perhaps you tested a smaller example, asked somebody a question, revisited
+an earlier tutorial or tried a different approach. What did that experience
+teach you about how to investigate a problem?
 
 **What do your names, docstrings and functions tell a reader?** Imagine a
-classmate reading your code with nothing else to help them. Would they
-know what each piece does, and why? Name one part that is clear, and one
-that could be clearer.
+classmate trying to understand the program without an explanation from
+you. Where could they find the purpose of each function, its inputs and
+its result? Which part communicates its purpose well, and which might
+benefit from a revision?
+
+**What evidence do you have that it works?** Which behaviour have your
+tests checked? Is there a case or assumption you would investigate next?
 
 ## Part 2: reading someone else's code
 
-Now find a partner. Your teacher may put you in pairs, or you can ask somebody
-yourself. Swap programs, and read theirs.
+Working with a partner gives us a chance to practise *code review*:
+examining someone else's code and discussing how it meets its purpose.
+We can exchange programs and the description of what each is intended
+to do. The aim is to understand the work and offer useful feedback,
+rather than to evaluate the person who wrote it.
 
-This is a small *code review*: one person reads another's code and says
-what they notice. The goal is to practise reading code, which matters at
-least as much as writing it. Nobody is judging, and nothing is graded.
-
-**What is the first thing you notice about how they organised it?** Is it
-like yours, or different? Where does their program start?
+**How is the program organised?** Where does execution begin? Could you
+trace an example input through the functions to the output? How does
+this organisation compare with the choices you made in your own work?
 
 **What is one thing they did that is especially clear?** Say what makes
 it work well: a name, a function doing one job, a docstring that answered
@@ -65,21 +69,28 @@ what the code did. The point is to help your partner see their code as a
 new reader does. "I expected `score` to be a number, and it was a list" is
 useful. "This is confusing" does not help them find the line.
 
-Then tell each other what you wrote, and listen to what you are told
-without answering it straight away. You can decide later what to change.
+**What could we test together?** Is there a case that neither of you
+has considered yet? We might predict the result, run the program and
+discuss what the result tells us.
+
+Once we have both read the programs, we can exchange our observations.
+Questions and suggestions give the author room to explain their choices.
+Each of us can then choose a change to investigate, or explain why we
+would retain the original approach.
 
 ## Part 3: looking ahead
 
 Next comes [The Team Project](tutorial:the-team-project): a program built
 in a group of three to five, over several weeks, released three times. The
-code will feel familiar, from
-[From cells to a program](tutorial:from-cells-to-a-program). Building it
-together will be new for most people, and the reading you practised in
-Part 2 is a large part of it.
+examples in [From cells to a program](tutorial:from-cells-to-a-program)
+provide some starting points for organising the code. The review skills
+we have practised here can help the team understand and combine work
+written by different members.
 
-**What are you curious about, or worried about, as you move on?** A few
-sentences in Your notes is enough. Read them again at the end of the
-project. What you find there may surprise you.
+**What would you like to learn through the team project?** Perhaps there
+is a technical idea you want to explore, or a way of working with others
+you want to try. Recording a few specific questions now gives us a
+starting point for reflecting on the project when it ends.
 
 ## Where to read more
 
