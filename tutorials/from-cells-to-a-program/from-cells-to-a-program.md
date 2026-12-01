@@ -22,7 +22,13 @@ covers:
 
 # From cells to a program
 
-How could we stop a loop from inside its own body? In the next cell, what value will `count` have when Python reaches `break`?
+Imagine playing a game in which you can decide when to play
+another round. The program needs to repeat an operation, but
+we cannot know how many times it will repeat before somebody
+starts using it.
+
+In our first example, the condition of a loop is always true.
+What allows the final line to run?
 
 ```python exec
 id: a-loop-that-stops-itself-1
@@ -40,29 +46,30 @@ type: number
 What will it print?
 ```
 
-The result is 3. The condition `True` remains true on every iteration;
-`break` exits the nearest enclosing loop. Here the program then continues
-with `print(count)`. What would happen if the condition inside the loop
-were changed to `count == 0`? We can reason about that change without
-running a loop that would never end.
+The result is 3. Python reaches `break` on the third iteration
+and leaves the nearest enclosing loop. Execution then continues
+with `print(count)`.
 
-So far, our cells have offered a place to try out individual ideas. Now
-we'll combine them into an interactive program that somebody else can run.
-A menu allows the person using it to choose an operation, repeat it or
-quit, and the program can respond to unexpected input.
+We can decide whether to leave a loop using a condition inside
+it, rather than only the one at its beginning. What would
+happen if the condition were changed to `count == 0`? We can
+work out why that loop would not finish without running it.
 
-We'll develop these ideas through small working versions of a game,
-then consider how a team could agree on and test its individual pieces.
+This page develops an interactive program from the tools we
+have explored in individual cells. Along the way, we'll
+consider how somebody else can use our program, how we can test
+it, and how its pieces might be developed by different people.
 
 ## A loop that waits for quit
 
-`input("Choose: ")` displays a prompt and waits for a response. When a
-cell calls `input()`, a text box appears after the prompt; pressing
-Enter submits the response as a string, even if it contains digits.
+The function `input()` allows a person to supply text while a
+program is running. In our cells, a text box appears after its
+prompt. Pressing Enter submits the response as a string, even
+when that response consists of digits.
 
-The next cell offers three choices. Could we predict the value of
-`count` after shouting twice and choosing option 2? What happens if
-we choose something that isn't on the menu?
+We can use a response to choose between several operations.
+The menu below offers three choices, each represented by
+a string.
 
 ```python exec
 id: a-loop-that-waits-for-quit-1
@@ -84,19 +91,29 @@ while True:
 print("Goodbye.")
 ```
 
-The menu repeats until choice `9` reaches `break`. The cell's **Stop**
-button can also interrupt a running cell. This structure is one way of
-organising an interactive program: each iteration processes a request
-and then offers another choice. Other interfaces, such as graphical
-applications, may organise their interaction differently.
+Imagine choosing 1 twice, entering a message each time, and then
+choosing 2. What would the program display? What would happen
+if we selected a number that was absent from the menu?
+
+The loop maintains the count of messages between interactions.
+Choosing 2 displays that count without changing it. Choosing 9
+exits the loop, and the final line displays the goodbye message.
+We can also interrupt a running cell using its **Stop** button.
+
+This kind of structure is useful for games and other interactive
+tools. Each iteration processes one request and makes the menu
+available again.
 
 ### Your turn
 
-Could we extend this smaller menu with a third operation, reversing a
-message? Someone trying the program should be able to discover choice
-`3` from the menu. `NOON` and `OTTER` offer contrasting tests: a word
-that is unchanged by reversal and one that changes. What other input
-would help test the operation?
+Suppose we want a new operation in the menu: choice 3 should
+display a message backwards. A person using our program needs
+to be able to discover that choice as well as use it.
+
+We have met several ways of reversing a string. The starter
+below gives us an opportunity to add one of them to the
+interaction. The provided sequence of responses lets us check
+a word that changes on reversal and one that remains the same.
 
 ```python exec
 id: your-turn-1
@@ -147,20 +164,28 @@ OTTER
 9
 ```
 
+Can we find a sequence of responses that checks both the new
+operation and an existing one, before quitting? We might keep
+that sequence for the next version of the program.
+
 ## Asking until the answer makes sense
 
-An interactive program needs to decide which responses it can use.
-For a whole number in a specified range, we might check both the form
-of the response and its value. When a response is unsuitable, an
-explanation of the expected input gives the person a way to try again.
-Here `.isdecimal()` recognises non-empty strings of decimal digits,
-including decimal digits in other writing systems.
+Imagine that the program asks for a number in a particular
+range. The person using it could type a number outside that
+range, a word, or nothing at all. We need some way to decide
+whether their response represents a value the program can use.
+
+The method `.isdecimal()` checks whether a string consists
+of one or more decimal digits. Those may be digits in other
+writing systems as well as 0 through 9. We can use that check
+before calling `int()`, then compare the resulting integer
+with the permitted range.
 
 <div class="dl-world" data-world="secret-messages">
 
-The next cell asks for a Caesar shift between 1 and 25. The sequence
-`seven`, `30`, `7` gives us three different responses to investigate.
-Which ones should reach the return statement?
+Our cipher tool needs a shift from 1 to 25. The function in
+this cell asks for that value. We can investigate its response
+to three different inputs: `seven`, `30` and `7`.
 
 ```python exec
 id: asking-until-the-answer-makes-sense-1--secret-messages
@@ -175,20 +200,14 @@ def ask_shift():
 print("Shift:", ask_shift())
 ```
 
-A successful response reaches `return`, ending the function and its
-loop. The `and` short-circuits, as in
-[Making decisions with if, elif and else](tutorial:making-decisions):
-Python evaluates `int(text)` only after the decimal-digit check succeeds.
-For exceptionally long input, integer conversion can still fail; these
-examples focus on ordinary short menu responses.
-
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
-The next cell asks how many rows of a picture to show, from 1 to 5.
-The responses `seven`, `6`, `3` let us investigate both the form of the
-input and its numeric range. Which one should the function return?
+Our picture tool needs a number of rows from 1 to 5. The
+function in this cell asks for that value. We can investigate
+its response to three different inputs: `seven`, `6` and
+`3`.
 
 ```python exec
 id: asking-until-the-answer-makes-sense-1--pixel-art
@@ -203,25 +222,37 @@ def ask_rows():
 print("Rows:", ask_rows())
 ```
 
-A successful response reaches `return`, ending the function and its
-loop. The `and` short-circuits, as in
-[Making decisions with if, elif and else](tutorial:making-decisions):
-Python evaluates `int(text)` only after the decimal-digit check succeeds.
-For exceptionally long input, integer conversion can still fail; these
-examples focus on ordinary short menu responses.
-
 </div>
+
+Two conditions are connected using `and`. As we saw in
+[Making decisions with if, elif and else](tutorial:making-decisions),
+Python evaluates the second condition only if the first is true.
+A response such as "seven" therefore never reaches the
+conversion with `int()`.
+
+If the converted number is in the range, `return` ends the
+whole function, including its loop. Otherwise, a message
+explains what the program expects and the loop asks again.
+
+These examples are designed for short responses to a menu.
+Exceptionally long strings of digits can still cause integer
+conversion to fail. We will encounter situations where a
+different kind of input needs a different rule.
 
 ### Your turn
 
-We can separate the decision about an answer from the interaction with
-a person. Could we write `first_valid(answers, low, high)` to return the
-first string of decimal digits whose integer value is in the inclusive
-range from `low` to `high`, or `None` if no answer qualifies?
+How could we test our decision about a response without
+asking somebody to type it every time?
 
-The list represents a sequence of attempted responses. We can test
-whether the function accepts both endpoints, skips unsuitable answers,
-and stops at the first valid answer even if more follow.
+We can represent a succession of responses as a list and
+build a function, `first_valid(answers, low, high)`, that
+returns the first response consisting of decimal digits whose
+integer value lies within the inclusive range. If no response
+qualifies, its result is `None`.
+
+The examples and separate test cell are a place to investigate
+that behaviour. What should happen at each endpoint of the
+range, or when several acceptable responses appear in the list?
 
 <div class="dl-world" data-world="secret-messages">
 
@@ -299,22 +330,34 @@ function is what lets a test check it with no person typing.
 
 </div>
 
+We have separated a decision about data from the code that
+interacts with a person. That separation gives us a function
+we can investigate independently, and makes it easier to
+reuse the decision in another program.
+
 ## One place to start: main()
 
-When Python executes a file, it begins with the top-level statements;
-function bodies run when called. A `main()` function is a common way
-to organise the high-level steps of a program while leaving individual
-operations in separate functions. This gives us a place to see how the
-pieces fit together.
+When Python executes a file, it runs the statements at the
+top level in order. A definition creates a function; the
+body of that function runs when the function is called.
+
+As a program grows, we often collect its overall sequence of
+operations in a function called `main()`. The name is a
+convention, rather than a special Python instruction. It
+provides a place where we can see how the smaller pieces
+fit together.
 
 <div class="dl-world" data-world="secret-messages">
 
-This program encodes messages. The menu converts the message to uppercase;
-`encode(message, shift)` shifts A through Z and preserves other characters.
-`ask_shift()` obtains the shift, and `main()` combines the operations.
-One possible interaction is choice `1`, message `otter`, shift `3`, then
-choice `9`. We expect `RWWHU` before the goodbye message. How could we
-check that the encoding function works independently of the menu?
+The following program combines our menu with a Caesar encoder.
+The function `encode(message, shift)` performs the
+transformation, shifting letters A through Z and preserving
+other characters. The function `ask_shift()` handles the
+conversation that obtains the number.
+
+We can follow the path of a message through `main()`: a
+person selects an operation, enters a message, supplies a
+shift, and receives the encoded text.
 
 ```python exec
 id: one-place-to-start-main-1--secret-messages
@@ -352,18 +395,23 @@ def main():
 main()
 ```
 
+For choice 1, the message `otter` and shift 3 should
+produce RWWHU. The menu converts the message to uppercase
+before encoding it. What would we want to happen if somebody
+chose an option other than 1 or 9?
+
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
-This program shows the top of a *sprite*: a small picture drawn with
-`#` for a filled square and `.` for an empty one. `SPRITES` holds three of
-them, each a list of five rows. `top_part(rows, count)` joins the first
-`count` rows into one block of text, with a line break between the rows.
-`ask_rows()` obtains the requested count and `main()` combines the
-operations. One possible interaction is choice `1`, sprite `heart`,
-count `3`, then choice `9`. What should be displayed if we request an
-unknown sprite? Which functions could we test without the menu?
+The following program lets somebody choose a *sprite*, a small
+picture. A dictionary called `SPRITES` associates each name
+with its rows. The function `top_part(rows, count)` joins
+the first few rows into one string, using a line break
+between them.
+
+In `main()`, the name supplied by the person using the
+program becomes a key for looking up a picture.
 
 ```python exec
 id: one-place-to-start-main-1--pixel-art
@@ -402,57 +450,73 @@ def main():
 main()
 ```
 
+One possible interaction uses choice 1, the name `heart`
+and a count of 3. What should the program display?
+An unknown sprite name offers a different case to investigate.
+
 </div>
 
-Reading `main()` gives us an overview of the interaction, with the
-calculations and validation in separate functions. In a Python file,
-we commonly use a guard around the call:
+Reading just `main()` gives us an overview of the
+interaction. We can also examine the calculation independently
+of that interaction. These are two different kinds of reading
+that become increasingly useful in larger programs.
+
+When we save a program as a Python file, we often place its
+final call inside the following condition.
 
 ```python
 if __name__ == "__main__":
     main()
 ```
 
-`__name__` is `"__main__"` when the file is run as a program, and
-something else when another program borrows its functions with `import`.
-So the file can be both: a program to run, and a toolkit to borrow from,
-without the menu starting uninvited. The cells above call `main()` directly so we can start the interaction
-using Run.
+Python sets the module's `__name__` to `"__main__"` when
+we run the file directly. When another program imports the
+module, its name is normally different. The condition makes
+it possible to import the functions without starting the
+menu.
+
+For our interactive cells, we have called `main()` directly
+so that choosing Run starts the program.
 
 ## Running it outside the page
 
-We can also share the program as a Python file. One way to run it on
-your own computer is:
+A program that somebody else can use might be shared as a
+Python file, such as `game.py`. Here are a few ways to run
+that file.
 
-1. Install Python from <https://www.python.org/downloads/>, or install
-   Thonny, <https://thonny.org>, which comes with Python and a simple
-   editor, and suits a first program well.
-2. Copy your program into a file ending in `.py`, such as `game.py`.
-3. Run it: Thonny's Run button, or `python game.py` in a terminal.
-   `input()` waits for you there, as it did on this page.
+- [Thonny](https://thonny.org) includes Python and an editor
+  with a Run button.
+- With [Python](https://www.python.org/downloads/) installed,
+  a terminal opened in the file's directory can run the
+  program using `python game.py` (or `python3 game.py` on
+  systems where that is the Python command).
+- The browser-based [Notebook](../compose/notebook.html)
+  provides a place to keep and run Python files without
+  installing another program.
 
-Without installing anything, the [Notebook](../compose/notebook.html) runs
-Python in the browser, and keeps files. `input()` waits for typing there
-too.
+In each environment, a call to `input()` waits for a
+response. We can try sharing a small working file with
+somebody and see whether they can run it using one of these
+approaches.
 
-To share the file, send it, or keep it on GitHub, the way the web-authoring
-pages do. [Creating a GitHub account](tutorial:a-github-account) shows
-how to make one. Git records committed versions of files; pushing those commits to GitHub
-makes the history available to collaborators. A release can identify a
-particular tested version.
+Git provides a way of recording versions of our files.
+Pushing the commits to GitHub can make them available to
+other members of a team.
+[Creating a GitHub account](tutorial:a-github-account)
+introduces that service.
 
 ## Three releases of a small game
 
-Here is a small game built the way a team would build it: three releases,
-each one something a person could use.
+What is enough to make a first version of a game playable?
+We can begin with a single complete interaction, and use
+what we learn from it to develop the next version.
 
 <div class="dl-world" data-world="secret-messages">
 
-The game is *Codebreaker*: the computer codes a word with a secret shift,
-and the player tries to read it.
+The game is *Codebreaker*. The computer encodes a word using
+a secret shift, and the player tries to read it.
 
-**Release 1: one playable round.** The word is fixed in the code, the
-shift varies, and the program checks one answer.
+**Release 1: a single round.**
 
 ```python exec
 id: three-releases-of-a-small-game-1--secret-messages
@@ -478,12 +542,16 @@ else:
     print("No: it was", word)
 ```
 
-We now have a small complete interaction to test and share. Could a
-player recover the word from the coded message alone? What might make
-the round more interesting without changing how encoding works?
+The word is fixed and the shift varies. This gives us a
+working round, and also a design question. Does the player
+have enough information to identify the original word?
+A longer message, a small vocabulary or a clue about the
+shift could make an interesting difference.
 
-**Release 2: several rounds and a score.** The menu allows repeated
-play and normalises guesses to uppercase, so `otter` counts.
+**Release 2: repeated rounds.** We can develop a game that
+chooses from several words and keeps track of the player's
+successes. The scoring rules and interaction are now
+separate responsibilities.
 
 ```python exec
 id: three-releases-of-a-small-game-2--secret-messages
@@ -532,29 +600,31 @@ def main():
 main()
 ```
 
-`words[rounds % len(words)]` takes the words in turn, and goes back to
-the first after the last. This uses the remainder again, like the hours
-on a clock.
+The function `play_round(word)` returns a Boolean. Its
+caller uses that result to decide whether to increase the
+score. The expression `rounds % len(words)` selects words
+in turn, returning to the beginning after the last one.
 
-**Release 3: preparing to share.** We could now develop and test the
-following improvements:
+**Release 3: a version to develop.** Suppose a player has
+tried the second release. What could we learn from their
+experience? We might introduce a longer vocabulary,
+select words using `random.choice(words)` or give the
+player clues about possible decodings.
 
-- a docstring on every function, saying what goes in and what comes out;
-- tests for the parts that can be tested without typing, such as
-  `assert encode("ABC", 1) == "BCD"` and
-  `assert encode(encode("OTTER", 5), 21) == "OTTER"`;
-- a word chosen at random from a longer list, with `random.choice(words)`;
-- a change log, saying what each release changed.
+The encoding operation can be checked separately. For
+example, `assert encode("ABC", 1) == "BCD"` examines a
+particular shift, while
+`assert encode(encode("OTTER", 5), 21) == "OTTER"`
+checks a round trip.
 
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
-The game is *Name the sprite*: the computer shows the top rows of a
-sprite, and the player tries to name it.
+The game is *Name the sprite*. The computer displays the
+first few rows of a picture, and the player tries to name it.
 
-**Release 1: one playable round.** The sprite is fixed in the code, the
-number of visible rows varies, and the program checks one answer.
+**Release 1: a single round.**
 
 ```python exec
 id: three-releases-of-a-small-game-1--pixel-art
@@ -575,12 +645,14 @@ else:
     print("No: it was", name)
 ```
 
-We now have a small complete interaction to test and share. Could the
-top rows of two different sprites be identical? If so, how might we
-make a round fair to the player?
+The picture is fixed and the number of visible rows varies.
+Could two different sprites begin with identical rows? If
+they did, we would have an interesting question about the
+rules of the game: how could a player distinguish them?
 
-**Release 2: several rounds and a score.** The menu allows repeated
-play and normalises guesses to uppercase, so `heart` counts.
+**Release 2: repeated rounds.** The next version has a
+collection of sprites and keeps track of the player's score.
+We can use the same picture transformation in each round.
 
 ```python exec
 id: three-releases-of-a-small-game-2--pixel-art
@@ -629,38 +701,47 @@ def main():
 main()
 ```
 
-`names[rounds % len(names)]` takes the sprites in turn, and goes back to
-the first after the last. This uses the remainder again, like the hours
-on a clock.
+The function `play_round(name)` returns a Boolean, and
+`main()` uses that result to update the score. The
+expression `rounds % len(names)` selects the next sprite,
+wrapping around after the last one.
 
-**Release 3: preparing to share.** We could now develop and test the
-following improvements:
+**Release 3: a version to develop.** A player who has used
+the second release could help us decide which changes
+would make the game more interesting. We might add a
+larger collection of pictures, choose sprites using
+`random.choice(names)`, or design a way to ask for a
+further row when the visible rows are ambiguous.
 
-- a docstring on every function, saying what goes in and what comes out;
-- tests for the parts that can be tested without typing, such as
-  `assert top_part(["#.", ".#", "##"], 2) == "#.\n.#"` and
-  `assert top_part(["#."], 3) == "#."`;
-- a sprite chosen at random from a longer list, with
-  `random.choice(names)`;
-- a change log, saying what each release changed.
+The picture operation can be checked separately. For
+example, `assert top_part(["#.", ".#", "##"], 2) == "#.\n.#"`
+checks the result for two rows. A request for three rows
+from a one-row sprite gives us another case to investigate.
 
 </div>
 
-The first two releases are runnable examples. Release 3 is a proposed
-set of improvements for us to implement and test. For both games, what
-would a short manual test of the menu look like? We might play one
-successful round, one unsuccessful round, inspect the score and quit.
-The score should never exceed the number of completed rounds.
+In both worlds, the first two releases are runnable examples.
+The third is a proposed direction for our own development.
+We can retain the earlier versions, use docstrings to
+communicate the responsibilities of our functions, and
+record the changes and their reasons in a change log.
+
+What happens to the score after a successful round, an
+unsuccessful one and a request to display the score?
+We can try that sequence as a manual test. A property we
+would expect to hold throughout the interaction is that
+the score never exceeds the number of completed rounds.
 
 ## Templates for a team
 
-The templates below can help a team make its decisions visible. A shared
-document or a file alongside the code gives everyone a place to revisit
-those decisions as the project develops.
+Imagine two people developing different pieces of the game.
+One is working on the menu, and the other is developing the
+rules for a round. How can they work independently and still
+make their code fit together?
 
-**An interface agreement** describes how separately developed pieces
-will work together. Could two team members agree on a function's
-inputs, result and side effects before implementing their own pieces?
+**An interface agreement** describes the relationship between
+their pieces. They can agree what one function supplies and
+what it receives in return.
 
 <div class="dl-world" data-world="secret-messages">
 
@@ -688,7 +769,12 @@ Prints:       the top rows of the sprite, and whether the answer was right
 
 </div>
 
-**A team charter**, agreed in the first meeting:
+We might also agree on a few test cases. The person developing
+the menu could then use a temporary implementation of
+`play_round()` while the other develops the full version.
+
+**A team charter** provides a place to record how we intend
+to work together.
 
 ```
 Our project, in one sentence:
@@ -699,15 +785,17 @@ How we ask for help and make it possible for others to help:
 How we make sure everyone gets to design, implement and review code:
 ```
 
-**A review checklist**, for reading each other's code before a release:
+**A review checklist** offers a starting point for reading
+one another's code. For each function, we could ask:
 
-- [ ] Can I tell what each function does from its name and docstring?
-- [ ] What does it do with an empty list, a zero, or a word where a number
-  was expected?
-- [ ] Have we written the same thing twice, in two places?
-- [ ] Does every test still pass?
+- [ ] Do the name and docstring communicate its purpose?
+- [ ] Which inputs are supported, and what happens outside that range?
+- [ ] Do the functions have clear responsibilities, or is there
+  an operation that could be shared?
+- [ ] Do the tests still pass after combining our work?
 
-**A change log**, one entry for each release:
+**A change log** records how each release developed. Here is
+an example for our game.
 
 <div class="dl-world" data-world="secret-messages">
 
@@ -731,16 +819,25 @@ Release 2, 14 November
 
 </div>
 
+The agreements and records can evolve as our understanding
+of the problem changes. We can return to them when two pieces
+of the program need to work together in a new way.
+
 ## Looking back
 
-Which decisions belong to the interaction, and which belong to the
-functions that calculate results? How would you demonstrate that a
-part of the program works without running its whole menu?
+What difference did it make to separate the calculation
+from the interaction? Which of the functions in our examples
+could somebody reuse in a different program?
 
-A challenge: could we build a small first release of a game of your
-own choosing? The starter provides a menu; your program needs a playable
-round, a way to quit and a clear rule for checking the answer. What
-would somebody else need to know to test the release?
+The final challenge gives us a starting point for a game
+of our own. There is a menu with a way to quit. What would
+make one round interesting enough that somebody might choose
+to play another?
+
+We can begin with the rules of the round, develop a playable
+version and decide how to investigate its behaviour.
+Somebody else could try the release and help us identify
+a direction for the next one.
 
 ```python challenge
 def main():
@@ -754,20 +851,20 @@ def main():
 main()
 ```
 
-The next page, [Reviewing code and reflecting on your work](tutorial:critique-and-reflection),
-turns to reading code: your own program, and somebody else's.
+The next page,
+[Reviewing code and reflecting on your work](tutorial:critique-and-reflection),
+explores how to learn from the program we have developed and
+from the programs of our classmates.
 
 ## Where to read more
 
-These resources explore interactive programs and organising Python modules.
-
-Sweigart, A. (2019). *Automate the Boring Stuff with Python* (2nd ed.). No
-Starch Press. Free at <https://automatetheboringstuff.com/>. Chapter 2 has
-`while True`, `break` and `input()`, run on your own computer, and chapter
-8 is about checking what a person types.
+Sweigart, A. (2019). *Automate the Boring Stuff with Python*
+(2nd ed.). No Starch Press. Free at
+<https://automatetheboringstuff.com/>. Chapter 2 explores
+control flow, and chapter 8 examines input validation.
 
 Python Software Foundation. *The Python Tutorial*, section 6.1.1,
 "Executing modules as scripts".
 <https://docs.python.org/3/tutorial/modules.html#executing-modules-as-scripts>.
-This section explains what `if __name__ == "__main__":` is for, in the
-official words.
+An explanation of the relationship between running a file and
+importing its functions.
