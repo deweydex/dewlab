@@ -34,9 +34,9 @@ print(mesage)
 
 The error report includes `NameError: name 'mesage' is not defined`, and
 some versions of Python also suggest `message`. Python has parsed the
-*program*{.term} and executed the first two assignments. On the third line,
-it tries to look up `mesage`, a name that has not been assigned a value.
-The report identifies the name and the line where Python encountered it.
+*program*{.term} and executed the first two assignments. The third line
+contains `mesage`, a name without an associated value. The report
+identifies that name and the line where the lookup failed.
 
 Debugging is a normal part of programming. With practice, we become better
 at using an error message to form an explanation of what happened. The
@@ -54,10 +54,10 @@ and what kind of investigation to carry out.
 
 A *syntax error* occurs when code does not follow the grammatical rules of
 Python. A missing colon after an `if` is one example. Python detects this
-while parsing a cell, before it begins to execute that cell.
+while parsing the cell, before executing any of its statements.
 
-A *runtime error* occurs during execution. An expression can be perfectly
-valid Python, yet the values supplied to it make the operation fail. Dividing
+A *runtime error* occurs during execution. An expression can follow Python's grammatical rules, while the actual
+values cause the operation to fail. Dividing
 by zero and converting `"hello"` to an integer are examples. An unhandled
 runtime error stops execution and produces an error report.
 
@@ -66,10 +66,10 @@ calculation or decision. Python may complete the program successfully, but
 its behaviour differs from what we intended. Discovering this kind of error
 requires us to compare the program with the problem it is supposed to solve.
 
-| Kind | What happens | Who catches it |
+| Kind | What happens | How we discover the error |
 |---|---|---|
-| syntax error | nothing runs | Python, before it starts |
-| runtime error | execution stops if the error is unhandled | Python, while it runs |
+| syntax error | nothing in the cell runs | Python, during parsing |
+| runtime error | execution stops if the error is unhandled | Python, during execution |
 | logical error | the program can finish with an unintended result | tests, observation or review |
 
 ## Errors Python catches before it starts
@@ -87,7 +87,8 @@ if hours > 10
 Three parts of the report can help us locate the problem:
 
 - The **line number**, which gives us a starting point.
-- **The line itself**, often with a marker identifying part of it.
+- **The source line**, often with a marker identifying the expression or
+  position involved.
 - The **kind of error**, here `SyntaxError`, and its description.
 
 How do those clues relate to the code in the cell above? Where would we
@@ -186,7 +187,7 @@ what each one is telling you.
 | Error | What it means |
 |---|---|
 | `NameError` | You used a *variable*{.term} that was never created, or whose name is misspelled. |
-| `TypeError` | You did something to a value that its type does not allow. Adding a number to a string is the classic example. |
+| `TypeError` | The operation does not support the type or combination of types supplied. Adding an integer to a string is one example. |
 | `ValueError` | The type is right, but the content is wrong. `int("hello")` gives `int` a string, which is what `int` wants, but not a string that means anything as a number. |
 | `ZeroDivisionError` | A division or remainder operation used zero as the divisor. We may need to investigate how that value became zero. |
 
@@ -248,7 +249,7 @@ print(int(number) + 2)
 ```predict
 type: number
 
-What will it print?
+What output, if any, do you expect?
 ```
 
 The result is 12: `int()` converts the text to an integer before Python
@@ -263,17 +264,17 @@ What if the intended result of the first example was the text `102`
 instead of the number 12? That would call for a different conversion.
 The right fix depends on the behaviour we want.
 
-Where does a `ValueError` like this come from in a real program? Most
-often from `input()`. It always returns a string, and the person
-typing can type anything at all. `int(input("How old are you? "))`
-works well until somebody types `thirty`.
+How might this conversion arise in an interactive program? A call to
+`input()` returns the person's response as a string.
+`int(input("How old are you? "))` attempts to interpret that string
+as an integer. A response of `thirty` produces a `ValueError`.
 
 ## Reading a traceback
 
-When a runtime error stops a program, Python prints a report. That
-report is a *traceback*: the record of how the program got to the place
-where it broke. For the short programs we write now, it has only a few
-lines.
+When an unhandled exception stops a program, Python normally displays a
+*traceback*: a report identifying the active chain of calls and the
+operation where the exception occurred. Our short examples produce only
+a few lines.
 
 In the following cell, the same calculation appears twice. Will both
 calculations succeed? If an error occurs, which line do you expect the
@@ -296,14 +297,14 @@ Here is the same report again, with its parts marked.
 <div class="dl-tb-row"><code>Traceback (most recent call last):</code></div>
 <div class="dl-tb-row"><code>  File "&lt;cell a-short-traceback-1&gt;", line 5, in &lt;module&gt;</code><span class="dl-tb-note">which cell, and which line</span></div>
 <div class="dl-tb-row dl-tb-failed"><code>    print("Each person pays", bill / people)</code><span class="dl-tb-note">the line that failed</span></div>
-<div class="dl-tb-row dl-tb-failed"><code>                              ~~~~~^~~~~~~~</code><span class="dl-tb-note">the part of it that failed</span></div>
+<div class="dl-tb-row dl-tb-failed"><code>                              ~~~~~^~~~~~~~</code><span class="dl-tb-note">the expression that failed</span></div>
 <div class="dl-tb-row dl-tb-error"><code>ZeroDivisionError: division by zero</code></div>
 </div>
-<p class="dl-tb-edge">The bottom line says what went wrong. It is the one to read first.</p>
+<p class="dl-tb-edge">The bottom line identifies the exception and is a useful starting point.</p>
 </div>
 
 A useful starting point is the bottom line, where Python names and
-describes the error. The lines above it help us locate the operation:
+describes the error. The preceding lines help us locate the operation:
 the cell, the line number, the code itself, and sometimes a marker under
 the expression that failed. The words `in <module>` refer to code at the
 top level of the program. When we begin writing our own *functions*{.term},
@@ -312,12 +313,12 @@ a traceback can show the sequence of function calls as well.
 Line 5 fails, even though its calculation is identical to the one on line 3.
 What changed between the two divisions? We can trace the value of `people`
 from its assignment on line 2, through the first division, to the subtraction
-on line 4. By line 5 it is zero.
+on line 4. By line 5, `people` is zero.
 
 The line that *failed* and the earlier operation that produced the
 problematic value are different. A traceback identifies where execution
 stopped. Tracing values through the preceding code helps us understand
-why it stopped there.
+why execution stopped at that point.
 
 How should a bill-splitting program behave when there are no people left?
 Could we use a condition from the previous tutorial to give a meaningful
@@ -333,8 +334,8 @@ The comments at the end of the next cell give us space to record three
 findings: the kind of error, the line that failed, and the earlier source
 of the problematic value. How does the traceback help us distinguish them?
 
-Once we have an explanation, what examples of `typed` would help us test
-it? How would the program behave with `"7"`, `"7.5"` or an empty string?
+Which values of `typed` would help us investigate our explanation?
+How would the program behave with `"7"`, `"7.5"` or an empty string?
 
 ```python exec
 id: a-short-traceback-2
@@ -365,7 +366,7 @@ print("The middle is at", middle)
 ```predict
 type: number
 
-What will it print?
+What output, if any, do you expect?
 ```
 
 The program produces 250, whereas the midpoint is 200. Division takes
@@ -471,9 +472,9 @@ Which of the three kinds of error has been hardest to investigate so far?
 How might testing small parts of a program as we develop them help us
 locate a problem earlier?
 
-A challenge: this program has one error of each kind in it. Can you find
-all three? One stops it before it starts, one stops it partway, and one
-lets it finish with an answer nobody meant.
+Our next program contains three different kinds of error. A syntax error
+prevents execution, a runtime error interrupts execution, and a logical
+error leads to an unintended result. Can we identify each of the three?
 
 ```python challenge
 # One syntax error, one runtime error and one logical error.
@@ -491,9 +492,9 @@ print("Tins:", tins)
 <details class="dl-answer"><summary>the three</summary>
 
 The syntax error is `print("Area:" area)`, which needs a comma after
-`"Area:"`. Python stops there before it runs any line. The logical error is
-`width + length / 2`: it divides only `length`, so it gives 8 where the
-average of 6 and 4 is 5. The runtime error is `print("Tins:", tins)`,
+`"Area:"`. Python reports the syntax error before executing any line. The logical
+error is `width + length / 2`: division takes precedence over addition,
+so the expression gives 8 rather than the intended mean of 5. The runtime error is `print("Tins:", tins)`,
 because nothing called `tins` exists.
 
 </details>
@@ -501,8 +502,8 @@ because nothing called `tins` exists.
 Every unexpected result gives us an opportunity to investigate. An error
 report helps us locate a failing operation, while a test helps us notice a
 mismatch between what a program does and what we intended. In both cases,
-we can form an explanation, test it and use what we learn to improve the
-program.
+we can develop and test an explanation, then use the results to improve
+the program.
 
 As our programs begin to repeat steps, hold lists and divide their work
 among functions, these investigations become more interesting.
