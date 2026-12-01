@@ -255,9 +255,9 @@ print(shade)
 ## Elif: multiple paths
 
 Sometimes there are more than two cases. The keyword `elif`, short for
-"else if", adds another condition, so a program can have as many paths as
-it needs. Here, a temperature picks one of four words, from hot to
-cold.
+"else if", introduces another condition and its corresponding branch.
+Our next example classifies a temperature into one of four categories,
+from hot to cold.
 
 ```python exec
 id: elif-multiple-paths-1
@@ -379,8 +379,8 @@ where
 ```
 
 ```hint
-Three paths: `if`, `elif`, `else`. When it runs, can you try `x` at each
-boundary: `-1`, `0`, `63` and `64`?
+The three paths correspond to `if`, `elif` and `else`. The values `-1`,
+`0`, `63` and `64` allow us to investigate the boundaries.
 ```
 
 ```solution
@@ -393,8 +393,8 @@ else:
     where = "right"
 print(where)
 ---
-The `elif` only runs when `x < 0` was `False`, so it does not need to ask
-whether `x` is 0 or more: that is already known.
+Python evaluates the `elif` condition only after `x < 0` evaluates to
+`False`. At that point we already know that `x` is at least 0.
 ```
 
 </div>
@@ -537,7 +537,8 @@ y = 50
 on_picture = x >= 0 and x < 64 and y >= 0 and y < 48
 print(on_picture)
 ---
-`y` is 50, below the bottom row, so it is `False`.
+`y` is 50, outside the permitted range of 0 through 47, so `on_picture`
+is `False`.
 ```
 
 ```solution
@@ -558,25 +559,24 @@ means both at once.
 Mathematics gives us another classification problem. Here we'll explore
 four families of numbers that fit inside one another.
 
-| Family | Symbol | What it holds | Examples |
+| Family | Symbol | Numbers in this family | Examples |
 |---|---|---|---|
 | natural numbers | N | whole numbers from 0 upwards | 0, 1, 7 |
 | integers | Z | whole numbers, positive, negative or zero | -3, 0, 7 |
 | rational numbers | Q | numbers we can write as one integer divided by another | 1/2, -3.5, 7 |
 | real numbers | R | every number on the number line | π, 1/2, 7 |
 
-Each family contains the one before it. Every natural number is also an
-integer. Every integer is also a rational number, and every rational
-number is also a real number. The families fit together like a set of
-Russian dolls, one inside the next.
+The families form nested sets: every natural number is an integer,
+every integer is rational and every rational number is real. We can
+picture them as a set of Russian dolls, one inside the next.
 
 (Some books start the natural numbers at 1. On this page, and in the
 code below, 0 counts as a natural number.)
 
 The following program classifies ordinary finite Python integers and floats.
-It treats the stored numerical value as rational and real: even an
-approximation to an irrational number such as π is itself rational when
-represented as a finite binary fraction. What classifications do you
+Both types represent rational and real numbers in these examples: even a
+floating-point approximation to an irrational number such as π is rational
+when represented as a finite binary fraction. What classifications do you
 expect for -3.5?
 
 ```python exec
@@ -628,25 +628,28 @@ value = 7
 
 ## Looking back
 
-The order of the `elif` conditions decided which word 20 became. When
-does the order of the conditions *not* matter? Can you invent a set of conditions where it makes no difference which
-comes first?
+The order of the conditions determined which category the program
+selected for 20. Under what circumstances could we rearrange the
+conditions without changing the selected category? Could you invent
+an example?
 
 <details class="dl-answer"><summary>one good answer</summary>
 
-It makes no difference when no value can make two conditions `True` at the
-same time. Take `day == "Sat"`, `day == "Sun"` and `day == "Mon"`: a day is
-only one of them, so Python finds the same path in any order. The order
-matters when one condition covers values that a later one also covers, as
-`temperature >= 5` and `temperature >= 15` do. 
+For these comparisons, the order makes no difference when at most one
+condition can be true. The conditions `day == "Sat"`, `day == "Sun"` and
+`day == "Mon"` describe three distinct possibilities. A different example,
+`temperature >= 5` and `temperature >= 15`, describes overlapping ranges:
+a temperature of 20 satisfies both. In that case the order determines
+which branch Python selects.
 
 </details>
 
 <div class="dl-world" data-world="secret-messages">
 
-A challenge: can you make a Caesar shift that moves a capital letter three
-places along, and leaves anything else, a space or a question mark, as it
-is? Try it with `"Q"`, `"Z"`, `" "` and `"?"`.
+Can we design a Caesar shift that moves uppercase English letters three
+places along the alphabet while preserving all other characters?
+The inputs `"Q"`, `"Z"`, `" "` and `"?"` let us explore several different
+paths through the program.
 
 ```python challenge
 # Move a capital letter three places along. Leave anything else alone.
@@ -661,10 +664,10 @@ print(chr(moved + ord("A")))
 
 <div class="dl-world" data-world="pixel-art">
 
-A challenge: can you make a pixel 64 brighter, but never brighter than 255,
-the top of the scale? Try it with brightnesses of `100`, `200` and `250`.
-Then can you make a pixel 100 darker, but never darker than 0? Try `30`,
-`100` and `250`.
+Could we add 64 to a pixel's brightness while keeping the result at or
+below 255? The values `100`, `200` and `250` offer three cases to explore.
+A related problem is subtracting 100 while keeping the result at or
+above zero. How would the program behave for `30`, `100` and `250`?
 
 ```python challenge
 # Make a pixel 64 brighter. Never go above 255.
@@ -698,7 +701,6 @@ This video follows `and`, `or` and `not` step by step, with examples
 of how compound conditions are evaluated.
 
 Stand-up Maths (2016). *Leap Years: we can do better.*
-<https://www.youtube.com/watch?v=qkt_wmRKYNQ>. A year is a leap year if it
-divides by 4, unless it divides by 100, unless it divides by 400. That rule is
-an `if`, `elif` and `else`. Matt Parker explains where it comes from.
-Twelve minutes.
+<https://www.youtube.com/watch?v=qkt_wmRKYNQ>. The Gregorian calendar distinguishes years divisible by 4, 100 and 400.
+An `if`/`elif`/`else` chain can express the rule. Matt Parker explores its
+origins and possible alternatives in this twelve-minute video.
