@@ -1,26 +1,50 @@
 ---
 title: "A window on a picture: convolution"
 year: "2026-2027"
-version: 2026.10.22.1
+version: 2026.12.01.1
 ---
 
 # A window on a picture: convolution
 
-A **kernel** is a small canvas of weights, usually 3 by 3. Lay it over a
-block of the picture of the same size, multiply each weight by the
-square beneath it, and add up the products. That is a dot product, once
-the block and the kernel are each laid out as one list. Slide the kernel
-over every position of the picture, and the numbers you get make a new
-picture. That is a **convolution**.
+When we look at a picture, the relationship between neighbouring
+pixels can be as interesting as the individual pixel values.
+An area where the values are similar might belong to the same
+surface, whereas a sudden change could indicate the edge of an
+object. How could we investigate those relationships computationally?
 
-This page builds the window and the slide from the `dot` of the last
-page: `get_patch`, `flatten`, `apply_kernel` and `convolve`.
+In [The dot product](tutorial:the-dot-product), we explored how
+a list of weights determines the contribution of each value to a
+sum. Here we will arrange those weights in a small grid called
+a *kernel*, often three rows by three columns. Placing the kernel
+over a block of the picture allows us to calculate a weighted sum
+of the corresponding pixels.
+
+By moving the kernel across the picture, we can construct a new
+image in which each value describes a neighbourhood in the
+original. We will develop the operations for selecting a block,
+arranging its numbers in a list and applying the weighted sum
+before putting the whole process together.
 
 ## A block of the picture
 
-How would you take a block out of a canvas, lay a grid of numbers out as
-a single list, and put the two together? A slice, `numbers[2:5]`, takes
-the items from position 2 up to but not including position 5.
+Suppose we want a square block beginning at row 1 and column 1 of
+a three-by-three grid:
+
+| | Column 0 | Column 1 | Column 2 |
+|---|---:|---:|---:|
+| Row 0 | 1 | 2 | 3 |
+| Row 1 | 4 | 5 | 6 |
+| Row 2 | 7 | 8 | 9 |
+
+The two-by-two block contains the values 5 and 6 in its first row
+and 8 and 9 in its second. In Python, a slice such as `numbers[2:5]`
+takes the elements at indexes 2, 3 and 4, excluding the upper
+boundary. Could we use a slice for each row to retrieve the block?
+
+Our function `get_patch(canvas, row, column, size)` should return
+a new list of rows containing the requested square block. For now,
+we assume that the size is positive and the whole block lies
+within the original canvas.
 
 ```python exec
 id: get-patch-1
@@ -55,10 +79,19 @@ def get_patch(canvas, row, column, size):
         patch.append(canvas[r][column:column + size])    # a slice takes size numbers from one row
     return patch
 ---
-Here is one answer. Yours may be different and work too. `range(row, row
-+ size)` visits the rows of the block, and the slice
-`canvas[r][column:column + size]` takes `size` numbers from each.
+The outer loop visits the rows from `row` through `row + size - 1`.
+Taking a slice of each row produces a separate list of the corresponding
+columns, so we can return the patch without changing the original
+picture.
 ```
+
+To use our existing dot product function, we need to arrange the
+values of a grid in one list. The function `flatten(grid)` should
+visit each row in order, preserving the order of its entries.
+
+The patch in our earlier example would therefore become
+`[5, 6, 8, 9]`. Can we develop the same operation for a grid
+with any number of rows, including an empty grid?
 
 ```python exec
 id: flatten-1
@@ -94,10 +127,15 @@ def flatten(grid):
             flat.append(value)
     return flat
 ---
-Here is one answer. Yours may be different and work too. Two loops, one
-inside the other, visit every number, and `append` adds it to the end of
-one list.
+The nested loops visit the entries in row order, appending each to
+one new list. If the grid has no rows, there are no iterations and the
+function returns an empty list.
 ```
+
+We can now develop `apply_kernel(canvas, kernel, row, column)`,
+which selects a patch of the same size as the square kernel and
+returns their dot product. Flattening both grids in the same order
+ensures that each weight is paired with the intended pixel.
 
 ```python exec
 id: apply-kernel-1
@@ -128,18 +166,21 @@ def apply_kernel(canvas, kernel, row, column):
     patch = get_patch(canvas, row, column, len(kernel))
     return dot(flatten(patch), flatten(kernel))
 ---
-Here is one answer. Yours may be different and work too. The block and
-the kernel are both grids, so `flatten` makes each one a list, and then
-`dot` does the weighted sum. The window starts at `(row, column)` as its
-smallest row and column, the same corner convention as `paint_square`.
+We can compose our three functions: `get_patch` selects the block,
+`flatten` puts its values and the weights into the same row-by-row
+order, and `dot` calculates their weighted sum. The starting row
+and column identify the smallest indexes of the patch, rather than
+its centre.
 ```
 
-Paint a 3 by 3 square at row 1 and column 1 of a canvas that is 6 by 6,
-and make a kernel in which all nine weights are $1/9$. Predict
-`apply_kernel` at (0, 0), at (1, 1) and at (3, 3) before you run the
-cell. Which position gives 1? Why? A decimal such as $1/9$ is stored
-approximately, so a sum can be off by a tiny amount, such as
-1.0000000000000002.
+In the following experiment, a three-by-three square of ink sits
+within a six-by-six canvas. The kernel consists of nine equal
+weights of $1/9$, so its dot product with a patch calculates the
+mean amount of ink in that patch.
+
+At which of the three starting positions in the next cell will
+the window lie entirely within the painted square? What fraction
+of the window receives ink at each of the other positions?
 
 ```python exec
 id: apply-kernel-2
@@ -158,11 +199,28 @@ tolerance: 0.01
 What is the last number the cell prints, for the window at (3, 3)?
 ```
 
+Because $1/9$ cannot be represented exactly as a finite binary
+fraction, we may see small differences between the computed
+values and the fractions we calculated by hand. Those differences
+reflect the representation of the numbers rather than a change
+in the underlying mathematical calculation.
+
 ## Slide the window
 
-Now slide the kernel over every position of the picture. At each
-position, the dot product of the block under the kernel is one number of
-a new picture. How big is the new canvas for a kernel of size 3? Why?
+Our next function will apply the kernel at every position where
+the window fits entirely within the original canvas. Each weighted
+sum becomes one value in a new canvas, leaving the original
+picture available for comparison.
+
+Consider a picture that has five rows and a kernel that has three
+rows. The window can begin at rows 0, 1 or 2, so the resulting
+picture has just three rows. Can we express the same calculation
+for an arbitrary canvas and square kernel?
+
+Our function `convolve(canvas, kernel)` assumes that the kernel
+is non-empty and fits within both dimensions of the canvas.
+The two grids may have different shapes: a rectangular picture
+still works with a square kernel.
 
 ```python exec
 id: convolve-1
@@ -202,15 +260,24 @@ def convolve(canvas, kernel):
             result[row][column] = apply_kernel(canvas, kernel, row, column)
     return result
 ---
-Here is one answer. Yours may be different and work too. For a kernel of
-size $k$, the new canvas has $k - 1$ fewer rows and columns, because the
-window must stay on the canvas.
+For a kernel of size $k$, the final possible starting row is
+`len(canvas) - k`. Since the starting indexes include zero, there
+are `len(canvas) - k + 1` output rows. The same calculation gives
+the number of output columns, and the loops visit every valid
+starting position exactly once.
 ```
 
-A kernel with a 1 in the middle and 0 everywhere else is called the
-*identity*. What should a convolution with it do? Paint a 4 by 4 square
-on a canvas of 8 by 8, convolve it with the identity kernel, and compare
-the sizes of the two canvases. Show both pictures.
+A kernel with a 1 in the middle and zeros elsewhere selects just
+the central pixel of each patch. We call this the *identity
+kernel* because it leaves the selected pixel values unchanged.
+Our implementation does not calculate results for windows that
+extend past the canvas, however, so we expect the new picture to
+contain only the interior of the original.
+
+In the next cell, we paint a square on an eight-by-eight canvas
+and apply the three-by-three identity kernel. Before running the
+cell, we can work out the dimensions of the resulting image and
+consider which rows and columns of the original will remain.
 
 ```python exec
 id: convolve-2
@@ -227,20 +294,30 @@ show_picture(same, darkest=1)
 ```predict
 type: number
 
-What is the last number the cell prints? It is the number of columns of
-the new canvas, and a kernel of size 3 takes 2 away.
+How many columns will the new canvas have? The first printed line gives
+its number of rows followed by its number of columns.
 ```
+
+The second printed line compares the first row of the result with
+the corresponding interior portion of the original. Could we
+extend that test to every row? A picture with different values
+at every position would give us a way to detect a shift of even
+one pixel.
 
 ## Looking back
 
-The operation we wrote slides the kernel without flipping it. Most
-libraries, and neural networks, call this a convolution as well. A true
-convolution flips the kernel first, and the two agree for a symmetric
-kernel. Which of the kernels you know are symmetric?
+The operation we have developed is commonly called a convolution
+in image processing and neural networks. More precisely, we have
+implemented *cross-correlation*: mathematical convolution reverses
+the kernel along both axes before sliding it across the image.
+The two calculations agree when the weights are unchanged by a
+180-degree rotation, as in the identity and averaging kernels.
 
-A challenge: write `shrink(canvas)`, which makes a canvas with half as
-many rows and columns, where each new square is the average of a 2 by 2
-block. Which of your functions can you reuse?
+Our next challenge is to reduce the dimensions of a picture by
+averaging non-overlapping two-by-two blocks. How does that differ
+from moving our averaging kernel one square at a time?
+We could develop a `shrink(canvas)` function for pictures with an
+even number of rows and columns, reusing the tools from this page.
 
 ```python challenge
 # Half-size pictures. Your toolkit has get_patch, flatten and convolve.
@@ -248,8 +325,13 @@ canvas = make_canvas(8, 8)
 paint_square(canvas, 2, 2, 4)
 ```
 
+In [Kernels at work](tutorial:kernels-at-work), we will explore
+what happens when we choose weights to highlight differences
+rather than simply average neighbouring values.
+
 ## Where to read more
 
 Wikipedia. *Kernel (image processing).*
-<https://en.wikipedia.org/wiki/Kernel_(image_processing)>. A gallery of
-kernels, and what each does to a picture.
+<https://en.wikipedia.org/wiki/Kernel_(image_processing)>. Examples
+of the different effects we can achieve by applying kernels to
+pictures.
