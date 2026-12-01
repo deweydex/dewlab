@@ -1,24 +1,36 @@
 ---
 title: "The dot product: multiply in pairs, then add"
 year: "2026-2027"
-version: 2026.10.22.1
+version: 2026.12.01.1
 ---
 
 # The dot product: multiply in pairs, then add
 
-Take two lists of numbers of the same length. Multiply them in pairs and
-add up the products. For `[1, 2, 3]` and `[4, 5, 6]` that is $1 \times 4
-+ 2 \times 5 + 3 \times 6 = 32$. This is the **dot product**. It looks
-small and it is everywhere: a lot of machine learning is dot products.
+Suppose we want to combine several numbers from a picture, giving
+each number a different influence on the result. If we have a row
+of three values and a corresponding row of three *weights*, we can
+multiply each value by its weight, then add the products. For
+example, the lists `[1, 2, 3]` and `[4, 5, 6]` give
 
-This page writes one function, `dot`, and asks what the numbers in the
-first list do to the second list. The next page uses it to slide a
-window over a picture.
+$$1\times4+2\times5+3\times6=32.$$
+
+We call this calculation the *dot product*. The two lists have the
+same length, and the result is a single number whose meaning depends
+on how we interpret the two lists. Dot products appear throughout
+linear algebra, graphics and machine learning; in the next few
+tutorials, we will use them to calculate new values from the pixels
+of an existing picture.
 
 ## The function
 
-How would you write the dot product as a function? What should the total
-start at? What goes wrong when the lists have different lengths?
+In [Repeating steps with loops](tutorial:repeating-yourself), we
+developed calculations that accumulate a sum. Our function
+`dot(first, second)` will accumulate a sum of products instead,
+using the values at the same position in two equally long lists
+of numbers. For two empty lists, the sum is zero.
+
+How could we express the calculation so that the same function
+works regardless of the length of the lists?
 
 ```python exec
 id: dot-1
@@ -55,19 +67,27 @@ def dot(first, second):
         total = total + first[index] * second[index]
     return total
 ---
-Here is one answer. Yours may be different and work too. The total
-starts at 0 because adding 0 changes nothing. `first[index] *
-second[index]` multiplies a pair, and the loop visits every position. If
-the second list is shorter, `second[index]` runs off the end, and Python
-raises an `IndexError`.
+Each iteration multiplies the values at one position and adds the
+product to the running total. Starting with zero also gives us the
+empty dot product, whose sum has no terms.
+
+The implementation assumes equal lengths: a shorter second list raises
+an `IndexError`, whereas a longer one leaves some values unused. If our
+function were used with lists whose lengths had not already been
+checked, we could add an explicit check for that assumption.
 ```
+
+We can also investigate a property of the calculation: exchanging
+the two lists should leave the result unchanged for ordinary
+integer values. Why would that follow from the way we multiply
+corresponding pairs?
 
 ## What do the weights do?
 
-Before you run the next cell, predict: what does the dot product of `[1,
-1, 1]` with `[7, 8, 9]` give? What about `[1, 0, 0]` with the same list,
-or `[0.5, 0.5]` with `[10, 20]`? What do the numbers in the first list
-do to the second list?
+The individual numbers in one list can determine which information
+we obtain from the other. In the following experiments, the first
+list contains our chosen weights. Before running the cell, we can
+work out what information each set of weights will give us.
 
 ```python exec
 id: dot-2
@@ -96,28 +116,44 @@ What does the dot product of `[1, 0, 0]` with `[7, 8, 9]` give?
 - 24
 ```
 
-The first list is a set of **weights**. With weights of 1 the dot
-product adds the numbers up. With weights that add to 1 it takes an
-average. With a single 1 it picks out one number. A dot product is a
-weighted sum, and the weights decide what it finds.
+With weights of 1, each value contributes to the sum in its
+entirety, while a weight of zero removes that value's contribution.
+We can therefore select a single value by giving just that position
+a weight of 1.
+
+When the weights are non-negative and add up to 1, the result is
+a *weighted average*. Equal weights give the ordinary arithmetic
+mean; unequal weights give some values more influence than others.
+What happens if we allow negative weights? Could a dot product
+give us the difference between two values, or tell us whether
+neighbouring pixels have the same brightness?
 
 ## Looking back
 
-Which weights would make the dot product the average of five numbers?
-Which would make it the difference between the last number and the
-first?
+We have one operation that can express several different
+calculations, depending on the weights we supply. What weights
+would give us the mean of five numbers, and what weights would
+give us the difference between the last number and the first?
 
-A challenge: write a function that gives the average of a list by using
-`dot` and a list of weights that you build from the length of the list.
+Our challenge is to develop a function that calculates the mean
+of a non-empty list using `dot()`. We would need to construct
+the appropriate weights from the length of the list. Could we
+compare its result with the averaging function from the
+programming tutorials?
 
 ```python challenge
 # An average, using dot.
 numbers = [4, 8, 6, 2]
 ```
 
+On [A window on a picture](tutorial:a-window-on-a-picture),
+we will move a collection of weights across a canvas, using
+the same dot product at each position to examine the surrounding
+pixels.
+
 ## Where to read more
 
 Grant Sanderson (3Blue1Brown) (2016). *Essence of Linear Algebra,
 Chapter 9: Dot products and duality.*
-<https://www.youtube.com/watch?v=LyGKycYT2v0>. A picture of why
-multiplying in pairs and adding is a natural thing to do.
+<https://www.youtube.com/watch?v=LyGKycYT2v0>. A geometric
+interpretation of dot products and their relationship to vectors.
