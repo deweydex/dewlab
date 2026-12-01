@@ -1,29 +1,44 @@
 ---
 title: "The chaos game and dots: order from chance"
 year: "2026-2027"
-version: 2026.10.22.1
+version: 2026.12.01.1
 ---
 
 # The chaos game and dots: order from chance
 
-Two pictures finish our time with chance. In the first, random moves
-paint a shape that looks nothing like chance. In the second, a smooth
-picture turns into dots of black and white. Here are both. Yours will
-look different, and that is the point.
+What kinds of structure can emerge from a sequence of random
+choices? The two pictures below were made using chance in quite
+different ways. In the first, repeated moves reveal a geometric
+pattern, while in the second, the density of black dots gives the
+appearance of a gradually changing shade of grey.
 
 ![A black triangle outline made of smaller triangle outlines, which are made of smaller ones again, on a white canvas.](the-chaos-game.png)
 
 ![A picture that fades from black at the top to white at the bottom, made of tiny black dots.](a-dithered-gradient.png)
 
+We will investigate both pictures by looking at the rules that
+produce them and the properties that remain when we change the
+random seed.
+
 ## The chaos game
 
-Pick three corners of a triangle. Start at one of them. Then repeat many
-times: pick a corner at random, move halfway towards it, and paint where
-you land. Nothing in these rules mentions a triangle made of triangles.
-Predict what you will see.
+Suppose we begin at one corner of a triangle. At each step, we
+choose one of the three corners at random, move halfway towards
+it and paint our new position. What shape might appear after a
+few thousand moves? Before developing the function, we could
+sketch our expectations and consider whether there are places
+inside the triangle that the walker might never reach.
 
-`random.choice(corners)` picks one item from a list, and the corners are
-pairs, so it gives you a pair.
+Python's `random.choice(corners)` selects an item from a list.
+Since each corner is a pair of coordinates, we can unpack that
+pair into two names and calculate the midpoint using the same
+idea we explored when drawing fans of threads.
+
+For `chaos_game(canvas, corners, steps, seed)`, we assume that
+the corners lie within the canvas. We keep the calculated
+position as a pair of numbers, rounding only when choosing the
+square to paint. Why might rounding the actual position after
+each move lead to a different pattern?
 
 ```python exec
 id: chaos-game-1
@@ -70,14 +85,19 @@ def chaos_game(canvas, corners, steps, seed):
         y = (y + corner_y) / 2
         paint_xy(canvas, round(x), round(y))
 ---
-Here is one answer. Yours may be different and work too. The halfway
-rule shrinks the distance to a corner by a half, and that gives a
-self-similar triangle, the Sierpinski triangle, whatever the starting
-point. The shape comes from the rule, not from the chance, which only
-visits it.
+Each move replaces both coordinates with their averages with the
+chosen corner. The three possible moves map the triangle into three
+smaller corner triangles, leaving the central triangle unvisited.
+Repeating that relationship at smaller scales produces the
+Sierpinski triangle. Chance determines the order in which the
+algorithm visits the pattern.
 ```
 
-Can you play the chaos game with three corners and see what appears? Before you run it, sketch what you expect.
+Here is one possible result of the three-corner game. The pattern
+is known as the *Sierpinski triangle*, and its smaller triangles
+resemble the larger shape in which they appear. We can investigate
+how that structure becomes visible by comparing drawings made
+with increasing numbers of steps.
 
 ![A black triangle outline made of smaller triangle outlines, which are made of smaller ones again, on a white canvas.](the-chaos-game.png)
 
@@ -92,14 +112,16 @@ canvas = make_canvas(130, 150)
 chaos_game(canvas, [(5, 5), (145, 5), (75, 126)], 8000, 2)
 show_picture(canvas, darkest=3)
 ---
-Here is one answer. Yours may be different and work too. The canvas is
-130 by 150, the corners are (5, 5), (145, 5) and (75, 126), and there
-are 8000 steps.
+The three chosen points form a triangle on a rectangular canvas.
+The 8000 moves give us enough samples to begin to see its repeating
+structure. Changing the seed varies the visited points without changing
+the underlying geometric rule.
 ```
 
-What do you see with four corners, the corners of a square, moving
-halfway? What about moving two thirds of the way? Which numbers did you
-change, and why?
+Does the same halfway rule produce a similar pattern when we use
+the four corners of a square? Our existing function can accept
+a different list of corners, so we can investigate that question
+without changing the calculation of each move.
 
 ```python exec
 id: chaos-game-3
@@ -119,16 +141,32 @@ What will four corners and halfway moves paint?
 - A cross in the middle
 ```
 
+We might also explore a variation in which we move two thirds of
+the way towards a corner instead of halfway. Which parts of the
+triangle or square could be reached under this new rule? A small
+diagram of the possible moves may help us explain the difference.
+
 ## Dots from greys
 
-A newspaper photograph is made of black dots on white paper, and your
-eye blends them into greys. This is called **dithering**. Where a
-picture is dark, put a lot of dots. Where it is light, put few.
+A photograph printed with black ink on white paper can give the
+impression of many shades of grey, even though each individual
+dot is black. Darker regions contain a greater proportion of ink,
+while lighter regions contain fewer or smaller dots. A related
+technique for representing shades with a limited set of colours
+is called *dithering*.
 
-Take a canvas whose largest number is `darkest`. Make a new canvas of 0
-and 1. A square with a number `ink` becomes a 1 with probability `ink /
-darkest`. How would you write this? Why does the picture, seen from a
-distance, look like the original?
+Our version of dithering will use a random choice for every
+square. If a square contains a quarter of the amount of ink
+that represents black, we want a one-in-four chance of painting
+the corresponding square in the new image. Across a region
+containing many such squares, we would expect roughly a quarter
+of the region to become black.
+
+The function `dither(canvas, darkest, seed)` should return a
+new canvas containing only zeros and ones. We use a positive
+`darkest` as our scale, treating amounts at or above that value
+as black and amounts at or below zero as white. The original
+canvas should remain available for comparison.
 
 ```python exec
 id: dither-1
@@ -176,12 +214,16 @@ def dither(canvas, darkest, seed):
                 result[row][column] = 1
     return result
 ---
-Here is one answer. Yours may be different and work too. A square with
-`ink` out of `darkest` becomes black with that probability. Averaged
-over a neighbourhood, the dots reproduce the grey of the original.
+When the amount of ink lies between zero and `darkest`, dividing
+by `darkest` gives the probability that the square becomes black.
+Across a large region of equal shade, the expected proportion of
+black squares matches the original relative amount of ink. Individual
+regions will vary because of the random choices.
 ```
 
-Can you turn a smooth gradient into black dots, and then the city? Here are both.
+We can apply the function to the gradient from the first series,
+then to our procedurally generated city. How would the distribution
+of dots differ between the sky, the buildings and the road?
 
 ![A picture that fades from black at the top to white at the bottom, made of tiny black dots.](a-dithered-gradient.png)
 
@@ -202,12 +244,17 @@ canvas = make_canvas(100, 150)
 paint_city(canvas, 7)
 show_picture(dither(canvas, 20, 1))
 ---
-Here is one answer. Yours may be different and work too. The gradient
-goes from 0 to 79, so `darkest` is 80. The city has a `darkest` of 20.
+The gradient adds amounts from 1 through 80, so a display scale of
+80 gives the intended probabilities. For the city, we use the same
+scale of 20 as in the original drawing: any amount at or above 20
+becomes black with certainty.
 ```
 
-What happens if you dither the gradient with a `darkest` that is too
-big, or one that is too small?
+Our choice of scale determines the probability associated with
+every amount of ink. Before running the next cell, consider
+which part of the gradient will become completely black if
+we choose 40 as the scale, and what the darkest region will
+look like if we choose 160 instead.
 
 ```python exec
 id: dither-3
@@ -219,14 +266,22 @@ show_picture(dither(canvas, 40, 2))              # too small: the top half is so
 
 ## Looking back
 
-Is anything on this page truly random? What did the seed change, and
-what did it leave alone? Where did a small rule produce a surprising
-shape, and where did chance only fill in the details? A machine learning
-model is trained from random starting numbers, and it is usually trained
-twice with different seeds. Why would anyone do that?
+In the chaos game, random choices determine which part of a
+geometric pattern we visit next. In dithering, the choices
+determine the positions of individual dots while preserving
+the intended shade on average. A different seed changes the
+details, but the rules explain the larger structures.
 
-A challenge: play the chaos game with five corners and a move of three
-fifths of the way, and see what you get.
+This distinction will become useful again when we investigate
+learning a kernel, where different random starting weights may
+lead to different results. Comparing several seeds can help us
+understand which properties of a result depend on the particular
+random choices.
+
+For another exploration of the chaos game, we could use five
+corners arranged around a circle and move three fifths of the
+way towards each selected corner. How would the resulting
+pattern differ from one made with halfway moves?
 
 ```python challenge
 # The chaos game with more corners. Your toolkit has chaos_game and polygon_points.
@@ -235,6 +290,6 @@ canvas = make_canvas(150, 150)
 
 ## Where to read more
 
-Wikipedia. *Chaos game.* <https://en.wikipedia.org/wiki/Chaos_game>. The
-Sierpinski triangle and other fractals from random moves, and why the
-starting point does not matter.
+Wikipedia. *Chaos game.* <https://en.wikipedia.org/wiki/Chaos_game>.
+An exploration of fractals generated by repeated geometric
+transformations, including the Sierpinski triangle.
