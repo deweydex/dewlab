@@ -21,8 +21,8 @@ print(canvas[1])
 show_picture(canvas, darkest=8)
 ```
 
-The row contains the numbers 1 through 8. With `darkest=8`,
-those values correspond to eight shades of increasing darkness.
+With `darkest=8`, the numbers 1 through 8 correspond to eight
+shades of increasing darkness.
 
 Suppose we display the same canvas with `darkest=4`. Which
 squares would become indistinguishable from one another? The
@@ -41,9 +41,9 @@ and pictures in which several gradients overlap.
 We want a horizontal line that begins with its greatest amount
 of ink and loses one layer at each successive square.
 
-For a line of length four, the amounts are 4, 3, 2 and 1.
-The offsets from its starting column are 0, 1, 2 and 3.
-What relationship connects the two sequences?
+For a line of length four, the amounts of ink are 4, 3, 2 and 1,
+while the offsets from its starting column are 0, 1, 2 and 3.
+What relationship connects those two sequences?
 
 Our function `paint_fade(canvas, row, column, length)` should
 add those amounts to the existing squares, beginning at the
@@ -82,8 +82,10 @@ def paint_fade(canvas, row, column, length):
     for step in range(length):
         canvas[row][column + step] = canvas[row][column + step] + (length - step)
 ---
-Here is one answer. Yours may be different and work too. `step` counts
-from 0, so `length - step` gives length, then length - 1, down to 1.
+The index `step` starts at zero and increases by one each time,
+so subtracting that index from `length` gives the desired sequence
+of amounts, ending at one. Each position receives its entire
+amount in a single addition.
 ```
 
 ```solution
@@ -94,9 +96,9 @@ def paint_fade(canvas, row, column, length):
         for layer in range(length - step):
             paint_point(canvas, row, column + step)
 ---
-A second way. It calls `paint_point` once for every layer of ink, so it
-reuses a function you already have. The first answer does the same
-thing in fewer steps.
+This version reuses `paint_point()` to build up the amount of ink
+one layer at a time. Both implementations produce the same values,
+but the nested loops perform more additions as the length increases.
 ```
 
 The two solutions give us a useful comparison. We could add
@@ -172,9 +174,10 @@ def paint_gradient(canvas, first_row, first_column, last_row, last_column):
         for column in range(first_column, last_column + 1):
             canvas[first_row + step][column] = canvas[first_row + step][column] + (step + 1)
 ---
-Here is one answer. Yours may be different and work too. `step` counts
-from 0, so `step + 1` gives 1 for the first row. The block has
-`last_row - first_row + 1` rows, because the last row is also part of it.
+The outer loop visits every row in the region, using `step + 1`
+as the amount of ink for that row. The inner loop adds that amount
+to each column of the block. The number of rows includes both
+endpoints, which accounts for the `+ 1` in the range.
 ```
 
 We can now reproduce the picture below, combining a
@@ -182,9 +185,9 @@ horizontal fade and a vertically shaded rectangle.
 
 ![A white 280 by 270 grid. A line near the top fades from black on its left to white on its right. Below it a block fades from black at its top to white at its bottom.](a-fade-and-a-gradient.png)
 
-Both gradients contain 255 steps. How could we choose the
-coordinates and the display scale so that all those steps
-are visible?
+Both the fading line and the gradient contain 255 different amounts
+of ink. How could we choose the coordinates and the display scale
+so that all those shades are visible?
 
 ```python exec
 id: a-block-that-fades-2
@@ -198,10 +201,10 @@ paint_gradient(canvas, 10, 7, 264, 261)
 paint_fade(canvas, 272, 7, 255)
 show_picture(canvas, darkest=255)
 ---
-Here is one answer. Yours may be different and work too. The gradient
-block has 255 rows, and the fade is 255 squares long, so the darkest square
-holds 255 ink. A `darkest` of 255 shows every step between white and
-black, as a real greyscale picture does.
+The gradient block has 255 rows and the fading line contains
+255 squares. Their largest values are both 255, so choosing that
+value as the display scale allows us to see the full range of
+shades without clipping the darker positions.
 ```
 
 A different effect might use a gradient that changes
@@ -246,10 +249,11 @@ for layer in range(20):
     paint_rectangle(canvas, 0, 30, 74, 70)
 show_picture(canvas, darkest=40)
 ---
-Here is one answer. Yours may be different and work too. The building
-holds 20 ink, which is half of `darkest`, so it is mid grey. In rows 60
-to 74 it stands in front of the sky and adds its ink to the sky's, so it
-is darker there.
+Rows below the sky receive twenty layers of ink within the
+building. Where the building extends into the gradient, its ink
+adds to the existing sky values. Choosing a display scale of forty
+allows us to distinguish those darker regions from the mid-grey
+part of the building.
 ```
 
 The example solution adds twenty layers to every square

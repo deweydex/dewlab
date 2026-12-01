@@ -19,14 +19,11 @@ for row in range(10, 30):
 show_picture(canvas)
 ```
 
-The canvas is 40 rows high and 60 columns wide. Our loop
-paints twenty horizontal lines, each thirty squares long,
-forming a rectangle.
-
-We can make this operation another part of our toolkit.
-A function for painting rectangles will allow us to describe
-a picture in terms of its shapes rather than its individual
-squares. We will also investigate what happens when shapes
+The canvas is 40 rows high and 60 columns wide, and our loop
+paints twenty adjacent horizontal lines of thirty squares each.
+By turning that operation into a function for painting rectangles,
+we can describe a picture in terms of its shapes rather than its
+individual squares. We will also investigate what happens when shapes
 overlap and when they occur at regular intervals.
 
 ## A rectangle
@@ -75,9 +72,10 @@ def paint_rectangle(canvas, first_row, first_column, last_row, last_column):
     for row in range(first_row, last_row + 1):
         paint_horizontal(canvas, row, first_column, last_column)
 ---
-Here is one answer. Yours may be different and work too. Every row of a
-rectangle is a horizontal line, and the function that paints one
-already exists. A different answer could use two loops and `paint_point`.
+A rectangle consists of horizontal lines in successive rows, so
+we can express the new operation using the function we already
+have. Another approach would use nested loops to paint individual
+points. Would both give the same total amount of ink?
 ```
 
 We could also build a rectangle by painting vertical lines.
@@ -118,9 +116,10 @@ def paint_square(canvas, row, column, size):
     """Paint a square. The corner with the smallest row and column is at row and column. size is the length of each side."""
     paint_rectangle(canvas, row, column, row + size - 1, column + size - 1)
 ---
-Here is one answer. Yours may be different and work too. The last row
-is `row + size - 1`, because the first row is also part of the square.
-Without the `- 1`, the square is one row and one column too big.
+The first row counts as one of the `size` rows in the square, so
+the last row is `row + size - 1`. The same reasoning gives the
+last column. Omitting either subtraction would make the square
+too large in that direction.
 ```
 
 We now have two levels of composition: a square can be drawn
@@ -190,9 +189,9 @@ print(list(range(0, 17, 4)))
 print(list(range(0, 17, 3)))
 ```
 
-The first sequence contains 0, 4, 8, 12 and 16.
-The second contains 0, 3, 6, 9, 12 and 15. Both stop
-before 17, even though their last values differ.
+The first sequence contains 0, 4, 8, 12 and 16, while the second
+contains 0, 3, 6, 9, 12 and 15. Both exclude the stopping value
+17, even though their last values differ.
 
 Our function `paint_grid(canvas, spacing)` should use a
 positive integer spacing to draw lines across the whole
@@ -244,8 +243,10 @@ def paint_grid(canvas, spacing):
     for column in range(0, columns, spacing):
         paint_vertical(canvas, column, 0, rows - 1)
 ---
-Here is one answer. Yours may be different and work too. The last column
-is `columns - 1`, not `columns`, because the first column is number 0.
+The first loop visits regularly spaced rows and draws a horizontal
+line from column 0 to `columns - 1`. The second follows the same
+pattern for vertical lines. Where these lines meet, two layers
+of ink accumulate.
 ```
 
 The following image uses a 129 by 129 canvas. We can
@@ -272,9 +273,9 @@ canvas = make_canvas(129, 129)
 paint_grid(canvas, 16)
 show_picture(canvas, darkest=2)
 ---
-Here is one answer. Yours may be different and work too. A canvas of 129
-has columns 0 to 128, and 128 is a multiple of 16, so the last line
-falls exactly on the edge.
+The final index of either dimension is 128, which is a multiple
+of 16. The last horizontal and vertical lines therefore coincide
+with the upper and right edges of the canvas.
 ```
 
 Why does the last line fall exactly on the edge in
@@ -317,9 +318,9 @@ for row in range(12, 70, 14):
         paint_square(canvas, row, column, 6)
 show_picture(canvas, darkest=2)
 ---
-Here is one answer. Yours may be different and work too. A window sits on
-the wall, so it holds 2 ink, and `darkest=2` shows each one as a black
-square in a grey wall.
+The windows receive an additional layer of ink because their
+positions are already part of the wall. With a display scale of
+two, the wall appears grey and the windows appear black.
 ```
 
 In the example solution, each window receives a second

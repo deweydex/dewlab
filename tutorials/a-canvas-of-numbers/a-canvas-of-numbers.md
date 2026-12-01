@@ -97,7 +97,7 @@ fractions. An eight-bit grayscale image, by comparison, has
 Our choice of how to interpret the values in a canvas is part
 of the design of our drawing tool.
 
-The first cell defined a function; the following cell calls it
+The preceding cell defined a function; the following cell calls it
 twice. What difference will the two choices of origin make to
 the appearance of the letter?
 
@@ -278,9 +278,8 @@ the distinction between copying a collection and sharing it.
 
 We would like a grid of two rows and three columns, where
 changing any square affects that square alone. The following
-cell provides a loop in which we can construct the rows.
-
-Two pieces of evidence will help us investigate our result:
+cell provides a loop in which we can construct the rows, along
+with two ways to investigate our result:
 the displayed grid should contain just one 1, and the
 identity comparison should give `False`.
 
@@ -303,12 +302,11 @@ grid[0][0] = 1
 print(grid)
 print(grid[0] is grid[1])
 ---
-Here is one answer. Yours may be different and work too. `[0] * 3` runs
-again on every trip round the loop, so every row is a new list. A
-shorter way to write the same loop is
-`grid = [[0] * 3 for row_number in range(2)]`, where the part before
-`for` runs again for every row. Could `row[:]` or `list(row)` help in a
-loop that starts from a row you already have?
+The expression `[0] * 3` is evaluated again during each iteration,
+creating a separate list for every row. A comprehension such as
+`[[0] * 3 for row_number in range(2)]` expresses the same operation.
+If we already had a row of numbers, how could we create a separate
+copy during each iteration?
 ```
 
 ### Functions get the same list
@@ -370,9 +368,9 @@ def add_one_safely(numbers):
     result[0] = result[0] + 1
     return result
 ---
-Here is one answer. Yours may be different and work too. `numbers[:]`
-is a new list, so the change to its first item cannot reach the list the
-caller holds.
+Slicing `numbers[:]` creates a new list containing the original
+integer values. Replacing the first element of that list leaves
+the caller's list unchanged.
 ```
 
 ## A blank canvas
@@ -437,8 +435,9 @@ def make_canvas(rows, columns):
         canvas.append([0] * columns)
     return canvas
 ---
-Here is one answer. Yours may be different and work too. `[0] * columns`
-runs again on every trip round the loop, so every row is a new list.
+Each iteration constructs a new row of zeros and appends that row
+to the canvas. Because every row is a separate list, changing a
+square in one row cannot change another row.
 ```
 
 The following cell uses the function to make five rows of
@@ -486,9 +485,9 @@ def paint_point(canvas, row, column):
     """Add 1 ink to the square at this row and column."""
     canvas[row][column] = canvas[row][column] + 1
 ---
-Here is one answer. Yours may be different and work too. It changes the
-list the canvas holds, so the caller's canvas changes and nothing needs
-to be returned.
+The assignment changes the element of the row selected by the two
+indexes. Since the caller and the parameter refer to the same
+canvas, the change is visible without returning a new grid.
 ```
 
 We can now use our two operations to create this picture
@@ -511,7 +510,9 @@ paint_point(canvas, 8, 8)
 paint_point(canvas, 12, 13)
 show_picture(canvas)
 ---
-Here is one answer. Yours may be different and work too.
+The arguments to `paint_point` are the row and then the column.
+The point at horizontal coordinate 4 and vertical coordinate 3
+therefore appears in the call as `paint_point(canvas, 3, 4)`.
 ```
 
 Our ink model also allows us to paint a square more than
@@ -550,9 +551,10 @@ intended bounds?
 
 ## Lines
 
-A horizontal line is a sequence of squares in the same
-row. The column changes while the row remains fixed.
-For a vertical line, those roles are reversed.
+A horizontal line consists of a sequence of squares whose column
+numbers change while the row number remains fixed. By reversing
+those roles, we can use essentially the same approach to draw
+a vertical line.
 
 Our two functions should paint every square from the
 starting coordinate through the ending coordinate,
@@ -616,8 +618,9 @@ def paint_horizontal(canvas, row, start_column, end_column):
     for column in range(start_column, end_column + 1):
         paint_point(canvas, row, column)
 ---
-Here is one answer. Yours may be different and work too. A `range` stops
-one before its end value, so `end_column + 1` includes the last square.
+The stopping value of `range()` is excluded. Adding 1 to the last
+column includes that column in the loop, so the two endpoints
+both receive ink.
 ```
 
 ```solution
@@ -627,8 +630,8 @@ def paint_vertical(canvas, column, start_row, end_row):
     for row in range(start_row, end_row + 1):
         paint_point(canvas, row, column)
 ---
-Here is one answer. Yours may be different and work too. It is the same
-loop as `paint_horizontal`, with the row changing instead of the column.
+The same approach works for a vertical line: we visit successive
+rows while keeping the column fixed.
 ```
 
 A line has a beginning, an end and an orientation. We
@@ -666,8 +669,10 @@ paint_horizontal(canvas, 15, 6, 20)
 paint_horizontal(canvas, 25, 6, 24)
 show_picture(canvas)
 ---
-Here is one answer. Yours may be different and work too. The corners of
-the E are painted twice, so `darkest=2` shows them as black.
+Each of the three intersections between the vertical bar and a
+horizontal arm receives two layers of ink. Displaying the canvas
+with `darkest=2` distinguishes those squares from the rest of the
+letter.
 ```
 
 The overlapping squares are an example of a feature of
