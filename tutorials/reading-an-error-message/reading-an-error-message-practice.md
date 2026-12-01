@@ -15,8 +15,8 @@ On this page we can practise both kinds of investigation.
 
 ## 1. Which kind
 
-Consider four pieces of a program. Would Python be able to
-interpret each one? What might happen when it runs?
+Consider four pieces of a program. Which ones could Python parse,
+and what would happen during execution?
 
 - (a) `if total > 10` followed by an indented `print(total)`
 - (b) `result = 10 + "5"`
@@ -58,7 +58,7 @@ print(doubled)
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - 10
   - 5 times 2 is 10.
@@ -71,8 +71,8 @@ What will it print?
 <details class="dl-answer"><summary>why</summary>
 
 The output is 55: the string "5" repeated twice.
-The code is valid Python, but it does not perform the
-intended numeric calculation. This is a logical error.
+The code is valid Python, but the result differs from the intended
+numeric calculation. This is a logical error.
 
 We can investigate a similar situation when a program
 receives a number written as text through `input()`.
@@ -94,7 +94,7 @@ print(price * 2)
 ```predict
 type: number
 
-What will it print?
+What output do you expect?
 ```
 
 Could we choose a different string for the initial value
@@ -194,9 +194,8 @@ that appears to be valid. Where else might we investigate?
 
 <details class="dl-answer"><summary>answer</summary>
 
-The last line of a traceback usually names the exception and
-describes the problem. The frames above it help us trace
-execution to the operation involved.
+The last line of a traceback usually names and describes the exception.
+The preceding frames help us trace execution to the operation involved.
 
 A syntax-error marker shows where the parser encountered a
 problem. Sometimes its cause is earlier, such as a bracket
@@ -284,7 +283,8 @@ change
 ```
 
 ```hint
-Which number does the code divide by? Which one should it divide by?
+Which quantity is the divisor in the original calculation? Which
+quantity should be the divisor when calculating the percentage change?
 ```
 
 ```solution
@@ -364,8 +364,8 @@ as our programs change.
 ## 12. Two at once
 
 The following program has two syntax-related problems.
-Python might be able to identify the second only after it
-can interpret the first part of the program.
+Python might identify the second problem only after parsing the first
+part successfully.
 
 ```python exec
 id: fixing-early-1
@@ -377,8 +377,8 @@ print("shut")
 ```
 
 ```hint
-Fix only the line the message names, then run it again. Is there a new
-message? Which line does it name now?
+What happens if we repair just the first reported problem and rerun
+the cell? A new error message may identify another line.
 ```
 
 ```solution
@@ -389,14 +389,13 @@ else:
     print("shut")
 ---
 The `if` line needs a colon, and `print("shut")` needs to be indented under
-`else:`. Python told you about the first mistake only: it stops at the
-first thing it cannot read. So a new message after a fix does not mean the
-fix failed. It can mean Python got further.
+`else:`. Python reports the first syntax problem encountered while parsing the
+code. A new message after a repair may indicate that the parser has
+progressed to a different part of the program.
 ```
 
-What changes in the message after each repair? Once the
-program runs, we can also test whether it displays the
-intended result for a weight below the threshold.
+What changes in the message after each repair? Once the program runs, a weight below the threshold offers another
+way to check the intended behaviour.
 
 ## 13. Next year
 

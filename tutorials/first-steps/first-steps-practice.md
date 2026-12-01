@@ -33,7 +33,7 @@ print(20 - 6 / 3)
 type: number
 tolerance: 0.01
 
-What will it print?
+What output do you expect?
 ```
 
 There are several related expressions we can investigate in the
@@ -95,7 +95,7 @@ print(5 // 17)
 ```predict
 type: number
 
-What will it print?
+What output do you expect?
 ```
 
 The remainder tells us what was left outside those groups. What
@@ -127,7 +127,7 @@ print(-7 % 3)
 ```predict
 type: number
 
-What will it print?
+What output do you expect?
 ```
 
 <details class="dl-answer"><summary>why</summary>
@@ -213,7 +213,7 @@ print("5 + 3")
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - 8
   - Python calculates a sum when it sees one without quotes.
@@ -254,8 +254,8 @@ another way, which joins pieces of text with `+`.
 
 ## 9. Hidden lines
 
-Which pieces of the next cell are part of the computation
-and which are comments about it?
+Which lines perform a computation, and which are comments describing
+the code?
 
 ```python exec
 id: hidden-lines-1
@@ -264,7 +264,7 @@ print("second")  # print("third")
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - first, second and third
   - Each of the three prints runs.
@@ -274,8 +274,7 @@ What will it print?
   - A # outside a string begins a comment that continues to the end of the line.
 ```
 
-What difference would it make to put a # inside the string
-passed to `print()`?
+Would a # inside the string passed to `print()` also begin a comment?
 
 ## 10. A toast algorithm
 
@@ -395,8 +394,8 @@ moved = letter + 5
 moved = moved % 26
 print(moved)
 ---
-It prints 2, which is C: X moves on to Y, Z, then round to A, B and C. The
-remainder is what makes the alphabet go round like a clock. What shift
+The output is 2, representing C: X moves through Y and Z, then wraps
+around to A, B and C. The remainder calculation gives us that cycle. What shift
 would bring X back to X?
 ```
 
@@ -432,9 +431,9 @@ moved = position + 30
 moved = moved % 800
 print(moved)
 ---
-It prints 20: the dot passes pixel 799, then comes in at the left edge, at
-pixel 0, and carries on to 20. The remainder is what makes the row go round
-like a clock. What would happen if the dot moved left by 30 instead?
+The output is 20. The dot passes pixel 799, reappears at the left edge
+at pixel 0 and continues to 20. The remainder calculation makes the
+positions repeat in a cycle. What would happen if the dot moved left by 30 instead?
 ```
 
 What would happen if the point moved further than the width
@@ -451,10 +450,10 @@ finding the largest number and moving around a circle.
 
 <details class="dl-answer"><summary>one good answer</summary>
 
-A plan gives us an opportunity to consider the algorithm
-independently of the language in which it will run. We can
-discuss it with somebody else, trace its steps, investigate
-its assumptions and change it as our understanding develops.
+A plan gives us an opportunity to consider an algorithm independently
+of any programming language. We can discuss the steps with somebody
+else, examine the assumptions and revise our plan as our understanding
+develops.
 
 The size and form of the plan can depend on the *program*{.term}
 we want to write. A few lines may be enough for a small
@@ -477,8 +476,8 @@ id: even-or-odd-1
 ```solution
 print(1234567 % 2)
 ---
-It prints 1, so the number is odd. Making Python print the word "odd" needs
-a decision, and
+The remainder is 1, so the number is odd. Displaying the word "odd"
+instead of the remainder involves a decision, and
 [Making decisions with if, elif and else](tutorial:making-decisions)
 teaches decisions, two pages from now.
 ```

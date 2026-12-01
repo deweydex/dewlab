@@ -10,9 +10,8 @@ worlds:
 
 # Finding bugs in bigger programs — Practice
 
-A program may report an error at the point where it encounters
-a problem, even though the decision that caused the problem was
-made much earlier.
+An exception may reveal a problem whose cause lies much earlier in
+the program's execution.
 
 These examples offer a way to investigate that distinction.
 We can trace values through a program, test individual functions
@@ -30,7 +29,7 @@ print(word[5])
 ```
 
 ```predict
-What will it do?
+What do you expect when the cell runs?
 
 - Print R
   - The fifth letter of OTTER is R.
@@ -64,7 +63,7 @@ print(counts)
 ```
 
 ```predict
-What will it do?
+What do you expect when the cell runs?
 
 - Print {'fig': 1}
   - A new count starts at 0, and 0 + 1 is 1.
@@ -168,10 +167,9 @@ The failing operation may belong to a function
 called by another function, which was itself
 called from elsewhere.
 
-The traceback records that active chain. It
-provides places to investigate how a value
-reached the operation, although it does not
-record the whole history of the *program*{.term}.
+The traceback records that active chain, giving us places to investigate
+how a value reached the operation. Earlier calls that had already
+finished are absent from this record.
 
 </details>
 
@@ -202,8 +200,8 @@ What will the first line print?
 <details class="dl-answer"><summary>why</summary>
 
 The program displays `3 4` three times.
-The inner loop associates `i` with its successive
-values and leaves it at 3. The final statement
+The inner loop successively associates `i` with the values 0 through 3,
+leaving the name bound to 3. The final statement
 of each outer iteration therefore displays
 the last round number rather than the group number.
 
@@ -267,9 +265,8 @@ number, never equal to `"E"`. A word with no E gives 0 either way, which
 is why a test on `"SKY"` passes the bug.
 ```
 
-Could we construct the smallest possible input
-that exposes the bug? It might become another
-test to keep alongside our repair.
+Could we construct a smaller input that exposes the same bug? That
+example might become another test to keep alongside our repair.
 
 </div>
 
@@ -322,10 +319,10 @@ def column(picture, c):
         values.append(picture[row][c])
     return values
 ---
-The two indexes were swapped, so it gave back part of row `c`. On a
-2 × 2 picture that is still a list of two numbers, and wrong, with no
-error. On a picture wider than it is tall, asking for a column whose index
-exceeds the last row index raises an `IndexError`. A rectangular grid
+The swapped indexes caused the function to return values from row `c`
+rather than column `c`. On a 2 × 2 picture, the result can still contain
+two numbers without raising an exception. On a picture wider than tall,
+a column index beyond the last row index raises an `IndexError`. A rectangular grid
 with distinct values lets us investigate both incorrect results and
 invalid indexing.
 ```
@@ -467,9 +464,8 @@ What will the last line do?
 
 <details class="dl-answer"><summary>why</summary>
 
-The first call displays 4. The second raises
-the `ValueError` described by the function.
-It does so before performing the division.
+The first call displays 4. For the second call, the function raises the
+specified `ValueError` before performing the division.
 
 We could test that exception as part of
 the function's intended behaviour.
@@ -517,7 +513,7 @@ for index, letter in enumerate("AB"):
 ```
 
 ```predict
-What will it do?
+What do you expect when the cell runs?
 
 - Print 0A, then 1B
   - `+` joins the index and the letter.

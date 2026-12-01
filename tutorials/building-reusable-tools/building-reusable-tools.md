@@ -42,7 +42,7 @@ What will the last line do?
 - Print None
   - A function gives back None when it has no answer.
 - Stop with an error
-  - An empty list has length 0, and it divides by 0.
+  - An empty list has length 0, so the calculation divides by zero.
 ```
 
 The first result is 20.0. The second call raises a
@@ -50,16 +50,16 @@ The first result is 20.0. The second call raises a
 is undefined. What would we want the rest of the weather program
 to know about that day?
 
-This is a question about the design of the function, as well as
-the calculation. We will explore ways to describe what a function
-promises, examine whether it keeps that promise and combine it with
-other functions.
+The empty-list example raises a question about function design as well
+as arithmetic. We will explore ways to describe a function's intended
+behaviour, investigate that behaviour through tests and combine functions
+to build larger calculations.
 
 ## What makes a good function?
 
-Imagine that a classmate has written the averaging function and
-we want to use it in our own program. The text at the beginning
-of the next function tells us something about how to use it.
+Imagine that a classmate has written a function for calculating a mean,
+and our own program needs that calculation. The description at the
+beginning of the next function helps us understand its requirements.
 
 ```python exec
 id: what-makes-a-good-function-1
@@ -78,16 +78,15 @@ print(mean([10, 20, 30]))
 print(mean([1, 2, 3, 4, 5]))
 ```
 
-The string in triple quotes is a *docstring*. Here it explains
-what the function calculates, what we can supply as an argument
-and what we receive in return. Together these describe its
+The string in triple quotes is a *docstring*. In this example, the
+docstring explains the calculation, the supported arguments and the
+meaning of the return value. Together these describe its
 *contract*.
 
-A docstring may be a single sentence for a simple operation.
-For a more involved function, we might want to know whether
-it changes the data we pass to it, what happens when the
-input is unsuitable, or how it chooses between several
-possible results.
+A single sentence may describe a simple operation. For a more involved
+function, the docstring might also explain possible changes to the input,
+behaviour outside the supported range and the rule for choosing between
+several possible results.
 
 We can make some of those decisions before writing the body
 of the function. For example, a contract for this mean says
@@ -179,7 +178,7 @@ What about one that distinguishes all four? Our aim is to find
 a small collection of tests that exposes the differences between
 these particular implementations.
 
-<details class="dl-answer"><summary>one way it goes</summary>
+<details class="dl-answer"><summary>comparing the implementations</summary>
 
 For the supplied input, versions a and c both give 20.
 Version b leaves out the first value, while version d replaces
@@ -200,16 +199,14 @@ once?
 
 ## Functions calling functions
 
-The mean is useful on its own, but it can also become part of
-another calculation. The *standard deviation* describes the
+We can use the mean on its own or as part of another calculation. The *standard deviation* describes the
 spread of a collection of numbers around its mean.
 
 For the population standard deviation, we treat the supplied
-collection as the whole group we want to describe. We calculate it
-in four stages:
+collection as the whole group we want to describe. The calculation has four stages:
 
 1. Find the mean of the values.
-2. Find each value's difference from that mean and square it.
+2. Find the squared difference between each value and the mean.
 3. Calculate the mean of the squared differences.
 4. Take its square root.
 
@@ -234,8 +231,8 @@ on the list of squared differences. We can investigate each
 of these calculations separately and see how their results
 combine.
 
-Even without calculating the precise standard deviation of
-a long list ourselves, we know some things it should do.
+Even without working out the precise standard deviation of a long list,
+we can identify properties that the result should satisfy.
 Identical numbers have zero spread. Adding 100 to every
 number changes the mean but leaves the spread unchanged.
 These properties offer ways to test a calculation for which
@@ -253,9 +250,8 @@ is distinct from Python's `range()` function, which produces
 a sequence of integers.
 
 The function `data_range(numbers)` should calculate this
-measure for a non-empty list. The first cell is for developing
-it and exploring the supplied examples. The second is for
-tests of our own design.
+measure for a non-empty list. The first cell provides space to develop the function and explore the
+supplied examples. The second is for tests of our own design.
 
 ```python exec
 id: your-turn-1
@@ -326,7 +322,7 @@ What happens?
 - It prints the message, and stops.
   - The message tells the person what went wrong.
 - It prints the message, then stops with an error.
-  - The function still gives back something, and it is None.
+  - The function returns `None`, which becomes an operand of the next calculation.
 - It prints the message, then 1.
   - With nothing to add, the mean counts as 0.
 ```
@@ -360,9 +356,8 @@ print(mean([]))
 ```
 
 The first returns `None`. A caller can recognise that
-result with `if result is None`. The second raises a
-`ValueError` at the point where it detects an input
-outside its contract.
+result with `if result is None`. The second raises a `ValueError` upon detecting an input outside the
+supported domain.
 
 Consider two different programs. One summarises a weather
 station's measurements, where a day with no observations
@@ -436,9 +431,9 @@ def most_common(text):
             best = letter
     return best
 ---
-The docstring says what happens at the edge, so a caller knows to expect
-it. What does it give for `"ABAB"`, where two letters tie? Is that written
-down anywhere? It could be.
+The docstring describes the exception for an input with no uppercase
+letters. What does `most_common("ABAB")` return when two letters tie?
+A tie-breaking rule could become another part of the function's contract.
 ```
 
 </div>
@@ -504,17 +499,16 @@ def most_common_brightness(row):
             best = brightness
     return best
 ---
-The docstring says what happens at the edge, so a caller knows to expect
-it. What does it give for `[10, 20, 10, 20]`, where two values tie? Is that
-written down anywhere? It could be.
+The docstring describes the exception for an empty row. What does
+`most_common_brightness([10, 20, 10, 20])` return when two values tie?
+A tie-breaking rule could become another part of the function's contract.
 ```
 
 </div>
 
 ## Variable scope revisited
 
-As we begin combining more functions, it helps to revisit
-*scope*{.term}. Imagine two functions both using a
+Combining several functions gives us a reason to revisit *scope*{.term}. Imagine two functions both using a
 *variable*{.term} named `line`. Does each one need to know
 about the other's choice of name?
 

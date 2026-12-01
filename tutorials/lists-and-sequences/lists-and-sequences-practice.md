@@ -31,7 +31,7 @@ print(xs[-2])
 ```predict
 type: number
 
-What will it print?
+What output do you expect?
 ```
 
 For the same list, we can also investigate:
@@ -103,7 +103,7 @@ print(xs[3:100])
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - [40, 50]
   - A slice stops at the end of the list, however far its number goes.
@@ -220,8 +220,9 @@ while len(fibs) < 15:
     fibs.append(fibs[-1] + fibs[-2])
 print(fibs)
 ---
-The `while` loop says what it is waiting for: fifteen terms. Negative
-indexes find the last two terms, so no sum with the length is needed.
+The `while` condition describes the stopping point in terms of the
+list's length: fifteen terms. Negative indexes retrieve the last two
+terms without calculating their positions from the length.
 ```
 
 The two solutions express the stopping point
@@ -289,8 +290,8 @@ for index in range(len(xs) - 1, -1, -1):
     result.append(xs[index])
 print(result)
 ---
-`range` counts down from the last index to 0. Its stop is -1 because a
-range stops *before* its stop, so -1 is what lets it reach 0.
+The range counts down from the last index to 0. Since the stopping
+value is excluded, we use -1 to include index 0.
 ```
 
 ```solution
@@ -378,8 +379,9 @@ for number in numbers:
         above = above + 1
 print(above)
 ---
-The average is 18, and two numbers are above it. This approach makes two passes: the first calculates the mean, and the
-second compares each number with it. The comparison uses the final
+The average is 18, with two values above the mean. This approach makes
+two passes: the first calculates the mean and the second compares each
+number with that result. The comparison uses the final
 mean, not the running mean as each number is visited.
 ```
 
@@ -456,8 +458,8 @@ for number in numbers:
         once.append(number)
 print(once)
 ---
-`[3, 7, 9, 1]`. `once` does two jobs: it is the answer, and it is the
-record of what the loop has already seen. `number not in once` is `True`
+`[3, 7, 9, 1]`. The list `once` serves as both the result and a record
+of the values already encountered. `number not in once` is `True`
 when `number` is not in the list yet.
 ```
 
@@ -487,8 +489,8 @@ doubles
 ```
 
 ```hint
-The loop needs each letter and the one after it, so loop by index. The
-last letter has nothing after it: where should the range stop?
+Using indexes lets us retrieve both members of each adjacent pair.
+Which final index has a following letter?
 ```
 
 ```solution
@@ -530,8 +532,8 @@ edges
 ```
 
 ```hint
-The loop needs each pixel and the one after it, so loop by index. The last
-pixel has nothing after it: where should the range stop?
+Using indexes lets us retrieve both members of each adjacent pair.
+Which final index has a neighbouring pixel to its right?
 ```
 
 ```solution
@@ -600,14 +602,13 @@ print(count)
 ```predict
 type: number
 
-What will it print?
+What output do you expect?
 ```
 
 <details class="dl-answer"><summary>why</summary>
 
-The range produces 2, 5, 8, 11, 14 and 17.
-It excludes its stopping value, 20. The count
-is therefore 6.
+The range produces 2, 5, 8, 11, 14 and 17, excluding the stopping value
+20. The count is therefore 6.
 
 </details>
 

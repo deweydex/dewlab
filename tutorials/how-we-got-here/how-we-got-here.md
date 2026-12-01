@@ -46,9 +46,8 @@ Both lines tell us something about representation. The first
 displays the integer in decimal; the second establishes that the
 two ways of writing it describe the same value.
 
-A programmer's choice of notation, the value it describes and
-the way a machine represents that value are three different
-things. This distinction will help us understand how programming
+We can distinguish three things: the programmer's notation, the value
+described by that notation and the machine's representation of the value. This distinction will help us understand how programming
 languages developed, and why we have so many ways of expressing
 a computation.
 
@@ -56,8 +55,8 @@ a computation.
 
 Charles Babbage's proposed Analytical Engine was a mechanical
 machine, designed to carry out calculations using gears and
-punched cards. Although Babbage never completed it, people could
-reason about the computations it might perform.
+punched cards. Although Babbage never completed the engine, people could reason about
+its proposed computations.
 
 In 1843, **Ada Lovelace** translated a paper about the machine
 by Luigi Menabrea from French into English. Her own extensive
@@ -95,10 +94,10 @@ instead represents a power of 2:
 $$101010_2 = 1 \times 32 + 0 \times 16 + 1 \times 8 + 0 \times 4 + 1 \times 2 + 0 \times 1 = 42_{10}$$
 
 Digital circuits can distinguish two ranges of voltage and
-associate them with the values 0 and 1. This is a useful way to
-build reliable systems for storing and manipulating information.
-It is also a design choice: ENIAC, for example, performed its
-arithmetic in decimal.
+associate them with the values 0 and 1. Two distinguishable states
+provide a useful basis for reliable storage and computation. Binary
+is also a design choice: ENIAC, for example, performed its arithmetic
+in decimal.
 
 Python's `bin()` gives us a string containing a binary
 representation of an integer. In the following cell, two of our
@@ -137,8 +136,8 @@ that digit from the number we are still converting. The new
 digits go at the front of the string, one at a time.
 
 The second function, `from_binary`, works from the other end
-of the representation. For each digit it doubles the running
-total and adds the value of the digit. We could use the same
+of the representation. For each digit, the function doubles the running total and adds the
+digit's value. We could use the same
 procedure for decimal, multiplying by 10 instead of 2.
 
 These two functions give us a useful test of one another:
@@ -297,8 +296,8 @@ for line in draw_binary(sprite):
     print(line)
 ---
 A tree. If we packed its eight pixels per row into bits, the pixel data
-would occupy six bytes. Our Python list of strings occupies more memory:
-it is a convenient representation to work with rather than a packed image.
+would occupy six bytes. Our Python list of strings is convenient to work with, but occupies
+more memory than the packed image.
 ```
 
 We might design a picture by working in the opposite direction,
@@ -319,9 +318,9 @@ An *assembler* translates the source into machine instructions
 and associated data. We now have a program that helps us produce
 another program.
 
-Hexadecimal offers another tool for working with binary data.
-It is base 16, using the digits 0 to 9 and the letters A to F
-for the values ten through fifteen.
+Hexadecimal, or base 16, offers another way to write binary data.
+The digits 0 to 9 and letters A to F represent the values zero through
+fifteen.
 
 Every group of four bits can be represented by one hex digit.
 For example, `1010` is A and `1111` is F. That means we
@@ -345,9 +344,8 @@ All of the following describe the same integer:
 |---|---|---|---|
 | 72 | 48 | 1001000 | 01001000 |
 
-The leading zero does not change the integer's value, but
-it does tell us something about the width of the field we
-are representing. That can matter when a program is reading
+The leading zero leaves the integer's value unchanged while indicating
+the width of the field used to represent that value. That can matter when a program is reading
 a sequence of bytes.
 
 ### Your turn
@@ -667,8 +665,8 @@ another function. We did something similar when supplying a
 sorting key or generating a mathematical sequence from a rule.
 
 The object-oriented version defines a kind of object called
-`NumberList`. It associates data with an operation that
-uses that data. Here `self` refers to the particular
+`NumberList`, associating the collection of values with an operation
+on those values. Here `self` refers to the particular
 `NumberList` instance.
 
 These approaches are not mutually exclusive. For example,

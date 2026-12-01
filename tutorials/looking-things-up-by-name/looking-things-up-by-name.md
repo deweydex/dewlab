@@ -25,7 +25,7 @@ print(phrasebook["madra"], phrasebook["bó"], phrasebook["capall"])
 ```
 
 ```predict
-What will it print?
+Which translations will the cell display?
 
 - dog cow horse
   - Each Irish word is looked up, and its English word comes back.
@@ -40,8 +40,8 @@ horse. We could rearrange the pairs in the phrasebook without changing
 that result. Unlike the elements of a *list*{.term}, these values have
 keys of their own.
 
-We call this collection a *dictionary*. It lets us represent a
-relationship between one set of values and another. We will explore
+A *dictionary* represents relationships between keys and their
+associated values. We will explore
 how to make such relationships, reverse them and discover new ones by
 examining data.
 
@@ -107,8 +107,9 @@ key = {"A": "Q", "B": "W", "C": "E", "D": "R", "E": "T"}
 coded = key["B"] + key["E"] + key["A"] + key["D"]
 print(coded)
 ---
-WTQR. Four lookups, one for each letter. A loop could do the looking up
-for a word of any length, and it does, further down.
+WTQR. We have used four lookups, one for each letter. A loop could
+perform the same operation for a word of any length, as we will explore
+later.
 ```
 
 </div>
@@ -169,7 +170,7 @@ print(len(sizes))
 ```predict
 type: number
 
-How many pairs will it have at the end?
+How many entries will the dictionary contain at the end?
 ```
 
 The length is now four. The assignment to the new key `"XL"`
@@ -273,8 +274,7 @@ shades
 
 ```hint
 `{}` is an empty dictionary. For each level from 0 to 4, the brightness is
-`round(level * 255 / 4)`, where `round()` makes a whole number. How do you
-store it under that level?
+`round(level * 255 / 4)`, where `round()` makes a whole number. How can we associate that brightness with its level in the dictionary?
 ```
 
 ```solution
@@ -547,9 +547,8 @@ for letter in text:
 print(counts)
 ```
 
-Now the *loop*{.term} treats both cases in one line. The first
-time we encounter a character, the expression gives 0 + 1;
-on subsequent visits it increases the stored count.
+Now the *loop*{.term} treats both cases in one line. The first encounter with a character produces 0 + 1. Each subsequent
+encounter increases the count already stored under that key.
 
 Both implementations count every character, including spaces.
 Their results should agree, and the sum of all the counts
@@ -661,9 +660,8 @@ character in a picture. A picture editor might use that
 information to describe its colour usage. Our task is to find
 the most frequent character, storing it as `most`.
 
-If two colours share the highest count, there are several ways
-an editor might present the result. It could choose the first
-one encountered, show both, or apply another rule. We can try a
+If two colours share the highest count, the editor could report the
+first encountered, show both, or apply another rule. We can try a
 picture with equally many red and black pixels to see which
 behaviour our implementation has.
 
@@ -711,8 +709,8 @@ for character, count in counts.items():
         most = character
 print(most, counts.get(most))
 ---
-`r`, 14 times out of 24. An image file can store a picture this way: a
-palette of the colours it uses, and each pixel as a short key into it.
+`r`, 14 times out of 24. An indexed-colour image uses a related representation: a palette of
+colours and an index into that palette for each pixel.
 ```
 
 </div>
@@ -725,7 +723,7 @@ a dictionary differ in how we address their contents.
 | | List | Dictionary |
 |---|---|---|
 | We find a value by | its position: `row[0]` | its key: `key["A"]` |
-| We write it with | square brackets, `[ ]` | curly brackets, `{ }` |
+| Notation | square brackets, `[ ]` | curly brackets, `{ }` |
 | Useful when | positions and repeated elements matter | values are associated with distinct keys |
 | Example | a sequence of scores | a collection of named contacts |
 | An absent position or key | `IndexError` | `KeyError` |
@@ -778,9 +776,8 @@ who is served next.
 
 We have used dictionaries both to represent relationships we
 already know and to discover information about a collection as
-we examine it. Think of a program you might want to make. What
-information would it need to keep? Which parts would it access
-by position, and which by key?
+we examine it. Think of a program you might want to make. What information would your program need to keep? Which values would
+you access by position, and which by key?
 
 The next challenge is an opportunity to develop one of the
 tools we have explored into something more useful.

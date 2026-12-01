@@ -11,8 +11,9 @@ we saw a change made through `copy` appear when we displayed `row`.
 What does an assignment such as `copy = row` actually do when the value
 already has a name? We can investigate two possible interpretations.
 
-**Idea A.** `other = width` makes a copy. After it, `other` and `width` are
-separate, and a change to one does not change the other.
+**Idea A.** Perhaps `other = width` creates a copy. Under that interpretation,
+`other` and `width` refer to separate objects, so changing one object would
+leave the other unchanged.
 
 **Idea B.** `other = width` gives the same value a second name. Nothing is
 copied.
@@ -72,7 +73,7 @@ one reference become visible through another.
 How might we change one line in the list example above so that `row`
 still displays `[5]`?
 
-<details class="dl-answer"><summary>two changes that do it</summary>
+<details class="dl-answer"><summary>two possible changes</summary>
 
 `other_row = row[:]` makes a new list with the same items, so the change
 goes to the new list. Or `other_row = [7]`, which, like `other = 7`, moves
@@ -85,8 +86,8 @@ the name to a new list and leaves `row` alone.
 After `other_row = row`, the two ideas disagree about how many list objects
 exist.
 
-Idea A counts two lists, `row` and `other_row`. Each holds `[5]`, and a
-change to one list leaves the other as it was.
+Idea A counts two lists, `row` and `other_row`. Each holds `[5]`. Under this interpretation, changing one list would
+leave the other unchanged.
 
 Idea B counts one list with two names. A change to that list shows under
 both names.
@@ -98,8 +99,7 @@ place. Idea A says `row` is still `[5]`. Idea B says `row` is now `[7]`,
 and that is what the experiment printed.
 
 A shared document works in the same way. Two people hold the link to one
-document. When one of them edits it, the other sees the edit, because
-there is only one document.
+document. Both people see changes made to the shared document.
 
 ## Where else it happens
 
@@ -117,7 +117,7 @@ print(grid)
 ```predict
 type: choice
 
-What will it print?
+What will the final line display?
 
 - [[1, 0], [0, 0]]
 - [[1, 0], [1, 0]]
@@ -147,15 +147,15 @@ As we vary the slider from 1 to 6, how does the number of row positions
 compare with the number of distinct list objects? Our next challenge is to
 change the cell above so that only the first row displays a 1.
 
-<details class="dl-answer"><summary>one change that does it</summary>
+<details class="dl-answer"><summary>one possible change</summary>
 
-`grid = [[0, 0] for _ in range(rows)]` makes a new row each time round, so
-the grid holds as many distinct list objects as it has row positions.
+`grid = [[0, 0] for _ in range(rows)]` creates a new list for each row, so every row position refers to a
+distinct object.
 
 </details>
 
 ## Where to read more
 
 Ned Batchelder's talk *Facts and Myths about Python Names and Values*
-(PyCon 2015) explains names and values with pictures. It is
-[on his website, with the slides](https://nedbatchelder.com/text/names1.html).
+(PyCon 2015) explains names and values with pictures. The talk and slides
+are available [on his website](https://nedbatchelder.com/text/names1.html).

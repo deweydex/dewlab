@@ -31,7 +31,7 @@ print(list(range(5, 5)))
 ```predict
 type: text
 
-What will it print?
+What output do you expect?
 ```
 
 What sequences would these expressions describe?
@@ -114,9 +114,10 @@ for i in range(1, 101):
     total = total + i
 print(total)
 ---
-5050. The story goes that the young Gauss saw it as fifty pairs, each
-adding to 101, which gives the formula $\frac{n(n + 1)}{2}$. The formula gives an independent way to check the sum. We can also
-compare the two methods for smaller values of $n$.
+5050. According to a familiar story, the young Gauss arranged the numbers
+into fifty pairs, each adding to 101. The same pairing idea leads to
+$\frac{n(n + 1)}{2}$, an independent way to check our sum for different
+values of $n$.
 ```
 
 Could we choose a much larger upper limit and compare the loop's
@@ -165,8 +166,8 @@ squares = sum(i ** 2 for i in range(1, 11))
 fractions = sum(1 / i for i in range(1, 11))
 print(squares, fractions)
 ---
-`sum(i ** 2 for i in range(1, 11))` is an accumulator loop in one line: it
-adds up `i ** 2` for each `i` in the range.
+The expression `sum(i ** 2 for i in range(1, 11))` gives us the same
+sum in one line, adding the square of each integer in the range.
 ```
 
 ## 6. Ten factorial
@@ -192,9 +193,9 @@ for i in range(1, 11):
     product = product * i
 print(product)
 ---
-3,628,800. Starting at 0, it would be 0 forever, because zero times
-anything is zero. Each accumulator starts at the value that changes
-nothing: 0 for a sum, 1 for a product.
+3,628,800. An initial product of zero would remain zero after every multiplication.
+The starting value is the identity for the operation: 0 for addition
+and 1 for multiplication.
 ```
 
 Why does that starting value suit a product? We could also
@@ -319,7 +320,7 @@ print(count)
 ```predict
 type: number
 
-How many times does it halve 100 before the value drops below 1?
+How many halvings bring the starting value of 100 below 1?
 ```
 
 <details class="dl-answer"><summary>why</summary>
@@ -406,10 +407,9 @@ for row in range(1, 6):
 for row in range(1, 6):
     print(" " * (5 - row) + "X" * row)
 ---
-No inner loop is needed, because `*` repeats a string. For the second
-triangle the spaces are the whole trick. How do you know it is `5 - row`,
-not `5 - row - 1`? Try the first and last rows, not the middle ones:
-off-by-one slips live at the edges.
+No inner loop is needed, because `*` repeats a string. The second triangle begins each row with `5 - row` spaces. The first
+row needs four spaces and the last needs none. How would the picture
+change if we used `5 - row - 1` instead?
 ```
 
 Could our program construct a block of any given height?
@@ -436,10 +436,9 @@ for row in range(1, 6):
 for row in range(1, 6):
     print("." * (5 - row) + "#" * row)
 ---
-No inner loop is needed, because `*` repeats a string. For the second
-triangle the dark pixels, `.`, in front are the whole trick. How do you know it is `5 - row`,
-not `5 - row - 1`? Try the first and last rows, not the middle ones:
-off-by-one slips live at the edges.
+No inner loop is needed, because `*` repeats a string. The second triangle begins each row with `5 - row` dark pixels. The
+first row needs four and the last needs none. How would the picture
+change if we used `5 - row - 1` instead?
 ```
 
 Could we extend the calculation to a triangle of any
@@ -488,7 +487,8 @@ title: a shorter way you'll meet later
 count = sum(1 for i in range(1, 101) if i % 3 == 0 or i % 7 == 0)
 print(count)
 ---
-This adds 1 for every `i` that passes the test, so it counts them.
+Adding 1 for every integer that satisfies the condition gives the
+number of qualifying integers.
 ```
 
 ## 15. Backwards
@@ -563,9 +563,9 @@ for pixel in row:
     mirrored = pixel + mirrored
 print(mirrored)
 ---
-Each new pixel goes in front of the ones before it, so the row comes out
-mirrored: `.#..##`. Do it to every row of a picture, and the picture faces
-the other way.
+Placing each new pixel at the beginning of the accumulating string
+reverses the row: `.#..##`. Repeating the operation for every row would
+reflect the whole picture horizontally.
 ```
 
 What would happen if we reflected a whole picture twice?
@@ -621,10 +621,9 @@ while found < 500:
         found = found + 1
 print(total)
 ---
-824,693. A factor bigger than the square root of `n` always has a partner
-smaller than it, so there is nothing new to find above the square root.
-That is why the test is `d * d <= n`, and it is what makes the program fast
-enough to finish.
+824,693. If a divisor exceeds the square root of `n`, its paired divisor is
+smaller than the square root. Testing candidates only while `d * d <= n`
+therefore avoids unnecessary work.
 ```
 
 Before investigating the full calculation, we could
@@ -713,7 +712,7 @@ while n != 1:
         highest = n
 print(steps, highest)
 ---
-111 steps, and it climbs as high as 9,232. Whether the rule eventually reaches 1 for every positive integer is
+The sequence takes 111 steps and reaches a maximum of 9,232. Whether the rule eventually reaches 1 for every positive integer is
 the Collatz conjecture, an unsolved problem. Running the loop for 27
 establishes that particular case, not the general claim. A step limit
 could make an experimental program return even when we do not know

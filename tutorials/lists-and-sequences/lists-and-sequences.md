@@ -30,7 +30,7 @@ print(words[1])
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - MEET
   - It is the first word in the list.
@@ -50,8 +50,8 @@ values without losing track of the collection they belong to.
 
 A *list* is an ordered collection of values. In Python, we can write a
 list using square brackets around comma-separated values. Each item is
-called an *element*, and `len()` tells us how many elements the list
-contains, just as it tells us the number of characters in a string.
+called an *element*. The function `len()` counts the elements in a list,
+just as `len()` applied to a string counts its characters.
 
 ```python exec
 id: lists-ordered-collections-1
@@ -92,7 +92,7 @@ print(letters[2:5])
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - ['G', 'O', 'R']
   - A slice stops before its second number.
@@ -156,7 +156,7 @@ print(word)
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - MOON
   - A string is indexed like a list, so it changes like one.
@@ -178,7 +178,7 @@ use a similar expression to replace a character in the middle?
 
 A spy has already prepared a message, but the meeting arrangements have
 changed. The list in the next cell contains the original words. Could we
-revise it so that `"STATION"` replaces `"BRIDGE"` and `"TONIGHT"` appears
+revise the message so that `"STATION"` replaces `"BRIDGE"` and `"TONIGHT"` appears
 at the end?
 
 We can inspect the revised message in three ways:
@@ -223,15 +223,15 @@ nobody has to count it.
 <div class="dl-world" data-world="pixel-art">
 
 A row of pixels in the cell below contains seven brightness values, from
-0 (black) to 255 (white). We're going to inspect part of the row and then
-modify it. The order matters for this investigation:
+0 (black) to 255 (white). Our next investigation involves examining part of the row, extending
+the list and examining the result. The order matters:
 
 1. Display the middle three pixels and the last pixel of the original row.
 2. Make the first pixel white and append a black pixel.
 3. Display the modified row.
 
-What would change if we inspected the middle of the row after extending
-it instead?
+What would change if we extended the row before inspecting its middle
+section?
 
 ```python exec
 id: your-turn-1--pixel-art
@@ -270,8 +270,8 @@ An empty list, `[]`, is a useful starting point when we want to collect
 values during a calculation. The *loop*{.term} below builds the alphabet
 using `chr()` from
 [Variables, data types and text](tutorial:storing-and-computing).
-What will the list contain after three iterations? How long will it be
-when the loop ends?
+What will the list contain after three iterations? How many elements will
+we have when the loop ends?
 
 ```python exec
 id: building-lists-with-loops-1
@@ -301,7 +301,7 @@ collection.
 
 A cipher table can be represented by two lists: the plain alphabet and
 its shifted counterpart. In the cell below, our goal is to build the
-second list, `shifted`. With a shift of 3, it should begin with `"D"`,
+second list, `shifted`. With a shift of 3, the new list should begin with `"D"`,
 `"E"`, `"F"` and end with `"A"`, `"B"`, `"C"`.
 
 How could we use the index of a letter in the plain alphabet to look up
@@ -408,7 +408,7 @@ for index, word in enumerate(words):
 ```
 
 What difference would `enumerate(words, 1)` make in the cell above?
-Would the numbers it supplies still be suitable for indexing `words`?
+Would the resulting counts still be suitable as indexes into `words`?
 
 <details class="dl-answer"><summary>What each line does</summary>
 
@@ -436,8 +436,8 @@ idea of visiting each element alongside its index directly.
 `range(len(words))` gives us the indices themselves, which is particularly
 useful if we need to compare neighbouring elements.
 
-If a loop looks up the next element at `index + 1`, what happens when it
-reaches the last element? How could we choose a range that visits each
+If a loop looks up the next element at `index + 1`, what happens when
+`index` identifies the last element? How could we choose a range that visits each
 adjacent pair exactly once?
 
 ### Your turn
@@ -513,9 +513,10 @@ for index, value in enumerate(row):
         brightest = index
 print(brightest)
 ---
-It prints 2. Two pixels are 250, and `>` keeps the first one it finds.
-With `>=` it keeps the last, and prints 4. The question did not say which,
-so the code decides, and it is worth saying which way it went.
+The output is 2. Two pixels have a brightness of 250. Using `>` retains
+the first index at which the maximum occurs; using `>=` retains the last
+and gives 4. Either choice meets the original task. A function's
+contract could specify which index the caller should expect.
 ```
 
 </div>
@@ -592,8 +593,8 @@ not by 6, keeps the code right when the row changes length.
 
 The exclusive stopping boundary links slicing and `range()`.
 `letters[0:len(letters)]` selects the entire list, while
-`range(len(letters))` visits all of its valid indices. Why is the length
-a useful boundary even though it is outside the range of valid indices?
+`range(len(letters))` visits all of its valid indices. Why does the list's length make a useful stopping boundary, even though
+that number is not a valid index?
 
 The following challenges explore a different idea: separating alternating
 elements and recovering the original sequence.

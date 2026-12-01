@@ -186,8 +186,8 @@ We can add the other pieces as we learn what the program needs.
 A plan helps us express a problem in terms of things we can investigate.
 We first met this idea in
 [Algorithms, pseudocode and your first Python](tutorial:first-steps).
-For a larger program, it can also help us decide where one function's
-responsibility ends and another's begins.
+For a larger program, planning also gives us an opportunity to decide
+where one function's responsibility ends and another's begins.
 
 <div class="dl-world" data-world="secret-messages">
 
@@ -261,10 +261,10 @@ you are investigating.
 
 A *release* is a version of a program that somebody else can use.
 Our first release gives us something we can share, investigate and
-develop further. We can use the following checklist when preparing it.
+develop further. The following checklist can help us prepare that release.
 
 - [ ] The program runs from the beginning in a fresh session.
-- [ ] It performs the useful operation described in our plan.
+- [ ] The program performs the useful operation described in our plan.
 - [ ] A *comment*{.term} at the top identifies the program, its version
   and date.
 - [ ] The names and explanations of the functions communicate their

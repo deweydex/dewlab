@@ -15,7 +15,8 @@ we intend? The questions on this page give us opportunities to
 examine comparisons, combine conditions and investigate the
 different paths a program can take.
 
-Some of the cells display a variable before it has been assigned.
+Some of the starter cells try to display a result before the
+corresponding name has been assigned a value.
 The space before the final call to `print()` is a place to
 develop the calculation. We can then change the starting values
 to see which examples give us the most useful evidence.
@@ -31,7 +32,7 @@ print("Apple" < "apple")
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - True
   - Capital letters have smaller numbers than small letters.
@@ -230,8 +231,8 @@ sign = "positive" if n > 0 else "negative" if n < 0 else "zero"
 description = parity + " and " + sign
 print(description)
 ---
-`"even" if n % 2 == 0 else "odd"` is an if-else that fits on one line: it
-gives `"even"` when the condition is true, and `"odd"` when it is not.
+`"even" if n % 2 == 0 else "odd"` is a conditional expression. The
+result is `"even"` when the condition is true and `"odd"` otherwise.
 ```
 
 Could we use these separate decisions to produce another
@@ -360,8 +361,8 @@ is_leap
 ```
 
 ```hint
-Build it in two parts: "divided by 4 and not a century", or "divided by
-400". Can you write each part on its own first?
+The rule has two parts: "divisible by 4 but not by 100", or "divisible
+by 400". Could we express each part as a separate condition first?
 ```
 
 ```solution
@@ -369,8 +370,9 @@ year = 1900
 is_leap = (year % 4 == 0 and year % 100 != 0) or (year % 400 == 0)
 print(is_leap)
 ---
-Python does not need the brackets, because it does `and` before `or`.
-They are there for the reader. Try 2024, 2000, 2023 and 1600 too.
+The `and` operator has higher precedence than `or`. The brackets make
+that grouping explicit for the reader. The years 2024, 2000, 2023 and
+1600 give us further cases to investigate.
 ```
 
 How many different kinds of year would we need to test to
@@ -416,7 +418,7 @@ else:
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - yes
   - 10 divided by something is more than 1.
@@ -428,9 +430,9 @@ What will it print?
 
 <details class="dl-answer"><summary>why</summary>
 
-The program displays "no". The first condition is false,
-which is sufficient for Python to determine the result of
-the `and` expression. It does not evaluate the division.
+The program displays "no". The first condition is false, which is
+sufficient to determine the result of the `and` expression. Python
+therefore skips the division.
 
 This is called *short-circuiting*. In this example the order
 of evaluation allows the first condition to protect the
@@ -510,8 +512,8 @@ n = 185
 near = abs(n - 100) <= 20 or abs(n - 200) <= 20
 print(near)
 ---
-`abs(n - target) <= 20` is the general shape of "within 20 of". It saves
-two comparisons for each target.
+`abs(n - target) <= 20` expresses the distance from a target in a
+single comparison, rather than specifying both endpoints separately.
 ```
 
 What numbers define the two qualifying intervals? Would
@@ -611,7 +613,7 @@ else:
     pixel = "."
 print(pixel)
 ---
-The brightness is 110, so it is `+`. Weighted grayscale conversions often give green a larger weight than
+The brightness estimate is 110, so the selected symbol is `+`. Weighted grayscale conversions often give green a larger weight than
 red or blue. Here we are testing the classification rule using a
 simple mean.
 ```
@@ -628,9 +630,9 @@ The number families we have explored have a nested
 relationship. Every natural number is an integer,
 and every integer is rational and real.
 
-For the finite numeric value in the cell, we want `summary`
-to describe the most specific of these families it belongs
-to, together with the larger families. The example uses
+For the finite numeric value in the cell, we want `summary` to name
+the smallest number family containing that value, together with the
+larger families. The example uses
 the convention that zero is a natural number.
 
 ```python exec

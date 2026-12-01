@@ -218,8 +218,9 @@ read_hex("100")
 
 ```hint
 after: 3 runs
-It is `from_binary` with 16 in place of 2. At each digit, multiply the
-total so far by 16, and add the digit's value.
+The algorithm for `from_binary()` offers a useful starting point. Each
+hexadecimal digit requires multiplying the total so far by 16 and
+adding the value of the digit.
 ```
 
 ```solution
@@ -367,9 +368,8 @@ designed with this kind of computation in mind?
 
 <details class="dl-answer"><summary>answer</summary>
 
-COBOL was designed for business data processing
-and has a long history of use in banking.
-It is a plausible choice.
+COBOL is a plausible choice because the language was designed for
+business data processing and has a long history of use in banking.
 
 That tells us about its historical purpose, not
 which language a particular bank uses today.
@@ -528,9 +528,9 @@ to_hex_message("")
 
 ```hint
 after: 3 runs
-For an ASCII character, `ord(character)` gives its code. We can use
-`hex()` and `.zfill(2)` to represent it with two digits, then collect
-the results in a list.
+For an ASCII character, `ord(character)` gives its code. We can combine
+`hex()` with `.zfill(2)` to produce two hexadecimal digits for each
+code, then collect the strings in a list.
 ```
 
 ```solution
@@ -577,8 +577,9 @@ row_to_hex("........")
 
 ```hint
 after: 3 runs
-First turn the row into binary digits, 1 for `#` and 0 for `.`. Then
-`from_binary` gives the number, and `hex()` writes it.
+The row corresponds to a string of binary digits, with 1 for `#` and
+0 for `.`. The function `from_binary()` gives the integer value, which
+`hex()` can represent in hexadecimal.
 ```
 
 ```solution
@@ -598,9 +599,10 @@ def row_to_hex(row):
     text = hex(from_binary(bits))[2:].upper()
     return "0" * (2 - len(text)) + text
 ---
-`"##..##.."` is `CC`, and a dark row is `00`. Without the last line, it
-would be `0`, one digit, and a program reading two digits a row would lose
-its place.
+The row `"##..##.."` is represented by `CC`, and a dark row by `00`.
+Without padding, the latter would be a single digit, `0`. A program
+reading successive two-digit fields would then lose track of the row
+boundaries.
 ```
 
 An all-dark row is a useful test of the
@@ -622,7 +624,7 @@ print(counts.get("B") + 1)
 ```
 
 ```predict
-What will it do?
+What do you expect when the cell runs?
 
 - Print 1
   - A missing count is 0, and 0 + 1 is 1.
@@ -657,7 +659,7 @@ print("passed")
 ```
 
 ```predict
-What will it do?
+What do you expect when the cell runs?
 
 - Print passed
   - The list sorted is [1, 2, 3].
@@ -695,7 +697,7 @@ print(counts["L"])
 ```predict
 type: number
 
-What will it print?
+What output do you expect?
 ```
 
 <details class="dl-answer"><summary>why</summary>

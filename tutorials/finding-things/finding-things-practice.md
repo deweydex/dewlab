@@ -10,10 +10,9 @@ worlds:
 
 # Searching a list: linear and binary search — Practice
 
-A search might tell us where an item occurs, whether
-it occurs at all or where it would belong in an ordered
-collection. Each question offers different information
-and may require different work.
+We can search for the position of an item, determine whether a match
+exists, or find a suitable insertion position in an ordered collection.
+Each question offers different information and may require different work.
 
 We can investigate these possibilities by tracing
 searches, comparing their results and counting the
@@ -21,9 +20,8 @@ elements they examine.
 
 ## 1. Why -1
 
-Our linear search returns -1 when it cannot find
-the target. Why would returning 0 make it difficult
-for the caller to interpret the result?
+Our linear search returns -1 when the target is absent. What difficulty
+would the caller encounter if the function returned 0 instead?
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -104,8 +102,8 @@ def last_index(items, target):
             return index
     return -1
 ---
-Searching from the end can stop at the first match it meets, which is the
-last one in the list.
+When searching backwards, the first match encountered is the last
+occurrence in the list. We can stop as soon as we find that match.
 ```
 
 The two implementations search in different
@@ -165,7 +163,7 @@ print(binary_search([5, 1, 9, 3, 7], 3))
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - 3
   - 3 is at index 3, and binary search finds it.
@@ -200,9 +198,8 @@ if we used `/` instead?
 
 <details class="dl-answer"><summary>answer</summary>
 
-For integer operands, division with `/` produces
-a *float*{.term}. Even when the result is 7.0,
-it is not a valid list index.
+For integer operands, division with `/` produces a *float*{.term}.
+Even a value such as 7.0 cannot serve as a list index.
 
 Integer division with `//` gives an integer,
 rounding down when the exact quotient is between
@@ -265,8 +262,9 @@ where_it_goes([], 5)
 ```hint
 Keep `low` and `high` as before, but let `high` start at `len(items)`,
 one past the end, since the target might go there. While `low < high`,
-look at the middle. If it is smaller than the target, the answer is to its
-right. If not, the answer is at the middle or to its left.
+examine the middle element. A value smaller than the target places the
+insertion point to the right of that midpoint. Otherwise, the insertion
+point is at the midpoint or to its left.
 ```
 
 ```solution
@@ -481,9 +479,9 @@ missing
 ```
 
 ```hint
-Loop over `message`. For each word, ask `binary_search(words, word)`. What
-does it give back when the word is not in `words`, and what do you do with
-the word then?
+For each word in `message`, we can call `binary_search(words, word)`.
+Which return value indicates an absent word, and where should that word
+appear in our result?
 ```
 
 ```solution
@@ -546,9 +544,9 @@ missing
 ```
 
 ```hint
-Loop over `wanted`. For each number, ask `binary_search(lit, number)`. What
-does it give back when the number is not in `lit`, and what do you do with
-the number then?
+For each number in `wanted`, we can call `binary_search(lit, number)`.
+Which return value indicates an absent number, and where should that
+number appear in our result?
 ```
 
 ```solution
@@ -627,8 +625,8 @@ def first_after(letters, limit):
     return -1
 ---
 `first_after("DHCAKXBE", "M")` gives 5, because D, H, C, A and K all come
-before M, and X does not. It is the same loop as `linear_search`, with
-`>` where `==` was.
+before M, and X does not. The algorithm uses the same traversal as `linear_search`, replacing
+the equality comparison with `>`.
 ```
 
 </div>
@@ -668,8 +666,8 @@ def first_brighter(values, limit):
     return -1
 ---
 `first_brighter([12, 90, 45, 30, 127, 200, 60, 255], 127)` gives 5, because
-200 is the first brightness above 127. It is the same loop as
-`linear_search`, with `>` where `==` was.
+200 is the first brightness above 127. The algorithm uses the same traversal as `linear_search`, replacing
+the equality comparison with `>`.
 ```
 
 </div>
@@ -692,7 +690,7 @@ print(word[-3:])
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - HMS
   - A negative cut counts from the end, and no second number means to the
@@ -725,7 +723,7 @@ print(sum(1 for letter in "MISSISSIPPI" if letter == "S"))
 ```predict
 type: number
 
-What will it print?
+What output do you expect?
 ```
 
 <details class="dl-answer"><summary>why</summary>
@@ -754,7 +752,7 @@ print(counts)
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - {'B': 1, 'A': 3, 'N': 2}
   - Each letter is counted, in the order it first turns up.
