@@ -10,21 +10,27 @@ worlds:
 
 # Designing and testing good functions — Practice
 
-These problems explore *docstrings*{.term}, *edge cases*{.term} and
-*tests*{.term}. A function's contract describes the behaviour we expect;
-tests help us investigate whether its implementation meets that
-contract. Where a problem includes a test cell, we can extend it with
-our own examples and run them against our function and a solution.
+Imagine using a function that someone else has written. We
+would want to understand the information it needs, what it
+produces and what assumptions its implementation makes.
+
+These problems explore how we can describe those expectations
+and investigate them. The separate test cells allow us to compare
+our own implementations with a suggested solution using examples
+we have chosen ourselves.
 
 ## 1. A docstring for f
 
-What does this function calculate? Could we choose a name and a
-docstring that explain its purpose to someone using it?
+Here is a short calculation inside a function. What
+does its result represent?
 
 ```python
 def f(a, b):
     return (a + b) / 2
 ```
+
+What name and explanation might help someone decide
+whether to use it?
 
 <details class="dl-answer"><summary>one answer</summary>
 
@@ -34,28 +40,39 @@ def midpoint(a, b):
     return (a + b) / 2
 ```
 
-The name `midpoint` identifies the operation, and the docstring explains
-its result. We might also specify that the two inputs are real numbers.
+The name identifies the operation. The *docstring*{.term}
+describes the relationship between the two arguments
+and the result. For a function intended to work with
+ordinary real numbers, we could also state that
+assumption.
 
 </details>
 
 ## 2. What a docstring says
 
-A docstring is for someone about to use the function. What three things
-should it tell them?
+Suppose we need to use a function without reading its
+implementation. Which information would help us do that?
 
 <details class="dl-answer"><summary>answer</summary>
 
-It should say what the function does, what it expects as input, and what
-it returns, including what it does when the input is not what it expects. For example, "Raises ValueError for an empty list" gives the caller
-information needed to handle that case. Any side effects, such as
-modifying an input list, also belong in the contract.
+A useful description can tell us:
+
+- the purpose of the function;
+- the kinds of input it accepts;
+- what its result means, including exceptional cases.
+
+If the function changes an input list or performs
+another side effect, that may also be important to
+its caller. Together these expectations form the
+function's contract.
 
 </details>
 
 ## 3. A docstring that is not true
 
-What is wrong with this function's docstring?
+The following function makes a particular promise about
+an empty list. How could we investigate whether the
+implementation keeps that promise?
 
 ```python
 def average(numbers):
@@ -65,21 +82,25 @@ def average(numbers):
 
 <details class="dl-answer"><summary>answer</summary>
 
-On an empty list it stops with a `ZeroDivisionError`. The docstring
-promises something the code does not do. The implementation and the contract disagree. We could implement the
-specified behaviour, or revise the contract. Which would make sense
-for a program calculating a student's mean mark when no marks have
-been entered?
+The call `average([])` raises a `ZeroDivisionError`.
+The implementation and its contract disagree.
+
+We could implement the specified default or revise
+the description. Which would suit a report of a
+student's mean mark when no marks have yet been
+recorded?
 
 </details>
 
 ## 4. The middle value
 
-The *median* is the middle value of a list once it is *sorted*{.term}. With an even
-number of values, it is the mean of the two in the middle. Could we implement
-`median(numbers)` for a non-empty list of numbers? The test cell is a
-place to explore odd and even lengths, repeated values and negative
-numbers. Can we also check that the input list is unchanged?
+We want a function, `median(numbers)`, that returns
+the median of a non-empty list of numbers without
+changing the list.
+
+For an odd number of observations, the median is
+the middle value in *sorted*{.term} order. For an
+even number, it is the mean of the two middle values.
 
 ```python exec
 id: the-middle-value-1
@@ -119,44 +140,68 @@ def median(numbers):
 change the order of the caller's list. `[4, 1, 3, 2]` gives 2.5.
 ```
 
+Can we use the test cell to investigate both kinds
+of list? A useful additional test would check the
+contents of the argument after the call.
+
 ## 5. What breaks them
 
-Could we find inputs outside the supported domains of `mean`, `median`
-from problem 4, and Python's own `max`? Which errors occur, and which
-assumptions about the input differ among the three functions?
+Consider the mean, the median from problem 4
+and Python's built-in `max()`.
+
+Which assumptions do these calculations make
+about their inputs? We could try a collection
+outside each function's supported domain and
+examine the exception it produces.
 
 <details class="dl-answer"><summary>answer</summary>
 
-An empty list breaks all three: `mean` divides by zero, `median` asks for
-an *element*{.term} of an empty list, and `max([])` raises a `ValueError`. `mean`
-also breaks on a list holding a string, and `max` does not:
-`max(["b", "a"])` is `"b"`. So it is worth being clear which of your
-assumptions is "numbers" and which is "not empty".
+All three need a non-empty collection. The
+unguarded mean from problem 3 divides by zero
+for an empty list. The median implementation
+tries to retrieve an *element*{.term} from an
+empty list, and `max([])` raises a
+`ValueError`.
+
+The mean needs values that support its arithmetic
+operations. By contrast, `max(["b", "a"])`
+returns "b". The maximum operation can also use
+ordered non-numeric data.
 
 </details>
 
 ## 6. Three ways
 
-A function can meet bad input by returning `None`, by raising an error, or
-by returning a default value. When is each one right?
+A function that cannot calculate its usual result
+might return `None`, raise an exception or return
+a default value.
+
+Consider a search for a word that may be absent, a
+statistic whose input must contain observations,
+and the sum of an empty collection. What response
+would make sense in each situation?
 
 <details class="dl-answer"><summary>answer</summary>
 
-**Raise** when the input violates a contract that the caller expects
-to hold. For example, an empty list could be invalid for a function
-whose contract requires a non-empty list.
+Returning `None` can represent a normal absence
+of a result, such as a word that is not found.
 
-**Return `None`** when "no answer" is a normal result the caller should deal
-with, such as a search for something that may not be there.
+An exception can communicate a violation of the
+contract, such as an empty collection supplied
+to a function requiring at least one observation.
 
-**Return a default** when it has a defined meaning in the application.
-The sum of an empty collection is 0, but its arithmetic mean is
-undefined. A default mean of 0 would need to be an explicit application
-policy, not a mathematical result.
+A default is useful when it has a defined meaning.
+For instance, zero is the sum of an empty
+collection. A mean of zero for that collection
+would instead be a policy chosen by the application.
 
 </details>
 
 ## 7. The mean of True and False
+
+Suppose a survey records its answers as Boolean
+values. What quantity would the following
+calculation describe?
 
 ```python exec
 id: the-mean-of-true-and-false-1
@@ -173,15 +218,22 @@ What will it print?
 
 <details class="dl-answer"><summary>why</summary>
 
-The answer is about 0.667. In Python, `True` counts as 1 and `False` as 0,
-so the sum is 2. Is that a bug? It depends on what you meant. The mean of a
-list of
-yes-or-no answers is the fraction that said yes, which is often the
-number you wanted.
+The result is approximately 0.667. In Python,
+`True` and `False` participate in arithmetic
+as 1 and 0 respectively.
+
+The sum therefore counts the affirmative responses,
+and dividing by the number of responses gives their
+proportion. An empty set of responses would give us
+another decision to make about the contract.
 
 </details>
 
 ## 8. A test that fails a good function
+
+In decimal arithmetic, the mean of 0.1 and
+0.2 is exactly 0.15. What happens when we express
+that expectation as a Python assertion?
 
 ```python exec
 id: a-test-that-fails-a-good-function-1
@@ -203,38 +255,54 @@ What will it do?
 
 <details class="dl-answer"><summary>why</summary>
 
-It stops with an `AssertionError`, though the function is fine.
-`(0.1 + 0.2) / 2` is `0.15000000000000002`: most decimals cannot be
-stored exactly. Exact equality can be appropriate for some *floats*{.term}, but here
-rounding changes the representation of the result. If the contract
-allows an approximation, we can test an appropriate tolerance instead: `assert abs(mean([0.1, 0.2]) - 0.15) < 1e-9`.
+The assertion fails. With these *floats*{.term},
+the computed result is `0.15000000000000002`
+because the operands and the arithmetic result
+use finite binary approximations.
+
+When our contract permits an approximate result,
+we might express that expectation using a
+tolerance, such as
+`assert abs(mean([0.1, 0.2]) - 0.15) < 1e-9`.
+
+The appropriate comparison depends on the accuracy
+the application requires.
 
 </details>
 
 ## 9. A test that passes at once
 
-You write a test, and it passes the first time. What should you check?
+A new test passes on its first run. What have we
+learned? How could we investigate whether that
+test would detect a particular defect in the
+function?
 
 <details class="dl-answer"><summary>answer</summary>
 
-We could temporarily make a small change to the function, such as
-replacing `<` with `>`, and see whether the test detects it. A passing
-test does not establish that all possible implementations are correct.
-The bug hunt on the tutorial page gives us three alternative
-implementations to investigate.
+We might compare the test's behaviour on the
+intended implementation and on one in which we
+deliberately introduce a mistake. The alternative
+mean implementations in the tutorial offer
+examples to explore.
+
+A test that distinguishes those implementations
+provides information about the particular
+behaviour it examines. Further tests or reasoning
+would be needed to establish other properties.
 
 </details>
 
 ## 10. A test that checks for an error
 
-How can a test check that `mean([])` raises a `ValueError`, when an error
-stops the *program*{.term}?
+Suppose our contract says that calling `mean([])`
+should raise a `ValueError`. We want a test that
+recognises that exception as the expected outcome.
 
 <details class="dl-answer"><summary>answer</summary>
 
-It can use `try`, which is new here. The `try` part runs the call. The `except`
-part runs only if that kind of error is raised. The `else` part runs only
-if nothing was raised.
+Python's `try` and `except` allow us to handle
+a particular exception. The optional `else` branch
+runs if no exception is raised in the `try` block.
 
 ```python
 try:
@@ -245,9 +313,11 @@ else:
     print("did not raise: the check is missing")
 ```
 
-This checks the promised behaviour for an invalid input. In an automated
-test we could use an assertion or raise an error in the `else` block,
-so that a missing exception registers as a test failure.
+In an automated test, we could make the
+`else` branch raise an assertion failure.
+That would help ensure that both the result
+and the promised exception form part of the
+tested contract.
 
 </details>
 
@@ -255,10 +325,11 @@ so that a missing exception registers as a test failure.
 
 <div class="dl-world" data-world="secret-messages">
 
-A *palindrome* reads the same forwards and backwards, like NOON. Can you
-write `is_palindrome(text)`, which ignores ordinary spaces and differences in letter case, so that
-`"Never odd or even"` counts? Could we design examples that distinguish
-ignoring case, ignoring spaces and reversing the text?
+A *palindrome* is a piece of text that reads the
+same forwards and backwards. We want
+`is_palindrome(text)` to return a Boolean,
+ignoring ordinary spaces and letter case.
+For instance, "Never odd or even" should qualify.
 
 ```python exec
 id: reads-the-same-both-ways-1--secret-messages
@@ -300,16 +371,22 @@ contract. We could include that case in the tests. What would change
 if we also wanted to ignore punctuation?
 ```
 
+Which examples would distinguish a function
+that ignores spaces from one that ignores
+case? Our test cell gives us a place to
+record both kinds of evidence.
+
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
-A row of pixels is a list of brightness numbers, from 0 for dark up to 255
-for bright. For this exercise, a row is *symmetric* if each pair of reflected
-brightness values differs by less than 10. Could we implement
-`is_symmetric(picture)` to return `True` when every row meets that
-rule? Values that differ by 9 and 10 would give us useful boundary
-tests.
+Our picture consists of rows of brightness
+values. For this investigation, a row is
+symmetric when each pair of corresponding
+reflected pixels differs by less than 10.
+
+The function `is_symmetric(picture)` should
+return true when every row meets that rule.
 
 ```python exec
 id: reads-the-same-both-ways-1--pixel-art
@@ -354,14 +431,22 @@ test, so that nobody changes it by accident. A pair that differs by exactly 10 f
 another case we can record in the tests.
 ```
 
+Pairs differing by exactly 9 and exactly 10
+provide useful tests of our boundary. Could
+we also construct a picture with several rows,
+only one of which fails the condition?
+
 </div>
 
 ## 12. The longest word
 
-`sentence.split()` separates the text at runs of whitespace. Could we
-write `longest_word(sentence)` to find a longest resulting token?
-We need a rule for ties and for a sentence that contains no words.
-How could our tests express those decisions?
+We are developing `longest_word(sentence)`
+using the tokens produced by `sentence.split()`.
+
+We need to choose what happens when two tokens
+share the greatest length and when there are
+no tokens. How could we describe our decisions
+in the docstring and express them in tests?
 
 ```python exec
 id: the-longest-word-1
@@ -399,12 +484,19 @@ def longest_word(sentence):
 The docstring now says so, and says what an empty sentence gives.
 ```
 
+A different application might remove punctuation
+before comparing lengths. How would that change
+our definition of the function?
+
 ## 13. The most frequent
 
-A *mode* is a value of maximum frequency. Could we implement
-`mode(numbers)` for a non-empty list of numbers, returning a single
-mode? We can record how the function resolves ties in its docstring
-and design a test where that choice matters.
+A *mode* is a value whose frequency is as great
+as that of any other value in the collection.
+
+Our function `mode(numbers)` should return
+one mode of a non-empty list of numbers.
+We can choose a rule for ties and investigate
+it through our tests.
 
 ```python exec
 id: the-most-frequent-1
@@ -445,9 +537,16 @@ def mode(numbers):
 an implementation detail.
 ```
 
+What if a statistical report needed to show
+every mode rather than select one? We might
+then change the contract to return a collection
+of values.
+
 ## 14. From earlier: sorting a string
 
-From *Sorting a list: bubble, insertion and selection sort*.
+We have used `sorted()` to arrange lists.
+What result does it produce when the input
+is a string?
 
 ```python exec
 id: from-earlier-sorting-a-string-1
@@ -467,15 +566,19 @@ What will it print?
 
 <details class="dl-answer"><summary>why</summary>
 
-The answer is `['A', 'B', 'C']`. `sorted()` takes anything a *loop*{.term} can use,
-and always returns a list. `"".join(sorted("CAB"))` makes it a string
-again.
+The result is a list: `['A', 'B', 'C']`.
+A string is iterable, so Python can sort its
+characters. The expression
+`"".join(sorted("CAB"))` joins those characters
+into a new string.
 
 </details>
 
 ## 15. From earlier: minus one as an index
 
-From *Searching a list: linear and binary search*.
+The search function below uses -1 to represent
+a missing target. Its caller then uses the
+returned number as an *index*{.term}.
 
 ```python exec
 id: from-earlier-minus-one-as-an-index-1
@@ -502,17 +605,23 @@ What will it print?
 
 <details class="dl-answer"><summary>why</summary>
 
-The answer is `HERON`, with no error. The search said "not there" with
-−1, and the caller used it as an *index*{.term}, which picks the last element. A
-caller must check for −1 before using the answer. A search that raises an exception instead would report the failure
-before indexing. Both conventions require the caller to understand
-the contract.
+The output is "HERON". The search has returned
+-1, which Python interprets as the last index
+of the non-empty list.
+
+A caller needs to recognise the absence signal
+before trying to retrieve an element. The
+search's contract could also use `None` or
+raise an exception; the calling code would
+then need to handle that convention instead.
 
 </details>
 
 ## 16. From earlier: a key that is not there
 
-From *Dictionaries: looking things up by name*.
+Our dictionary contains the stock count for
+apples. We ask it for the count of pears,
+without specifying a default.
 
 ```python exec
 id: from-earlier-a-key-that-is-not-there-1
@@ -533,7 +642,14 @@ What will it print?
 
 <details class="dl-answer"><summary>why</summary>
 
-The answer is `None`. For an absent key, `.get()` returns the default instead of raising a
-`KeyError`. With no explicit default, it returns `None`. `counts.get("pears", 0)` gives 0.
+The result is `None`. The method `.get()`
+returns its default when a key is absent,
+using `None` if we have not supplied one.
+
+If an absent entry is intended to mean that
+we have no pears in stock, we could explicitly
+choose a default of zero. If it means that we
+have no information about pears, returning
+`None` may better represent that situation.
 
 </details>
