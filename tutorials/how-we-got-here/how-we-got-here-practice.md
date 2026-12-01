@@ -10,16 +10,20 @@ worlds:
 
 # How programming languages came to be — Practice
 
-These problems connect *binary*{.term} and *hexadecimal*{.term} with the
-history of programming languages and their *paradigms*{.term}. Working
-through a few conversions by hand helps us explain the notation; we can
-then use Python to check our reasoning and explore other examples.
+We have explored several representations of numbers, messages
+and pictures, alongside the development of programming languages.
+
+The problems below give us a way to investigate the relationship
+between a representation and the information it represents.
+We can also consider the choices people make when expressing
+a computation.
 
 ## Tools
 
-This cell defines the tutorial's two conversion functions. Once it
-has run, we can use them to check our answers for non-negative integers
-and strings of binary digits.
+The following cell defines two functions for converting
+between non-negative integers and strings of *binary*{.term}
+digits. We can use them to investigate the place-value
+calculations in the next few problems.
 
 ```python exec
 id: tools-1
@@ -43,52 +47,75 @@ print(to_binary(72), from_binary("01001000"), hex(72))
 
 ## 1. Binary to base 10
 
-Can you change these binary numbers to *base 10*{.term} by hand? Then check
-with `from_binary`: `1101`, `10000`, `11111`, `10101010`.
+The strings 1101, 10000, 11111 and 10101010 represent
+binary integers. What values do they represent in
+*base 10*{.term}?
+
+We might calculate a few by hand and use
+`from_binary()` to compare the results.
 
 <details class="dl-answer"><summary>answer</summary>
 
-They are 13, 16, 31 and 170. `11111` is 31, not 32. A row of ones is always one less
-than the next power of two. That is why eight bits can represent the 256 unsigned integer values
-from 0 to 255, rather than 0 to 256.
+The corresponding values are 13, 16, 31 and 170.
+
+A sequence of five 1s represents one less than
+$2^5$, so 11111 gives 31. With eight bits we
+can represent 256 unsigned integer values:
+zero through 255.
 
 </details>
 
 ## 2. Base 10 to binary
 
-Can you change these to binary by hand? Then check with `to_binary`: 6, 12,
-100, 255.
+We can now work in the other direction.
+What binary representations would we give the
+integers 6, 12, 100 and 255?
 
 <details class="dl-answer"><summary>answer</summary>
 
-They are 110, 1100, 1100100 and 11111111. 12 is 6 moved one place to the
-left. When you double a number in binary, you add a 0 on the end, the
-way you do when you multiply by ten in base 10.
+The representations are 110, 1100, 1100100 and
+11111111.
+
+The first two illustrate a relationship: multiplying
+a positive integer by two appends a zero to its
+binary representation. Could we use that relationship
+to predict the representations of 24 and 48?
 
 </details>
 
 ## 3. Base 10 to hex
 
-Can you change these to hexadecimal by hand? Then check with `hex()`: 15,
-16, 255, 256, 4095.
+What *hexadecimal*{.term} representations correspond
+to 15, 16, 255, 256 and 4095? Python's `hex()`
+gives us another way to check the conversions.
 
 <details class="dl-answer"><summary>answer</summary>
 
-They are F, 10, FF, 100 and FFF. FF represents eight bits, or one byte, and FFF represents twelve bits.
+The results are F, 10, FF, 100 and FFF.
+
+Moving from F to 10 in hexadecimal is like moving
+from 9 to 10 in decimal. Two hex digits can represent
+eight bits, while three can represent twelve.
 
 </details>
 
 ## 4. Hex to binary, straight
 
-Can you change `FF`, `A0` and `7E` from hex to binary, without using
-base 10?
+Consider the hexadecimal strings FF, A0 and 7E.
+Could we find their binary representations without
+converting the whole number to decimal first?
+We want four bits for every hex digit.
 
 <details class="dl-answer"><summary>answer</summary>
 
-They are `11111111`, `10100000` and `01111110`. Each hex digit becomes four binary
-digits on its own: F is 1111, A is 1010, 0 is 0000, 7 is 0111 and E is
-1110, so no base 10 is needed. The direct correspondence is one reason hexadecimal is useful when
-working with binary representations.
+The results are `11111111`, `10100000` and
+`01111110`.
+
+Each group of four bits corresponds directly to
+one hex digit. For example, 7 corresponds to
+0111 and E corresponds to 1110. Joining those
+groups gives the fixed-width representation
+of 7E.
 
 </details>
 
@@ -96,11 +123,14 @@ working with binary representations.
 
 <div class="dl-world" data-world="secret-messages">
 
-Can you decode `01001000 01001001` as ASCII?
+Suppose we receive two bytes,
+`01001000 01001001`, that represent ASCII
+characters. What message do they contain?
 
 <details class="dl-answer"><summary>answer</summary>
 
-The codes are 72 and 73, which are H and I. The message is `HI`.
+The numbers are 72 and 73. In ASCII, those
+values correspond to H and I.
 
 </details>
 
@@ -108,12 +138,17 @@ The codes are 72 and 73, which are H and I. The message is `HI`.
 
 <div class="dl-world" data-world="pixel-art">
 
-Two rows of a sprite are `00011000` and `00100100`, one bit for each
-pixel. Can you draw them with `#` for 1 and `.` for 0?
+A picture contains two rows of eight pixels
+represented by 00011000 and 00100100.
+What would the rows look like if we displayed
+a lit pixel as # and a dark pixel as .?
 
 <details class="dl-answer"><summary>answer</summary>
 
-They are `...##...` and `..#..#..`.
+The rows are `...##...` and `..#..#..`.
+Here we have interpreted the bits as individual
+pixels rather than treating the entire byte as
+a character code.
 
 </details>
 
@@ -123,13 +158,14 @@ They are `...##...` and `..#..#..`.
 
 <div class="dl-world" data-world="secret-messages">
 
-The bytes `48 45 4C 50` are in hex, and each one is an ASCII code. Can you
-find the word they spell?
+Our next message consists of the hex bytes
+48 45 4C 50. Each represents one ASCII
+character. What word do they form?
 
 <details class="dl-answer"><summary>answer</summary>
 
-The codes are 72, 69, 76 and 80, which are H, E, L and P. The word is
-`HELP`.
+The numbers 72, 69, 76 and 80 correspond
+to H, E, L and P: HELP.
 
 </details>
 
@@ -137,12 +173,17 @@ The codes are 72, 69, 76 and 80, which are H, E, L and P. The word is
 
 <div class="dl-world" data-world="pixel-art">
 
-The web colour `#FF7F50` is two hex digits each for red, green and blue.
-What are the three in base 10?
+A web page describes a colour using
+`#FF7F50`. Each pair of hex digits gives
+one of its red, green and blue components.
+
+What are the corresponding decimal values?
 
 <details class="dl-answer"><summary>answer</summary>
 
-They are 255, 127 and 80. This colour is called coral.
+The components are 255, 127 and 80.
+The named web colour with those values is
+coral.
 
 </details>
 
@@ -150,10 +191,16 @@ They are 255, 127 and 80. This colour is called coral.
 
 ## 7. Reading hex without int
 
-Could we implement `read_hex(text)` for a non-empty string of uppercase
-hexadecimal digits, without `int(text, 16)`? Could we use Python's
-built-in conversion to check our result afterwards? `digits.index(character)` gives where a
-character is in the string `digits`.
+We have a function for reading binary
+representations. Our next task is to develop
+`read_hex(text)` to read a non-empty string
+of uppercase hexadecimal digits without using
+`int(text, 16)`.
+
+The string `digits` gives us a representation
+of the sixteen possible digits. The method
+`digits.index(character)` finds a character's
+position in that string.
 
 ```python exec
 id: reading-hex-without-int-1
@@ -188,125 +235,189 @@ up one place, then add the new digit. Change the 16 and the digits, and
 the same function reads base 7.
 ```
 
+We could use Python's built-in conversion as
+an independent check. What changes would make
+our function work in a different base?
+
 ## 8. Why binary
 
-Why do most modern digital computers represent information using
-binary rather than decimal digits?
+Computers can represent decimal numbers, text
+and pictures using bits. Why might their
+physical design use two distinguishable states
+rather than ten?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Digital logic circuits distinguish two ranges of voltage, representing
-0 and 1. Distinguishing two states reliably is generally simpler than
-distinguishing many closely spaced states. Transistors are used to
-build such circuits, although their physical behaviour is more complex
-than just two states. Binary and decimal are both ways of representing
-numbers; a computer can calculate and display decimal values too.
+Digital circuits can associate two ranges of
+voltage with 0 and 1. Distinguishing two states
+reliably is generally simpler than distinguishing
+many closely spaced states.
+
+Transistors help us construct such circuits,
+although their physical behaviour is more
+complicated than a pair of abstract values.
+
+Binary is one choice of representation. We
+can still use decimal notation to describe
+the values and ask the computer to display them.
 
 </details>
 
 ## 9. Why hex
 
-Why might we choose hexadecimal to inspect data stored as bits?
+Suppose we are examining a long sequence of
+bytes. What would hexadecimal offer us that
+writing the individual bits would not?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Hexadecimal provides a compact representation: one hex digit
-corresponds to four bits, so two hex digits can represent one byte.
-For example, `FF` and `11111111` denote the same unsigned integer.
-Hexadecimal does not change the underlying data.
+Two hex digits can represent a byte. That
+provides a shorter notation while retaining
+the direct correspondence between individual
+hex digits and groups of four bits.
+
+Writing FF instead of 11111111 changes the
+representation we read, rather than the
+underlying value or bits.
 
 </details>
 
 ## 10. Lovelace
 
-What did Ada Lovelace do, and why does it matter that the machine was
-never built?
+Ada Lovelace described a computation for a machine
+that had not been completed. What did her
+description allow people to investigate even
+without the machine?
 
 <details class="dl-answer"><summary>answer</summary>
 
-In her 1843 notes accompanying a translation about Charles Babbage's
-Analytical Engine, Lovelace described a method for calculating a
-*sequence*{.term} of Bernoulli numbers. The complete engine was not
-built in her lifetime. We can nevertheless examine the algorithm as
-a description of a computation, independently of whether that
-particular machine was available to execute it.
+Lovelace's 1843 notes on the Analytical Engine
+included a method of calculating a *sequence*{.term}
+of Bernoulli numbers.
+
+We can follow the relationships between the
+operations and values in that method independently
+of the engine's construction. In our own work,
+pseudocode offers a similar way to discuss an
+algorithm before implementing it.
 
 </details>
 
 ## 11. In order
 
-Can you put these in order, and say what each one made easier? They are
-high-level languages, *machine code*{.term} and *assembly language*{.term}.
+Consider *machine code*{.term}, *assembly language*{.term}
+and high-level languages. How did these approaches
+develop, and what work did each make easier?
 
 <details class="dl-answer"><summary>answer</summary>
 
-1. Machine code, in the 1940s: binary the hardware runs directly.
-2. Assembly, in the 1950s: short names like `ADD` in place of binary,
-   turned back into binary by an *assembler*{.term}.
-3. *High-level languages*{.term}, developed from the 1940s and 1950s
-   onwards: abstractions that let programmers express computations
-   without describing every machine instruction.
+In the 1940s, early electronic computers used
+encoded instructions and other machine-specific
+ways of organising computation.
 
-These approaches overlap historically and coexist today. Assembly
-and high-level languages need a suitable implementation to execute
-on particular hardware.
+Assembly language, developed in the 1940s and
+1950s, let people express operations through
+symbolic names and use an *assembler*{.term}
+to produce the encoded instructions.
+
+*High-level languages*{.term} developed through
+the same period and afterwards. They offered
+abstractions that allowed programmers to describe
+calculations without expressing each individual
+machine operation.
+
+These developments overlap, and all three
+approaches remain useful today.
 
 </details>
 
 ## 12. Compiled or interpreted
 
-What are some potential advantages of compiling a *program*{.term}
-before execution, and of using an interactive interpreter while
-investigating it?
+Imagine developing a program by investigating
+one expression at a time. Later, we want to
+distribute the finished program.
+
+What advantages might different implementations
+of a language offer in those two situations?
 
 <details class="dl-answer"><summary>answer</summary>
 
-A *compiler*{.term} translates code into another representation, often
-optimising it. An interpreter executes instructions from a representation
-of the program. These approaches can be combined: CPython compiles
-source to bytecode before interpreting it. Performance depends on the
-implementation and the task. An interactive environment can let us
-investigate a *bug*{.term} one expression at a time, whether or not
-compilation occurs internally.
+An interactive environment gives us a convenient
+way to try individual expressions and investigate
+a *bug*{.term}.
+
+A *compiler*{.term} translates code into another
+representation, perhaps optimising it or
+producing an executable that can be distributed.
+
+Compilation and interpretation can occur together.
+CPython, for instance, compiles Python source to
+bytecode, then executes that bytecode. Performance
+and convenience depend on the implementation and
+the purpose of the *program*{.term}.
 
 </details>
 
 ## 13. The overnight batch
 
-A bank processes the day's payments overnight, in one large batch. Which
-language from the table on the tutorial page would you expect to find doing that job? Why?
+A bank processes a day's payments in a large
+overnight batch. Which of the languages we
+encountered in the tutorial might have been
+designed with this kind of computation in mind?
 
 <details class="dl-answer"><summary>answer</summary>
 
-COBOL is a plausible choice: it was designed for business data
-processing and has a long history in banking. The workload alone
-cannot tell us which language a particular bank uses. Existing
-systems, their reliability, maintenance and replacement costs all
-influence that choice.
+COBOL was designed for business data processing
+and has a long history of use in banking.
+It is a plausible choice.
+
+That tells us about its historical purpose, not
+which language a particular bank uses today.
+The choice may also reflect the bank's existing
+systems, maintenance arrangements and the cost
+of replacing reliable software.
 
 </details>
 
 ## 14. Which paradigm
 
-Which paradigm is each closest to? What told you?
+The following fragments express computations
+in different ways:
 
-- (a) `total = 0`, then a *loop*{.term} adding each price to it
+- (a) `total = 0`, then a *loop*{.term} adding each price
 - (b) `sum(price for price in prices)`
 - (c) `basket.add(4.50)`, then `basket.total()`
 - (d) `apply_to_all(double, prices)`
 
+Which *paradigms*{.term} do they illustrate?
+What features of the fragments suggest those
+descriptions?
+
 <details class="dl-answer"><summary>answer</summary>
 
-(a) Procedural: a *variable*{.term} changed step by step. (b) *Declarative*{.term}: it says
-what the answer is. (c) *Object-oriented*{.term}: the basket keeps its prices, and
-adding and totalling are things it does. (d) *Functional*{.term}: a function,
-`double`, is handed to another function as a value.
+The first illustrates a procedural approach,
+using a *variable*{.term} whose value changes
+on each iteration.
+
+The second illustrates a *declarative*{.term}
+approach: the expression describes the sum
+we want. The third is *object-oriented*{.term},
+using methods associated with a basket object.
+
+The fourth illustrates a *functional*{.term}
+technique, supplying one function as an
+argument to another.
+
+A program can combine these techniques.
 
 </details>
 
 ## 15. Back to a loop
 
-Can you rewrite `doubled = [number * 2 for number in numbers]` in the *procedural*{.term} style?
+We have a comprehension,
+`doubled = [number * 2 for number in numbers]`.
+How could we express the same calculation in
+a *procedural*{.term} style?
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -316,25 +427,34 @@ for number in numbers:
     doubled.append(number * 2)
 ```
 
-The loop uses three lines in place of one, to do the same thing. Which is
-better depends
-on who is reading it.
+Both versions create a collection containing
+the doubled values. The loop gives us explicit
+places to examine the intermediate states.
+The comprehension expresses the relationship
+between each input and the resulting element.
 
 </details>
 
 ## 16. Is one of them right
 
-How could we choose among the four approaches for a particular
-problem? Could a program use more than one?
+Suppose we are developing a program to manipulate
+a collection of pictures. How might the different
+approaches we have met help us organise its
+computations?
 
-<details class="dl-answer"><summary>answer</summary>
+<details class="dl-answer"><summary>one way to answer</summary>
 
-Paradigms provide different ways to organise a computation. A loop
-can make intermediate steps explicit; a declarative expression can
-emphasise the desired result. Objects can associate data with
-operations, and functional techniques can help compose transformations.
-A program may use several approaches. We can compare them by asking
-what each communicates and how readily we can test or change it.
+We might use an object to associate a picture
+with information about its dimensions. A pure
+function might calculate a transformation of its
+pixels, and another function might combine several
+transformations. A loop might process a collection
+of pictures one at a time.
+
+We could compare designs by considering the
+relationships they express, the ways we can
+test them and what somebody would need to
+understand before changing them.
 
 </details>
 
@@ -342,16 +462,21 @@ what each communicates and how readily we can test or change it.
 
 <div class="dl-world" data-world="secret-messages">
 
-A file's first two bytes are `50 4B` in hex. What are they as characters,
-and what might they tell you about the file?
+A file begins with the hex bytes 50 4B.
+What ASCII characters do those bytes represent?
+Could they tell us anything about the file?
 
 <details class="dl-answer"><summary>answer</summary>
 
-They are 80 and 75, which are P and K. Many ZIP records begin with
-these bytes, named after Phil Katz. A file beginning with `PK` might
-therefore be a ZIP archive or a ZIP-based format, but the two bytes
-alone are not proof. More complete signatures and structural checks
-can help identify a format independently of its extension.
+The values are 80 and 75, corresponding to P
+and K. Many ZIP records begin with these bytes,
+named after Phil Katz.
+
+We might therefore investigate whether the
+file is a ZIP archive or a ZIP-based format.
+Those two bytes alone are insufficient to
+establish its format; we would need to examine
+more of its structure.
 
 </details>
 
@@ -359,15 +484,17 @@ can help identify a format independently of its extension.
 
 <div class="dl-world" data-world="pixel-art">
 
-A game stores a small sprite as three bytes, one for each row of eight
-pixels: `3C 42 81` in hex. Can you draw it with `#` and `.`, without using
-base 10?
+A game stores a sprite using three bytes,
+one per row of eight pixels: 3C 42 81.
+What picture do these bytes describe when
+1 represents # and 0 represents .?
 
 <details class="dl-answer"><summary>answer</summary>
 
-The rows are `..####..`, `.#....#.` and `#......#`. Each hex digit becomes
-four bits: 3 is 0011, C is 1100, 4 is 0100, 2 is 0010, 8 is 1000 and 1 is
-0001, and the sprite is an arch.
+The rows are `..####..`, `.#....#.` and
+`#......#`. We can obtain each row by
+converting its two hex digits to groups
+of four bits.
 
 </details>
 
@@ -377,10 +504,14 @@ four bits: 3 is 0011, C is 1100, 4 is 0100, 2 is 0010, 8 is 1000 and 1 is
 
 <div class="dl-world" data-world="secret-messages">
 
-Could we write `to_hex_message(text)` for a string of ASCII characters,
-returning each character's code as exactly two hex digits? The result
-should also preserve leading zeros for ASCII codes below 16.
-`hex(number)[2:]` is the hex without its `0x`, and `.upper()` makes it capitals.
+We want `to_hex_message(text)` to turn a string
+of ASCII characters into a list of character
+codes written as exactly two uppercase hex
+digits each.
+
+Python's `hex(number)[2:]` removes the 0x
+prefix, and `.upper()` gives us uppercase
+letters.
 
 ```python exec
 id: the-other-way-1--secret-messages
@@ -415,15 +546,21 @@ of 0 or 10. For text outside ASCII, an encoding such as UTF-8 would
 be a different contract.
 ```
 
+How could we test that the result has the
+correct width for every ASCII character,
+including codes whose values are less
+than 16?
+
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
-Could we write `row_to_hex(row)` for exactly eight pixels represented
-by `#` and `.`, returning two hex digits? We could test all-dark and
-all-lit rows, then check whether decoding a result recovers the
-original row.
-`hex(number)[2:]` is the hex without its `0x`, and `.upper()` makes it capitals.
+Our function `row_to_hex(row)` should encode
+exactly eight pixels, represented by # and .,
+as a two-digit uppercase hex string.
+
+We can use `hex(number)[2:]` and `.upper()`
+to obtain the hexadecimal digits.
 
 ```python exec
 id: the-other-way-1--pixel-art
@@ -466,12 +603,17 @@ would be `0`, one digit, and a program reading two digits a row would lose
 its place.
 ```
 
+An all-dark row is a useful test of the
+width. We could also generate every possible
+eight-pixel row and check that decoding the
+result recovers the original pattern.
+
 </div>
 
 ## 19. From earlier: a key that is missing
 
-From *Dictionaries: looking things up by name* and *Finding bugs in
-bigger programs*.
+The following dictionary contains one count.
+We want to create a count for another letter.
 
 ```python exec
 id: from-earlier-a-key-that-is-missing-1
@@ -492,15 +634,21 @@ What will it do?
 
 <details class="dl-answer"><summary>why</summary>
 
-It raises a `TypeError`. `.get()` with no default gives `None`, and
-`None + 1` has no meaning. The mistake is the missing default,
-`.get("B", 0)`, and the error appears a step later, on the `+`.
+The call to `.get()` returns `None` because
+we did not provide a default. The addition
+then raises a `TypeError`.
+
+If an absent entry represents a count of zero,
+we can use `.get("B", 0)`. The exception
+appeared in a different operation from the
+choice that caused it.
 
 </details>
 
 ## 20. From earlier: a test that asks the wrong thing
 
-From *Designing and testing good functions* and *Sorting a list*.
+Our next *test*{.term} compares a method's
+return value with an expected sorted list.
 
 ```python exec
 id: from-earlier-a-test-that-asks-the-wrong-thing-1
@@ -519,15 +667,22 @@ What will it do?
 
 <details class="dl-answer"><summary>why</summary>
 
-It stops with an `AssertionError`. `.sort()` sorts its list and returns
-`None`, and `None` is not `[1, 2, 3]`. The *test*{.term} fails because the mistake
-is in the test itself. It meant `sorted([3, 1, 2])`.
+The assertion fails. The method changes the
+list in place and returns `None`.
+
+We could instead use `sorted()` to produce
+a sorted list as a result. If we intended
+to test the behaviour of `.sort()`, we
+would need to examine the contents of the
+list after calling the method.
 
 </details>
 
 ## 21. From earlier: how many
 
-From *Dictionaries: looking things up by name*.
+The final example uses a dictionary to
+accumulate frequencies. What does its final
+lookup tell us about the string?
 
 ```python exec
 id: from-earlier-how-many-1
@@ -545,6 +700,12 @@ What will it print?
 
 <details class="dl-answer"><summary>why</summary>
 
-The answer is 2. The loop counts each letter as it meets it, and there are two Ls.
+The output is 2. The letter L occurs twice
+in HELLO.
+
+Could we use the same dictionary to investigate
+how many characters were in the original
+string? What information about the original
+would we be unable to recover from its counts?
 
 </details>
