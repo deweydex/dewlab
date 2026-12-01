@@ -10,9 +10,9 @@ worlds:
 
 # Designing and testing good functions — Practice
 
-Imagine using a function that someone else has written. We
-would want to understand the information it needs, what it
-produces and what assumptions its implementation makes.
+Imagine using a function that someone else has written. We would want
+to understand the supported inputs, the meaning of the result and the
+assumptions behind the implementation.
 
 These problems explore how we can describe those expectations
 and investigate them. The separate test cells allow us to compare
@@ -98,9 +98,9 @@ We want a function, `median(numbers)`, that returns
 the median of a non-empty list of numbers without
 changing the list.
 
-For an odd number of observations, the median is
-the middle value in *sorted*{.term} order. For an
-even number, it is the mean of the two middle values.
+For an odd number of observations, the median is the middle value in
+*sorted*{.term} order. For an even number of observations, we take the
+mean of the two middle values.
 
 ```python exec
 id: the-middle-value-1
@@ -213,7 +213,7 @@ print(sum(answers) / len(answers))
 type: number
 tolerance: 0.01
 
-What will it print?
+What output do you expect?
 ```
 
 <details class="dl-answer"><summary>why</summary>
@@ -245,7 +245,7 @@ print("passed")
 ```
 
 ```predict
-What will it do?
+What do you expect when the cell runs?
 
 - Print passed
   - The mean of 0.1 and 0.2 is 0.15.
@@ -352,9 +352,9 @@ assert is_palindrome("NOON")
 ```
 
 ```hint
-First build a copy of the text with no spaces, all in capitals. Then compare
-it with itself backwards: a loop can build the backwards copy, or
-`[::-1]` can.
+We can construct a version of the text with no spaces and all letters
+in capitals. Would that string equal its reversal? A loop or a slice
+with `[::-1]` could help us make the comparison.
 ```
 
 ```solution
@@ -366,8 +366,8 @@ def is_palindrome(text):
             letters = letters + character
     return letters == letters[::-1]
 ---
-The empty string equals its own reversal, so it counts under this
-contract. We could include that case in the tests. What would change
+The empty string equals its own reversal, so the specified contract
+classifies the empty string as a palindrome. We could include that case in the tests. What would change
 if we also wanted to ignore punctuation?
 ```
 
@@ -425,10 +425,10 @@ def is_symmetric(picture):
                 return False
     return True
 ---
-An empty picture has no row that breaks the rule, so it gives `True`.
-That is how "every" works in mathematics too, and it is still worth a
-test, so that nobody changes it by accident. A pair that differs by exactly 10 fails our chosen rule. That is
-another case we can record in the tests.
+An empty picture has no row that breaks the rule, so the function
+returns `True`. The mathematical statement about every row is true in
+that case. A pair differing by exactly 10 fails our chosen rule. Both
+examples are useful tests of the contract.
 ```
 
 Pairs differing by exactly 9 and exactly 10
@@ -544,9 +544,8 @@ of values.
 
 ## 14. From earlier: sorting a string
 
-We have used `sorted()` to arrange lists.
-What result does it produce when the input
-is a string?
+We have used `sorted()` to arrange lists. What result would the same
+function produce for a string?
 
 ```python exec
 id: from-earlier-sorting-a-string-1
@@ -554,7 +553,7 @@ print(sorted("CAB"))
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - ABC
   - `sorted()` puts the letters of a string in order.
@@ -593,7 +592,7 @@ print(names[linear_search(names, "FOX")])
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - HERON
   - -1 is a real index: the last element.
@@ -619,9 +618,8 @@ then need to handle that convention instead.
 
 ## 16. From earlier: a key that is not there
 
-Our dictionary contains the stock count for
-apples. We ask it for the count of pears,
-without specifying a default.
+Our dictionary contains the stock count for apples. We look up the
+count of pears without specifying a default.
 
 ```python exec
 id: from-earlier-a-key-that-is-not-there-1
@@ -630,7 +628,7 @@ print(counts.get("pears"))
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - 0
   - A missing count is zero.
@@ -646,10 +644,8 @@ The result is `None`. The method `.get()`
 returns its default when a key is absent,
 using `None` if we have not supplied one.
 
-If an absent entry is intended to mean that
-we have no pears in stock, we could explicitly
-choose a default of zero. If it means that we
-have no information about pears, returning
-`None` may better represent that situation.
+If an absent entry means that we have no pears in stock, zero is a
+meaningful default. If the stock count is unknown, `None` may better
+represent that situation.
 
 </details>
