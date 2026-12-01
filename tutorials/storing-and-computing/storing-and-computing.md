@@ -43,9 +43,9 @@ What will the last line print?
   - A name and a piece of text are different things. Can `+` join them?
 ```
 
-The last line displays `HELLO!!!`. When Python encounters `message`, it
-looks up the value associated with that name. Between two pieces of text,
-`+` joins them end to end.
+The last line displays `HELLO!!!`. The name `message` gives Python access
+to the value associated with that name. The `+` operator then joins the
+two strings end to end.
 
 In [Algorithms, pseudocode and your first Python](tutorial:first-steps),
 we displayed calculations directly. Now we'll explore how naming values
@@ -53,16 +53,16 @@ allows us to build on earlier calculations. Along the way, we'll meet
 different kinds of values and discover how Python represents and
 manipulates text, down to its individual characters.
 
-The "Choose a world" box under the title works as it did on the first page.
-Your choice changes the tasks and the small program near the end. The
-explanations are the same in both worlds.
+The "Choose a world" box under the title lets you choose the setting for
+the tasks and the small program near the end. The explanations are the
+same in both worlds.
 
 ## Variables: giving names to things
 
-A *variable* is a name that refers to a value. We make one with the `=`
-sign. In programming, `=` means "give this name to this value". It does not
-mean "is equal to", the way it does in maths, and the next *cell*{.term} shows why
-that matters.
+A *variable* is a name that refers to a value. In Python, the `=` sign
+expresses an assignment: "associate this name with this value". In
+mathematics, the same symbol expresses equality. The next *cell*{.term}
+gives us an opportunity to investigate that difference.
 
 ```python exec
 id: variables-giving-names-to-things-1
@@ -74,7 +74,7 @@ print(count)
 ```predict
 type: number
 
-What will it print?
+What value will the final line display?
 ```
 
 The result is 6. Unlike the equation $c = c + 1$ in maths, the assignment
@@ -83,15 +83,15 @@ The result is 6. Unlike the equation $c = c + 1$ in maths, the assignment
 1. Python evaluates the right-hand side using the current value of `count` (5), giving 6.
 2. The name `count` is associated with the new value, 6.
 
-Any later reference to `count` will use this value until another assignment
-changes it.
+References to `count` now use the associated value. A later assignment
+can associate the name with a different value.
 
 Meaningful names help us understand a program long after we have written
 it. A name like `price`, for example, tells a reader far more about the
 value than `p`. Python also has some rules about which names are valid:
 
-- A name starts with a letter or an underscore (`_`).
-- After that, it can contain letters, numbers and underscores.
+- A name can begin with a letter or an underscore (`_`).
+- Later characters can include letters, digits and underscores.
 - Capital letters matter: `Price` and `price` are two different variables.
 
 Python programmers write names in *snake_case*: lowercase words joined by
@@ -125,9 +125,9 @@ print("secret word:", secret_word)
 print("letters:", letters)
 print("anyone can see it:", anyone_can_see)
 ---
-Yours will hold different values. What matters is that each name says
-what it holds, and each label says it again for the person reading the
-output.
+Your examples may contain different values. Descriptive names help a
+reader understand the code, while the labels communicate the meaning
+of the values to somebody viewing the output.
 ```
 
 </div>
@@ -157,20 +157,20 @@ in_colour = True
 print("pixels:", width * height)
 print("in colour:", in_colour)
 ---
-Yours will hold different values. What matters is that each name says
-what it holds, and each label says it again for the person reading the
-output.
+Your examples may contain different values. Descriptive names help a
+reader understand the code, while the labels communicate the meaning
+of the values to somebody viewing the output.
 ```
 
 </div>
 
 ## Data types: different kinds of information
 
-A *data type*, or type for short, describes the kind of value we're working
-with and the operations we can perform on it. Python has several built-in
+A *data type*, or type for short, describes a kind of value and the
+operations available for that kind of value. Python has several built-in
 types. We'll begin with four:
 
-| Type | What it holds | Examples |
+| Type | Kind of value | Examples |
 |---|---|---|
 | `int` | whole numbers | `42`, `-7`, `0` |
 | `float` | numbers with a decimal point | `3.14`, `-0.5`, `2.0` |
@@ -205,8 +205,9 @@ print(type("hello"))
 print(type(True))
 ```
 
-`"42"`, with quotes, is a string. To Python it is text that happens to
-contain two digits. What do you think the second line of this cell prints?
+The quotation marks in `"42"` tell Python to interpret the two digits as
+text rather than a number. What do you expect the second line of this
+cell to display?
 
 ```python exec
 id: where-i-might-get-stuck-1
@@ -226,8 +227,9 @@ What will the second line print?
 ```
 
 The second line displays `402`. The meaning of `+` depends on the types
-of the values on either side. With numbers, `+` adds; with strings, it
-*concatenates*, joining the text end to end.
+of the values on either side. Between two numbers, the operator performs
+addition; between strings, `+` *concatenates* the text, joining the pieces
+end to end.
 
 The next cell has space beside each expression for a prediction in a
 *comment*{.term}. What output do you expect from each line? Once you've
@@ -246,8 +248,9 @@ print(3 * 4)                # I think:
 
 ## Text you can take apart
 
-A string is a row of characters, in order. Python can tell you how long it
-is, change its capitals, and repeat it.
+A string is an ordered sequence of characters. Python can calculate its
+length, create a version with different capitalisation or repeat the
+sequence.
 
 ```python exec
 id: text-you-can-take-apart-1
@@ -272,9 +275,10 @@ print(ord("B"))
 print(chr(67))
 ```
 
-`"A"` is 65, `"B"` is 66, and so on up to `"Z"`, which is 90. The capital
-letters are numbered in order, one after another. Can you find the number of
-`"a"`, a small letter? Is it the same as the number of `"A"`?
+The code point for `"A"` is 65, for `"B"` is 66, and so on up to `"Z"`
+at 90. The uppercase English letters have consecutive code points. What
+number does Python associate with lowercase `"a"`? How does that compare
+with the code point for `"A"`?
 
 <div class="dl-world" data-world="secret-messages">
 
@@ -285,9 +289,11 @@ this page, a small program does this.
 
 <div class="dl-world" data-world="pixel-art">
 
-Text is stored as numbers, and so is the brightness of a pixel: 0 is black,
-and 255 is the brightest. We can add to a number, whatever it stands for.
-Later on this page, a small program does this with a pixel's brightness.
+Numbers can represent characters, and they can represent a pixel's
+brightness. In our eight-bit grayscale convention, 0 represents black
+and 255 represents white. We can perform arithmetic on either kind of
+number. Later on this page, a small program explores the effect of
+adding to a pixel's brightness.
 
 </div>
 
@@ -331,26 +337,26 @@ because `int()` cannot read `ten` as a number.
 
 ## Putting it together: a small program
 
-Our next program brings variables, types and arithmetic together. We'll
-store a value, change it with arithmetic, and use `%` to wrap the result
-around when it passes the end of a range.
+Our next program brings variables, types and arithmetic together. We will
+calculate a new value from a starting value and use `%` to keep the result
+within a particular range.
 
 <div class="dl-world" data-world="secret-messages">
 
 The program moves a letter along the alphabet, and goes back round to A
 after Z. This is the main step in one of the oldest secret codes. Julius
 Caesar is said to have written to his generals with every letter moved three
-places along: A became D, B became E. It is called a *Caesar shift*.
+places along: A became D, B became E. We call this transformation a
+*Caesar shift*.
 
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
-The program makes a pixel brighter. A pixel's brightness is a whole number
-from 0 to 255, so there are 256 steps. A pixel at 255 is as bright as it can
-be. If we add to it anyway, the number can go back round to 0, the way a
-clock goes from 23 back to 0. For this experiment, we'll use `%` to explore what happens when brightness
-wraps around from 255 to 0.
+Our pixel's brightness is represented by a whole number from 0 to 255,
+giving 256 possible values. What happens when we add to the maximum?
+For this experiment, we will use `%` to wrap the result around to 0 after
+255, just as a 24-hour clock returns to 0 after 23.
 
 </div>
 
@@ -379,7 +385,7 @@ DISPLAY the new brightness
 
 </div>
 
-And here it is in Python.
+We can express the same calculation in Python.
 
 <div class="dl-world" data-world="secret-messages">
 
@@ -473,7 +479,8 @@ does the brightness become then?
 
 <div class="dl-world" data-world="secret-messages">
 
-A letter was moved three places along, and it became D. What was it before?
+Moving a letter three places along the alphabet produced D. Which letter
+was the starting point?
 The cell below gives us a way to investigate the reverse of a Caesar shift.
 
 1. What change to `shift` would make the program move backwards from D?
@@ -517,8 +524,8 @@ to X.
 
 <div class="dl-world" data-world="pixel-art">
 
-A pixel was made 60 steps brighter, and now has a brightness of 20. What was
-it before? The cell below lets us investigate the reverse operation.
+Adding 60 to a pixel's brightness with wraparound produced 20. What was
+the original brightness? The cell below lets us investigate the reverse operation.
 
 1. What change to `step` would undo the increase in brightness?
 2. With that change still in place, what happens when `brightness` is `0`?
@@ -587,8 +594,8 @@ print(f"{brightness} made {step} steps brighter is {new_brightness}")
 
 </div>
 
-Which part of the printed line changes if we give one of the variables in
-the cell above a different value and run it again?
+What part of the output would change if we assigned a different value to
+one of the variables in the cell above?
 
 Some results have more decimal places than anybody wants to read. A poster
 100 cm wide and 70 cm tall has a shape we can find by dividing:
@@ -610,8 +617,8 @@ original floating-point value.
 <div class="dl-world" data-world="secret-messages">
 
 A message has 47 letters, and 12 of them are E. The cell holds these as
-`letters` and `e_count`. What share of the letters is E, as a percentage?
-Can you print it with an f-string, to 1 decimal place, like
+`letters` and `e_count`. What percentage of the letters are E?
+Could an f-string display the percentage to one decimal place, like
 `E is 25.5% of the letters`?
 
 Code-breakers count letters like this. In English, E is the most common
@@ -657,8 +664,8 @@ height = 480
 ```
 
 ```hint
-How many pixels does the photo have? What do you divide that by to count
-it in millions?
+How many pixels does the photo have? What divisor would express that
+count in millions?
 ```
 
 ```solution
@@ -676,15 +683,16 @@ a name: `{pixels / 1000000:.2f}` divides first, then shows 2 decimal places.
 
 ## Looking back
 
-Python joins `"40" + "2"` into `402`, but it stops with an error at
-`"40" + 2`. Why does Python need `str()` before it will join a number to a
-piece of text, when a person reading the line would know what was meant?
+Python joins `"40" + "2"` into `402`, but `"40" + 2` raises an error.
+Why might Python require an explicit conversion to text before joining
+a number and a string, when a person reading the line could infer the
+intended result?
 
 <div class="dl-world" data-world="secret-messages">
 
-A challenge: can you move a whole word, like `CAT`, three places along the
-alphabet, with what this page has? What makes it tedious? What would you
-want Python to do for you, if you had a word of a hundred letters?
+Could our Caesar shift transform a whole word, such as `CAT`? Think
+about the operations we would need to repeat for each character. How
+might the same approach scale to a message of a hundred letters?
 
 ```python challenge
 # Move each letter of CAT three places along the alphabet.
@@ -694,18 +702,18 @@ print(chr((ord(word[0]) - ord("A") + shift) % 26 + ord("A")))
 ```
 
 `word[0]` is the first letter of the word, and
-[Lists and looping over them](tutorial:lists-and-sequences) explains why it is 0,
-not 1. [Repeating steps with loops](tutorial:repeating-yourself) does the
-tedious part for you.
+[Lists and looping over them](tutorial:lists-and-sequences) explores why the first position has index 0 rather than 1.
+[Repeating steps with loops](tutorial:repeating-yourself) introduces a way
+to carry out the repeated calculation.
 
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
-A challenge: can you make a whole row of three pixels, with brightness
-`200`, `90` and `250`, 60 steps brighter, with what this page has? What
-makes it tedious? What would you want Python to do for you, if you had a row
-of a thousand pixels?
+Could our brightness calculation transform a whole row of pixels with
+values `200`, `90` and `250`, increasing each by 60 with wraparound?
+Which operations would repeat? How could we apply the same calculation
+to a thousand pixels?
 
 ```python challenge
 # Make each pixel of the row 60 steps brighter, going back round after 255.
@@ -715,9 +723,9 @@ print((row[0] + step) % 256)
 ```
 
 `row[0]` is the first pixel of the row, and
-[Lists and looping over them](tutorial:lists-and-sequences) explains why it is 0,
-not 1. [Repeating steps with loops](tutorial:repeating-yourself) does the
-tedious part for you.
+[Lists and looping over them](tutorial:lists-and-sequences) explores why the first position has index 0 rather than 1.
+[Repeating steps with loops](tutorial:repeating-yourself) introduces a way
+to carry out the repeated calculation.
 
 </div>
 
