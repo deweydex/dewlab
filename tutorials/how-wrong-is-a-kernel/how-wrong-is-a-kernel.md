@@ -1,36 +1,46 @@
 ---
 title: "How wrong is a kernel? Scoring a guess"
 year: "2026-2027"
-version: 2026.10.22.1
+version: 2026.12.01.1
 ---
 
 # How wrong is a kernel? Scoring a guess
 
-Now we turn the question around. Somewhere a kernel has made a picture
-from our practice picture, and we can see the result but not the kernel.
-If we guess a kernel, how do we know how close it is? This page gives a
-guess a **score**, and then tries guessing at random. Here is the result
-we want to match, and the best of a thousand random guesses. Yours will
-look different, and that is the point.
+So far, we have chosen a kernel by considering the mathematical
+properties of its weights and the effect we want them to have.
+Suppose we reverse that process: given a picture and a desired
+result, could we develop a method that finds suitable weights
+for us?
 
 ![The practice picture's up and down edges, as black bars on each side of the large block.](the-mystery-result.png)
 
 ![A grey version of the practice picture's edges, with bars at the sides of the large block but also faint marks in the middle.](the-best-guess.png)
 
-This page adds three functions to your toolkit: `score`, `random_kernel`
-and `best_of_random`.
+The second picture was made using a kernel selected from a
+thousand random candidates. To understand how we might select
+such a kernel, we first need a way to measure the difference
+between its output and the desired result.
 
 ## A score for a guess
 
-We can guess a kernel, convolve it with the practice picture, and
-compare what we get with the result. How would you measure how far apart
-two canvases are, as a single number? Which number should mean that they
-match exactly?
+Imagine two canvases of the same size, with a value at each
+position describing the response of a kernel. We could subtract
+each desired value from the corresponding value in our guess
+and add up those differences. Would that sum necessarily tell
+us how far apart the pictures are? Consider two differences
+of 3 and -3.
 
-One way is to take the difference at every square, square it so that the
-signs cannot cancel, and average. That number is the score of a guess,
-and a lower score is a better guess. Before you run anything, guess:
-what will the score be for the kernel that leaves the picture alone?
+Squaring each difference before adding prevents the signs
+from cancelling. Dividing by the number of positions gives
+us the *mean squared error*. For canvases $A$ and $B$ of
+height $h$ and width $w$, we can write the calculation as
+
+$$\frac{1}{hw}\sum_{r=0}^{h-1}\sum_{c=0}^{w-1}(A_{r,c}-B_{r,c})^2.$$
+
+Our function `score(first, second)` should calculate this
+quantity for two non-empty rectangular canvases of the same
+size. What score would we expect if every corresponding pair
+of numbers agreed?
 
 ```python exec
 id: score-1
@@ -70,14 +80,23 @@ def score(first, second):
             total = total + difference * difference
     return total / (len(first) * len(first[0]))        # the average squared difference
 ---
-Here is one answer. Yours may be different and work too. Squaring makes
-every term positive and punishes large errors more than small ones. A
-score of 0 means a perfect match. In machine learning this is called the
-loss.
+Squaring the differences gives non-negative terms, so errors with
+opposite signs cannot cancel. Larger differences contribute more to
+the total than smaller ones. Dividing by the number of pixels gives
+the mean squared error, one kind of loss function used in machine
+learning.
 ```
 
-The cell below makes `target`, the result of a hidden kernel on the
-practice picture. It is shown as the size of each number.
+The next cell supplies a practice picture and a target response.
+We know the kernel used to make the target, which gives us
+a way to check our later experiments. During the search itself,
+however, our program will use only the original picture and
+the target values, rather than the known weights.
+
+The display uses absolute values to show the negative responses
+as ink. Our score will compare the signed responses themselves,
+so two pictures that look alike after taking absolute values
+might still have a large score.
 
 ![The practice picture's up and down edges, as black bars on each side of the large block.](the-mystery-result.png)
 
@@ -95,9 +114,10 @@ target = convolve(practice, [[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]])   # the hidden
 show_picture(absolute(target), darkest=3)
 ```
 
-What does the score say about a kernel that leaves the picture alone?
-What does it say about the up and down edge kernel from the last page?
-Guess a kernel of your own, and see how low you can get the score.
+We can begin with two deliberately chosen candidates: the
+identity kernel and the directional kernel used to construct
+our target. The following cell calculates a score for each.
+What do you expect those scores to tell us?
 
 ```python exec
 id: guess-1
@@ -118,8 +138,11 @@ What is the last number the cell prints? It is the score of the kernel
 that finds up and down edges.
 ```
 
-What score does a kernel get if one row of the right answer is missing?
-What about if every weight of the right answer is a little too big?
+How sensitive is the score to a change in one of the weights?
+The next cell gives us a candidate in which one row of the
+original kernel has been replaced by zeros. We could compare
+that candidate with another in which all the original weights
+are multiplied by a common factor.
 
 ```python exec
 id: guess-2
@@ -131,11 +154,16 @@ print(score(convolve(practice, guess), target))
 
 ## Guessing at random
 
-The simplest way to find a kernel is to try some. `random.uniform(-1,
-1)` gives a decimal between -1 and 1. How would you make a random
-kernel? How would you try many of them, and keep the one with the lowest
-score? Predict how the best score changes when we try 10 kernels, 100
-and 1000.
+We now have a way to compare any two candidate kernels, so
+could we use random sampling to search for suitable weights?
+Python's `random.uniform(-1, 1)` supplies a number from the
+interval between -1 and 1. We can use a separate random choice
+for each weight in a square kernel.
+
+Our function `random_kernel(size, seed)` should produce a
+new grid of the requested positive integer size. As in the
+previous series, keeping the seed fixed lets us reproduce a
+particular candidate when we want to investigate its behaviour.
 
 ```python exec
 id: random-kernel-1
@@ -177,10 +205,23 @@ def random_kernel(size, seed):
         kernel.append([random.uniform(-1, 1) for column in range(size)])    # uniform gives a decimal in a range
     return kernel
 ---
-Here is one answer. Yours may be different and work too. The seed is set
-once, then a new row is built for each of the `size` rows, with its own
-list of random weights.
+The seed is set once, before the construction of the kernel begins.
+For each row, the comprehension creates a new list of weights, with
+a separate call to `random.uniform()` for each position.
 ```
+
+Rather than choosing a kernel ourselves, we can evaluate a
+series of random candidates and remember the one that has
+produced the lowest score so far. The function
+`best_of_random(canvas, target, tries, seed)` should return
+both the selected three-by-three kernel and its score.
+We assume at least one attempt and a target whose dimensions
+match the result of applying such a kernel.
+
+Which information do we need to retain from one iteration to
+the next? If two searches begin with the same seed, what
+should happen to the best score when we allow the second
+search more attempts?
 
 ```python exec
 id: best-of-random-1
@@ -230,13 +271,18 @@ def best_of_random(canvas, target, tries, seed):
             best_score = kernel_score
     return best_kernel, best_score
 ---
-Here is one answer. Yours may be different and work too. Keeping the
-best so far means the score can only go down. The seed `seed + attempt`
-gives each try a different kernel.
+The first candidate provides our initial best kernel and score.
+Subsequent candidates replace that pair only when their scores are
+lower. With the same starting seed, increasing the number of tries
+extends the sequence of candidates, so the best score can improve
+or remain unchanged but cannot increase.
 ```
 
-Can you try 10, 100 and 1000 random kernels, and show the picture that
-the best one makes? It should look a bit like the mystery result.
+The following example lets us compare the best scores after
+ten, a hundred and a thousand candidates. We can also display
+the response of the selected kernel, perhaps looking for
+areas where the image resembles the target but still contains
+unwanted marks.
 
 ![A grey version of the practice picture's edges, with bars at the sides of the large block but also faint marks in the middle.](the-best-guess.png)
 
@@ -261,31 +307,46 @@ for tries in [10, 100, 1000]:
     print(tries, "tries: best score", round(kernel_score, 3))
 show_picture(absolute(convolve(practice, kernel)), darkest=3)
 ---
-Here is one answer. Yours may be different and work too. With nine
-weights the space of kernels is large, so random guessing improves only
-slowly. The best random kernel can look nothing like the right answer
-and still score reasonably, because many kernels give similar outputs on
-this picture.
+There are nine weights to choose, and many different combinations
+can give similar results on this particular picture. Consequently,
+a kernel that differs considerably from the original weights may
+still achieve a relatively low score. We could compare the two kernels
+on another picture to investigate whether the agreement persists.
 ```
 
-How close did the best random kernel come to the numbers of the right
-answer? Print its weights and compare.
+The score tells us how well the kernel matches this particular
+target, but does not directly tell us whether we have recovered
+the original weights. Could we compare the candidate's output
+on another picture with the output of the known directional
+kernel? We might also investigate the effect of using a
+different starting seed.
 
 ## Looking back
 
-Random guessing ignores everything it learns. After a good guess, why
-not try kernels near it? What would you need to decide?
+Random search gives us a baseline against which to compare
+other ways of selecting weights. Although we retain the best
+candidate, its weights do not influence the distribution of
+the next candidate. Could we use the information from a good
+guess to choose where to search next?
 
-A challenge: make the guess better by trying random kernels near the
-best one so far, and see how the score falls.
+For our challenge, we could start with a random kernel and
+generate candidates by changing its weights by small random
+amounts. How would we decide whether to retain a change,
+and how could we compare the results fairly with our original
+random search?
 
 ```python challenge
 # Guessing near the best guess. Your toolkit has score, random_kernel and convolve.
 import random
 ```
 
+In [A kernel that learns](tutorial:a-kernel-that-learns), we will
+develop ways of changing the weights using information about
+their effect on the score.
+
 ## Where to read more
 
 Wikipedia. *Random search.*
-<https://en.wikipedia.org/wiki/Random_search>. The idea of trying random
-candidates, and why it is a useful baseline for smarter methods.
+<https://en.wikipedia.org/wiki/Random_search>. An introduction
+to optimisation through random candidates, and a starting point
+for comparing search strategies.
