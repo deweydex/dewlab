@@ -1,16 +1,15 @@
 ---
 title: "Rectangles and grids: painting a whole region"
 year: "2026-2027"
-version: 2026.10.21.2
+version: 2026.12.01.1
 ---
 
 # Rectangles and grids: painting a whole region
 
-On [the last page](tutorial:a-canvas-of-numbers) we painted points and
-lines. A line is a run of squares in one row. What would a stack of
-those runs make? Run the cell and find out. This canvas is bigger than
-the ones on the last page, so the numbers along its edges now count in
-tens.
+In [A canvas of numbers](tutorial:a-canvas-of-numbers), we
+developed a function that paints a horizontal line. Imagine
+placing several such lines immediately above one another.
+What shape would appear on the canvas?
 
 ```python exec
 id: a-stack-of-lines-1
@@ -20,14 +19,30 @@ for row in range(10, 30):
 show_picture(canvas)
 ```
 
-Twenty horizontal lines, one above another, make a block. A block with
-straight sides is a *rectangle*. This page turns that loop into a
-function, and then paints with it.
+The canvas is 40 rows high and 60 columns wide. Our loop
+paints twenty horizontal lines, each thirty squares long,
+forming a rectangle.
+
+We can make this operation another part of our toolkit.
+A function for painting rectangles will allow us to describe
+a picture in terms of its shapes rather than its individual
+squares. We will also investigate what happens when shapes
+overlap and when they occur at regular intervals.
 
 ## A rectangle
 
-How would you fill a rectangle? You wrote the loop above, so the
-function is that loop with names.
+Four coordinates can describe a filled rectangle: the
+smallest and largest row numbers, and the smallest and
+largest column numbers.
+
+For example, the rectangle extending from row 1 to row 2
+and column 1 to column 3 contains six squares. Our function
+`paint_rectangle()` should add one layer of ink to each of
+them, including those along all four edges.
+
+The opening example already gives us an algorithm for one
+particular rectangle. How might we express it for any
+rectangle whose coordinates lie within the canvas?
 
 ```python exec
 id: a-rectangle-1
@@ -65,7 +80,20 @@ rectangle is a horizontal line, and the function that paints one
 already exists. A different answer could use two loops and `paint_point`.
 ```
 
-What is a square, if you already have a rectangle?
+We could also build a rectangle by painting vertical lines.
+Would the two approaches produce identical canvases? A
+rectangle wider than it is tall is a useful example for
+comparing them.
+
+A square is a rectangle whose height and width are equal.
+Rather than asking for all four coordinates, we can describe
+it using one corner and the length of its side.
+
+Our function `paint_square(canvas, row, column, size)` should
+paint a square with the specified positive integer side
+length. A square of size 3 contains nine squares. If its
+first row is 2, which is its last row? The same relationship
+holds for the columns.
 
 ```python exec
 id: a-rectangle-2
@@ -95,11 +123,23 @@ is `row + size - 1`, because the first row is also part of the square.
 Without the `- 1`, the square is one row and one column too big.
 ```
 
+We now have two levels of composition: a square can be drawn
+with our rectangle function, and a rectangle can be drawn
+with our line function. The earlier operations are still
+available to us when we need them.
+
 ## Two squares that overlap
 
-Where two shapes cover the same squares, the ink adds up. Here are two
-squares on a canvas of 64 by 64. The cell prints how many squares hold
-2 ink, and then draws the canvas with `darkest=2`.
+Imagine making a print by placing one square stamp on a
+sheet of paper and then placing another stamp partly over
+the first. Some of the paper receives two layers of ink.
+
+The next example uses a canvas of 64 by 64 and two squares
+whose sides are both 24 squares long. The second begins
+twelve rows above and twelve columns to the right of the
+first. We can work out the dimensions of their shared
+region before comparing that calculation with the count
+in the cell.
 
 ```python exec
 id: two-squares-that-overlap-1
@@ -117,22 +157,52 @@ Each square is 24 by 24, and the corner of the second is 12 squares
 up and across from the first. How many squares hold 2 ink?
 ```
 
-Can you make the same picture with the default `darkest`? What do you
-see, and what does it hide?
+The shared region has twelve rows and twelve columns,
+so 144 squares receive two layers of ink. The colour
+scale with `darkest=2` lets us distinguish that region
+from the parts that receive one layer.
 
 ![Two overlapping squares on a white 64 by 64 grid. Each square is grey where it stands alone and black where the two overlap.](two-overlapping-squares.png)
 
+What if we displayed this same canvas with the default
+`darkest=1`? The overlap would no longer be visible, but
+its values would still be there.
+
+We could also investigate the total amount of ink. Does
+adding the two squares in the opposite order change the
+result? What happens to the number of squares covered when
+we move the second square further away?
+
 ## A grid
 
-How would you draw lines at regular distances across a whole canvas?
-Let's start with the counting. A `range` can take a third number, the
-*step*. What do these two print?
+Graph paper has horizontal and vertical lines at regular
+intervals. To draw something similar, we need a way to
+visit positions separated by a chosen distance.
+
+We have used `range()` to visit consecutive integers.
+The optional third argument specifies the *step* between
+successive values. Which of the two sequences below reaches
+16 exactly?
 
 ```python exec
 id: a-grid-1
 print(list(range(0, 17, 4)))
 print(list(range(0, 17, 3)))
 ```
+
+The first sequence contains 0, 4, 8, 12 and 16.
+The second contains 0, 3, 6, 9, 12 and 15. Both stop
+before 17, even though their last values differ.
+
+Our function `paint_grid(canvas, spacing)` should use a
+positive integer spacing to draw lines across the whole
+canvas. A horizontal line begins in row 0, and further
+ones appear at each multiple of the spacing. The same
+rule determines the positions of the vertical lines.
+
+How can the function discover the dimensions of the
+canvas it receives? We want it to work just as well for
+a rectangular sheet as for a square one.
 
 ```python exec
 id: a-grid-2
@@ -178,7 +248,10 @@ Here is one answer. Yours may be different and work too. The last column
 is `columns - 1`, not `columns`, because the first column is number 0.
 ```
 
-Can you make this picture? It uses a canvas of 129 by 129.
+The following image uses a 129 by 129 canvas. We can
+work out its spacing from the positions of the lines
+and choose a display scale that makes the crossings
+distinct.
 
 ![A 129 by 129 grid of thin lines, 16 squares apart. The lines are black where a horizontal and a vertical line cross.](a-grid-of-lines.png)
 
@@ -204,15 +277,26 @@ has columns 0 to 128, and 128 is a multiple of 16, so the last line
 falls exactly on the edge.
 ```
 
-Now try your own. Paint a grid with a spacing that does not divide the
-canvas evenly, such as 7 on a canvas of 100 by 100. What happens at the
-right-hand and bottom edges? Which spacings put the last line exactly on
-the edge?
+Why does the last line fall exactly on the edge in
+this example? Consider a canvas with 100 columns and
+a spacing of 7. The rightmost column is 99, but the
+last multiple of 7 in the canvas is 98.
+
+Could we predict the number of horizontal lines, vertical
+lines and crossings on a canvas of any given positive
+dimensions? Those three counts provide a way to test
+our function without examining every square of the image.
 
 ## Your turn: a building
 
-Can you paint a building with a grid of windows? Choose the size of your
-canvas, and decide how you will place the windows inside the wall.
+A rectangle can form the wall of a building, and smaller
+squares can form its windows. We can use the regular
+placement of windows to describe a whole facade with a
+few numbers: their size, the space between them and the
+dimensions of the wall.
+
+What kind of building would you like to draw? The cell
+offers space to develop your own design.
 
 ```python exec
 id: your-turn-1
@@ -238,29 +322,50 @@ the wall, so it holds 2 ink, and `darkest=2` shows each one as a black
 square in a grey wall.
 ```
 
+In the example solution, each window receives a second
+layer of ink, giving it a different shade from the wall.
+A different design might leave some windows unpainted,
+vary the sizes on different floors or use several
+rectangles for the outline of the building.
+
+How would we arrange the loops if we wanted every
+window to remain inside the wall, even when the
+dimensions of the building changed?
+
 ## Looking back
 
-The two squares and the grid both used `darkest=2` to show where ink
-overlaps. What would you change in `show_picture` if you wanted
-overlapping ink to show in a colour instead?
+We have used repetition in two different ways: adjacent
+lines fill a region, while regularly spaced lines or
+shapes form a pattern. Both rely on choosing which
+positions a loop visits.
 
-A challenge: paint a chessboard of 8 by 8 blocks, each block 10 squares
-wide, where every other block is painted.
+Our next challenge is to draw a chessboard made of eight
+rows and eight columns of blocks, each ten squares wide.
+Every other block should be painted. We can investigate
+the pattern using the row and column numbers of the
+blocks themselves, rather than the individual pixels.
 
 ```python challenge
 # A chessboard of 8 by 8 blocks, each block 10 squares wide.
 canvas = make_canvas(80, 80)
 ```
 
-The next page, [Fading ink and gradients](tutorial:fading-ink-and-gradients),
-paints with amounts of ink other than 1.
+What calculation would let us decide whether to paint
+any block? Could the same idea produce a checkerboard
+with a different number or size of blocks?
+
+On [Fading ink and gradients](tutorial:fading-ink-and-gradients),
+we will develop the ink model further, giving ourselves
+control over the amount added to each square.
 
 ## Where to read more
 
-Wikipedia. *Rectangle.* <https://en.wikipedia.org/wiki/Rectangle>. The
-shape on this page, and the maths of its sides and corners.
+Wikipedia. *Rectangle.* <https://en.wikipedia.org/wiki/Rectangle>.
+An account of the properties of rectangles, including relationships
+between their dimensions, area and perimeter.
 
 Downey, A. B. (2015). *Think Python: How to Think Like a Computer
 Scientist* (2nd ed.). Green Tea Press.
-<https://greenteapress.com/wp/think-python-2e/>. Chapter 4 draws shapes
-with loops, in a different way from the one used here.
+<https://greenteapress.com/wp/think-python-2e/>. Chapter 4 develops
+another approach to drawing shapes through repeated operations
+and reusable functions.
