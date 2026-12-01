@@ -6,24 +6,30 @@ version: 2026.11.30.1
 
 # The equals sign: a closer look at =, == and maths
 
-In [Making decisions](tutorial:making-decisions), we used `=` to assign a
-value to a name and `==` to compare two values. Maths uses a single equals
-sign for equality. What happens if we bring that mathematical interpretation
-to a line of Python?
+In [Making decisions](tutorial:making-decisions), we used two
+different expressions involving equals signs: one to associate a
+name with a value, and another to compare two values. In mathematics,
+a single equals sign describes equality, so we might wonder how to
+interpret an expression such as `score = score + 5` when we
+encounter it in Python.
 
-**Idea A.** Perhaps `=` expresses equality, as in mathematics. Under that
-interpretation, `score = score + 5` claims that two numbers differing by
-5 are equal.
+**Idea A.** Perhaps `=` expresses equality, as in mathematics.
+Under that interpretation, the expression claims that two numbers
+differing by five are equal, which cannot be true.
 
-**Idea B.** `=` is an instruction. Python calculates the right-hand side,
-and then gives the answer the name on the left.
+**Idea B.** The symbol expresses an assignment. The two sides of the
+expression play different roles: Python evaluates the expression
+on the right and associates the name on the left with the result.
 
 ## An experiment
 
-Consider the three lines in the next cell. If Python interprets the second
-line as an equation, as idea A suggests, we might expect an error. Under
-idea B, we expect Python to add 5 to 10 and associate `score` with the
-new value, 15.
+If idea A describes Python's interpretation of the equals sign,
+we might expect a problem when the program encounters its second
+line. According to idea B, however, the second line simply asks
+Python to calculate the sum of 10 and 5, then associate `score`
+with the new value.
+
+What will the final line display?
 
 ```python exec
 id: an-experiment-1
@@ -44,12 +50,14 @@ What will happen when this cell runs?
 - 10
 ```
 
-The output is 15, supporting idea B. The second line is an assignment:
-an instruction that changes the value associated with `score`.
+The output is 15. We can therefore understand the second line
+as an assignment, an operation that changes which value is
+associated with a name.
 
-We can express the comparison from idea A using `==`, which evaluates
-to `True` or `False` according to whether the two values are equal. What
-result do you expect from the next cell?
+To investigate the mathematical interpretation, we can ask Python
+whether the values on the two sides are equal, using the comparison
+operator `==`. What would we expect from the following expression,
+given that `score` is now 15?
 
 ```python exec
 id: an-experiment-2
@@ -66,21 +74,21 @@ Will the comparison in this cell give `True` or `False`?
 - False
 ```
 
-The comparison gives `False` because 15 and 20 are different values.
-Using `==` lets us ask the mathematical question directly.
+The comparison gives `False`, because the expression on the right
+produces 20 while the expression on the left produces 15. Instead
+of assigning a new value to `score`, we have calculated a Boolean
+describing the relationship between the two numbers.
 
 ## What each idea does with a line
 
-In idea A, the expression is an equation claiming that both sides are
-equal. Idea B treats the line as an assignment, carried out in order:
-Python evaluates the expression on the right, then associates the name
-on the left with the result. That is the difference between describing
-a relationship and changing the state of a program.
+In mathematics, we can write either $x = 5$ or $5 = x$ to express
+the same relationship. Assignment, by contrast, has a direction:
+we calculate a value from the expression on the right, and the
+left side identifies where that value should go.
 
-In maths, $x = 5$ and $5 = x$ say the same thing. An equation describes a relationship between both sides. An assignment
-has a direction: the left side specifies a target for the value from the
-right. What happens if we reverse a simple assignment in a Python
-*program*{.term}, as in the next cell?
+If we reverse the two sides of a simple assignment in a Python
+*program*{.term}, as in the next cell, can Python still interpret
+the resulting instruction?
 
 ```python exec
 id: why-idea-a-feels-right-1
@@ -88,13 +96,16 @@ score = 15
 15 = score
 ```
 
-The `SyntaxError` identifies the problem: a number written directly in the
-code cannot serve as the target of an assignment. The error message even
-suggests `==`, the operator we could use to compare the two sides.
+The `SyntaxError` tells us that a number written directly in the
+code cannot serve as the target of an assignment. Some versions
+of Python suggest `==` in the error message, which would allow
+us to express the comparison in either order.
 
-The next cell compares the two operations using the same starting score.
-A slider lets us vary `amount`. The first printed line answers the equality
-question, while the second reports the value of `score` after assignment.
+We can continue investigating the distinction using a slider to
+vary the amount we add to a starting score. The first printed
+line will tell us whether the original score equals the score
+plus that amount, whereas the second will tell us what happens
+when we actually perform the assignment.
 
 ```python exec
 id: what-each-idea-does-1
@@ -107,19 +118,23 @@ score = score + amount
 print("score after the instruction:", score)
 ```
 
-As we explore the slider values above, which value of `amount` makes the
-comparison give `True`? How does the assignment behave at that value and
-at other values?
+For which value of `amount` does the comparison give `True`?
+We could then compare the effect of the assignment at that value
+with the effect at several other values.
 
-Fortran used `=` for this instruction in 1957, and most languages since
-have done the same. Some, such as Pascal, write `:=` instead, so that `=`
-can keep its maths meaning.
+Programming languages have developed different conventions for
+expressing these operations. Fortran used a single equals sign for
+assignment in 1957, and many later languages followed that approach.
+Others, including Pascal, use `:=` for assignment, retaining
+`=` for comparison.
 
 ## Where else it happens
 
-An `if` statement needs a condition. When that condition compares two
-values for equality, we use `==`. What happens when the next cell uses
-a single equals sign instead?
+The distinction becomes particularly important when we begin
+writing conditional statements, because Python needs to evaluate
+the condition of an `if` before deciding whether to execute
+its body. If that condition asks whether two values are equal,
+which operator should we use?
 
 ```python exec
 id: where-else-it-happens-1
@@ -128,18 +143,21 @@ if score = 15:
     print("Fifteen!")
 ```
 
-Python reports a syntax error before executing any statements in the
-cell. The message may suggest `==`. What change would make the cell
-print `Fifteen!`?
+Python reports a syntax error before executing any statements
+in the cell. The message may suggest the comparison operator,
+but our understanding of the program's purpose gives us another
+way to work out what change we need.
 
 <details class="dl-answer"><summary>one possible change</summary>
 
-The condition `if score == 15:` compares the value of `score` with 15.
-When the comparison gives `True`, the indented line runs.
+The condition `if score == 15:` asks whether the value associated
+with `score` equals 15. When the result of that comparison is
+`True`, Python executes the indented line.
 
 </details>
 
 ## Where to read more
 
-Python's own tutorial shows `=` and `==` side by side in its first pages:
+The Python tutorial includes examples of both assignment and
+comparison in
 [An informal introduction to Python](https://docs.python.org/3/tutorial/introduction.html).
