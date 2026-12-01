@@ -59,7 +59,7 @@ print(counts)
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - {'E': 1, 'T': 4, 'E': 2}
   - A dictionary keeps every pair it is given.
@@ -94,7 +94,7 @@ print(sizes[0])
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - small
   - `[0]` is the first pair's value, as in a list.
@@ -128,7 +128,7 @@ print(counts)
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - {'E': 3, 'T': 1}
   - T was new, so it starts at 0 + 1. E goes up from 2.
@@ -224,7 +224,8 @@ for drink, count in counts.items():
         rarest = drink
 print(rarest)
 ---
-`cocoa`. `soda` has the same count, and `<` keeps the first one it finds.
+The result is `cocoa`. The count for `soda` is equally low, but the
+strict comparison retains the first minimum encountered.
 Starting from `"tea"` works because `"tea"` is a key. Starting from `""`
 would stop with a `KeyError` on the first comparison.
 ```
@@ -302,9 +303,8 @@ for colour in ballots:
     votes[colour] = votes.get(colour, 0) + 1
 print(votes)
 ---
-`{'red': 3, 'blue': 2, 'green': 1}`. The loop does not need to know the
-colours before it starts. A new one gets a count the first time it
-appears.
+`{'red': 3, 'blue': 2, 'green': 1}`. We need no predetermined list of colours. The first occurrence of each
+colour creates a new count.
 ```
 
 How might we extend the program to report all the
@@ -423,8 +423,8 @@ decode("", key)
 ```
 
 ```hint
-`key.get(character, character)` gives the character's decoded letter if
-it is a key, and the character itself if it is not.
+The expression `key.get(character, character)` returns the decoded
+letter for a known key, or the original character for an unknown key.
 ```
 
 ```solution
@@ -436,8 +436,8 @@ def decode(message, key):
         plain = plain + key.get(character, character)
     return plain
 ---
-The default in `.get()` can be the thing being looked up. Here that means
-"if there is no code for it, leave it alone".
+The default argument to `.get()` can be the key itself. In this example,
+characters absent from the mapping remain unchanged.
 ```
 
 For a key mapping individual characters to individual
@@ -472,8 +472,8 @@ brightness("", shades)
 ```
 
 ```hint
-`shades.get(character, 0)` gives the character's brightness if it is a
-key, and 0 if it is not.
+The expression `shades.get(character, 0)` retrieves the brightness of a
+known character and gives 0 for an unknown one.
 ```
 
 ```solution
@@ -486,8 +486,8 @@ def brightness(row, shades):
     return values
 ---
 `brightness("# x", shades)` gives `[255, 0, 0]`: a space and an x are
-both unknown, so both are black. Is black a good choice? A default of 0 can be appropriate for a blank space, but it can also
-conceal an unexpected symbol. Could we use a stricter contract for a
+both unknown, so both are black. Is black a good choice? A default of 0 can be appropriate for a blank space, but the same
+default may conceal an unexpected symbol. Could we use a stricter contract for a
 picture editor that needs to report invalid characters?
 ```
 
@@ -512,7 +512,7 @@ print(sizes)
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - {'S': 'small'}
   - Only `spare` was changed.
