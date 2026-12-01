@@ -1,31 +1,46 @@
 ---
 title: "A random city: buildings, sky and windows"
 year: "2026-2027"
-version: 2026.10.22.1
+version: 2026.12.01.1
 ---
 
 # A random city: buildings, sky and windows
 
-A city is rows of buildings with random widths and heights, a sky behind
-them and a road in front. Here is one. Yours will be a different city,
-and that is the point.
+How much of a city skyline could we describe with a few rules?
+We might specify a range of possible building heights and widths,
+the space between buildings and the chance of finding a window
+in a particular position. With those decisions in place, a
+program could generate many different cities without our having
+to choose the dimensions of each building ourselves.
 
 ![A city skyline on a 150 by 100 grid. Grey buildings of different heights stand on a black road. The sky fades from white to black at the top. A few small dark windows sit on the buildings.](a-random-city.png)
 
-This page makes one function, `paint_city`, from the functions you
-already have and a few random choices.
+Our next function, `paint_city(canvas, seed)`, brings together
+the drawing tools from the earlier series and the random choices
+we introduced in [Random points and noise](tutorial:random-points-and-noise).
 
 ## Ink that builds up
 
-A while loop is useful here, because we do not know how many buildings
-fit until we run out of canvas. The sky is a gradient, the road is a
-strip of ink that builds up, and the windows are tiny squares that light
-up at random, but only on buildings.
+We can think of the drawing as a collection of layers on a
+blank canvas of 100 rows. The sky occupies the upper part of
+the picture, the buildings begin at the bottom, and the road
+runs across the foreground. Rather than deciding in advance
+how many buildings to draw, we could continue adding them until
+we reach the right-hand edge.
 
-How would you tell a building from the sky? A square on a building has
-had ink added several times, so its number is larger. Which of your
-functions paints a rectangle, a square and a gradient? Think about the
-order: what must be painted first?
+A building's width determines where the next one begins.
+With a `while` loop, we can use that changing position as
+part of the stopping condition. If a randomly chosen width
+would take the last building beyond the edge, what could
+we do to keep the rectangle inside the canvas?
+
+The windows introduce another kind of decision: we want to
+visit a regular grid of possible positions, but only draw
+some of them. Since the buildings receive at least six layers
+of ink and the background at those heights receives none, the
+existing value gives us a way to identify a possible window
+position. We can then use a random number to decide whether
+to paint a window there.
 
 ```python exec
 id: random-city-1
@@ -110,15 +125,18 @@ def paint_city(canvas, seed):
                 for layer in range(14):
                     paint_square(canvas, row, column, 3)
 ---
-Here is one answer. Yours may be different and work too. The far
-buildings are painted first and the near ones on top, so the ink builds
-up and the near buildings are darker. A window is painted only where the
-ink is 6 or more, which is how a building is told apart from the sky.
-Changing the order of painting changes the picture, because ink is only
-ever added.
+The loop constructs two layers of buildings, using a different range
+of heights for each. Where the layers overlap, their ink adds up.
+The window decision depends on the existing ink at the proposed
+corner, so the buildings need to be painted before that decision.
+Testing just the corner does not guarantee that the whole three-by-three
+window lies inside a building; that is one possible refinement.
 ```
 
-Can you make a random city like this one? Yours will be a different city, and that is the point.
+The following cell gives us an opportunity to develop our own
+skyline. We could begin with the supplied dimensions and then
+vary the width and seed, keeping the height at 100 for this
+version of the function.
 
 ![A city skyline on a 150 by 100 grid. Grey buildings of different heights stand on a black road. The sky fades from white to black at the top. A few small dark windows sit on the buildings.](a-random-city.png)
 
@@ -133,14 +151,16 @@ canvas = make_canvas(100, 150)
 paint_city(canvas, 7)
 show_picture(canvas, darkest=20)
 ---
-Here is one answer. Yours may be different and work too. The canvas is
-100 rows by 150 columns, the seed is 7 and `darkest` is 20.
+With a seed of 7, the same choices of building dimensions, gaps and
+windows produce a reproducible city. The display scale of 20 makes the
+road black and allows the different building layers to appear in shades
+of grey.
 ```
 
-What happens if you make the same city twice with the same seed, and
-once with another? What changes if you alter one number inside
-`paint_city`, such as the chance that a window is lit, or the tallest
-building?
+What happens when the same seed is used on two new canvases?
+The next cell gives us two pictures to compare, and we could
+change the seed of the second city to investigate which parts
+of the picture vary.
 
 ```python exec
 id: random-city-3
@@ -152,14 +172,26 @@ paint_city(canvas, 3)
 show_picture(canvas, darkest=20)     # the same seed gives the same city
 ```
 
+Once we have a working city, there are several ways we might
+develop the model. Perhaps every window should fit entirely
+within the building rather than simply begin on it, or we
+might want pale windows against dark walls. Those changes
+would give us a reason to consider the difference between
+adding ink and replacing the existing values.
+
 ## Looking back
 
-The city is built from layers, and each layer only adds ink. Which of
-the three things in the picture, the sky, the buildings and the windows,
-would change if you painted the windows first?
+Painting a collection of predetermined shapes with additive
+ink gives the same result regardless of their order. In our
+city, however, the window rule examines the picture as it
+exists at that point in the program. How would painting
+the windows before the buildings affect that decision?
 
-A challenge: add a moon and some stars to the sky, but only where the
-sky is dark.
+For a night scene, we could add a moon and scatter stars
+across the sky. Could we restrict the positions of those
+stars to the sky, leaving the buildings and road unchanged?
+Our earlier experiments with rules and random points offer
+two possible ways to approach the problem.
 
 ```python challenge
 # A night city. Your toolkit has paint_city, paint_random_points and paint_where.
@@ -170,6 +202,6 @@ paint_city(canvas, 7)
 ## Where to read more
 
 Wikipedia. *Procedural generation.*
-<https://en.wikipedia.org/wiki/Procedural_generation>. Making pictures,
-maps and levels from rules and chance, which is how many games build
-their worlds.
+<https://en.wikipedia.org/wiki/Procedural_generation>. An introduction
+to generating pictures, maps and other content from algorithms,
+including the techniques used to build worlds in games.
