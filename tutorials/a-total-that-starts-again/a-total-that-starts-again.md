@@ -8,14 +8,14 @@ version: 2026.11.30.1
 
 In [Repeating steps with loops](tutorial:repeating-yourself#sigma-notation-mathematics-meets-loops),
 we placed `total = 0` before each *loop*{.term} that accumulated a sum.
-What difference would it make if that line were inside the loop instead?
+How would placing that assignment inside the loop change the calculation?
 Two possible interpretations of assignment give us different predictions.
 
 **Idea A.** `total = 0` establishes the initial value of `total` once,
 even if Python reaches that line again.
 
-**Idea B.** Python runs a line each time it reaches it. A line inside a
-loop is reached every time round.
+**Idea B.** An assignment executes whenever Python reaches that statement.
+An assignment in the loop body therefore runs on every iteration.
 
 ## An experiment
 
@@ -56,7 +56,7 @@ How might we rearrange the lines in the cell above so that the total
 accumulates across all three days? The position of a single line makes
 the difference.
 
-<details class="dl-answer"><summary>one change that does it</summary>
+<details class="dl-answer"><summary>one possible change</summary>
 
 With `total = 0` above the `for` line, the assignment happens once, before
 the loop begins. The starting totals become 0, 10 and 20, with 30 at the end.
@@ -70,12 +70,11 @@ resembles a convention in mathematics: "let $t = 0$" establishes a
 value for the duration of an argument.
 
 Idea B treats the same expression as an assignment: associate `total`
-with 0 whenever this line runs. Because the assignment is in the body of
-the loop, Python returns to it at the beginning of each iteration and
-resets the value.
+with 0 whenever this line runs. Because the assignment is in the loop body, every iteration starts by
+resetting the total.
 
 The two ideas differ in what happens on the second day. Idea A leaves
-`total` at 10. Idea B sets it to 0 again before adding 10. The cell below
+`total` at 10. Idea B resets `total` to 0 before adding 10. The cell below
 lets us change the number of days and watch the end total.
 
 ```python exec
@@ -117,11 +116,11 @@ What will `letters` hold at the end?
 
 The result is `A`. At the beginning of every iteration, `letters = ""`
 resets the string, leaving only the last letter at the end. How could we
-change the cell above so that it accumulates all three letters?
+change the loop so that the accumulator retains all three letters?
 
 ## Where to read more
 
-Python Tutor, by Philip Guo, runs a program one line at a time and draws
-each name and its value as it changes. Paste either loop from this page
-into [pythontutor.com](https://pythontutor.com/) and watch `total`
-become 0 again.
+Python Tutor, by Philip Guo, runs a program one line at a time and illustrates changes in the
+relationships between names and values. The loops on this page give us
+examples to explore in [pythontutor.com](https://pythontutor.com/): on
+which iterations does the total return to zero?
