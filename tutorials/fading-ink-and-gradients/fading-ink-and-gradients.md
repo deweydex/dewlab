@@ -1,14 +1,15 @@
 ---
 title: "Fading ink and gradients: painting with different amounts"
 year: "2026-2027"
-version: 2026.10.21.2
+version: 2026.12.01.1
 ---
 
 # Fading ink and gradients: painting with different amounts
 
-So far every paint added 1 ink. A square can hold more, and the more ink
-it holds, the darker it looks. Run this cell. Each square in the middle
-row gets one more layer of ink than the square on its left.
+In our earlier pictures, each operation added one layer of ink.
+Imagine making a row of eight squares in which the first receives
+one layer, the second receives two, and so on. How will that row
+appear when we display the canvas?
 
 ```python exec
 id: layers-of-ink-1
@@ -20,21 +21,34 @@ print(canvas[1])
 show_picture(canvas, darkest=8)
 ```
 
-The numbers climb from 1 to 8, and the squares climb from pale grey to
-black. Now change `darkest=8` to `darkest=4` and run the cell again.
-Which squares look the same now? The picture changes, and the numbers
-do not. `darkest` is only the number that the picture treats as black. It can
-be as large as 255, the biggest number that a square of a real picture
-holds.
+The row contains the numbers 1 through 8. With `darkest=8`,
+those values correspond to eight shades of increasing darkness.
 
-A smooth change from light to dark is a *gradient*. This page makes two
-functions that paint with a changing amount of ink: one for a line that
-fades, and one for a block that fades.
+Suppose we display the same canvas with `darkest=4`. Which
+squares would become indistinguishable from one another? The
+numbers in the canvas would remain unchanged: the display
+scale determines how we interpret them as shades of grey.
+For an eight-bit grayscale image, we have 256 possible values,
+so a scale from 0 to 255 is a useful choice.
+
+A gradual change in shade or colour is called a *gradient*.
+Our next two functions will give us control over how ink varies
+with position. We can use them to create shading, backgrounds
+and pictures in which several gradients overlap.
 
 ## A line that fades
 
-How would you paint a line that starts dark and fades as it goes? A fade
-of length 4 puts 4, 3, 2 and 1 ink on four squares in a row.
+We want a horizontal line that begins with its greatest amount
+of ink and loses one layer at each successive square.
+
+For a line of length four, the amounts are 4, 3, 2 and 1.
+The offsets from its starting column are 0, 1, 2 and 3.
+What relationship connects the two sequences?
+
+Our function `paint_fade(canvas, row, column, length)` should
+add those amounts to the existing squares, beginning at the
+specified column. We assume that the length is a positive
+integer and that the entire line fits on the canvas.
 
 ```python exec
 id: a-line-that-fades-1
@@ -85,8 +99,15 @@ reuses a function you already have. The first answer does the same
 thing in fewer steps.
 ```
 
-Here is a fade of length 64 on a wide canvas. The cell prints the largest
-number of ink on the row.
+The two solutions give us a useful comparison. We could add
+the desired number directly, or reuse `paint_point()` to
+apply one layer at a time. Both produce the same result.
+For a line of length $n$, how many additions does each
+approach perform?
+
+The following cell uses the function to draw a line of
+length 64. Before running it, we can predict the greatest
+amount of ink and the column in which it occurs.
 
 ```python exec
 id: a-line-that-fades-2
@@ -104,8 +125,19 @@ What is the largest number of ink on the row? The cell prints it.
 
 ## A block that fades
 
-A block that fades is a stack of rows, where every row has a little more
-ink than the one before it. How would you paint one?
+In [Rectangles and grids](tutorial:rectangles-and-grids),
+we made a filled rectangle by repeating horizontal lines.
+What if every square in a row received the same amount of
+ink, but that amount changed from one row to the next?
+
+Our function `paint_gradient()` uses the same four
+coordinates as `paint_rectangle()`. The first row receives
+one layer, the next receives two, and the last receives
+as many layers as there are rows in the block.
+
+For a rectangle beginning at row 10, how can we calculate
+the amount to add in row 12? The ink depends on the distance
+from the first row, rather than the absolute row number.
 
 ```python exec
 id: a-block-that-fades-1
@@ -145,9 +177,14 @@ from 0, so `step + 1` gives 1 for the first row. The block has
 `last_row - first_row + 1` rows, because the last row is also part of it.
 ```
 
-Can you make this picture? Why does it need a `darkest` of 255?
+We can now reproduce the picture below, combining a
+horizontal fade and a vertically shaded rectangle.
 
 ![A white 280 by 270 grid. A line near the top fades from black on its left to white on its right. Below it a block fades from black at its top to white at its bottom.](a-fade-and-a-gradient.png)
+
+Both gradients contain 255 steps. How could we choose the
+coordinates and the display scale so that all those steps
+are visible?
 
 ```python exec
 id: a-block-that-fades-2
@@ -167,16 +204,28 @@ holds 255 ink. A `darkest` of 255 shows every step between white and
 black, as a real greyscale picture does.
 ```
 
-Now try your own. Can you make the ink fade from left to right inside a
-block? What stays the same as `paint_gradient`, and what changes?
+A different effect might use a gradient that changes
+from left to right across a block. Could we adapt our
+algorithm to make that happen? We could also consider
+a gradient that depends on both row and column, and
+investigate the direction in which it becomes darkest.
 
 ## Your turn: a sky
 
-Can you paint a sky that is dark at the top and pale near the ground?
-Put a building in front of it, with its own ink. Which end of the canvas
-is the top? Before you run the
-cell, write a guess in a comment: where will the building look darker
-than the sky, and where lighter?
+Imagine the sky just before dawn, becoming lighter
+near the horizon, with a building silhouetted against it.
+We can begin with a gradient for the sky, then add a
+rectangle of ink for the building.
+
+Because our canvas uses the bottom origin, larger row
+numbers correspond to higher positions in the picture.
+
+What shades would you like the sky and the building to
+have? Where they overlap, their amounts of ink add
+together. We can use that fact to predict where the
+building will be darker than the surrounding sky, and
+whether any areas will reach the display's maximum
+darkness.
 
 ```python exec
 id: your-turn-1
@@ -203,14 +252,28 @@ to 74 it stands in front of the sky and adds its ink to the sky's, so it
 is darker there.
 ```
 
+The example solution adds twenty layers to every square
+of the building. In the region where the sky and the
+building overlap, the resulting values range from 21 to
+35. We could compare that with a different design in
+which the building has a uniform shade, independently
+of what was painted behind it.
+
+What would our painting operation need to do differently
+to create that second kind of image?
+
 ## Looking back
 
-A gradient needs a number to say what counts as black. If you changed
-only `darkest`, could the same canvas show a dark sky or a pale sky?
-What would change in the numbers, and what in the picture?
+We have separated the amount of ink stored at a position
+from the shade that appears on the screen. We can also
+distinguish two kinds of drawing operation: adding to a
+previous value and replacing it.
 
-A challenge: add a sun that is a bright disc against the dark sky. What
-does "bright" mean when more ink is darker?
+Our challenge is to draw a bright sun against a dark sky.
+A disc is a different kind of region from the rectangles
+we have drawn so far. Which squares belong to it, and
+how could we make those squares lighter than their
+surroundings?
 
 ```python challenge
 # A sun against a dark sky.
@@ -218,15 +281,17 @@ canvas = make_canvas(100, 120)
 ```
 
 The next page, [Lines from equations](tutorial:lines-from-equations),
-draws straight lines of any slope, using the rule $y = ax + b$.
+will develop another way to decide which squares to paint:
+using a mathematical relationship between their coordinates.
 
 ## Where to read more
 
 Wikipedia. *Color gradient.*
-<https://en.wikipedia.org/wiki/Color_gradient>. Gradients in graphics,
-and where they appear in design.
+<https://en.wikipedia.org/wiki/Color_gradient>. Examples of
+gradual changes in colour and their use in graphic design.
 
 Downey, A. B. (2015). *Think Python: How to Think Like a Computer
 Scientist* (2nd ed.). Green Tea Press.
-<https://greenteapress.com/wp/think-python-2e/>. Chapter 7 on iteration
-has the loops that this page counts with.
+<https://greenteapress.com/wp/think-python-2e/>. Chapter 7
+explores iteration, which we used to calculate the varying
+amounts of ink.
