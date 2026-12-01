@@ -10,13 +10,12 @@ worlds:
 
 # Comprehensions, grids and aliasing — Practice
 
-We can construct a collection by describing the values it should
-contain. With nested collections, we also have a choice about
+A comprehension lets us construct a collection by describing its
+contents. With nested collections, we also have a choice about
 which objects to create and which to share.
 
-The problems below explore both ideas. We can examine the
-values a program produces and the effects it has on objects
-that existed before it ran.
+The problems below explore both ideas, asking us to examine the
+results of a program and any changes to existing objects.
 
 ## 1. What each one gives
 
@@ -136,9 +135,8 @@ word. The last adds the lengths themselves.
 
 A generator expression produces values as requested
 rather than first constructing an explicit list.
-The function receiving it determines how those
-values are used: `sum()` adds them, while
-`join()` may collect the strings internally
+The receiving function determines how those values are used: `sum()`
+adds the numbers, while `join()` may collect the strings internally
 before producing the joined result.
 
 </details>
@@ -158,7 +156,7 @@ print(a)
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - [1, 2, 3]
   - Only `b` was changed.
@@ -196,7 +194,7 @@ print(things)
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - ['a', 'b']
   - What happens inside a function stays inside it.
@@ -231,7 +229,7 @@ print(rows)
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - [[0, 0, 0], [7, 0, 0]]
   - Only row 1 was changed.
@@ -269,7 +267,7 @@ print(grid)
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - [[0, 0], [0, 0]]
   - `grid[:]` made a copy, so `grid` is left alone.
@@ -313,8 +311,8 @@ times_table
 ```
 
 ```hint
-Forget the grid for a moment. How would you write the row for 3 as a
-comprehension? Which part of it changes from row to row?
+How could we express the row for 3 as a comprehension? Which part of
+that expression would vary from one row of the grid to the next?
 ```
 
 ```solution
@@ -376,8 +374,9 @@ hand.
 after: 12 errors
 title: some steps
 1. The outer loop picks one `letter` of `word`.
-2. A loop inside it picks each row of `square`, with its `row_number`.
-3. A loop inside that picks each `entry` of the row, with its
+2. For each letter, another loop visits each row of `square`, with its
+   `row_number`.
+3. For each row, a third loop visits each `entry`, with its
    `column_number`.
 4. When `entry == letter`, the pair `[row_number, column_number]` goes into
    `pairs`.
@@ -405,8 +404,8 @@ def encode(word, square):
     return pairs
 ---
 Three loops, one inside the next: each letter, each row, each column.
-What does it give for a J, which is not in the square? What should it
-give?
+What result does `encode()` produce for a J, which is absent from the
+square? How would we want our function to handle that case?
 ```
 
 ```solution
@@ -496,7 +495,7 @@ picture = [
 def mirror(picture):
     return [row[::-1] for row in picture]
 ---
-`row[::-1]` is a new list, so `picture` is left as it was. A version that
+The slice `row[::-1]` creates a new list, preserving the original row. A version that
 reversed each row in place would change the caller's picture too.
 ```
 
@@ -542,10 +541,10 @@ ys = [4, 5, 6]
 products = [x * y for x, y in zip(xs, ys)]
 print(products)
 ---
-`zip()` pairs up two lists: first with first, second with second. It stops
-at the end of the shorter one. Sometimes that is what you want. Other times, unequal lengths indicate an invalid input. By default,
-`zip()` stops without reporting that mismatch. The next exercise
-investigates how our function could handle it.
+The function `zip()` pairs the first elements, then the second elements,
+and so on, stopping at the end of the shorter list. Truncation may suit
+some calculations, whereas unequal lengths may indicate an invalid input
+in others. The next exercise explores ways of handling that mismatch.
 ```
 
 The two implementations make different decisions
@@ -586,7 +585,7 @@ def dot_product(a, b):
     return total
 ---
 Here `None` represents an undefined result under our contract. A caller
-needs to check for it before doing further arithmetic.
+needs to check for `None` before doing further arithmetic.
 ```
 
 ```solution
@@ -596,7 +595,8 @@ def dot_product(a, b):
         raise ValueError("dot_product needs two lists of the same length")
     return sum(x * y for x, y in zip(a, b))
 ---
-`raise` reports the invalid input at the point where it is detected.
+The `raise` statement reports the invalid input as soon as the function
+detects the mismatch.
 A caller can handle the exception if appropriate. Both contracts can
 be useful, provided callers know what the function promises.
 ```
@@ -687,7 +687,7 @@ print(word[2:5])
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - GOR
   - The slice stops before index 5.
@@ -759,7 +759,7 @@ print(width * 2)
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - 640
   - Two times 320 is 640.
