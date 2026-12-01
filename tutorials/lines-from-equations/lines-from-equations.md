@@ -1,14 +1,17 @@
 ---
 title: "Lines from equations: painting y = ax + b"
 year: "2026-2027"
-version: 2026.10.21.2
+version: 2026.12.01.1
 ---
 
 # Lines from equations: painting y = ax + b
 
-The lines we have painted so far run along a row or down a column. A
-line can also slope. Run the cell. It lists some points on the line
-$y = 0.4x + 1$, and rounds each $y$ to the nearest whole number.
+Our drawing toolkit already describes horizontal and vertical lines,
+but what if we want to draw a line that slopes across the canvas?
+The equation $y = 0.4x + 1$ gives us a relationship between the horizontal
+and vertical coordinates of every point along one such line. The next
+cell calculates the height for each integer $x$ from 0 to 7, then rounds
+that height to identify a row of our canvas.
 
 ```python exec
 id: points-on-a-line-1
@@ -23,24 +26,30 @@ type: number
 What will the last number on the last line be?
 ```
 
-A straight line follows the rule $y = ax + b$. The number $a$ is the
-*slope*, how much $y$ rises for each step of $x$. The number $b$ is the
-value of $y$ when $x$ is 0. A canvas has only whole squares, so we find
-$y$ for every whole $x$, round it, and paint that square. The pictures
-on this page use a canvas of 255 by 255, so that a line has room to run.
+In the equation $y = ax + b$, the coefficient $a$ is the *slope*: the
+change in $y$ for a unit increase in $x$. The constant $b$ gives the height
+where the line crosses the vertical axis, at $x = 0$. A continuous line
+contains infinitely many points, whereas our canvas contains only a
+finite number of squares, so we need to decide which squares best
+represent the line. Rounding is one possible approach, and we will
+investigate where that approach needs some refinement.
 
 ## Where is (0, 0)?
 
-On the first page we chose where row 0 sits. With the bottom, which is
-the choice in our pictures, the point $(0, 0)$ is the bottom-left square,
-$x$ is the column and $y$ is the row, so nothing needs converting. With
-the top, rows count downwards while $y$ counts upwards, so you would turn
-$y$ into a row number. The function below is the one place where your
-choice shows. Which did you choose, and what does `paint_xy` do about it?
+On [A canvas of numbers](tutorial:a-canvas-of-numbers), we chose to
+display row 0 at the bottom of the picture, making $(0, 0)$ the
+bottom-left square. That choice allows us to use familiar graph
+coordinates: $x$ identifies a column and $y$ identifies a row.
+If we were displaying row 0 at the top instead, we would need to
+convert the height into a row number.
 
-Some squares of a line fall outside the canvas, and we skip them. A
-check is needed here, because Python does not stop at a row of -1. Run
-the cell.
+Our new function, `paint_xy(canvas, x, y)`, will bring that coordinate
+convention into the drawing toolkit. We would also like the function
+to ignore points outside the picture, because a line might continue
+well beyond the visible part of the canvas.
+
+Why do we need to check negative coordinates? The next experiment uses
+a list of letters to explore what Python does with a negative index.
 
 ```python exec
 id: where-is-the-origin-1
@@ -54,9 +63,11 @@ type: text
 What will the cell print?
 ```
 
-A negative index counts from the end of the list. A row of -1 is the
-last row, so a line that leaves the canvas at the bottom would quietly
-paint along the top of the picture.
+A negative index counts backwards from the end of a list. Without
+a boundary check, a point at height -1 would appear in the top row
+of our picture, rather than disappearing below the bottom edge.
+Our function should paint just the points whose integer coordinates
+identify squares within a non-empty rectangular canvas.
 
 ```python exec
 id: paint-xy
@@ -93,21 +104,28 @@ def paint_xy(canvas, x, y):
     if 0 <= y < len(canvas) and 0 <= x < len(canvas[0]):
         paint_point(canvas, y, x)
 ---
-Here is one answer. Yours may be different and work too. It counts rows
-from the bottom, so $y$ is the row. If you chose the top, use `row =
-len(canvas) - 1 - y` and test `row` instead. `0 <= y < len(canvas)`
-rejects both a negative row and a row past the end. The same test for
-`x` keeps the column inside the canvas.
+With our bottom origin, the row is simply $y$. The two comparisons
+check both lower and upper bounds before calling `paint_point`. For a
+canvas displayed with its origin at the top, we could instead calculate
+`row = len(canvas) - 1 - y` and check that row number.
 ```
+
+We could investigate all four boundaries on a small rectangular
+canvas. Which points should leave the canvas unchanged, and which
+should add exactly one layer of ink?
 
 ## A line from a and b
 
-How would you paint the line $y = ax + b$ between two values of $x$?
+Now that we can paint a point using graph coordinates, we can
+use the calculations at the top of the page to develop
+`paint_line(canvas, a, b, start_x, end_x)`. Initially, we will
+consider lines with a gentle slope, taking one step in $x$ at a
+time between the two supplied endpoints, including both ends.
 
 ```python exec
 id: a-line-from-a-and-b-1
 toolkit: yes
-expect: (lambda c: (paint_line(c, 1, 0, 0, 11), sum(map(sum, c)) == 12 and c[11][0] == 1 and c[0][11] == 1)[1])(make_canvas(12, 12))
+expect: (lambda c: (paint_line(c, 1, 0, 0, 11), sum(map(sum, c)) == 12 and c[0][0] == 1 and c[11][11] == 1)[1])(make_canvas(12, 12))
 def paint_line(canvas, a, b, start_x, end_x):
     """Paint the line y = a * x + b for every whole x from start_x to end_x."""
     # What is y for one x? How do you turn it into a whole number?
@@ -145,14 +163,18 @@ def paint_line(canvas, a, b, start_x, end_x):
     for x in range(start_x, end_x + 1):
         paint_xy(canvas, x, round(a * x + b))
 ---
-Here is one answer. Yours may be different and work too. It steps
-through $x$ and finds a $y$ for each. The next section shows where that
-stops working.
+This first implementation samples the equation at each integer $x$,
+rounding the resulting $y$ before painting. For gentle slopes this gives
+us a continuous-looking line; the steep-line investigation below explores
+when we need to sample in a different direction.
 ```
 
-Can you make this picture? It has three lines on a canvas of 255 by 255.
-Before you run it, write a guess in a comment: which two lines meet
-nearest the bottom-left corner?
+We have enough information to reproduce the following picture.
+Three straight lines intersect on a canvas of 255 by 255 squares,
+and the numbers along the axes give us clues about their equations.
+Could we determine the slope and intercept of each line by choosing
+two points on it? Before displaying the result, we can record a
+prediction about which two lines meet nearest the bottom-left corner.
 
 ![A white 255 by 255 grid with three long lines of black squares: one rising steeply from the bottom-left corner, one rising gently from the left edge, and one falling gently from the upper left.](three-lines.png)
 
@@ -175,20 +197,25 @@ paint_line(canvas, 0.4, 30, 0, 254)
 paint_line(canvas, -0.4, 220, 0, 254)
 show_picture(canvas)
 ---
-Here is one answer. Yours may be different and work too. The lines
-$y = x$ and $y = 0.4x + 30$ meet where $x = 0.4x + 30$, which is at
-$x = 50$.
+The lines $y = x$ and $y = 0.4x + 30$ intersect where their $y$ values
+agree: $x = 0.4x + 30$, so $x = 50$. The equation also gives $y = 50$,
+which is the crossing nearest the bottom-left corner.
 ```
 
-A half-way value can round either way. Python's `round(2.5)` gives 2 and
-`round(3.5)` gives 4, so a half-way value goes to the even number. The
-lines above never land on a half, so the two ways agree. Try
-$y = 0.5x + 20$ on your own and look at the steps it makes.
+Our choice of rounding also affects the shape of the resulting
+line. Python rounds an exact halfway value towards the even
+integer: `round(2.5)` is 2, whereas `round(3.5)` is 4.
+The three equations in the example do not produce halfway heights
+when evaluated at integer horizontal coordinates. We could
+instead investigate $y = 0.5x + 20$, examining the pattern of
+steps and comparing the displayed squares with the calculated heights.
 
 ## A steep line
 
-A line with a slope of 3 climbs three rows for each column. Can you make
-this picture, a line with no gaps?
+A slope of 3 means that the line rises three rows for every
+column it moves to the right. Our original approach visits just
+one square per column, so we might expect quite a different
+picture from the one below, in which neighbouring squares touch.
 
 ![A white 255 by 255 grid with one steep line of black squares that touch each other, rising from near the bottom-left corner.](a-steep-line.png)
 
@@ -208,9 +235,15 @@ If your `paint_line` steps through $x$ only, how will its squares look?
   - Each whole $x$ gives one square, and the line climbs three rows for each.
 ```
 
-When you try it, what do you see? Why do the squares not touch? What
-would you change in `paint_line`, in its own cell above, so that a steep
-line has no gaps? Run the cell above again afterwards.
+What happened when you tried the steep line? We can adapt our
+algorithm by rearranging the equation to find $x$ in terms of
+$y$, then choosing a square in every successive row rather than
+every successive column. This would give us a new question about
+the slope: when would that direction of sampling be preferable?
+
+The function's own cell above provides a place to develop the
+second approach, while the steep-line cell lets us investigate
+the result.
 
 ```hint
 for: a-steep-line-1
@@ -229,26 +262,32 @@ canvas = make_canvas(255, 255)
 paint_line(canvas, 3, -2, 1, 80)
 show_picture(canvas)
 ---
-Here is one answer. Yours may be different and work too. It needs a
-`paint_line` that steps through $y$ for a steep line, like the toolkit
-version. `min` and `max` make that work when $a$ is negative.
+The toolkit version of `paint_line` samples successive rows rather than
+columns for steep slopes. Taking the minimum and maximum of the two
+endpoint heights means that the same approach works for negative slopes.
 ```
 
-Now try your own. Paint a line that leaves the canvas at the bottom, and
-a line with a negative slope. What does your `paint_xy` do with the
-squares that are off the canvas?
+A line with a negative slope offers another useful test, because
+the height decreases as $x$ increases. We could also draw a line
+that crosses the bottom edge of the canvas and see how our
+earlier boundary check works as part of this larger calculation.
 
 ## Your turn: a cube on a table
 
-A drawing looks flat until the edges that run away from us meet at one
-point. That point is the *vanishing point*, and every edge that runs
-back from the front face of the cube points at it. Here the vanishing
-point is $(80, 88)$ on a canvas of 120 by 120. The cube sits on a table
-that is drawn the same way, and a shadow falls on the table. Which edges
-need `paint_line`, and which can use the functions from the first page?
-Hidden edges are not drawn.
+Perspective drawing uses geometry to give a flat picture a sense
+of depth. In the cube below, the three edges that appear to run
+away from us are directed towards a common *vanishing point*.
+Their visible portions stop at the back of the cube, but we can
+use the position of that point, $(80, 88)$, to find their equations.
 
 ![A cube on a table drawn in perspective. The cube has a grey front face, a white top and a darker side, and casts a grey shadow on the table top.](a-cube-on-a-table.png)
+
+The canvas is 120 by 120. The front face can be described using
+rectangles and horizontal and vertical lines, while the sloping
+edges give us an opportunity to use `paint_line()`. We also
+have some decisions about the drawing itself: which edges are
+visible, how much ink should each face receive, and where might
+a shadow fall?
 
 ```python exec
 id: your-turn-1
@@ -305,38 +344,43 @@ for layer in range(3):
     paint_line(canvas, 3, -152, 60, 64)
 show_picture(canvas, darkest=3)
 ---
-Here is one answer. Yours may be different and work too. The three edges
-that run back have the slopes 0.6, 1.5 and 3, and every one passes
-through the vanishing point: $0.6 \times 80 + 40$, $1.5 \times 80 - 32$
-and $3 \times 80 - 152$ all equal 88. The edges are painted three times
-so that they are black at `darkest=3`, and the table's left side and
-back edge stop where the cube hides them.
+The three receding edges have slopes 0.6, 1.5 and 3. Substituting
+$x = 80$ into their equations gives $y = 88$ in each case, so their
+extensions meet at the chosen vanishing point. Each edge receives three
+layers of ink, while parts of the table stop where the cube obscures them.
 ```
 
 ## Looking back
 
-Your toolkit now holds every function behind the three pictures on the
-first page of the series. What did you change in `paint_line` to make
-steep lines join, and why did the change matter only for lines steeper
-than 1?
+We have developed a way of translating a continuous mathematical
+relationship into a discrete arrangement of squares. Our experiments
+with steep lines revealed why the direction in which we sample the
+equation matters: choosing the axis along which the line travels
+further allows us to represent the line without leaving gaps.
 
-A challenge: paint the diagonals of a square canvas, and then a star
-shape made of lines through its centre.
+As another investigation, we could draw the diagonals of a square
+canvas and develop them into a star shape, with several lines
+meeting at a common centre. Which equations would pass through
+that point? How would we choose their endpoints?
 
 ```python challenge
 # The two diagonals of a 255 by 255 canvas, and then more lines through its centre.
 canvas = make_canvas(255, 255)
 ```
 
+[Segments and starbursts](tutorial:segments-and-starbursts)
+will develop a drawing operation that takes two points directly,
+so we can describe the geometry of a picture without calculating
+every slope and intercept ourselves.
+
 ## Where to read more
 
 Wikipedia. *Bresenham's line algorithm.*
-<https://en.wikipedia.org/wiki/Bresenham%27s_line_algorithm>. The
-method that computers use to draw a line quickly, using only whole
-numbers. It solves the same problem as the steep line on this page.
+<https://en.wikipedia.org/wiki/Bresenham%27s_line_algorithm>. An algorithm
+for choosing the pixels along a straight line using integer arithmetic,
+addressing the same representation problem we encountered here.
 
 Grant Sanderson (3Blue1Brown) (2016). *Essence of Linear Algebra,
 Chapter 1: Vectors, What Even Are They?*
-<https://www.youtube.com/watch?v=fNk_zzaMoSs>. The picture behind the
-grids of numbers in the next series, and the start of a series worth
-the whole hour.
+<https://www.youtube.com/watch?v=fNk_zzaMoSs>. A visual exploration
+of coordinates and vectors, ideas we will develop in the matrices series.

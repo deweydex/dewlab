@@ -1,15 +1,16 @@
 ---
 title: "A canvas of numbers: painting points and lines"
 year: "2026-2027"
-version: 2026.10.21.2
+version: 2026.12.01.1
 ---
 
 # A canvas of numbers: painting points and lines
 
-Every picture on a screen is a grid of numbers. In this series we build
-a small library of functions that paint pictures onto such a grid, one
-idea at a time. Here are three pictures made with a library like the one
-you will write. Yours will look different, and that is the point.
+How much of a picture can we make with a list of numbers and a few
+functions? The three pictures below began with the same kind of
+blank grid. Over the course of this series, we will develop tools
+for filling regions, varying the amount of ink and drawing shapes
+described by equations.
 
 ![A night skyline. Overlapping grey buildings stand under a sky that fades from black to white, above a black road.](a-night-skyline.png)
 
@@ -17,14 +18,16 @@ you will write. Yours will look different, and that is the point.
 
 ![Nested squares that grow darker towards the centre, like a stepped pyramid seen from above.](nested-squares.png)
 
-This page makes the first four functions of your toolkit: a blank
-canvas, a point, and two kinds of line. Every later function is built
-from them.
+Our first toolkit will contain four operations: making a canvas,
+painting a point and drawing horizontal and vertical lines. As we
+develop them, we can begin making pictures of our own. The same
+functions will become the building blocks for more elaborate images.
 
 ## A letter in numbers
 
-Here is a small grid of numbers. Run the cell. Can you see a letter in
-it?
+The next cell displays seven lists of numbers. Imagine colouring
+each 1 black and leaving each 0 white. Can you recognise a letter
+in the resulting arrangement?
 
 ```python exec
 id: a-letter-in-numbers-1
@@ -41,15 +44,17 @@ for row in letter:
     print(row)
 ```
 
-Each number is the amount of *ink* on one square of the paper. A 0 means
-no ink, so the square stays white. A 1 means one layer of ink. The whole
-grid is a *canvas*: a list of rows, where each row is a list of numbers.
-`canvas[row][column]` is the square in that row and that column. Column 0
-is the left column. Where row 0 sits is a choice, and we make it in a
-moment.
+We will think of each number as the amount of *ink* on a square of
+paper. A 0 represents no ink and a 1 represents one layer. The whole
+grid is a *canvas*: a list of rows, each of which is itself a list.
+The expression `canvas[row][column]` selects one square. Columns
+are numbered from the left, beginning at 0. We still have a choice
+to make about where the first row appears in the picture.
 
-The next cell teaches Python to draw a canvas. Run it once. It defines a
-function called `show_picture`, and the comments say what each part does.
+To see the numbers as an image, we need a way to associate each
+number with a shade of grey and display the squares in their
+corresponding positions. The next cell defines a function,
+`show_picture()`, that does this for us.
 
 ```python exec
 id: a-letter-in-numbers-2
@@ -73,15 +78,28 @@ def show_picture(canvas, darkest=1, origin="bottom"):
     plt.yticks(range(0, rows, max(1, rows // 10)))
 ```
 
-Here is what the cell does. `matplotlib` is a library that draws
-pictures. Its `imshow` function takes a list of rows and colours one
-square for each number. The colour scale `gray_r` is a scale of greys that
-starts at white. The numbers `vmin` and `vmax` say which number is drawn
-white and which is drawn black, and `show_picture` sets them to 0 and
-`darkest`. A number between the two is a grey. A real picture file keeps
-each square as a whole number from 0 to 255, so `darkest` can be as high
-as 255. The input `origin` says which end of the picture row 0 sits
-at. Run the cell below. It draws the same letter twice.
+The function uses a Python library called *matplotlib*. Its
+`imshow()` operation creates a picture from the lists. There are
+three decisions in that call that will matter in our investigations:
+
+- **Colour:** `cmap="gray_r"` selects a greyscale that begins at
+  white and ends at black.
+- **Amount of ink:** `vmin=0` and `vmax=darkest` establish the
+  amounts of ink that correspond to white and black. Intermediate
+  amounts give intermediate shades; anything at or above
+  `darkest` appears black.
+- **Position:** `origin` determines whether row 0 appears at the
+  top or the bottom of the picture.
+
+Our canvas can store more than two amounts of ink, including
+fractions. An eight-bit grayscale image, by comparison, has
+256 possible integer values for each pixel, from 0 to 255.
+Our choice of how to interpret the values in a canvas is part
+of the design of our drawing tool.
+
+The preceding cell defined a function; the following cell calls it
+twice. What difference will the two choices of origin make to
+the appearance of the letter?
 
 ```python exec
 id: a-letter-in-numbers-3
@@ -102,34 +120,42 @@ Both pictures show the same list. How will the second picture look?
 
 ## Where is row 0?
 
-A page counts its rows from the top, so a list written line by line is
-the right way up with `origin="top"`. A graph counts from the bottom, so
-a row number becomes a height, and `origin="bottom"` is the way to read
-it. Either choice works, and you can choose. In this series we count from
-the bottom, because the lines on the last page use $x$ and $y$ the way a
-graph does. Every picture in the series is drawn that way.
+The same collection of numbers has produced two different
+pictures. With the origin at the top, the rows appear in the
+order in which we wrote them. With the origin at the bottom,
+the first row is at the bottom, and increasing a row number
+moves upwards.
 
-To change your choice for good, edit `origin="bottom"` in the `def` line
-of the cell above to `origin="top"`, and run the cell again. To change it
-for one picture, give `origin` in the call. If you choose the top, your
-pictures will come out upside down next to ours, and `paint_xy` on the
-last page is the one function that needs to know.
+We will use the second convention throughout this series so
+that row and column coordinates correspond to the vertical
+and horizontal axes of a mathematical graph. We can still
+choose the top origin for an individual picture by supplying
+`origin="top"` to `show_picture()`. Changing the default in
+the definition would make that choice apply to subsequent
+calls that omit the argument. Later, when we introduce
+`paint_xy()`, we will consider how its coordinate convention
+relates to the origin.
 
-Now change one of the 0s in the second row of `letter` to a 3, and run
-the cells again. What do you think the 3 will look like? Then try
-`show_picture(letter, darkest=3)`. The `darkest` number says how much ink
-counts as black. With the default of 1, a square with 3 ink looks the
-same as a square with 1.
+There is another interesting experiment with our letter.
+What if one of the zeros in its second row became a 3?
+With `darkest=1`, both a 1 and a 3 appear black. How would
+the picture change if we called `show_picture(letter, darkest=3)`?
+We could compare the two images while keeping the underlying
+list unchanged.
 
 ## Lists that share, and lists that copy
 
-A canvas is a list of rows, and each row is a list of numbers. Before we
-write the function that makes one, we need to find out something about
-lists that surprises almost everyone: what happens when you copy one, and
-what happens when you multiply one. The next few cells are small
-experiments. Predict what each one prints before you run it.
+A canvas needs several independently changeable rows. We
+could begin with a single row of zeros and use it to create
+the others, but there are different ways of making that
+collection. The following experiments explore what those
+choices mean.
 
 ### Two names, one list
+
+The assignment to `b` in the next cell takes place before
+we change its first element. Will that change also appear
+when we display `a`?
 
 ```python exec
 id: lists-share-1
@@ -153,10 +179,15 @@ What will `print(a)` show?
     through `a`.
 ```
 
-The line `b = a` does not make a second list. It gives the same list a
-second name, so a change made through `b` shows up through `a`. We say
-that `a` and `b` are *references* to one list. The word `is` asks
-whether two names point at the very same list.
+There is one list with two names. The assignment `b = a`
+associates the name `b` with the list that `a` already
+refers to. Changing an element through either name therefore
+changes the object both names refer to.
+
+The operator `is` tells us whether two expressions refer
+to the very same object. We could use `==` to investigate
+a different relationship: whether two lists have equal
+contents.
 
 ```
 a ──┐
@@ -166,8 +197,13 @@ b ──┘
 
 ### A real copy
 
-Python has several ways to make a new list with the same numbers. Here
-are three. Which of them would you remember most easily?
+There are several ways of constructing a new list from an
+existing one. We will compare three of them here.
+
+The first print statement lets us investigate the effect
+of changing the copy named `c`. The second lets us investigate
+whether the three newly assigned names refer to the same
+object as `a`.
 
 ```python exec
 id: lists-copy-1
@@ -192,10 +228,17 @@ What do the three `is` tests print?
   - Each of the three builds a new list, so none of them is `a`.
 ```
 
+Each operation creates a new outer list. Since the elements
+of these lists are integers, replacing an element in one
+list leaves the others unchanged. A nested list introduces
+another possibility: the newly created list may still refer
+to objects shared with the original.
+
 ### Multiplying a list
 
-A quick way to make a row of zeros is `[0] * 3`. What about a grid with
-two rows? Predict first.
+The expression `[0] * 3` produces a row of three zeros.
+Suppose we use repetition again to produce two rows.
+The next cell changes what appears to be a single square.
 
 ```python exec
 id: lists-multiply-1
@@ -212,26 +255,33 @@ type: number
 Only one square got a 1. How many 1s will the cell print in total?
 ```
 
-Multiplying a list repeats the *reference*, not the list. The grid has
-two places for a row, and both point at one row.
+Both rows now contain a 1 in the first position. Repeating
+a list repeats the references to its elements. In this case,
+the two elements of the outer list both refer to the same
+row.
 
 ```
 grid ──▶ [ ●, ● ]        every row is the same list
            └──┴──▶ [1, 0, 0]
 ```
 
-Why is `[0] * 3` safe, then? A number cannot be changed in place, only
-replaced by another number, so sharing a `0` does no harm. A list can be
-changed in place, so sharing a list does. The page
-[Two names, one list](tutorial:two-names-one-list) looks at this idea
-more slowly.
+Why can we use `[0] * 3` to make an independent row of
+numbers? Integers are immutable: assigning to an element
+of a list replaces its reference to an integer rather than
+changing that integer. An inner list, on the other hand,
+can be modified in place.
+
+[Two names, one list](tutorial:two-names-one-list) explores
+the distinction between copying a collection and sharing it.
 
 ### Your turn: two separate rows
 
-Can you build a grid of 2 rows and 3 columns in which every row is its
-own list? Start from an empty list, go round a loop, and put a *new* row
-on the end each time. When it works, a 1 appears in the first row only,
-and the last line prints `False`.
+We would like a grid of two rows and three columns, where
+changing any square affects that square alone. The following
+cell provides a loop in which we can construct the rows, along
+with two ways to investigate our result:
+the displayed grid should contain just one 1, and the
+identity comparison should give `False`.
 
 ```python exec
 id: separate-rows-1
@@ -252,18 +302,18 @@ grid[0][0] = 1
 print(grid)
 print(grid[0] is grid[1])
 ---
-Here is one answer. Yours may be different and work too. `[0] * 3` runs
-again on every trip round the loop, so every row is a new list. A
-shorter way to write the same loop is
-`grid = [[0] * 3 for row_number in range(2)]`, where the part before
-`for` runs again for every row. Could `row[:]` or `list(row)` help in a
-loop that starts from a row you already have?
+The expression `[0] * 3` is evaluated again during each iteration,
+creating a separate list for every row. A comprehension such as
+`[[0] * 3 for row_number in range(2)]` expresses the same operation.
+If we already had a row of numbers, how could we create a separate
+copy during each iteration?
 ```
 
 ### Functions get the same list
 
-When you give a list to a function, the function does not get a copy. It
-gets the same list, under a new name.
+Our drawing functions will need to work with a canvas that
+exists before they are called. How does a Python function
+gain access to such a list?
 
 ```python exec
 id: functions-share-1
@@ -287,13 +337,20 @@ What will the cell print?
   - `numbers` is another name for the list `scores`.
 ```
 
-The function returned nothing, and `scores` still changed. That is why
-`paint_point`, which you write below, does not need to return anything:
-it changes the canvas it is given.
+Within the call, the parameter `numbers` refers to the same
+list as the caller's name `scores`. The assignment to
+`numbers[0]` modifies that list, even though the function
+has no return statement.
 
-Sometimes you want the old list to stay as it was. Then the function
-makes a copy, changes the copy and returns it. Can you finish this one?
-What does the caller see in `scores` afterwards?
+We will use this behaviour in `paint_point()`: several
+calls can add ink to the same canvas. In other situations
+we may want a separate result, such as a preview of a
+transformation that preserves the original picture.
+
+The next function should return a new list with its first
+number increased by one. The supplied list should retain
+all its original values. We can use both properties to
+investigate our implementation.
 
 ```python exec
 id: add-one-safely
@@ -311,16 +368,22 @@ def add_one_safely(numbers):
     result[0] = result[0] + 1
     return result
 ---
-Here is one answer. Yours may be different and work too. `numbers[:]`
-is a new list, so the change to its first item cannot reach the list the
-caller holds.
+Slicing `numbers[:]` creates a new list containing the original
+integer values. Replacing the first element of that list leaves
+the caller's list unchanged.
 ```
 
 ## A blank canvas
 
-Here is the function. It has a name, two inputs and an empty body. The
-comments are questions for you. Answer them in your own words first, and
-then in code.
+We have enough information to make a canvas of any chosen
+positive dimensions. Our function `make_canvas(rows, columns)`
+should return a list of the requested number of rows, with
+each row containing the requested number of zeros.
+
+The rows also need to be independent of one another. We
+have just explored two ways of achieving that. What would
+be a useful pair of dimensions for checking that our
+function interprets its arguments in the right order?
 
 ```python exec
 id: make-canvas
@@ -372,11 +435,14 @@ def make_canvas(rows, columns):
         canvas.append([0] * columns)
     return canvas
 ---
-Here is one answer. Yours may be different and work too. `[0] * columns`
-runs again on every trip round the loop, so every row is a new list.
+Each iteration constructs a new row of zeros and appends that row
+to the canvas. Because every row is a separate list, changing a
+square in one row cannot change another row.
 ```
 
-Let's make a small canvas and draw it. The picture is all white.
+The following cell uses the function to make five rows of
+eight squares. We can compare the printed dimensions with
+the axes of the resulting image.
 
 ```python exec
 id: a-blank-canvas-1
@@ -387,7 +453,14 @@ print(len(canvas), "rows of", len(canvas[0]))
 
 ## A point
 
-How would you put ink on one square?
+Adding ink to one square is the smallest drawing operation
+in our toolkit. We want `paint_point(canvas, row, column)`
+to add 1 to the value at the specified position, with the
+rest of the canvas unchanged. For now we assume the
+coordinates are valid positions within the canvas.
+
+How does the experiment with `add_one()` help us decide
+whether this function needs to return anything?
 
 ```python exec
 id: paint-point
@@ -412,13 +485,15 @@ def paint_point(canvas, row, column):
     """Add 1 ink to the square at this row and column."""
     canvas[row][column] = canvas[row][column] + 1
 ---
-Here is one answer. Yours may be different and work too. It changes the
-list the canvas holds, so the caller's canvas changes and nothing needs
-to be returned.
+The assignment changes the element of the row selected by the two
+indexes. Since the caller and the parameter refer to the same
+canvas, the change is visible without returning a new grid.
 ```
 
-Can you make this picture? Read the numbers along its edges to find the
-rows and columns.
+We can now use our two operations to create this picture
+of three points. The numbers along the axes give us the
+coordinates. In which order would the function receive
+those two numbers?
 
 ![A white 16 by 16 grid with three black squares: one near the bottom left, one in the middle and one near the upper right.](three-points.png)
 
@@ -435,10 +510,15 @@ paint_point(canvas, 8, 8)
 paint_point(canvas, 12, 13)
 show_picture(canvas)
 ---
-Here is one answer. Yours may be different and work too.
+The arguments to `paint_point` are the row and then the column.
+The point at horizontal coordinate 4 and vertical coordinate 3
+therefore appears in the call as `paint_point(canvas, 3, 4)`.
 ```
 
-What happens when we paint one square twice?
+Our ink model also allows us to paint a square more than
+once. The next cell paints the same position twice. What
+will its value be, and how will it appear when the default
+`darkest` is 1?
 
 ```python exec
 id: paint-a-point-2
@@ -455,17 +535,36 @@ type: number
 What will the cell print?
 ```
 
-The square holds 2 ink, and the picture looks the same as with 1 ink,
-because the default `darkest` is 1. Run `show_picture(canvas, darkest=2)`
-in a new cell. Which square is the darkest now?
+The value is 2. At the default scale it looks the same
+as a square containing 1. We can reveal the difference
+by choosing `darkest=2` and painting another square just
+once.
 
-Try your own canvas. Paint some squares on a size you choose. What
-happens when you paint a square that is not on the canvas?
+There is room to investigate the coordinates, too.
+A rectangular canvas makes a useful experiment: swapping
+row and column might identify a different square, or a
+position outside the canvas altogether. Python's negative
+indexes can refer to positions at the opposite end of
+a row. What behaviour would we want in a future version
+of our drawing tool if a coordinate fell outside its
+intended bounds?
 
 ## Lines
 
-How would you draw a horizontal line? A vertical line? You already have
-a function that paints one square.
+A horizontal line consists of a sequence of squares whose column
+numbers change while the row number remains fixed. By reversing
+those roles, we can use essentially the same approach to draw
+a vertical line.
+
+Our two functions should paint every square from the
+starting coordinate through the ending coordinate,
+including both endpoints. That convention means that a
+line starting and ending at the same coordinate paints
+one square.
+
+We already have an operation that paints a single point.
+How might we use it to express the repetition in each
+line?
 
 ```python exec
 id: lines-1
@@ -519,8 +618,9 @@ def paint_horizontal(canvas, row, start_column, end_column):
     for column in range(start_column, end_column + 1):
         paint_point(canvas, row, column)
 ---
-Here is one answer. Yours may be different and work too. A `range` stops
-one before its end value, so `end_column + 1` includes the last square.
+The stopping value of `range()` is excluded. Adding 1 to the last
+column includes that column in the loop, so the two endpoints
+both receive ink.
 ```
 
 ```solution
@@ -530,14 +630,22 @@ def paint_vertical(canvas, column, start_row, end_row):
     for row in range(start_row, end_row + 1):
         paint_point(canvas, row, column)
 ---
-Here is one answer. Yours may be different and work too. It is the same
-loop as `paint_horizontal`, with the row changing instead of the column.
+The same approach works for a vertical line: we visit successive
+rows while keeping the column fixed.
 ```
+
+A line has a beginning, an end and an orientation. We
+could investigate the implementation by counting how many
+squares receive ink for a line from 1 to 3, for a line
+with equal endpoints, and for a line whose start is
+greater than its end.
 
 ## Your turn: a letter
 
-Can you make this picture? It is a canvas of 32 by 32. Where do two of
-its lines share a square? Try `darkest=2` to find out.
+The following letter E is drawn on a canvas of 32 by 32.
+We can reconstruct the picture by identifying the
+individual lines that form it. Where do those lines share
+a square?
 
 ![A black capital letter E on a white 32 by 32 grid: a vertical bar with three horizontal arms, the middle arm shorter.](a-letter-e.png)
 
@@ -561,22 +669,37 @@ paint_horizontal(canvas, 15, 6, 20)
 paint_horizontal(canvas, 25, 6, 24)
 show_picture(canvas)
 ---
-Here is one answer. Yours may be different and work too. The corners of
-the E are painted twice, so `darkest=2` shows them as black.
+Each of the three intersections between the vertical bar and a
+horizontal arm receives two layers of ink. Displaying the canvas
+with `darkest=2` distinguishes those squares from the rest of the
+letter.
 ```
 
-Now try your own. Make a canvas that is wider than it is tall. Paint the
-whole bottom row and the whole last column. What happens when the start
-of a line is bigger than its end?
+The overlapping squares are an example of a feature of
+our drawing functions: a series of operations can add
+different amounts of ink to different parts of a picture.
+Displaying the E with `darkest=2` lets us see where
+that happens.
+
+What other shapes could we draw using the same functions?
+A canvas that is wider than it is tall offers a way to
+explore a different problem: painting its whole bottom
+row and its last column. Their shared corner gives us
+an independent check on the total amount of ink.
 
 ## Looking back
 
-Painting the same square twice made no visible difference until we
-changed `darkest`. What does that tell you about where the ink is
-stored, and what the picture shows?
+What difference did it make to separate the canvas,
+the operation that modifies it and the function that
+displays it? We can change the appearance of an image
+without changing its data, and we can compose several
+drawing operations before displaying anything.
 
-A challenge: paint the first letter of your name on a canvas, using only
-points and lines. Which letters are easy, and which are hard?
+There is a challenge to explore with the toolkit we
+have created: painting the first letter of your name
+using points and horizontal and vertical lines. Some
+letters lend themselves to that approach; others may
+suggest a new drawing operation we would like to develop.
 
 ```python challenge
 # Paint the first letter of your name.
@@ -585,15 +708,18 @@ points and lines. Which letters are easy, and which are hard?
 ```
 
 The next page, [Rectangles and grids](tutorial:rectangles-and-grids),
-fills whole regions with ink, using the functions you wrote here.
+explores how to use these functions to paint whole regions
+and create patterns.
 
 ## Where to read more
 
 Wikipedia. *Raster graphics.*
-<https://en.wikipedia.org/wiki/Raster_graphics>. The name for pictures
-made of a grid of squares, and how screens and printers use them.
+<https://en.wikipedia.org/wiki/Raster_graphics>. An introduction
+to pictures represented by a grid of pixels and their use in
+screens and printers.
 
 Downey, A. B. (2015). *Think Python: How to Think Like a Computer
 Scientist* (2nd ed.). Green Tea Press.
-<https://greenteapress.com/wp/think-python-2e/>. Chapter 10 covers the
-lists that every canvas on this page is made of.
+<https://greenteapress.com/wp/think-python-2e/>. Chapter 10
+explores lists and the kinds of operations we used in building
+our canvas.
