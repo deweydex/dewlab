@@ -16,25 +16,35 @@ practice_across:
   - when-it-goes-wrong
   - how-we-got-here
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.11.30.1
 ---
 
 # Mixed problems: programming
 
-Every problem here needs more than one page of the series, and none of
-them says which. That is on purpose. You need to see that a problem wants
-a loop with a decision inside it, or a count followed by a sort. That is
-a different skill from writing either one.
+How do we recognise the kind of computation a problem needs?
+The examples in this collection bring together ideas that we
+have explored separately. Some have several possible solutions,
+and some involve making a decision about what the result should
+mean.
 
-Most problems have more than one good answer. Where a problem hides a
-decision, the solution says what it decided and why, rather than
-pretending there was only one route. Try each problem before you open
-anything under it.
+The example calls offer a place to record predictions and
+compare them with your program's results. As you develop an
+approach, you may also discover cases you want to test or
+questions you want to investigate further.
 
 ## 1. Even, odd and zero
 
-Can you write `parity_counts(numbers)`, which returns a list of three
-counts: how many are even, how many odd, and how many are zero?
+Suppose we want a report about a collection of integers. The
+function `parity_counts(numbers)` should return three counts
+in the following order:
+
+- the number of even integers;
+- the number of odd integers;
+- the number of zeros.
+
+Zero contributes to both the even count and the zero count.
+Is there a relationship between the three counts and the
+length of the original collection?
 
 ```python exec
 id: even-odd-and-zero-1
@@ -61,17 +71,19 @@ def parity_counts(numbers):
             zero = zero + 1
     return [even, len(numbers) - even, zero]
 ---
-The question hides a decision: is zero even, or a category of its own? It
-is even, since it divides by 2 with nothing left over. Counting it twice,
-as here, keeps "even" meaning even, and makes the three counts add up to
-more than the length. Counting it only as zero does the opposite. Either
-works, once the docstring says which.
+Zero is mathematically even because it is divisible by 2. In this
+contract the zero count is an additional statistic, so adding all three
+counts double-counts the zeros. If we wanted three mutually exclusive
+categories, we could instead count nonzero even integers, odd integers
+and zeros, and describe that different contract.
 ```
 
 ## 2. Above the average
 
-Can you write `above_average(marks)`, which returns the marks above the
-average, and an empty list for no marks?
+Which marks in a collection are strictly above its arithmetic
+mean? Our function, `above_average(marks)`, should return
+those marks in their original order, including any repeats.
+An empty input produces an empty list.
 
 ```python exec
 id: above-the-average-1
@@ -94,17 +106,21 @@ def above_average(marks):
     average = sum(marks) / len(marks)
     return [mark for mark in marks if mark > average]
 ---
-Two passes, unavoidably: the average needs every mark before any can be
-compared with it. An empty list gives `[]` rather than an error, because
-"which marks are above average" has an answer for no marks, even though
-"what is the average" does not.
+This approach makes two passes: one to calculate the mean and another
+to filter the marks. An empty input returns `[]` by our chosen contract;
+we avoid attempting to calculate its undefined mean.
 ```
 
 ## 3. The second largest
 
-Can you write `second_largest(numbers)`? First, what should
-`second_largest([5, 5, 3])` give, 5 or 3? Decide that, then write the
-function to match.
+Imagine awarding prizes for the two highest different scores
+in a competition. When the scores are 5, 5 and 3, the
+second-highest different score is 3. That is different from
+asking which score comes second in a ranking of every entry.
+
+The function `second_largest(numbers)` returns that
+second-largest distinct value, or `None` if fewer than two
+distinct values exist.
 
 ```python exec
 id: the-second-largest-1
@@ -157,9 +173,13 @@ after.
 
 ## 4. FizzBuzz
 
-Can you write `fizzbuzz(n)`, which returns `"Fizz"` for a multiple of 3,
-`"Buzz"` for a multiple of 5, `"FizzBuzz"` for a multiple of both, and the
-number as a string otherwise?
+A counting game has a rule for replacing particular numbers
+with words. Our `fizzbuzz(n)` function should return:
+
+- `"FizzBuzz"` for multiples of both 3 and 5;
+- `"Fizz"` for other multiples of 3;
+- `"Buzz"` for other multiples of 5;
+- the integer as a string otherwise.
 
 ```python exec
 id: fizzbuzz-1
@@ -185,14 +205,24 @@ def fizzbuzz(n):
         return "Buzz"
     return str(n)
 ---
-The order is the whole problem. Test for 15 last, and 15 is caught first
-by `n % 3 == 0`, and gives `Fizz`.
+The order of the conditions matters in this implementation. Checking
+for a multiple of 3 before a multiple of both would produce `Fizz` for
+15. Could we instead construct the answer by adding `Fizz` and `Buzz`
+independently? What result should either approach give for zero?
 ```
+
+A different version of the game might let its players choose
+the numbers and the words. What would change in your
+implementation?
 
 ## 5. Threes and fives
 
-How many whole numbers below 1,000 can be divided by 3 or by 5? Can you
-set `count` to that number, and `total` to what all of them add up to?
+Among the integers from 1 through 999, how many are divisible
+by 3 or 5? What do those integers add up to?
+
+The variables `count` and `total` will hold the two results.
+We might also investigate whether we can reach the same
+answers using arithmetic alone, without examining each integer.
 
 ```python exec
 id: threes-and-fives-1
@@ -225,8 +255,14 @@ union of two sets.
 
 ## 6. Two discounts
 
-A shop takes 10% off orders over €50, and a further €5 off with a loyalty
-card. Can you write `to_pay(total, loyalty)`?
+A shop takes 10% off orders over €50 and, after that discount,
+takes a further €5 off for customers with a loyalty card.
+The final price cannot be negative.
+
+Our function `to_pay(total, loyalty)` accepts a non-negative
+order total and a Boolean indicating whether the customer
+has a loyalty card. Its result is the price rounded to
+two decimal places.
 
 ```python exec
 id: two-discounts-1
@@ -254,17 +290,27 @@ def to_pay(total, loyalty):
         total = max(0, total - 5)
     return round(total, 2)
 ---
-Three decisions the question did not make. Is €50 "over 50"? Taken as no.
-Does the €5 come off before or after the 10%? After, so the
-customer pays less. Can the price go below zero? No. Real specifications are
-like this, and a docstring is what turns a guess into a decision somebody
-can correct.
+The docstring records the strict threshold, the order of the discounts
+and the minimum price. These decisions affect the calculation. The
+float-based implementation is useful for this exercise; software that
+handles money may need decimal arithmetic or integer cents and an
+explicit rounding policy.
 ```
+
+How much difference would it make to reverse the order of the
+two discounts? Can you find an order for which it matters
+and another for which it does not?
 
 ## 7. The longest word, however it is written
 
-Can you write `longest_word(sentence)`, which returns the longest word
-in capitals, with any punctuation left off?
+A program that examines text needs to decide what counts
+as a word. We will use the whitespace-separated pieces of
+a string, convert each to uppercase and retain just the
+characters for which `.isupper()` is true.
+
+The function `longest_word(sentence)` returns the longest
+resulting word, keeping the first in the event of a tie.
+A sentence with no such letters gives an empty string.
 
 ```python exec
 id: the-longest-word-however-it-is-written-1
@@ -298,16 +344,28 @@ def longest_word(sentence):
             best = letters
     return best
 ---
-The first case gives `"BRIDGE"`. The function has a loop, a decision inside it, a string built up, and a best so
-far: four pages in one function. A "word" that is only punctuation cleans
-to nothing, so it never wins.
+The first case gives `"BRIDGE"`. The function combines nested iteration,
+filtering characters and tracking the best result so far. A token of
+only punctuation contributes no letters. The approach joins letters on
+either side of punctuation within a token; splitting on punctuation
+instead would be a different definition of a word.
 ```
+
+Consider the word "co-operate". Would you want to count it
+as one word, or two? How might that decision affect a report
+on an entire book?
 
 ## 8. The three commonest words
 
-Can you set `top` to the three most common words in `sentence`, most
-common first? When words tie, the one that comes first in the sentence
-goes first.
+Imagine a tool that gives us a quick description of a text.
+One piece of that description could be a ranking of its
+most frequently occurring words.
+
+The list `top` should contain up to three words from
+`sentence`, in descending order of frequency. If two words
+occur equally often, the one that first occurs in the
+sentence comes first in the result. For this example,
+the words are already lowercase and separated by spaces.
 
 ```python exec
 id: the-three-commonest-words-1
@@ -344,10 +402,19 @@ counted, and "on" is left out. A different tie rule would give a
 different third word.
 ```
 
+Would a report of the most frequent words in a book tell
+us much about its subject? Perhaps we could develop another
+version that allows us to exclude common words such as "the".
+
 ## 9. Anagrams
 
-Two words are *anagrams* if they use the same letters, as LISTEN and SILENT
-do. Can you write `same_letters(a, b)`?
+LISTEN and SILENT are anagrams: each letter occurs the same
+number of times in both words, although their positions differ.
+
+We want a function, `same_letters(a, b)`, to decide whether
+two uppercase words contain the same letters with the same
+counts. The example involving LOOP and PLOP is worth examining:
+having the same distinct letters is not sufficient.
 
 ```python exec
 id: anagrams-1
@@ -386,27 +453,45 @@ Sorting both puts the same letters in the same order, if they are the same
 letters.
 ```
 
+We could use this function to build a game that finds
+anagrams in a list of words. How could the program group
+many words without having to compare every pair?
+
 ## 10. Ten thousand lookups
 
-You have a sorted list of a million numbers, and 10,000 numbers to look up
-in it. How would you do it, and how much faster is that than checking the list one
-number at a time?
+A program receives 10,000 requests to look up numbers in a
+sorted collection containing one million values.
+
+What search strategy would you choose? We can compare two
+approaches by estimating the number of elements each needs
+to inspect. The estimate may depend on whether a requested
+value is present and how likely it is to occur at a given
+position.
 
 <details class="dl-answer"><summary>answer</summary>
 
-Binary search each one: about 10,000 × 20 = 200,000 comparisons. Linear
-search each one: about 10,000 × 500,000 = five billion, twenty-five
-thousand times slower. If the list were not sorted, sorting it first would
-cost about twenty million comparisons, and 10,000 lookups would still
-save far more than that.
+Binary search needs at most 20 inspections per request, or
+200,000 altogether. Linear search averages 500,000.5
+inspections if there is exactly one match, equally likely
+to be at any position: around five billion altogether.
+An absent value requires a million inspections.
+
+These are counts of inspected elements rather than measured
+running times. If the collection began unsorted, our decision
+would also need to account for the work of sorting it.
 
 </details>
 
 ## 11. A pair that adds up
 
-Can you write `pair_summing_to(numbers, target)`, which returns two
-numbers from the list, as a list, that add up to `target`, or `None` if
-there are none?
+Suppose a puzzle asks us to choose two entries from a list of
+numbers so that their sum is a particular target.
+
+The function `pair_summing_to(numbers, target)` returns any
+two values from distinct positions whose sum equals the
+target, or `None` if no pair exists. The same value may
+appear twice in a result, provided that two occurrences
+exist in the input.
 
 ```python exec
 id: a-pair-that-adds-up-1
@@ -430,7 +515,9 @@ def pair_summing_to(numbers, target):
                 return [numbers[i], numbers[j]]
     return None
 ---
-Every pair, one loop inside another: for n numbers, about n²/2 pairs.
+The nested loops examine each pair of distinct positions at most once:
+there are $n(n-1)/2$ possible pairs. Returning on the first match can
+avoid some of that work.
 ```
 
 ```solution
@@ -443,14 +530,24 @@ def pair_summing_to(numbers, target):
         seen[number] = True
     return None
 ---
-One pass. For each number, it asks whether the number that would complete
-it has been seen already, which is a dictionary lookup, not a search. The
-arithmetic is the same: the question changed.
+One pass, with a dictionary of previously visited values. Before storing
+a number, we look for the value that would complete the pair. For typical
+dictionary lookups this gives expected linear time at the cost of extra
+memory. Why is the order of the lookup and assignment important when
+the target is twice the current number?
 ```
+
+Once we have an approach, we could compare its work with
+another one on a much longer list. Which cases might
+require the greatest number of operations?
 
 ## 12. By surname
 
-Can you set `by_surname` to these names sorted by the last word of each?
+The names in the next cell are represented as strings.
+Suppose a contact list uses the last whitespace-separated
+word of each name as its sorting key. The resulting list,
+`by_surname`, should contain the original names in that
+order.
 
 ```python exec
 id: by-surname-1
@@ -479,10 +576,21 @@ written family name first, and for anybody with one name. It works for
 most of this list. "Surname" is not something every name in the world has.
 ```
 
+The choice of representation matters here. What information
+could a contact record store so that its sorting key does
+not have to be inferred from the person's full name?
+
 ## 13. Merging two sorted lists
 
-Can you write `merge(a, b)`, which returns one sorted list from two
-sorted lists, without sorting the result?
+Two people have each arranged their own cards in ascending
+order. We would like to combine the two hands into one
+ordered collection.
+
+The function `merge(a, b)` should return a new ascending
+list containing every element of both inputs, including
+duplicates. Both input lists are already sorted. Our
+challenge is to exploit their order without sorting the
+result.
 
 ```python exec
 id: merging-two-sorted-lists-1
@@ -525,7 +633,13 @@ order they came in.
 
 ## 14. Where the None came from
 
-This program stops. Which line failed? And which line is the cause?
+A program is intended to display the mean brightness of
+a row of pixels alongside its name. It begins with a
+calculation that appears to work, but the complete
+program raises an exception.
+
+How can we follow the value from the calculation through
+the function calls and identify the cause of the exception?
 
 ```python exec
 id: where-the-none-came-from-1
@@ -542,14 +656,22 @@ print(report("row 1", [30, 90, 250]))
 
 <details class="dl-answer"><summary>answer</summary>
 
-It prints 123.33… and then stops with a `TypeError`, in `report`: `round`
-cannot round `None`. The line responsible is the `print` inside
-`average`, which should be a `return`. `average` shows its answer and then
-returns `None`, so the number never reaches `report`.
+The call to `average` displays approximately 123.33. It
+then returns `None` because its body does not contain a
+return statement. The call to `round()` inside `report`
+therefore receives `None` and raises a `TypeError`.
+
+Changing the `print` to a `return` lets the calculated
+value become part of the report. The choice about how to
+display that value belongs to the code that uses it.
 
 </details>
 
 ## 15. A list that will not empty
+
+The name of this function suggests that it prepares a list
+for a fresh start. What effect will it have on the caller's
+list?
 
 ```python exec
 id: a-list-that-will-not-empty-1
@@ -572,18 +694,28 @@ What will it print?
 
 <details class="dl-answer"><summary>why</summary>
 
-`[1, 2, 3]`. `items = []` gives the local name a new, empty list, and
-leaves the caller's list alone. If you change a list in place, as
-`append()` does, the caller sees it. If you give a name a new value, the
-caller never sees it. These two lines use ideas from two pages: scope,
-and two names for one list.
+The result is `[1, 2, 3]`. Within the call, the assignment
+`items = []` changes the object that the local name refers
+to. The caller's name `row` still refers to the original
+list.
+
+An operation that modifies the existing list, such as
+`items.clear()`, would have a different effect. Which
+approach would be appropriate if another part of a program
+also referred to the original list?
 
 </details>
 
 ## 16. Any base
 
-Can you write `to_base(n, base)`, which returns the whole number `n` as
-text in any `base` from 2 to 16, using the digits `0123456789ABCDEF`?
+We have written functions that convert integers to binary
+and hexadecimal. What if the base were another input to
+the calculation?
+
+The function `to_base(n, base)` accepts a non-negative
+integer and a base from 2 through 16. Its result represents
+that integer using the digits `0123456789ABCDEF`, with no
+leading zeros except for the representation of zero itself.
 
 ```python exec
 id: any-base-1
@@ -621,13 +753,24 @@ def to_base(n, base):
 between: the base is a parameter, not a new program.
 ```
 
+Python's `int(text, base)` provides an independent way to
+check the values that our function produces.
+
 ## 17. A week of steps
 
-Can you write `report(steps)`, which returns a dictionary with four
-keys? `"most"` is the day with the most steps, counting from day 1.
-`"fewest"` is the day with the fewest. `"above average"` is how many days
-were above the average. `"longest run"` is the longest run of days above
-the average in a row.
+A person records their daily step counts and wants to learn
+something about their activity over several days. Our
+function `report(steps)` accepts a non-empty list of counts
+and produces a dictionary with four entries:
+
+- `"most"`: the first day with the highest count;
+- `"fewest"`: the first day with the lowest count;
+- `"above average"`: the number of days strictly above the mean;
+- `"longest run"`: the longest sequence of consecutive days
+  strictly above the mean.
+
+The day numbers start at 1. Although the example variable
+is called `week`, there are eight daily counts in it.
 
 ```python exec
 id: a-week-of-steps-1
@@ -679,11 +822,21 @@ the pattern worth taking away: the same lines find the longest run of
 anything.
 ```
 
+Could a person maintain their longest run by adding just one
+new count each day? Consider what happens to the mean and
+the definition of a run when a new measurement arrives.
+
 ## 18. Sorted, and the same things
 
-Can you write `is_sorted(items)`, which says whether a list is in order?
-Then can you write `same_items(a, b)`, which says whether two lists hold
-the same elements in any order?
+Imagine reviewing a classmate's sorting algorithm. We know
+two properties that its result should have: the elements
+are in non-decreasing order, and all original occurrences
+are preserved.
+
+Two functions could help us test those properties.
+`is_sorted(items)` returns whether the list is ordered.
+`same_items(a, b)` returns whether two lists contain the
+same elements with the same counts, regardless of order.
 
 ```python exec
 id: sorted-and-the-same-things-1
@@ -730,10 +883,18 @@ def same_items(a, b):
 `all()` is `True` when every value it is given is true.
 ```
 
+Can you invent a deliberately faulty sorting algorithm
+that passes exactly one of these checks?
+
 ## 19. The missing number
 
-A list holds every whole number from 1 to `n` except one. Can you write
-`missing(numbers, n)`, doing as little work as you can?
+We know that a list was made by taking the integers from
+1 through `n`, removing one, and shuffling the remainder.
+
+Our function `missing(numbers, n)` should identify the
+missing integer. Each other integer appears exactly once.
+What can we use about the way the list was made to reduce
+the work of finding the missing value?
 
 ```python exec
 id: the-missing-number-1
@@ -764,19 +925,31 @@ about the data, not only what you can see in it, and that is usually where
 the good answer is.
 ```
 
+If two numbers were missing instead of one, would the same
+information identify them both?
+
 ## 20. Somebody else's function
 
-You are given somebody else's function. It works. What would you check
-before you use it in your own code?
+A classmate has developed a function that you would like to
+use in a project. They have shown you an example that works.
 
-<details class="dl-answer"><summary>answer</summary>
+What would you want to know about the function? Perhaps
+there is an input you could examine together or a property
+you would like to test. We can consider how it communicates
+its results, whether it changes its arguments and what
+assumptions it makes about them.
 
-Check what it does with nothing: an empty list, a zero, an empty string.
-Check whether it changes what it is given, or only reads it. Check whether
-it gives the same answer every time. And check what it does with input it
-was not designed for: a negative where a count was expected, text where a
-number was. It probably works on the cases it was written for. The
-problems are at the edges, where code you did not write meets data you
-did not expect.
+<details class="dl-answer"><summary>one way to approach it</summary>
+
+We might begin with the function's intended purpose and
+trace a small example through it. A few tests could
+investigate the result and any effects on the data supplied.
+Its contract might identify a range of supported inputs
+and describe what happens outside that range.
+
+Our decision about reusing the function will depend on the
+particular role it needs to play in the new program.
+Understanding an existing tool is part of designing
+something with it.
 
 </details>

@@ -1,7 +1,7 @@
 ---
 title: "Variables, data types and text"
 year: "2026-2027"
-version: 2026.10.10.1
+version: 2026.11.30.1
 worlds:
   secret-messages: Codes and hidden messages, the kind spies and puzzle-setters make.
   pixel-art: Pictures made of small squares, the way a screen draws them.
@@ -20,8 +20,9 @@ covers:
 
 # Variables, data types and text
 
-Python can remember a value under a name, and use it again later. Here the
-name `message` holds a piece of text. What will the last line print?
+Giving a value a name lets us refer to it again in later expressions.
+In the next cell, `message` refers to a piece of text. What do you expect
+the last line to display?
 
 ```python exec
 id: a-name-for-a-message-1
@@ -42,14 +43,15 @@ What will the last line print?
   - A name and a piece of text are different things. Can `+` join them?
 ```
 
-It prints `HELLO!!!`. When Python meets the name `message`, it uses the
-value the name holds. And `+` with two pieces of text joins them end to end.
+The last line displays `HELLO!!!`. When Python encounters `message`, it
+looks up the value associated with that name. Between two pieces of text,
+`+` joins them end to end.
 
 In [Algorithms, pseudocode and your first Python](tutorial:first-steps),
-each result was gone as soon as it was shown. With names, a value stays, so
-we can build on it. This page is about names, the different kinds of value
-Python keeps, and text. Python can also take text apart, one character at a
-time.
+we displayed calculations directly. Now we'll explore how naming values
+allows us to build on earlier calculations. Along the way, we'll meet
+different kinds of values and discover how Python represents and
+manipulates text, down to its individual characters.
 
 The "Choose a world" box under the title works as it did on the first page.
 Your choice changes the tasks and the small program near the end. The
@@ -75,14 +77,18 @@ type: number
 What will it print?
 ```
 
-It prints 6. In maths, $c = c + 1$ can never be true. In Python it is an
-instruction, and Python runs it once. First it calculates the right-hand
-side, `count + 1`, which is 6. Then it gives that value the name `count`. The old 5 is gone.
+The result is 6. Unlike the equation $c = c + 1$ in maths, the assignment
+`count = count + 1` describes an action in Python:
 
-A variable's name should say what it holds. `price` is a good name for what
-one thing costs. `p` tells us much less. Somebody reading the code, and that
-could be you in a few months, would not know what `p` means. Python has a
-few rules for names:
+1. Python evaluates the right-hand side using the current value of `count` (5), giving 6.
+2. The name `count` is associated with the new value, 6.
+
+Any later reference to `count` will use this value until another assignment
+changes it.
+
+Meaningful names help us understand a program long after we have written
+it. A name like `price`, for example, tells a reader far more about the
+value than `p`. Python also has some rules about which names are valid:
 
 - A name starts with a letter or an underscore (`_`).
 - After that, it can contain letters, numbers and underscores.
@@ -95,10 +101,15 @@ underscores, like `first_name`.
 
 <div class="dl-world" data-world="secret-messages">
 
-Can you make three variables? First, a secret word of your own. Then the
-number of letters in it. Then `True` or `False`, for whether you would let
-anybody see it. When you have them, print each one with a label that says
-what it is, like `letters: 5`.
+What information might we keep about a secret word? In the cell below,
+we can represent three pieces of information:
+
+- A secret word of your own.
+- The number of letters in that word.
+- Whether you would let anybody see it (`True` or `False`).
+
+The goal is to display each value alongside a descriptive label, such as
+`letters: 5`.
 
 ```python exec
 id: your-turn-1--secret-messages
@@ -123,10 +134,15 @@ output.
 
 <div class="dl-world" data-world="pixel-art">
 
-Can you make three variables? First, the width of a picture in pixels. Then
-its height. Then `True` or `False`, for whether it is in colour. When you
-have them, print how many pixels the picture has, and whether it is in
-colour, each with a label that says what it is, like `in colour: True`.
+Suppose we want to describe a picture using three variables:
+
+- Its width in pixels.
+- Its height in pixels.
+- Whether it is in colour (`True` or `False`).
+
+Can we use those values in the cell below to display the total number of
+pixels and whether the image is in colour? A label such as `in colour: True`
+makes the output easier to understand.
 
 ```python exec
 id: your-turn-1--pixel-art
@@ -150,8 +166,9 @@ output.
 
 ## Data types: different kinds of information
 
-A *data type*, or type for short, is the kind of data a value is. Python
-has several types built in. These are the four we use most:
+A *data type*, or type for short, describes the kind of value we're working
+with and the operations we can perform on it. Python has several built-in
+types. We'll begin with four:
 
 | Type | What it holds | Examples |
 |---|---|---|
@@ -165,9 +182,10 @@ from zero: …, −3, −2, −1, 0, 1, 2, 3, … Python's integers match the
 integers in maths, which mathematicians call **Z**, from the German word
 *Zahlen*, meaning "numbers".
 
-A *floating-point number* (`float`) is a number with a decimal point.
-Floats represent the real numbers of maths (**R**), but they cannot
-store every real number exactly. The practice page for this tutorial shows
+A *floating-point number* (`float`) represents a real number with limited
+precision. A decimal point is one way to write a float in Python. Although
+floats let us work with a wide range of real numbers (**R** in maths), many
+of those numbers have to be approximated. The practice page for this tutorial shows
 why.
 
 A *string* (`str`) is a piece of text, written between quotes. Single
@@ -207,12 +225,14 @@ What will the second line print?
   - You cannot add text, can you?
 ```
 
-It prints `402`. The `+` operator does different things for different
-types. For numbers it adds, and for strings it *concatenates*, which means
-it joins them end to end. This is why types matter.
+The second line displays `402`. The meaning of `+` depends on the types
+of the values on either side. With numbers, `+` adds; with strings, it
+*concatenates*, joining the text end to end.
 
-Before you run the next cell, write what you think each line will print in
-the *comment*{.term} beside it.
+The next cell has space beside each expression for a prediction in a
+*comment*{.term}. What output do you expect from each line? Once you've
+recorded your predictions, running the cell lets you compare them with
+Python's results.
 
 ```python exec
 id: your-turn-2
@@ -237,11 +257,13 @@ print(message.upper())    # the same text in capitals
 print("ha" * 3)           # a string repeated
 ```
 
-Can you change the message and see what each line gives?
+How does the output of each line change when we use a different message
+in the cell above?
 
-Every character also has a number of its own. The computer stores the
-number, and shows you the character. `ord()` gives a character's number, and
-`chr()` does the opposite, from a number to its character.
+Python associates characters with numbers from the Unicode standard.
+The function `ord()` gives us the number (or code point) of a character;
+`chr()` takes a code point and returns its character. The next cell shows
+how we can move between the two representations.
 
 ```python exec
 id: text-you-can-take-apart-2
@@ -271,9 +293,9 @@ Later on this page, a small program does this with a pixel's brightness.
 
 ## Type conversion
 
-Sometimes we need a value as another type. Python has a function for each
-type: `int()`, `float()`, `str()` and `bool()`. Each one takes a value and
-returns it as its own type.
+Sometimes we need to represent a value using a different type. The functions
+`int()`, `float()`, `str()` and `bool()` let us do that when the conversion
+is possible. The next cell shows several examples.
 
 ```python exec
 id: type-conversion-1
@@ -285,13 +307,13 @@ number_as_text = str(100)        # a number to text
 print("The answer is " + number_as_text)
 ```
 
-This matters most when a *program*{.term} asks the person using it to type
-something. The `input()` function asks for some typing, and returns what
-was typed. It always returns a string, even when the person types a
-number.
+Type conversion is particularly useful when a *program*{.term} asks for
+information from its user. The `input()` function returns the response as
+a string, even if the response consists entirely of digits.
 
-Run the next cell. It waits for you: a box appears after the question.
-Type your answer, then press Enter.
+When the next cell runs, `input()` displays a question and waits for a
+response. Typing an answer into the box and pressing Enter allows the
+rest of the program to continue.
 
 ```python exec
 id: type-conversion-2
@@ -309,9 +331,9 @@ because `int()` cannot read `ten` as a number.
 
 ## Putting it together: a small program
 
-Now we can put the ideas on this page together in one small program. A value
-is stored, changed with arithmetic, and sent back round to the start with
-`%` when it passes the end.
+Our next program brings variables, types and arithmetic together. We'll
+store a value, change it with arithmetic, and use `%` to wrap the result
+around when it passes the end of a range.
 
 <div class="dl-world" data-world="secret-messages">
 
@@ -327,9 +349,8 @@ places along: A became D, B became E. It is called a *Caesar shift*.
 The program makes a pixel brighter. A pixel's brightness is a whole number
 from 0 to 255, so there are 256 steps. A pixel at 255 is as bright as it can
 be. If we add to it anyway, the number can go back round to 0, the way a
-clock goes from 23 back to 0. A real paint program would stop at 255. Here
-we let it go round, because going round is what `%` does, and we want to
-see it happen.
+clock goes from 23 back to 0. For this experiment, we'll use `%` to explore what happens when brightness
+wraps around from 255 to 0.
 
 </div>
 
@@ -453,9 +474,12 @@ does the brightness become then?
 <div class="dl-world" data-world="secret-messages">
 
 A letter was moved three places along, and it became D. What was it before?
-First, can you change `shift` so the program moves backwards, and find out?
-Then change `letter` to `"A"` and run it again. Which letter, moved three
-places along, becomes A?
+The cell below gives us a way to investigate the reverse of a Caesar shift.
+
+1. What change to `shift` would make the program move backwards from D?
+2. With that change still in place, what happens when `letter` is `"A"`?
+
+Which letter, moved three places forwards, becomes A?
 
 ```python exec
 id: your-turn-4--secret-messages
@@ -494,9 +518,12 @@ to X.
 <div class="dl-world" data-world="pixel-art">
 
 A pixel was made 60 steps brighter, and now has a brightness of 20. What was
-it before? First, can you change `step` so the program makes the pixel
-darker, and find out? Then change `brightness` to `0` and run it again. Which
-brightness, made 60 steps brighter, becomes 0?
+it before? The cell below lets us investigate the reverse operation.
+
+1. What change to `step` would undo the increase in brightness?
+2. With that change still in place, what happens when `brightness` is `0`?
+
+Which brightness, increased by 60 with wraparound, becomes 0?
 
 ```python exec
 id: your-turn-4--pixel-art
@@ -531,10 +558,10 @@ gives 196.
 
 ## Putting values into text
 
-Joining pieces with `+` and `str()` works, but it is easy to forget a space
-or a `str()`. An *f-string* is a shorter way. It is a string with the letter `f`
-straight before the opening quote. Inside it, Python replaces each name in
-curly brackets with that name's value, turned into text for you.
+When we build a message from several values, an *f-string* lets us write
+the surrounding text and the values together. The letter `f` before the
+opening quote identifies an f-string. Inside the string, curly brackets
+mark an expression that Python evaluates and formats as text.
 
 <div class="dl-world" data-world="secret-messages">
 
@@ -560,8 +587,8 @@ print(f"{brightness} made {step} steps brighter is {new_brightness}")
 
 </div>
 
-Change one of the values and run the cell again. Which part of the printed
-line changes?
+Which part of the printed line changes if we give one of the variables in
+the cell above a different value and run it again?
 
 Some results have more decimal places than anybody wants to read. A poster
 100 cm wide and 70 cm tall has a shape we can find by dividing:
@@ -574,9 +601,9 @@ print(f"The poster is {ratio:.2f} times as wide as it is tall")
 ```
 
 `:.2f` after the name, inside the curly brackets, means "show this number
-with 2 decimal places". Change the `2` to `1` or `4`, and run the cell
-again. It changes only how the number is shown. `ratio` still holds every
-decimal place.
+with 2 decimal places". What difference would `1` or `4` make in place of `2`? Experimenting with
+the cell above changes the displayed precision, while `ratio` keeps its
+original floating-point value.
 
 ### Your turn
 
@@ -585,7 +612,7 @@ decimal place.
 A message has 47 letters, and 12 of them are E. The cell holds these as
 `letters` and `e_count`. What share of the letters is E, as a percentage?
 Can you print it with an f-string, to 1 decimal place, like
-`E is 8.3% of the letters`?
+`E is 25.5% of the letters`?
 
 Code-breakers count letters like this. In English, E is the most common
 letter, so the most common letter in a Caesar-shifted message is probably a

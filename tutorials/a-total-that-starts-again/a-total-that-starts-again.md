@@ -1,27 +1,32 @@
 ---
 title: "Starting a total: a closer look at total = 0"
 year: "2026-2027"
-version: 2026.11.04.3
+version: 2026.11.30.1
 ---
 
 # Starting a total: a closer look at total = 0
 
 In [Repeating steps with loops](tutorial:repeating-yourself#sigma-notation-mathematics-meets-loops),
-`total = 0` sat above every *loop*{.term} that added things up. What happens when
-that line moves inside the loop? Here are two ideas. Both are reasonable,
-and they cannot both be true.
+we placed `total = 0` before each *loop*{.term} that accumulated a sum.
+What difference would it make if that line were inside the loop instead?
+Two possible interpretations of assignment give us different predictions.
 
-**Idea A.** `total = 0` creates the name `total`. It happens once, however
-many times the line is reached.
+**Idea A.** `total = 0` establishes the initial value of `total` once,
+even if Python reaches that line again.
 
 **Idea B.** Python runs a line each time it reaches it. A line inside a
 loop is reached every time round.
 
 ## An experiment
 
-The two ideas predict different things for this loop. Idea A says the
-total keeps growing: it starts at 0, 10 and 20 on the three days, and ends
-at 30. Idea B says every day starts again: 0, 0 and 0, and it ends at 10.
+Imagine that we're adding 10 to a total on each of three days. In the
+cell below, both ideas agree about the first day but differ about the
+second and third:
+
+- Under idea A, the starting totals are 0, 10 and 20; the final total is 30.
+- Under idea B, each day starts at 0; the final total is 10.
+
+Which sequence do you expect Python to display?
 
 ```python exec
 id: an-experiment-1
@@ -44,29 +49,30 @@ Which will you see?
 - Something else
 ```
 
-Run it. Idea B matches what happens: every day starts again at 0.
+Each day starts at 0, which supports idea B. By the end of the third day,
+only that day's contribution remains in `total`.
 
-Can you find a change to the loop that makes idea A's prediction come
-true? There is one, and it moves one line.
+How might we rearrange the lines in the cell above so that the total
+accumulates across all three days? The position of a single line makes
+the difference.
 
 <details class="dl-answer"><summary>one change that does it</summary>
 
-Move `total = 0` above the `for` line. Then it runs once, before the loop,
-and the total grows: 0, 10 and 20, and 30 at the end.
+With `total = 0` above the `for` line, the assignment happens once, before
+the loop begins. The starting totals become 0, 10 and 20, with 30 at the end.
 
 </details>
 
 ## What the line does under each idea
 
-Idea A reads `total = 0` as a statement about the name `total`. It
-creates the name once, and the name keeps that start from then on. A
-proof that says "let $t = 0$" works like this: it is said once, and it holds
-through the rest of the argument.
+Idea A treats `total = 0` as a declaration of a starting value. This
+resembles a convention in mathematics: "let $t = 0$" establishes a
+value for the duration of an argument.
 
-Idea B reads `total = 0` as an action. Python takes one line at a time,
-and each line does its work whenever Python reaches it. `total = 0` means
-"make `total` 0, now". Inside a loop, Python reaches the line every time
-round, so `total` goes back to 0 every time round.
+Idea B treats the same expression as an assignment: associate `total`
+with 0 whenever this line runs. Because the assignment is in the body of
+the loop, Python returns to it at the beginning of each iteration and
+resets the value.
 
 The two ideas differ in what happens on the second day. Idea A leaves
 `total` at 10. Idea B sets it to 0 again before adding 10. The cell below
@@ -84,13 +90,15 @@ print("at the end:", total)
 print("if the line ran only once, the end would be:", days * 10)
 ```
 
-Move the slider to a few values. What does the end total depend on? Which
-line would you move so that it depends on the number of days?
+What happens to the final total as we vary the number of days using the
+slider above? Could we change the code so that the result depends on the
+number of days?
 
 ## Where else it happens
 
-The same thing happens with anything a loop is meant to collect. What do
-you think this prints?
+The position of an assignment matters when we accumulate text as well as
+numbers. In the following cell, what string do you expect to have built
+by the end of the loop?
 
 ```python exec
 id: where-else-it-happens-1
@@ -107,9 +115,9 @@ type: text
 What will `letters` hold at the end?
 ```
 
-It prints `A`. Every time round, `letters = ""` empties it, and only the
-last letter is left. What would you move to make it hold all three
-letters?
+The result is `A`. At the beginning of every iteration, `letters = ""`
+resets the string, leaving only the last letter at the end. How could we
+change the cell above so that it accumulates all three letters?
 
 ## Where to read more
 

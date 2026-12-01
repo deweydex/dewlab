@@ -1,7 +1,7 @@
 ---
 title: "How programming languages came to be"
 year: "2026-2027"
-version: 2026.10.10.1
+version: 2026.11.30.1
 worlds:
   secret-messages: Codes and hidden messages, the kind spies and puzzle-setters make.
   pixel-art: Pictures made of small squares, the way a screen draws them.
@@ -20,7 +20,10 @@ covers:
 
 # How programming languages came to be
 
-Here is a number, written two ways. What will the cell print?
+We have written the number 42 in decimal many times. Python also
+lets us write an integer using the digits 0 and 1, with a prefix
+that identifies the notation. What happens when we display this
+number and compare it with 42?
 
 ```python exec
 id: one-number-two-ways-1
@@ -39,64 +42,69 @@ What will the first line print?
   - A number cannot start with 0b.
 ```
 
-It prints 42, and then `True`. `0b101010` is *binary*, the way a computer
-stores 42, and Python shows it the way people write it. Underneath every
-*program*{.term} on every page so far, everything was patterns like that one.
+Both lines tell us something about representation. The first
+displays the integer in decimal; the second establishes that the
+two ways of writing it describe the same value.
 
-This is the last page of the series, and it looks back: at a program
-written before there was a machine to run it, at the on-and-off patterns
-the first computers read, and at the languages that made those patterns
-bearable. Almost every part of programming that looks like a strange
-choice was a decision somebody made for a reason, and the reasons still
-hold. At each step in the story, you meet the notation of its time. To
-read it, you write the code that translates it.
+A programmer's choice of notation, the value it describes and
+the way a machine represents that value are three different
+things. This distinction will help us understand how programming
+languages developed, and why we have so many ways of expressing
+a computation.
 
 ## Before there were computers
 
-By 1843, Charles Babbage had designed a machine called the Analytical
-Engine. It was mechanical, made of gears and cards, with no electricity,
-and it was never finished in his lifetime.
+Charles Babbage's proposed Analytical Engine was a mechanical
+machine, designed to carry out calculations using gears and
+punched cards. Although Babbage never completed it, people could
+reason about the computations it might perform.
 
-**Ada Lovelace** was translating a paper about the machine into English.
-The paper was by an Italian engineer, Luigi Menabrea, and it was written
-in French. Lovelace added notes of her own, and one of them described,
-step by step, how the Engine could calculate a *sequence*{.term} of numbers, with
-*loops*{.term} and with conditional branching. That means the Engine chooses its
-next step from a result, as `if` and `else` do. Her notes were longer than the paper
-she was translating.
+In 1843, **Ada Lovelace** translated a paper about the machine
+by Luigi Menabrea from French into English. Her own extensive
+notes included a method for calculating Bernoulli numbers, a
+mathematical *sequence*{.term}. The method describes operations
+on values and repeated groups of instructions, ideas we have
+already met in our own *programs*{.term}.
 
-Most historians call her the first computer programmer. She wrote her
-program more than a century before there was an electronic computer to run
-it. **A program does not need a working machine to exist.** It is a list of
-exact instructions. The rest of this page is about how machines follow
-those instructions. It is a story about how people made them easier to
-write, again and again, for a hundred and eighty years.
+Lovelace is often called the first computer programmer because
+of this published algorithm. Babbage had also devised algorithms
+for the machine. Their work offers an interesting parallel with
+our use of pseudocode: we can describe a computation and reason
+about its results independently of the machinery that will
+eventually execute it.
 
 ## The only language the machine understands
 
-ENIAC, built in 1945, had no programming language at all. Engineers
-programmed it by moving cables between boards and setting switches. A few
-years later, machines could read their instructions from memory, but the
-instructions were still patterns of on and off. *Machine code* is the
-computer's own language: instructions the hardware runs directly. In
-machine code, every instruction, number and letter is written in binary.
+The electronic computer ENIAC was initially programmed using
+cables and switches. A stored-program computer, by contrast,
+can keep instructions in memory alongside data. Its processor
+has an instruction set: a collection of operations that the
+hardware can execute. We call the encoded instructions
+*machine code*.
 
-We count in *base 10*, decimal, with ten digits, 0 to 9, probably because
-we have ten fingers. Each position in a number is worth a power of 10, so
-42 means 4 tens and 2 ones. *Binary* is base 2. It has two digits, 0 and
-1, and each position is worth a power of 2: 1, 2, 4, 8, 16, 32, and so on.
+Both machine instructions and other data can be represented as
+patterns of bits. The meaning of a particular pattern depends
+on how we interpret it.
 
-    101010  =  1 × 32 + 0 × 16 + 1 × 8 + 0 × 4 + 1 × 2 + 0 × 1  =  42
+### Representing numbers
 
-Why binary? A transistor, or a vacuum tube in ENIAC's day, works best with
-two states: on or off, high voltage or low. Base 2 matches those exactly.
-(ENIAC itself still counted in base 10, with a ring of ten circuits for
-each digit. The machines after it moved to binary, because two states are
-simpler to build and more reliable.)
+In decimal, each position represents a power of 10. The
+number 42 is four tens and two ones. In *binary*, each position
+instead represents a power of 2:
 
-`bin()` writes a number in binary, and these two functions do the
-conversions by hand. Before you run it, write down a guess: what will
-`to_binary(72)` print?
+$$101010_2 = 1 \times 32 + 0 \times 16 + 1 \times 8 + 0 \times 4 + 1 \times 2 + 0 \times 1 = 42_{10}$$
+
+Digital circuits can distinguish two ranges of voltage and
+associate them with the values 0 and 1. This is a useful way to
+build reliable systems for storing and manipulating information.
+It is also a design choice: ENIAC, for example, performed its
+arithmetic in decimal.
+
+Python's `bin()` gives us a string containing a binary
+representation of an integer. In the following cell, two of our
+own functions explore the calculation behind that conversion.
+They work with non-negative integers and strings of binary
+digits.
 
 ```python exec
 id: the-only-language-the-machine-understands-1
@@ -123,18 +131,31 @@ print(to_binary(72))
 print(from_binary("01001000"))
 ```
 
-`to_binary` finds the last digit first, `number % 2`, so it puts each new digit
-at the front. `from_binary` goes the other way. At each digit, it doubles
-the total so far and adds the new digit. You do the same in base 10
-without thinking, with ten in place of two.
+In `to_binary`, the remainder after division by 2 gives the
+least significant digit. Integer division by 2 then removes
+that digit from the number we are still converting. The new
+digits go at the front of the string, one at a time.
+
+The second function, `from_binary`, works from the other end
+of the representation. For each digit it doubles the running
+total and adds the value of the digit. We could use the same
+procedure for decimal, multiplying by 10 instead of 2.
+
+These two functions give us a useful test of one another:
+converting a number and then converting the result back should
+recover the number we began with. Which values would we include
+in a test of that property? Zero and powers of two might give
+us interesting cases.
 
 ### Your turn
 
-Can you do these by hand first, and write your working as *comments*{.term}?
-Then check each one with `from_binary` and `to_binary`, the functions above.
+Here are two conversions to investigate using the place values:
 
-1. What is binary `11001` in base 10?
-2. How do you write 100 in binary?
+1. What is binary `11001` in decimal?
+2. How can we represent the decimal number 100 in binary?
+
+The cell offers space to record our reasoning as *comments*{.term}
+and compare it with the functions above.
 
 ```python exec
 id: your-turn-1
@@ -149,20 +170,30 @@ id: your-turn-1
 
 <details class="dl-answer"><summary>answer</summary>
 
-`11001` is 16 + 8 + 1 = 25. 100 is 64 + 32 + 4, which is `1100100`.
+`11001` is 16 + 8 + 1 = 25. We can decompose 100 as
+64 + 32 + 4, giving the binary representation `1100100`.
 
 </details>
 
-Next, a task about what a pattern of binary digits can stand for.
+A binary pattern could represent a number, a character in a
+message, or part of a picture. We can use the same conversion
+tools while choosing a different interpretation of their results.
 
 <div class="dl-world" data-world="secret-messages">
 
-An operator from the 1940s has left a message, written in *ASCII*: a code
-that gives each character a number. (The message is made up. ASCII came
-later, in 1963.) Each group of eight binary digits is one letter's code:
-`01001000` is 72, and 72 is `H`, which `chr(72)` gives. Can you write
-`decode_binary(groups)`, which gives back the message as a string, and then
-call it on `message_1945`?
+Imagine receiving a message as a collection of binary patterns.
+Our fictional message uses *ASCII*, a character encoding first
+standardised in 1963. ASCII has seven bits per character; here
+each value occupies an eight-bit field with a leading zero.
+
+The pattern `01001000` represents the number 72. ASCII associates
+that number with H. Python's `chr(72)` returns the same
+character, because Unicode preserves the ASCII assignments.
+
+We have enough pieces to make a decoder. The function
+`decode_binary(groups)` should return a string with one
+character for each of the supplied groups. An empty collection
+should produce an empty message.
 
 ```python exec
 id: your-turn-2--secret-messages
@@ -204,13 +235,24 @@ HELLO. The groups are all eight digits long, so every letter takes the
 same space, and the message can be cut into letters without a separator.
 ```
 
+What could we use as the reverse operation? Perhaps we could
+write a function that converts each ASCII character to its
+number, then to an eight-bit representation. The two
+functions together could become a tool for exchanging messages.
+
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
-Early games kept their pictures as rows of binary digits, one bit for each
-pixel: 1 lit, 0 dark. Can you write `draw_binary(rows)`, which returns
-the picture as a list of rows of `#` and `.`?
+Some early video games represented sprites using one bit per
+pixel. Each bit told the display whether that pixel should be
+lit or dark. We can represent the same information as a list
+of strings, one for each row.
+
+The function `draw_binary(rows)` should turn those rows into a
+list of strings of `#` and `.` characters. The conversion
+should retain the dimensions of each row. The next cell displays
+the picture returned by our function.
 
 ```python exec
 id: your-turn-2--pixel-art
@@ -254,31 +296,36 @@ def draw_binary(rows):
 for line in draw_binary(sprite):
     print(line)
 ---
-A tree. Eight pixels a row, one bit each, is one byte a row: the whole
-picture is six bytes, which mattered when a machine had a few thousand of
-them.
+A tree. If we packed its eight pixels per row into bits, the pixel data
+would occupy six bytes. Our Python list of strings occupies more memory:
+it is a convenient representation to work with rather than a packed image.
 ```
+
+We might design a picture by working in the opposite direction,
+turning the visible characters back into binary digits. Can
+we recover our original picture after both transformations?
 
 </div>
 
 ## Assembly, and why hexadecimal exists
 
-Binary is tiring to write by hand, and easy to get wrong. `01001000` and
-`01001100` differ in one digit, and you have to count to find it. People
-found two answers, and both were for people. The machines needed neither.
+Consider the two byte patterns `01001000` and `01001100`.
+They differ in a single position. As patterns grow longer,
+reading and remembering them becomes considerable work.
 
-*Assembly language* gives each machine instruction a short name, such as
-`ADD`, `MOV` or `JMP`, in place of a binary pattern. An *assembler* is a
-program that turns those names back into binary. It is the first time in
-this story that a program's job is to write another program.
+*Assembly language* gives programmers symbolic names for
+machine operations, such as `ADD`, `MOV` and `JMP`.
+An *assembler* translates the source into machine instructions
+and associated data. We now have a program that helps us produce
+another program.
 
-*Hexadecimal*, base 16, became the usual short way to write binary. It
-uses the digits 0 to 9 and then the letters A to F, for ten to fifteen.
-One hex digit is exactly four binary digits: `1111` is `F`, and `1010` is
-`A`. So an eight-digit byte is exactly two hex digits. (Some early machines
-used base 8 for the same job. Hexadecimal became the standard in the
-1960s, along with the eight-digit byte.) Hex exists only for this reason.
-It is binary, written shorter, for the person reading it.
+Hexadecimal offers another tool for working with binary data.
+It is base 16, using the digits 0 to 9 and the letters A to F
+for the values ten through fifteen.
+
+Every group of four bits can be represented by one hex digit.
+For example, `1010` is A and `1111` is F. That means we
+can represent an eight-bit byte with exactly two hex digits.
 
 ```python exec
 id: assembly-and-why-hexadecimal-exists-1
@@ -288,19 +335,32 @@ print(int("48", 16))
 print(to_binary(int("48", 16)))
 ```
 
-`hex()` writes a number in hex, with `0x` in front. `0x48` is a number
-written in hex, and `int("48", 16)` reads hex from a string. The last line
-prints `1001000`. Earlier we gave `from_binary` the string `01001000`. The
-zero in front was never part of the number, the way nobody writes 72 as
-"072". So `48` in hex, 72, `1001000` and `01001000` are one
-number written four ways.
+The prefix `0x` indicates a hexadecimal integer literal.
+The function `hex()` writes an integer in that notation,
+while `int("48", 16)` reads a string as a base-16 integer.
+
+All of the following describe the same integer:
+
+| Decimal | Hexadecimal | Binary | Eight-bit binary |
+|---|---|---|---|
+| 72 | 48 | 1001000 | 01001000 |
+
+The leading zero does not change the integer's value, but
+it does tell us something about the width of the field we
+are representing. That can matter when a program is reading
+a sequence of bytes.
 
 ### Your turn
 
 <div class="dl-world" data-world="secret-messages">
 
-Here is a memory dump from 1958: a copy of what was in a computer's
-memory, and this time it is in hex. Can you write `decode_hex(groups)`?
+A *memory dump* describes the contents of a region of memory.
+In our fictional example, the bytes appear in hexadecimal
+rather than binary.
+
+Our earlier decoder turned a number into a character with
+`chr()`. How much of that approach can we reuse in
+`decode_hex(groups)`?
 
 ```python exec
 id: your-turn-3--secret-messages
@@ -335,10 +395,10 @@ CODE. Two hex digits a letter, where binary took eight: the same bytes,
 four times shorter to write.
 ```
 
-Here is a vault of codes, written in two bases. Each entry is a pair: the
-base it is written in, and the code. You have written both halves already.
-Can you put them into one function, `crack_the_vault(pairs)`, which gives
-back the message as a string, with an `if` to choose between them?
+Now we have two representations of character codes and two
+ways to read them. Suppose the sender labels each code with
+its base. We want a single function, `crack_the_vault(pairs)`,
+that accepts these labelled pairs and recovers the message.
 
 ```python exec
 id: your-turn-4--secret-messages
@@ -391,18 +451,28 @@ def crack_the_vault(pairs):
         text = text + chr(number)
     return text
 ---
-THE FIRST PROGRAMMER: somebody from the first section of this page. The
-two binary entries are 32, the code for a space.
+THE FIRST PROGRAMMER: a reference to Lovelace in the first section.
+The two binary entries represent 32, the ASCII code for a space.
 ```
+
+The function's result should depend on the numbers represented,
+rather than the notation used to write them. How could we test
+that property? We could encode the same word in several
+different combinations of binary and hexadecimal and compare
+the results.
 
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
-Games kept their sprites in hex, two hex digits for each row of eight
-pixels. Can you write `draw_hex(rows)`, which returns the picture as
-a list of rows of `#` and `.`? Each row has to become eight binary digits, zeros in
-front included.
+A sprite stored using one byte per row can also be represented
+with two hexadecimal digits per row. The challenge is to
+develop `draw_hex(rows)`, returning a list of strings of
+`#` and `.` characters.
+
+The dimensions matter here. A row represented by 18 in hex
+contains eight bits, including the leading zeros. How will
+we make sure each resulting row has eight characters?
 
 ```python exec
 id: your-turn-3--pixel-art
@@ -457,13 +527,17 @@ def draw_hex(rows):
 for line in draw_hex(invader):
     print(line)
 ---
-An invader, eight bytes. Without the zeros in front, `"18"` would be
-`11000`, five pixels wide, and the picture would lean to the left.
+An invader, with eight bytes of packed pixel data. Without the leading
+zeros, `"18"` would become `11000`, only five pixels wide, shifting
+its lit pixels to the left. What would happen to an entirely dark row
+represented by `"00"`?
 ```
 
-Web pages still write colours in hex: `#1E90FF` is two hex digits each
-for red, green and blue. Can you write `rgb(colour)`, which returns the
-three as a list of numbers?
+Hexadecimal is also useful for representing a colour on the
+web. In a six-digit RGB colour such as `#1E90FF`, the first
+pair describes red, the second green and the third blue.
+The function `rgb(colour)` should return those components
+as a list of three integers.
 
 ```python exec
 id: your-turn-4--pixel-art
@@ -491,45 +565,65 @@ def rgb(colour):
 Three bytes fit in six hex digits, with no doubt about where one ends.
 ```
 
+A palette of these colour strings could become a collection
+of numeric values we can transform, compare or sort.
+[A canvas of numbers](tutorial:a-canvas-of-numbers) begins
+another exploration of how numbers can represent pictures.
+
 </div>
 
 ## Languages people can read
 
-Assembly was still tied to one kind of machine. Its instruction names
-matched that machine's own, so a program for one computer would not run
-on another. Nobody enjoyed rewriting every program for every new machine.
+Assembly language allows us to name machine operations, but
+its instructions are still connected to a processor's
+architecture. Moving a program to a different architecture
+can therefore require substantial changes.
 
-The next step was the *high-level language*: code that reads more like
-English or mathematics, which software translates into machine code, so a
-person does not have to.
+A higher-level programming language provides abstractions
+for expressing a computation without describing every machine
+instruction. We have already used several of these abstractions:
+functions, lists, dictionaries and loops.
 
-| Year | Language | What it was for |
+Here are some influential languages and the purposes that
+shaped their development.
+
+| Period | Language | Purpose |
 |---|---|---|
 | 1957 | FORTRAN | Scientific and engineering calculation |
+| 1958–1960 | LISP | Symbolic computation and reasoning |
 | 1959 | COBOL | Business data processing |
-| 1958–1960 | LISP | Symbolic and mathematical reasoning, and the ancestor of functional programming |
-| 1972 | C | Systems programming, close to the hardware |
-| 1991 | Python | General purpose, readable, and what you are writing now |
+| 1972 | C | Systems programming |
+| 1991 | Python | General-purpose programming |
 
-There are two ways to turn a high-level language into something a machine
-can run. A *compiler* translates the whole program into machine code
-*before* it runs, into a file the machine can run on its own. C works this
-way. An *interpreter* reads the program and runs it *while it reads*. Python
-works this way. To be exact, Python first translates your code into an
-in-between form called bytecode, and interprets that. But for you, it
-behaves like an interpreted language.
+A language and its implementation are distinct. A *compiler*
+translates code into another representation, which might be
+native machine code or an intermediate form. An *interpreter*
+executes instructions by processing a representation of a
+program at runtime.
 
-A compiled program usually runs faster than an interpreted one, and an
-interpreted language is usually quicker to try things in while you are
-writing. **Can you see how each follows from the difference above?**
+The two approaches can work together. A typical C
+implementation compiles source into native code. CPython
+compiles Python source into bytecode, which its virtual
+machine then executes. Other implementations may use
+different strategies.
+
+This distinction has consequences for how we work. Our
+interactive cells allow us to experiment with an expression
+without preparing a separate executable file. Distributing
+a compiled executable could instead allow somebody to run
+the program without installing the tools used to write it.
+Both approaches have their uses.
 
 ## The same problem, four ways
 
-A *paradigm* is a way of organising a program. It is a set of habits
-about where the logic goes and what the pieces are. Most languages encourage
-one, and Python allows several. All four of these double every number in
-a list. The last uses a `class`, which this series has not taught. You do
-not need to write one, only to see what it keeps together.
+A *paradigm* offers a way of organising a computation. Python
+supports several paradigms, and we have already encountered
+some of them without necessarily giving them names.
+
+The following four snippets all double the elements of the
+same list. The last uses a `class`, a tool we will meet
+properly in object-oriented programming. We can consider
+where each snippet keeps the data and the operation.
 
 ```python exec
 id: the-same-problem-four-ways-1
@@ -564,16 +658,26 @@ class NumberList:
 print("Object-oriented:", NumberList(numbers).doubled())
 ```
 
-The procedural version says *how*, step by step. The comprehension says
-*what*. The functional version treats `double` as a value, handed to
-another function, as `sorted()` was handed a `key=`. And the
-object-oriented version makes a new kind of thing, a `NumberList`, that
-carries its values and knows how to double them. `self` is the particular
-list being asked. None of them is the one way to do it. They are
-habits of thought, and which suits depends on the problem, and on who will
-read the code. The object-oriented course builds classes properly.
+The procedural version describes successive steps using a
+loop and an accumulator. The comprehension describes the
+collection we intend to construct.
 
-For each of these, which paradigm is it closest to, and what told you?
+The functional version passes the function `double` into
+another function. We did something similar when supplying a
+sorting key or generating a mathematical sequence from a rule.
+
+The object-oriented version defines a kind of object called
+`NumberList`. It associates data with an operation that
+uses that data. Here `self` refers to the particular
+`NumberList` instance.
+
+These approaches are not mutually exclusive. For example,
+the method in the object-oriented snippet uses a list
+comprehension.
+
+The next three snippets calculate the total cost of a basket.
+What similarities and differences can we identify between
+their approaches?
 
 ```python exec
 id: the-same-problem-four-ways-2
@@ -608,36 +712,46 @@ print(basket.total())
 
 <details class="dl-answer"><summary>one way to answer</summary>
 
-1 is procedural: a running total, changed step by step. 2 is declarative:
-it says the answer is the sum of the prices, and leaves the loop to
-Python. 3 is object-oriented: the basket holds its prices, and adding to
-it and totalling it are things the basket does. The clues matter most.
-They are a changing *variable*{.term}, a description of the answer, and a thing
-that carries its own data.
+The first uses a procedural approach, with an accumulator
+whose value changes on each iteration. The second describes
+the result through a generator expression and a call to
+`sum()`. The third introduces an object that holds the
+prices and provides methods for adding and totalling them.
+
+Each produces the same result for the given data. What
+would happen if we wanted to add another price after the
+first total had been calculated? That gives us a new way
+of comparing the designs.
 
 </details>
 
 ## Looking back
 
-Two ideas run through this page. Every step, from assembly to Python,
-made things easier for people. The hardware never needed any of them, and
-it still needs binary, as it always has. And a notation is a tool with a
-purpose. Hexadecimal is a choice made to help people read, not a fact
-about computers. Which step do you think made the biggest difference to
-what a person could build?
+We have met several ways of representing the same information
+and expressing the same computation. A choice between them
+can affect how easily a person can read a program, how
+conveniently the program can manipulate data and how much
+work a computer needs to perform.
 
-This is the end of the series. Here is something to make with all of it.
-The first step is easy, and you can take it as far as you like.
+Our next investigations combine ideas from across the series.
 
 <div class="dl-world" data-world="secret-messages">
 
-**Break a classmate's cipher.** Each of you codes a paragraph of English,
-a few sentences long, with a cipher of your own, and swaps it. Then write a
-program that cracks the other's without the key. The first step is a
-Caesar shift. You crack it by counting letters and guessing that the most
-common is E. A harder step is a key where every letter can stand for any
-other. You crack it by matching the order of frequencies to English's, E,
-T, A, O, I, N, and you fix the rest by hand, one word at a time.
+**Break a classmate's cipher.** Imagine exchanging encrypted
+paragraphs with a classmate. Could we build tools that let
+us investigate one another's messages without knowing the
+keys?
+
+A Caesar shift gives us a first version of the challenge.
+The starter ranks the letters by frequency. From there, we
+could explore several proposed shifts, display the resulting
+messages and compare them.
+
+A more ambitious challenge uses a one-to-one substitution
+of the alphabet. Which additional clues could we use if
+frequencies alone are insufficient? Repeated letters, word
+lengths and patterns shared between words offer possibilities
+for a second version.
 
 ```python challenge
 # Paste your classmate's coded paragraph here.
@@ -659,12 +773,19 @@ print(sorted(counts, key=how_often, reverse=True))
 
 <div class="dl-world" data-world="pixel-art">
 
-**Make a pixel-art animation.** An animation is a list of pictures, the
-frames, shown one after another. The first step is two frames of a
-sprite, one with its eyes open and one with them shut, printed one under
-the other. A harder step is frames made by a rule, such as a sprite moving one pixel to the
-right each frame, a picture growing from its middle, or a palette that
-cycles its colours.
+**Make a pixel-art animation.** A sequence of pictures
+displayed in turn can produce an animation. The starter
+represents two frames using grids of characters.
+
+We could begin with an animation of our own, then investigate
+how to generate frames from a rule rather than drawing each
+one separately. Perhaps an object moves around the picture,
+a pattern grows from its centre, or a palette changes over
+time.
+
+How would we represent a frame? What would the animation
+do when the object reaches the boundary? We can test that
+the generated frames retain their intended dimensions.
 
 ```python challenge
 # Each frame is a picture: a list of rows.
@@ -683,31 +804,25 @@ for number, frame in enumerate(frames):
 
 </div>
 
-The mixed problems, [Mixed problems: programming](tutorial:mixed-programming),
-review the whole series, with no label on which page each problem
-needs.
+[Mixed problems: programming](tutorial:mixed-programming)
+offers further opportunities to combine the tools and ideas
+from the series in problems of our own.
 
 ## Where to read more
 
-Everything here is covered elsewhere too, often in a form that will suit you
-better than this one.
-
 Computerphile (2016). *Computer Science's Wonder Woman: Ada Lovelace*.
-<https://www.youtube.com/watch?v=wnHHzBY1SPQ>. It tells the fuller story
-of the translator's note that became longer than the paper it was
-translating.
+<https://www.youtube.com/watch?v=wnHHzBY1SPQ>. A fuller account of
+Lovelace's work on the proposed Analytical Engine.
 
 Khan Academy. *The Binary Number System*.
 <https://www.khanacademy.org/computing/computers-and-internet/xcae6f4a7ff015e7d:digital-information/xcae6f4a7ff015e7d:binary-numbers/v/the-binary-number-system>.
-This video explains binary more slowly, with worked examples, for anyone
-who wants a second example before trying the conversions.
+Worked examples of place values and binary conversions.
 
-Eater, B. *Build an 8-Bit Computer*. <https://eater.net/8bit>. On video,
-Ben Eater builds everything this page only describes: machine code, binary
-and an instruction set. He builds it by hand, one logic gate at a time.
+Eater, B. *Build an 8-Bit Computer*. <https://eater.net/8bit>.
+A project that connects machine instructions and binary representations
+with the circuitry that implements them.
 
 CrashCourse (2017). *The First Programming Languages: Crash Course
-Computer Science #11.* <https://www.youtube.com/watch?v=RU1u-js7db8>. It
-goes from machine code to assembly to FORTRAN, and explains why each step
-made programs easier for people to write. The video is about eleven
-minutes long.
+Computer Science #11.* <https://www.youtube.com/watch?v=RU1u-js7db8>.
+An eleven-minute exploration of the development of programming
+languages from machine code onwards.

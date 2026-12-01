@@ -1,7 +1,7 @@
 ---
 title: "Reviewing code and reflecting on your work"
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.11.30.1
 covers:
   part-1-reading-your-own-code:
     covers: [PDP-LO11]
@@ -11,85 +11,115 @@ covers:
 
 # Reviewing code and reflecting on your work
 
-On [A program of your own](tutorial:a-program-of-your-own) you built
-something of your own choosing, and released a first version of it. Before
-the team project, this page looks back at it twice: once through your own
-eyes, and once through somebody else's.
+Imagine opening your program three months from now. You remember what
+you wanted to make, but you have forgotten how the code works. What
+would you want to find in the file?
 
-To *reflect* is to look back at your own work and ask what it can teach
-you. Professional developers do it all the time, and courses rarely give
-time to it. There are no cells to run here, and nothing is marked. Write your
-answers in **Your notes**, in the **Notes** panel at the top right of the
-page, where they are saved with the page, in this browser.
+In [A program of your own](tutorial:a-program-of-your-own), we worked
+towards a first release. Now we have something we can return to: the
+program itself, perhaps an early plan, a few tests and the decisions we
+made along the way. We can use these to consider both what we have
+learned and what we might do differently in another project.
 
-There is no single right time for this page. Come back to it whenever you
-finish something big enough to be worth a second look.
+That is part of what we mean by *reflection*. There is room for your
+observations in **Your notes**, in the **Notes** panel, which saves them
+in this browser. The questions on this page are useful whenever you have
+a piece of work you want to revisit.
 
 ## Part 1: reading your own code
 
-Open your program beside this page, and read it as if you were seeing it
-for the first time.
+We can begin with an example of the program in use. What goes in, what
+happens to it and what comes out? Having the code and an earlier plan
+beside one another gives us a chance to see where our original ideas
+changed during development.
 
-**If you started again, what would you change?** Put it this way:
-"What would I do differently, now that I have been through it once?" That
-question helps you plan your next program.
+- Which decision helped you make progress? Perhaps a function you
+  split in two, a smaller problem you solved first, or a particular
+  way of representing the data.
+- Was there a point where you needed to reconsider your approach?
+  What prompted that change?
+- What would you like to understand better, even now that you have
+  a working program?
 
-**Where did you get stuck, and what got you moving again?** A hint, an
-earlier page, a person, a break? You learn most when you are stuck. If
-you know how you tend to get stuck, you can find a way forward faster
-next time.
+A useful way to investigate the code itself is to follow one input
+through it. Consider the names of the variables, the arguments passed
+to a function and the values it returns. Where would a reader find the
+information they need to understand that journey? There may be a name
+you would change, a comment worth adding or an explanation that already
+does exactly what you need.
 
-**What do your names, docstrings and functions tell a reader?** Imagine a
-classmate reading your code with nothing else to help them. Would they
-know what each piece does, and why? Name one part that is clear, and one
-that could be clearer.
+Our tests tell another part of the story. What behaviour have they
+actually checked? A particular case we tested, or one we overlooked,
+might give us a new question about the program. For instance, a function
+that works for a particular list might rely on that list having at least
+one element. Is that an assumption we intend to make?
+
+The aim of this reading is to have something concrete to discuss with
+a partner: one decision worth explaining and one part of the program
+you would like to explore further.
 
 ## Part 2: reading someone else's code
 
-Now find a partner. Your teacher may put you in pairs, or you can ask somebody
-yourself. Swap programs, and read theirs.
+A *code review* is a conversation about a piece of code, informed by
+reading it closely. With a partner, we can exchange our programs and
+a short description of what each is intended to do. We may discover
+an entirely different way of approaching a problem similar to our own.
 
-This is a small *code review*: one person reads another's code and says
-what they notice. The goal is to practise reading code, which matters at
-least as much as writing it. Nobody is judging, and nothing is graded.
+For the first few minutes, each person has the opportunity to explore
+the other program independently. There are several ways into it.
 
-**What is the first thing you notice about how they organised it?** Is it
-like yours, or different? Where does their program start?
+**Follow an example.** How does the program begin, and how does the data
+move between its functions? We can choose a small input and trace what
+we expect to happen, then run the program to see what it actually does.
 
-**What is one thing they did that is especially clear?** Say what makes
-it work well: a name, a function doing one job, a docstring that answered
-your question before you asked it.
+**Look at the decisions.** Perhaps your partner has used a dictionary
+where you would have used a list, or written a loop differently.
+What does that choice make possible? What would change if the program
+needed to support a new kind of input?
 
-**Where did you have to read twice?** Describe what you expected, and
-what the code did. The point is to help your partner see their code as a
-new reader does. "I expected `score` to be a number, and it was a list" is
-useful. "This is confusing" does not help them find the line.
+**Notice where an explanation would be useful.** A question grounded
+in a particular line gives us something to talk about. For example:
+"I expected `score` to hold a number, but it contains a list. What do
+the elements of the list represent?" We can also point to a name or
+docstring that helped us understand the program and explain why.
 
-Then tell each other what you wrote, and listen to what you are told
-without answering it straight away. You can decide later what to change.
+Once we have both explored the code, we can compare our observations.
+One possibility is to design a test together for an input neither of
+us has considered. If the result differs from our prediction, we can
+investigate the reason, including whether our prediction reflected the
+purpose of the program in the first place.
+
+A review need not end in a change to the code. Sometimes the conversation
+reveals a reason for keeping a particular design; sometimes it opens up
+a new possibility. In either case, a short note of the decision and its
+reason gives us something to return to in a later release.
 
 ## Part 3: looking ahead
 
-Next comes [The Team Project](tutorial:the-team-project): a program built
-in a group of three to five, over several weeks, released three times. The
-code will feel familiar, from
-[From cells to a program](tutorial:from-cells-to-a-program). Building it
-together will be new for most people, and the reading you practised in
-Part 2 is a large part of it.
+In [The Team Project](tutorial:the-team-project), three to five people
+will develop a program together over several weeks, sharing three
+working releases. We will encounter code written by other members of
+the team as part of our own work. The interface agreements introduced
+in [From cells to a program](tutorial:from-cells-to-a-program) and the
+conversations we have just practised can help us understand how those
+pieces fit together.
 
-**What are you curious about, or worried about, as you move on?** A few
-sentences in Your notes is enough. Read them again at the end of the
-project. What you find there may surprise you.
+What would you like to learn through the team project? There may be a
+technical idea that interests you, a way of organising your work you
+would like to try, or something from your partner's program that you
+want to investigate. A question recorded now can become a starting
+point for reflection when the project ends.
 
 ## Where to read more
 
 Google. *How to Do a Code Review*.
-<https://google.github.io/eng-practices/review/reviewer/>. This is the
-professional version of Part 2. It explains what a reviewer looks for, and
-how to say it usefully.
+<https://google.github.io/eng-practices/review/reviewer/>. These guides
+consider what to examine in a review and how to discuss changes with
+the person who wrote the code.
 
 Tantacrul (2018). *Music Software & Bad Interface Design: Avid's
 Sibelius.* <https://www.youtube.com/watch?v=dKx1wnXClcI>. Martin Keary,
-who designs music software, reviews a well-known program in detail. It is
-a model for reading someone else's work closely and saying clearly what
-does not work, and why. It is about twenty-two minutes long.
+who designs music software, reviews a well-known program in detail.
+The review offers an example of using particular interactions to
+explain the consequences of design choices. It is about twenty-two
+minutes long.

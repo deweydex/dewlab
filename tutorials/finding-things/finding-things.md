@@ -1,7 +1,7 @@
 ---
 title: "Searching a list: linear and binary search"
 year: "2026-2027"
-version: 2026.10.10.2
+version: 2026.11.30.1
 worlds:
   secret-messages: Codes and hidden messages, the kind spies and puzzle-setters make.
   pixel-art: Pictures made of small squares, the way a screen draws them.
@@ -16,9 +16,12 @@ covers:
 
 # Searching a list: linear and binary search
 
-The computer is thinking of a whole number from 1 to 100. Run the first
-cell once, to choose it. Then change the number after `guess =` in the
-second cell, run it, and continue until you find the number.
+Somewhere between 1 and 100 is a secret number. How would you find
+it if the only clues you received were "higher" and "lower"?
+
+The first cell chooses a number and starts the game. The second
+contains a guess. Each time we change that guess and run the second
+cell, we learn something about the same secret.
 
 ```python exec
 id: guess-my-number-1
@@ -40,20 +43,24 @@ else:
     print("Lower than", guess)
 ```
 
-How many tries did it take? Run the first cell again for a new number,
-and play once more. What was your first guess, and why that one?
+How many guesses did you need? Starting again with the first cell
+would give us another secret and a chance to try a different
+strategy.
 
-Most people who play a few times start at 50, and then go to the middle of
-whatever is left. Each answer removes half of the numbers still
-possible. That is the idea behind one of the two ways to search that this
-page writes, and the reason it is so much quicker than the other.
+One possibility is to guess the middle of the range still available
+to us. Each answer then rules out a large group of numbers. This
+suggests something interesting about searching: the information
+we have about a collection can change how we search it.
 
 ## Linear search: the straightforward approach
 
-In the *search problem*, we want to find one item in a collection.
-*Linear search* checks each *element*{.term} in turn, from the start of the list,
-and stops when it finds the target, or when it reaches the end. You would
-use it to look for a friend's name on a guest list in no order.
+Imagine a guest list in no particular order. We want to find the
+position of a particular name. Looking at the first name tells us
+whether we have found the person, but tells us little about the
+remaining names. We can examine the list one entry at a time until
+we find the name or reach the end. This is *linear search*.
+
+Here is a description of the algorithm for a collection of items.
 
 ```
 FOR each index i in the list:
@@ -64,9 +71,16 @@ RETURN -1, because the target is not there
 
 ### Your turn
 
-Can you turn the *pseudocode*{.term} into `linear_search(items, target)`, which
-returns the *index*{.term} where it finds the target, or `-1` if the target is not
-in the list?
+We can develop that *pseudocode*{.term} into a function,
+`linear_search(items, target)`. The result should be the
+*index*{.term} of the first matching *element*{.term}, or
+`-1` when no match exists.
+
+The next cell includes several inputs. Notice the difference between
+finding an element at index 0 and finding no element at all. In
+Python, an index of -1 can also retrieve the last element of a
+non-empty list, so a caller needs to recognise our special result
+before using it as an index.
 
 ```python exec
 id: your-turn-1
@@ -102,28 +116,33 @@ The `return -1` sits after the loop, not inside it. Inside the loop, as an
 `else`, it would give up after checking only the first element.
 ```
 
+A list containing the same name twice would be a useful additional
+test. Does the function return the position of its first appearance?
+
 ### How much work is linear search?
 
-With 10 items, linear search might need 10 comparisons. With a million, it
-might need a million. In the worst case, the work grows at the same rate
-as the size of the list. This is written *O(n)*, said "order n". It means
-the time grows in proportion to n, the number of items. Twice as many items means up to
-twice as many comparisons.
+A search of 10 items might examine all 10. A search of a million
+might examine a million. We can compare the algorithms we write
+by counting operations rather than measuring how long a particular
+computer takes.
+
+The worst-case number of inspections in linear search is the length
+of the list, $n$. We describe that growth as $O(n)$ (big O of n):
+doubling the number of items doubles the worst-case count. The
+first item, in contrast, can always be found with one inspection.
 
 ### Your turn
 
-Linear search does one comparison for each item it looks at. Can you count
-them? The next task gives you a list of 24 items and a target. It comes in
-the world you chose, and the idea is the same in both. Can you set `looks`
-to the number of items linear search looks at, up to and including the first
-one that matches the target?
+The following example lets us investigate the relationship between
+the position of a match and the amount of work involved. The variable
+`looks` counts inspections, including the one that finds the target.
+For this experiment, we know that the collection contains a match.
 
 <div class="dl-world" data-world="secret-messages">
 
-The list is a coded message, read one letter at a time, from the left. It
-is in no order, so a codebreaker has to check the letters in turn. The
-target is `"Q"`. Use a `while` loop to move `position` along the message
-until `coded[position]` is the target.
+Somewhere in this coded message is the letter Q. We start with the
+first character, at position 0. What needs to change each time
+we discover that the current character is not Q?
 
 ```python exec
 id: counting-linear-looks--secret-messages
@@ -156,18 +175,19 @@ while coded[position] != target:
 print(looks)
 ---
 13: the `"Q"` is at position 12, and the 13th look finds it. A space counts
-as a letter here, so there are 24 places in all. A `"Q"` that was not
-there would cost all 24 looks, which is the worst case.
+as a character here, so there are 24 positions. A missing target would
+require 24 looks in a complete search; this particular loop would raise
+an `IndexError` when it runs beyond the end.
 ```
 
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
-The list is a row of 24 pixels, read one pixel at a time, from the left.
-Each number is a brightness, and the row is in no order. The target is
-`255`, a fully lit pixel. Use a `while` loop to move `position` along the row
-until `row[position]` is the target.
+The row below contains 24 brightness values, including some fully
+lit pixels (255). Our search should stop at the first fully lit
+pixel. Would moving a second lit pixel to the start change the
+number of inspections?
 
 ```python exec
 id: counting-linear-looks--pixel-art
@@ -200,43 +220,57 @@ while row[position] != target:
 print(looks)
 ---
 13: the first `255` is at position 12, and the 13th look finds it. The
-second `255`, at position 18, is never reached. A target that was not
-there would cost all 24 looks, which is the worst case.
+second `255`, at position 18, is never reached. A complete search for a missing target would need all 24 looks. This
+particular loop assumes a match exists and would run past the end if it
+did not.
 ```
 
 </div>
 
+Our earlier `linear_search` function also supports an absent target.
+The counting loop in this experiment assumes that a match exists.
+How could we adapt it so that it reports the correct number of
+inspections even when there is no match, or when the collection
+is empty?
+
 ## Binary search: the power of sorted data
 
-Think about looking up a word in a paper dictionary. You would not start at
-page one. You would open it near the middle, see whether your word comes
-before or after that page, and so remove half of the dictionary with one
-look. Then you would do the same with the half that is left.
+Now imagine a paper dictionary. Opening it near the middle reveals
+more than whether we have found the word: the alphabetical order
+tells us which part of the book could still contain it.
 
-This is *binary search*. It works only on data that is *sorted*: in order,
-from smallest to largest. Step by step:
+*Binary search* uses that idea. Our version works on data
+*sorted* in ascending order, with the same comparison rule we use
+when searching. At each step we maintain an interval of possible
+positions:
 
-1. Remember the part of the list that is still possible. Two indexes
-   mark its ends: `low` and `high`.
-2. Look at the middle element, at index `mid`.
-3. If the middle element is the target, we are done.
-4. If the target is smaller, search the left half: set `high = mid - 1`.
-5. If the target is larger, search the right half: set `low = mid + 1`.
-6. Repeat from step 2, until the target is found, or nothing is left.
+1. The indexes `low` and `high` mark the ends of the interval.
+2. We inspect the middle element, at `mid`.
+3. If it matches, we have found the target.
+4. If the target is smaller, only the part before `mid` can
+   contain it: `high = mid - 1`.
+5. If the target is larger, only the part after `mid` can
+   contain it: `low = mid + 1`.
+6. The process continues until we find a match or the interval
+   is empty.
 
 ![Four passes over a fifteen-item sorted list, searching for 3. The
 range still to search shrinks from fifteen cells to seven, then three, then one, with low,
 mid and high marked under it each time.](range-collapsing.svg)
 
-Count the shaded cells in each row, from top to bottom: fifteen, then
-seven, then three, then one. Binary search is quick because it halves the
-range each time. Most mistakes happen in the halving too. `mid - 1` and
-`mid + 1` make the range smaller each time. If either is wrong, the range can stop
-shrinking, and the *loop*{.term} never ends.
+The diagram shows the search for 3. Every new interval retains
+any possible match and contains fewer elements than the previous
+one. Both properties are important: one gives us a reason to trust
+the result, and the other gives us a reason to expect the
+*loop*{.term} to finish.
+
+Imagine that just one element remains. What would happen if we
+used `high = mid` instead of `high = mid - 1` when the target
+was smaller?
 
 ### Your turn
 
-Here is the pseudocode, with three gaps:
+The pseudocode below leaves three operations for us to fill in.
 
 ```
 SET low = 0
@@ -252,7 +286,12 @@ WHILE low <= high:
 RETURN -1
 ```
 
-Can you fill the gaps, and write `binary_search(items, target)`?
+The function `binary_search(items, target)` should return the
+index of a matching value or -1. Unlike our earlier search, it
+does not promise to find the first occurrence of a repeated
+value. We can trace the interval for a target of 20, which falls
+between two of the supplied numbers but does not appear in the
+list.
 
 ```python exec
 id: your-turn-2
@@ -299,10 +338,9 @@ range leaves it out. With `high = mid`, the range could stop shrinking.
 
 ### Your turn
 
-The next task searches a sorted list with your `binary_search`. It comes in
-the world you chose, and the idea is the same in both. If you have not
-written `binary_search` yet, open the fold below, and paste the function
-at the top of the task's cell.
+Now we have a tool we can use in another program. We can place
+our implementation of `binary_search` at the top of the next
+cell. A working version is also available below.
 
 <details class="dl-answer"><summary>a binary_search you can paste</summary>
 
@@ -325,13 +363,15 @@ def binary_search(items, target):
 
 <div class="dl-world" data-world="secret-messages">
 
-A codebreaker has a coded word, and does not know the Caesar shift. The
-codebreaker tries every shift from 0 to 25, and checks each decoding against
-a list of English words in alphabetical order. Strings compare
-alphabetically, so binary search works on the list as it does on numbers.
-The cell has `decode(word, shift)`, which undoes one shift. Can you set
-`found` to a list of the shifts whose decoding is in `words`, using
-`binary_search`?
+A coded word arrives with no information about its Caesar shift.
+One approach is to try each of the 26 possible shifts and compare
+the resulting word against an alphabetical list of English words.
+
+The provided `decode(word, shift)` function handles the first
+operation. Python's ordering of uppercase English strings agrees
+with alphabetical order, so our search can handle the second.
+We want `found` to contain every shift that produces a word
+in the list.
 
 ```python exec
 id: your-turn-3--secret-messages
@@ -393,21 +433,29 @@ for shift in range(26):
 print(found)
 ---
 `[3]`: shift 3 gives HELLO. A real word list has tens of thousands of
-words. Binary search finds out whether a word is there in about 15 looks,
-where linear search could take tens of thousands, and it does that 26
-times, once for each shift.
+words. With 30,000 sorted words, binary search needs at most 15 inspections per
+lookup, whereas linear search might need all 30,000. Here we perform 26
+lookups. A small word list can miss a perfectly valid decoding; a match
+is a candidate, rather than proof of the correct shift.
 ```
+
+A larger vocabulary might reveal several plausible decodings.
+Could our program present the words themselves alongside their
+shifts? What additional evidence would help a codebreaker choose
+between them?
 
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
-A picture 100 pixels wide and 100 tall has 10,000 pixels. Number them
-along each row, so the pixel at `row` and `column` is number
-`row * 100 + column`. This picture is a diagonal line, and `lit` is the
-sorted list of the numbers of its lit pixels. Is the pixel at each point in
-`points` lit? Can you set `answers` to a list of `True` or `False`, one for
-each point, using `binary_search`?
+What if we stored only the lit pixels of a mostly dark picture?
+For a picture 100 pixels wide, each valid row and column can be
+represented by the number `row * 100 + column`. The sorted
+collection `lit` describes a diagonal line in a 100 × 100 image.
+
+Our task is to determine whether each coordinate in `points`
+belongs to the line, producing a list of Boolean values called
+`answers`.
 
 ```python exec
 id: your-turn-3--pixel-art
@@ -454,42 +502,52 @@ saves space when most of a picture is empty. Binary search needs at most 7
 looks among these 100.
 ```
 
+A different shape could use the same search function. For a
+picture editor, though, coordinates outside the image need
+their own validation: a column of 100 would otherwise have
+the same number as column 0 of the next row.
+
 </div>
 
 ### How much work is binary search?
 
-Each step cuts the part left to search in half. Start with 1,000,000 items:
+Every unsuccessful inspection leaves at most half the candidates,
+rounded down. Starting with a million elements, we can calculate
+an upper bound on the number still to examine.
 
 | After | Items left to search |
 |---|---|
 | 1 step | 500,000 |
 | 2 steps | 250,000 |
-| 10 steps | about 1,000 |
-| 20 steps | about 1 |
+| 10 steps | 976 |
+| 19 steps | 1 |
+| 20 steps | 0 |
 
-So binary search on a million items needs at most about 20 comparisons,
-where linear search might need a million. That is the difference between
-*O(log n)* and O(n). O(log n) means the time grows with the number of
-times n can be halved before it reaches 1, and that grows very slowly as n
-gets bigger.
+At most 20 inspections are needed, compared with up to a million
+for linear search. For a non-empty list of length $n$, the maximum
+is $\lfloor\log_2 n\rfloor + 1$. We describe this growth as
+$O(\log n)$: doubling the length adds at most one inspection.
 
-There is a cost. The data must be sorted first, and sorting takes time. So
-binary search is worth it when the same data is searched many times, which
-happens very often.
+Our count is the number of elements inspected, rather than the
+number of individual equality or ordering operations in Python.
+
+There is a cost to obtaining sorted data in the first place.
+If the data is unsorted and we need to search just once, linear
+search might be a better choice. Repeated searches over the same
+data can make sorting worthwhile.
 
 ### Your turn
 
-The table promises at most about 20 looks for a million items. Does a real
-list keep the promise? The cell has `count_looks(items, target)`, which does
-what `binary_search` does, and gives back the number of looks it made. It
-comes in the world you chose. Can you set `most` to the largest number of
-looks it needs, over every item in the list as the target?
+Can we investigate the upper bound rather than simply accept it?
+The function `count_looks(items, target)` follows the same search
+algorithm and counts the inspected elements instead of returning
+an index. By searching for every item in a collection, we can
+find the greatest count, stored as `most`.
 
 <div class="dl-world" data-world="secret-messages">
 
-The list is `words`, the 20 English words in alphabetical order that a
-codebreaker checks each decoding against. Make each word the target in turn,
-and keep the largest count.
+Our collection is the alphabetical vocabulary from the cipher
+experiment. Each word becomes a target in turn.
 
 ```python exec
 id: counting-binary-looks--secret-messages
@@ -554,7 +612,8 @@ for word in words:
         most = looks
 print(most)
 ---
-5. Four halvings take 20 words down to 1, and one more look checks it.
+5. In the worst case, four unsuccessful looks reduce the range to one
+word, and one more look checks it.
 Linear search could need all 20 for one word.
 ```
 
@@ -562,8 +621,8 @@ Linear search could need all 20 for one word.
 
 <div class="dl-world" data-world="pixel-art">
 
-The list is `lit`, the 100 numbers of a diagonal line's lit pixels, in
-order. Make each number the target in turn, and keep the largest count.
+Our collection is the sorted list of lit pixels from the diagonal
+image. Each pixel number becomes a target in turn.
 
 ```python exec
 id: counting-binary-looks--pixel-art
@@ -630,31 +689,43 @@ Linear search could need all 100 for one number.
 
 </div>
 
+We could extend either experiment to include targets that do not
+occur. Can an unsuccessful search require more inspections than
+every successful search in the same list? What evidence would
+convince us?
+
 ## Divide and conquer
 
-Binary search is our first example of *divide and conquer*: split a
-problem into smaller pieces, solve the pieces, and combine the answers. It
-is one of the most useful ideas in the design of *algorithms*{.term}. A phone finds
-a contact this way. You find a page in a book this way. A doctor who
-halves the possible causes with each test works this way too.
+In binary search, we split the problem into two smaller parts
+and discard one of them. This is a strategy for designing
+*algorithms*{.term}. It is sometimes described more precisely as
+*decrease and conquer*, because only one of the smaller problems
+needs solving. Other algorithms, such as merge sort, work on both
+parts and combine their results.
 
-In the game at the top of this page, what is the largest number of guesses
-you could need, if you always guess the middle of what is left? How do you
-know?
+Returning to our opening game, what is the greatest number of
+guesses we could need if we always choose the middle of the
+remaining range?
 
 <details class="dl-answer"><summary>answer</summary>
 
-You could need seven. Each guess halves what is left: 100 numbers, then at
-most 50, 25, 12, 6, 3, 1. You can also see it this way. Six halvings cover 2 × 2 × 2 × 2 × 2 × 2
-= 64 numbers, which is not enough, and seven cover 128, which is.
+Seven guesses are sufficient. After each unsuccessful guess,
+at most 50, 25, 12, 6, 3 and then 1 candidate remains. The
+seventh guess checks the last candidate. Six guesses can cover
+at most $2^6 - 1 = 63$ possible secrets, and seven can cover
+$2^7 - 1 = 127$.
 
 </details>
 
 ## Putting it together
 
-This cell counts the comparisons both searches make, for the same target
-in the same list. The list holds 0, 3, 6, 9 and so on up to 999, which is
-334 numbers, and the target is 600.
+The two functions in the next cell make it possible to compare
+both searches using the same data. The list contains the 334
+multiples of 3 from 0 to 999. We want to find 600.
+
+The variable called `comparisons` counts inspections. Before
+running the cell, can we work out the position of 600 and
+trace the middle values visited by binary search?
 
 ```python exec
 id: putting-it-together-1
@@ -694,21 +765,30 @@ tolerance: 1
 How many comparisons will binary search make?
 ```
 
-Linear search makes 201 comparisons, and binary search 8. For most targets
-in this list, binary search needs 7 to 9, and never more than 9. Try a few
-more targets: the first number in the list, the last, a number in the
-middle, and one that is not there. Which search does better each time? Is
-there a target where linear search wins?
+The linear search examines 201 elements and the binary search
+examines 8. For this collection, no binary search needs more
+than 9 inspections. Yet there are cases in which linear
+search does less work.
+
+We can investigate the first element, the middle element,
+the final element and a target that is absent. Perhaps we
+could find a case where both counts are equal.
 
 ## Looking back
 
-Binary search needs sorted data, and sorting takes time. When is it worth
-sorting a list first, and when is a linear search the better choice?
+What difference does the order of the data make to the
+information available during a search? For an application
+that performs many lookups, we might also ask how often the
+data changes, and what work would be involved in maintaining
+its order.
 
-A challenge: how many guesses does the game at the top need on average, if
-you always guess the middle? Play it for every secret number from 1 to 100,
-count the guesses for each, and find the average. Is it closer to 7, or
-lower?
+Our opening game offers one more investigation. Suppose each
+secret from 1 to 100 is equally likely and we always guess
+the middle. We know the worst case, but what is the average
+number of guesses? The starter below gives us a place to write
+a function that plays for any secret. Once we have that tool,
+we can use it for all 100 possibilities and examine the
+distribution of the results.
 
 ```python challenge
 # Guess my number, played by the computer, for every secret from 1 to 100.
@@ -724,18 +804,14 @@ print(guesses_needed(50))
 
 The next page,
 [Sorting a list: bubble, insertion and selection sort](tutorial:putting-things-in-order),
-looks at the other side of the problem. It shows how data gets sorted.
+explores how data becomes sorted and what it costs to arrange it.
 
 ## Where to read more
 
-Everything here is covered elsewhere too, often in a form that will suit you
-better than this one.
-
 Pound, M. (Computerphile) (2023). *Binary Search Algorithm*.
-<https://www.youtube.com/watch?v=hDn8iOc30Tk>. It explains the same
-halve-and-repeat idea as this page, with a different worked example.
+<https://www.youtube.com/watch?v=hDn8iOc30Tk>. Another worked
+example of narrowing the candidate range.
 
 Computerphile (2013). *Getting Sorted & Big O Notation*.
-<https://www.youtube.com/watch?v=kgBjXUE_Nwc>. It explains where O(log n)
-and O(n) come from, and how the same notation applies to sorting as well as
-searching.
+<https://www.youtube.com/watch?v=kgBjXUE_Nwc>. An introduction to
+describing the growth of the work involved in searching and sorting.

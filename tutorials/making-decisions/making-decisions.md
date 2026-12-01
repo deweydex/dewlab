@@ -1,7 +1,7 @@
 ---
 title: "Making decisions with if, elif and else"
 year: "2026-2027"
-version: 2026.10.10.2
+version: 2026.11.30.1
 worlds:
   secret-messages: Codes and hidden messages, the kind spies and puzzle-setters make.
   pixel-art: Pictures made of small squares, the way a screen draws them.
@@ -23,9 +23,10 @@ covers:
 
 # Making decisions with if, elif and else
 
-A *program*{.term} often has to ask a question before it acts. Python can
-answer a question like that with `True` or `False`. What do you think this
-cell prints?
+How might a *program*{.term} decide whether to accept a password, display a
+warning or move a character across the screen? Each decision begins with a
+condition that can be evaluated. In Python, comparisons give us `True` or
+`False`. What do you expect from the two comparisons in the next cell?
 
 ```python exec
 id: which-comes-first-1
@@ -42,19 +43,19 @@ What will the last line print?
   - `Z` is the last letter of the alphabet, so nothing comes after it.
 ```
 
-It prints `True` both times. Python compares characters by their numbers.
-`Z` is 90 and `a` is 97, so every capital comes before every small letter.
-This page is about asking questions like these, and choosing what to do
-with the answer. By the end you can write code that picks one action from
-several. Each *Your turn* in the middle of the page follows the world you
-chose, and gives you a cell that prints a name with no value yet. You write
-the lines that give it one.
+Both comparisons give `True`. Python compares individual characters by
+their Unicode code points. `Z` is 90 and `a` is 97, so the uppercase English
+letters come before the lowercase English letters.
+
+We'll explore how comparisons allow a program to choose between different
+actions. In the activities for your chosen world, we'll develop conditions
+that determine the value of a variable.
 
 ## Comparisons: true or false?
 
-Before a program can make a decision, it needs a question with a `True` or
-`False` answer. Python has six *comparison operators* for this. A
-comparison operator compares two values and returns `True` or `False`.
+Python has six *comparison operators* for comparing values. When we
+compare two numbers or strings, the result is a Boolean: `True` or `False`.
+The next cell shows the six operators in use.
 
 ```python exec
 id: comparisons-true-or-false-1
@@ -75,14 +76,16 @@ print(5 != 3)       # not equal to
 | `==` | equal to |
 | `!=` | not equal to |
 
-Look closely at `==`. One equals sign, `=`, gives a name a value. Two,
-`==`, asks whether two values are equal. People confuse them very often,
-both beginners and people who have programmed for years.
+The distinction between `=` and `==` is particularly useful. A single
+equals sign assigns a value to a name; two equals signs compare values.
+Both operations occur frequently, often within the same program.
 [The equals sign: a closer look](tutorial:equals-three-ways) has an
 experiment that shows the difference.
 
-Before you run the next cell, write what you think each line prints in the
-*comment*{.term} beside it.
+The next cell contains six comparisons. What result do you expect from
+each one? There is space beside each line for a prediction in a
+*comment*{.term}. Running the cell afterwards lets us compare our predictions
+with Python's results.
 
 ```python exec
 id: your-turn-1
@@ -94,14 +97,16 @@ print(1 == 1.0)       # I think:
 print(0 == False)     # I think:
 ```
 
-Let's look closely at the last one. In Python, `False` counts as equal to
-`0`, and `True` as equal to `1`. That link between logic and arithmetic
-goes back to George Boole in the 1840s, and the word "Boolean" comes from
-his name.
+The last comparison reveals a connection between numbers and Booleans.
+In Python, `False` compares equal to `0`, and `True` compares equal to `1`.
+The term Boolean comes from George Boole, whose work in the nineteenth
+century helped establish a mathematical way of representing logic.
 
 ## If statements: choosing a path
 
-An *if statement* is code that runs only when a condition is `True`.
+An *if statement* allows us to make part of a program conditional. Suppose
+we want to carry an umbrella only on a rainy day. The next cell expresses
+that decision in Python.
 
 ```python exec
 id: if-statements-choosing-a-path-1
@@ -113,14 +118,16 @@ if weather == "rain":
 print("On to the next day.")
 ```
 
-The first line has three parts: the keyword `if`, a condition,
-`weather == "rain"`, and a colon. The indented line under it is the *body*
-of the if statement, and it runs only when the condition is `True`. The
-last line is not indented, so it is back in the normal flow, and it runs
-every time.
+The line beginning with `if` has three parts: the keyword `if`, the
+condition `weather == "rain"`, and a colon. The indented line beneath it
+forms the *body* of the statement. Python runs that body only when the
+condition evaluates to `True`. The final `print()` is outside the body,
+so it runs in either kind of weather.
 
-Here the weather is `"sun"`, so only the last line runs. Can you change
-`"sun"` to `"rain"` and run it again?
+With `weather` set to `"sun"`, we expect only the final message. How does
+the output change if we use `"rain"` in the cell above instead?
+What if the final `print()` were also indented? Could we find a value of
+`weather` that distinguishes the two versions of the program?
 
 Python uses indentation to know which lines belong inside the if
 statement, so in Python indentation is required. We use four spaces for
@@ -128,9 +135,10 @@ each level. The editor adds them for you when you press Tab.
 
 ## If-else: two paths
 
-Often we want one thing when a condition is `True`, and something else when
-it is `False`. An *if-else* statement does this. Here a test score of 50 or
-more is a `"pass"`, and anything lower is a `"fail"`.
+Sometimes both outcomes of a comparison call for an action. An *if-else*
+statement gives us two alternative paths through a program. In the next
+example, a score of 50 or more is a `"pass"`; a lower score is a `"fail"`.
+Which path will a score of exactly 50 follow?
 
 ```python exec
 id: if-else-two-paths-1
@@ -145,7 +153,7 @@ print(result)
 ```
 
 ```predict
-What will it print?
+Which result will the score of 50 produce?
 
 - pass
   - `>=` is true when the two sides are equal, too.
@@ -153,19 +161,26 @@ What will it print?
   - 50 is not more than 50.
 ```
 
-It prints `pass`. `>=` means "greater than *or equal to*", so 50 counts. The
-`else` part catches every case the `if` condition does not, so between them
-the two paths cover every possible score.
+The result is `pass`: the comparison `>=` includes equality, so a score of
+50 meets the condition. The `else` branch covers all remaining scores.
+Every score follows exactly one of these two paths.
 
 ### Your turn
 
 <div class="dl-world" data-world="secret-messages">
 
 A puzzle-setter hides a message by shifting every third letter, the ones
-at positions 0, 3, 6 and so on, and leaving the rest. Can you set `action` to
-`"shift"` when the position `index` is one of those, and to `"keep"`
-otherwise? The cell sets `index` and prints `action`, so the lines you write
-go between them. With position 6, it should print `shift`.
+at positions 0, 3, 6 and so on, and leaving the rest. Could we express that rule as a decision in Python?
+
+In the cell below, `index` is already given. Our goal is to assign `action`
+between the first and last lines:
+
+- `"shift"` for positions 0, 3, 6 and every third position after that.
+- `"keep"` for all other positions.
+
+The starting value of 6 gives us an initial test: the expected output is
+`shift`. What other positions would be useful to test? Would the same
+rule work if the puzzle-setter started shifting at position 1 instead?
 
 ```python exec
 id: your-turn-2-every-third--secret-messages
@@ -199,10 +214,14 @@ Try `index = 7` too.
 
 <div class="dl-world" data-world="pixel-art">
 
-A checkerboard stripe is dark in even columns and light in odd ones. Can
-you set `shade` to `"dark"` when the column `x` is even, and to `"light"`
-when it is odd? The cell sets `x` and prints `shade`, so the lines you write
-go between them. With column 6, it should print `dark`.
+A checkerboard stripe alternates between dark and light columns. How can
+we describe that pattern using a condition?
+
+The cell below already contains the column number `x` and a line to display
+`shade`. Between them, we need a decision that associates `shade` with
+`"dark"` for even columns and `"light"` for odd columns. With `x = 6`,
+the expected output is `dark`. Which column would give us a useful second test?
+Could we adapt our rule to produce stripes that are two pixels wide?
 
 ```python exec
 id: your-turn-2--pixel-art
@@ -256,33 +275,48 @@ else:
 print(description)
 ```
 
-Python checks each condition in turn, from the top. It runs the body of the
-first one that is `True`, and skips the rest.
+Python evaluates the conditions from top to bottom. Once a condition is
+true, its body runs and the remaining branches are skipped.
 
-So does the order matter? Suppose we checked `temperature >= 5` first. What
-would 20 become then?
+Consider the order of the comparisons in the cell above. If
+`temperature >= 5` came first, which description would a temperature of
+20 receive? Which comparisons would Python actually reach?
 
 <details class="dl-answer"><summary>What happens</summary>
 
-It would become `"cool"`. 20 is more than 5, and that condition now comes
-first, so Python never reaches the check for `"warm"`. So the order matters. With
-`>=`, the biggest threshold goes first.
+The description would be `"cool"`, because 20 meets that first condition.
+For these overlapping comparisons with `>=`, checking the highest threshold
+first allows each temperature range to have its own branch.
 
 </details>
 
-Can you try a few temperatures in the cell, and then the boundaries: 5, 15
-and 25? Does each one give the word you expect? Mistakes often hide at a
-boundary, so a boundary is always worth trying.
+The cell above is also an opportunity to practise testing. What happens at
+the boundaries of each range (5, 15 and 25), just below them and just above
+them? Comparing those results with our intended descriptions can reveal
+mistakes that ordinary values might miss.
+
+Suppose another programmer replaces each `>=` with `>`. Which of your
+tests would reveal the difference between the two programs?
 
 ### Your turn
 
 <div class="dl-world" data-world="secret-messages">
 
-`character.isupper()` is `True` for a capital letter, and
-`character.islower()` for a small one. Can you set `kind` to
-`"capital"`, `"small"`, `"space"` or `"other"`, whatever `character`
-holds? The cell sets `character` and prints `kind`, so the lines you write
-go between them. With `"e"`, it should print `small`.
+When a cipher processes a message, it may need to distinguish letters from
+spaces, punctuation and digits. Python gives us two useful string methods:
+`character.isupper()` and `character.islower()` test for uppercase and
+lowercase respectively.
+
+Could we classify a single character using four possible values for `kind`?
+
+- `"capital"` for an uppercase letter.
+- `"small"` for a lowercase letter.
+- `"space"` for a space.
+- `"other"` for anything else.
+
+The decision belongs between the assignment and the `print()` in the next
+cell. The initial character `"e"` should give `small`. What examples would
+help us check all four categories?
 
 ```python exec
 id: your-turn-3--secret-messages
@@ -320,11 +354,18 @@ characters a Caesar shift leaves alone.
 
 <div class="dl-world" data-world="pixel-art">
 
-A picture is 64 pixels wide, with columns numbered 0 to 63. Can you set
-`where` to `"left"` when `x` is below 0, `"on the picture"` when it is 0 to
-63, and `"right"` when it is 64 or more? The cell sets `x` and prints
-`where`, so the lines you write go between them. With 70, it should print
-`right`.
+Imagine moving a cursor across a picture that is 64 pixels wide. Its
+columns are numbered 0 to 63, so a position can fall into three regions:
+
+| Position of `x` | Value of `where` |
+|---|---|
+| Below 0 | `"left"` |
+| 0 to 63 | `"on the picture"` |
+| 64 or more | `"right"` |
+
+How could we express these regions with `if`, `elif` and `else`? The next
+cell has the starting position and the output line ready. For `x = 70`,
+we expect `right`.
 
 ```python exec
 id: your-turn-3--pixel-art
@@ -364,8 +405,9 @@ Sometimes one comparison is not enough. A *Boolean operator* combines
 `True` and `False` values, or reverses one. Python has three: `and`,
 `or` and `not`.
 
-`and` is `True` only when *both* sides are `True`. A person of working age
-is 18 or more, and 65 or less:
+When combining Boolean conditions, `and` gives `True` only if *both*
+conditions are true. Suppose a programme is open to people aged 18 to 65
+inclusive. Eligibility requires both age comparisons to be true:
 
 ```python exec
 id: boolean-operators-combining-conditions-1
@@ -397,21 +439,29 @@ if not raining:
 | `a or b` | at least one of `a` and `b` is true |
 | `not a` | `a` is false |
 
-What changes if `age` is `70` in the first cell, or `day` is `"Mon"` in the
-second? Can you say before you run it?
+We can experiment with the three cells above. Would changing `age` to 70,
+`day` to `"Mon"`, or `raining` to `True` change the output in each case?
+What would happen if we replaced `and` with `or` in the age example?
+Can you find a case that exposes the difference?
 
 When one line uses more than one of these, Python does them in a fixed
-order: `not` first, then `and`, then `or`. When you are not sure how Python
-will read a line, add brackets to make your meaning clear.
+order: `not` first, then `and`, then `or`. Parentheses let us express a different grouping or make the intended
+grouping easier for a reader to recognise.
 
 ### Your turn
 
 <div class="dl-world" data-world="secret-messages">
 
-Code-breakers count vowels. Can you set `is_vowel` to `True` when
-`character` is A, E, I, O or U, and to `False` otherwise? The cell sets
-`character` and prints `is_vowel`, so the lines you write go between them.
-With `"O"`, it should print `True`.
+Suppose we have several messages written in unknown languages. Letter
+frequencies might help us compare them. As a first step towards measuring
+the proportion of vowels in a message, we need a way to recognise one
+vowel at a time.
+
+For this experiment, our alphabet is the uppercase English letters A to Z.
+Can we assign `is_vowel` in the next cell so that it is `True` for A, E, I,
+O or U and `False` for the other letters? A useful first test is `"O"`,
+which should give `True`. Which other letters would help establish whether
+our rule works?
 
 ```python exec
 id: your-turn-4--secret-messages
@@ -453,11 +503,15 @@ print(is_vowel)
 
 <div class="dl-world" data-world="pixel-art">
 
-A picture is 64 pixels wide and 48 tall, and columns and rows both start
-at 0. Can you set `on_picture` to `True` when the point `(x, y)` is on it,
-and to `False` when it is not? The cell sets `x` and `y` and prints
-`on_picture`, so the lines you write go between them. With this point, it
-should print `False`.
+A drawing program needs to know whether a point belongs to the image
+before it tries to colour that pixel. For a picture 64 pixels wide and 48
+pixels tall, both coordinates begin at zero.
+
+In the cell below, our goal is to calculate a Boolean called `on_picture`.
+Which conditions on `x` and `y` need to hold at the same time? The supplied
+point should give `False`. We could use the four corners of the image,
+and points just outside those corners, to investigate whether our rule
+works at the edges.
 
 ```python exec
 id: your-turn-4--pixel-art
@@ -501,9 +555,8 @@ means both at once.
 
 ## Classifying numbers: a mathematical application
 
-Now we can use our new tools on a problem from mathematics.
-Mathematicians sort numbers into four families,
-and each one sits inside the next.
+Mathematics gives us another classification problem. Here we'll explore
+four families of numbers that fit inside one another.
 
 | Family | Symbol | What it holds | Examples |
 |---|---|---|---|
@@ -520,8 +573,11 @@ Russian dolls, one inside the next.
 (Some books start the natural numbers at 1. On this page, and in the
 code below, 0 counts as a natural number.)
 
-The program below looks at a value and tells us which families it
-belongs to. What do you think it will say about -3.5?
+The following program classifies ordinary finite Python integers and floats.
+It treats the stored numerical value as rational and real: even an
+approximation to an irrational number such as π is itself rational when
+represented as a finite binary fraction. What classifications do you
+expect for -3.5?
 
 ```python exec
 id: classifying-numbers-a-mathematical-application-1
@@ -542,13 +598,20 @@ print("Real (R): " + str(is_real))
 
 ### Your turn
 
-1. In the cell above, can you change `value` to each of these in turn: `7`,
-   `-3`, `0.5`, `0` and `3.14159`? How does the answer change each time?
-2. Can you plan a new version as *pseudocode*{.term}? That means the steps
-   in plain words, written as comments.
-3. Then can you write the code under your plan? Use `if`, `elif` and `else`,
-   and print one clear summary, such as "7 is a natural number (and
-   therefore also an integer, rational, and real)."
+Could we design a version that reports the smallest family a number
+belongs to, rather than printing four separate results?
+
+1. The cell above lets us investigate `7`, `-3`, `0.5`, `0` and `3.14159`.
+   Which family is the most specific for each value?
+2. In the cell below, we can plan the decision process as *pseudocode*{.term},
+   using comments to describe the steps in ordinary language.
+3. The plan can become a program using `if`, `elif` and `else`, with a
+   single summary such as "7 is a natural number (and therefore also an
+   integer, rational, and real)."
+
+How does the order of our conditions affect the classification? Which
+examples would distinguish a correct classifier from one that always
+reports the largest family?
 
 **Pseudocode first, then the code:**
 
@@ -566,8 +629,8 @@ value = 7
 ## Looking back
 
 The order of the `elif` conditions decided which word 20 became. When
-does the order of the conditions *not* matter? Think of a set of conditions
-where it makes no difference which comes first.
+does the order of the conditions *not* matter? Can you invent a set of conditions where it makes no difference which
+comes first?
 
 <details class="dl-answer"><summary>one good answer</summary>
 
@@ -575,8 +638,7 @@ It makes no difference when no value can make two conditions `True` at the
 same time. Take `day == "Sat"`, `day == "Sun"` and `day == "Mon"`: a day is
 only one of them, so Python finds the same path in any order. The order
 matters when one condition covers values that a later one also covers, as
-`temperature >= 5` and `temperature >= 15` do. Here is one answer. Yours
-may be different and work too.
+`temperature >= 5` and `temperature >= 15` do. 
 
 </details>
 
@@ -632,8 +694,8 @@ with its own examples.
 
 Khan Academy. *Evaluating Compound Boolean Expressions.*
 <https://www.khanacademy.org/computing/intro-to-python-fundamentals/x5279a44ae0ab15d6:designing-algorithms-with-conditionals/x5279a44ae0ab15d6:compound-boolean-conditions/v/evaluating-compound-boolean-expressions>.
-This video follows `and`, `or` and `not` step by step. Watch it once
-before you do it in your head.
+This video follows `and`, `or` and `not` step by step, with examples
+of how compound conditions are evaluated.
 
 Stand-up Maths (2016). *Leap Years: we can do better.*
 <https://www.youtube.com/watch?v=qkt_wmRKYNQ>. A year is a leap year if it

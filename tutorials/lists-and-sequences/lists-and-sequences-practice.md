@@ -2,7 +2,7 @@
 title: "Lists and looping over them — Practice"
 practice_for: lists-and-sequences
 year: "2026-2027"
-version: 2026.10.10.1
+version: 2026.11.30.1
 worlds:
   secret-messages: Codes and hidden messages, the kind spies and puzzle-setters make.
   pixel-art: Pictures made of small squares, the way a screen draws them.
@@ -10,12 +10,17 @@ worlds:
 
 # Lists and looping over them — Practice
 
-These problems are on *lists*{.term}, and three more are from earlier pages. With indexing
-and slicing, you learn more by trying things than by solving them in your
-head, so run the cells, change them, and test your guesses. Try each problem before you
-open anything under it.
+A list lets us work with several values as one collection.
+We can examine their positions, construct new sequences and
+look for relationships between neighbouring elements.
+
+These problems begin with the ways we retrieve elements and
+move towards calculations involving a whole collection.
 
 ## 1. Which element
+
+We have a list of five numbers. Which one does the following
+index identify?
 
 ```python exec
 id: which-element-1
@@ -29,8 +34,7 @@ type: number
 What will it print?
 ```
 
-Then, with the same `xs`, what does each of these give? Try them in the
-cell.
+For the same list, we can also investigate:
 
 - (a) `xs[0]`
 - (b) `xs[2]`
@@ -40,18 +44,21 @@ cell.
 
 <details class="dl-answer"><summary>answer</summary>
 
-(a) 10. (b) 30. (c) 50. (d) An `IndexError`: `list index out of range`.
-(e) 5.
+The results of (a), (b) and (c) are 10, 30 and 50.
+The length in (e) is 5, but that is not a valid index:
+(d) raises an `IndexError`.
 
-A list of 5 *elements*{.term} has indexes 0 to 4, so the last one is always
-`len(xs) - 1`. There is no index 5, so asking for it is an error.
+For a list of five *elements*{.term}, the non-negative
+indexes run from 0 through 4. Negative indexes let us
+express positions relative to the other end.
 
 </details>
 
 ## 2. Slices
 
-With `xs = [10, 20, 30, 40, 50]`, what does each *slice*{.term} give? Try
-them in the cell under the list.
+A *slice*{.term} retrieves a collection of elements.
+Using the same five numbers, what would we expect from
+each of these expressions?
 
 - (a) `xs[1:3]`
 - (b) `xs[:2]`
@@ -68,15 +75,26 @@ print(xs[1:3])
 
 <details class="dl-answer"><summary>answer</summary>
 
-(a) `[20, 30]`. (b) `[10, 20]`. (c) `[40, 50]`. (d) the whole list, as a
-new list. (e) `[10, 30, 50]`. (f) `[50, 40, 30, 20, 10]`.
+The results are:
 
-A third number in a slice is the *step*. `::2` takes every second element,
-and `::-1` walks backwards through the whole list.
+- (a) `[20, 30]`
+- (b) `[10, 20]`
+- (c) `[40, 50]`
+- (d) `[10, 20, 30, 40, 50]`, as a new list
+- (e) `[10, 30, 50]`
+- (f) `[50, 40, 30, 20, 10]`
+
+A third value in a slice specifies its step. A step
+of 2 selects alternate elements, while a step of −1
+with omitted boundaries traverses the list backwards.
 
 </details>
 
 ## 3. Past the end
+
+An index outside the list raises an exception. What
+happens when the boundary of a slice extends beyond
+the list?
 
 ```python exec
 id: past-the-end-1
@@ -95,17 +113,20 @@ What will it print?
 
 <details class="dl-answer"><summary>why</summary>
 
-`[40, 50]`, with no error. A slice stops at the ends of the list, so it
-never goes out of range. An index that is out of range fails. That is
-useful, but it can also hide a mistake. A slice that asks for more than
-there is gives less, and says nothing.
+The result is `[40, 50]`. Python adjusts the
+boundaries of a slice to the available positions.
+A slice may therefore return fewer elements than
+we were expecting, including none at all.
+
+What would a slice beginning at index 100 produce?
 
 </details>
 
 ## 4. MOON from NOON
 
-A string cannot be changed, but a new one can be built from pieces of it.
-Can you set `new_word` to `"MOON"`, using `word`?
+A string is immutable, but we can use its contents
+to construct another string. We want `new_word` to
+contain "MOON", using part of the original "NOON".
 
 ```python exec
 id: moon-from-noon-1
@@ -127,9 +148,13 @@ print(new_word)
 is still `"NOON"`.
 ```
 
+What would we see if we displayed both names after
+the calculation?
+
 ## 5. Ten squares
 
-Can you build `squares`, the first ten square numbers, with a *loop*{.term}?
+We want a list named `squares` containing the
+squares of the integers 1 through 10, in order.
 
 ```python exec
 id: ten-squares-1
@@ -152,11 +177,17 @@ print(squares)
 stops before 11.
 ```
 
+Could we change the range to construct a list of
+squares beginning at a different integer?
+
 ## 6. Fibonacci
 
-The Fibonacci sequence starts 1, 1. After that, each term is the sum of
-the two before it: 1, 1, 2, 3, 5, 8, 13, and so on. Can you build `fibs`,
-the first fifteen terms?
+The Fibonacci sequence begins 1, 1. Each successive
+term is the sum of the previous two.
+
+We already have a list containing the first two
+terms. Our challenge is to extend `fibs` until
+it contains the first fifteen terms.
 
 ```python exec
 id: fibonacci-1
@@ -193,10 +224,14 @@ The `while` loop says what it is waiting for: fifteen terms. Negative
 indexes find the last two terms, so no sum with the length is needed.
 ```
 
+The two solutions express the stopping point
+differently. What would each need to change
+if the starting list already contained five terms?
+
 ## 7. The golden ratio
 
-Divide each Fibonacci number by the one before it: 1/1, 2/1, 3/2, 5/3, and
-so on. What happens to the answers?
+Our Fibonacci list allows us to investigate another
+sequence: the ratios of successive terms.
 
 ```python exec
 id: the-golden-ratio-1
@@ -207,20 +242,27 @@ for index in range(1, len(fibs)):
 
 <details class="dl-answer"><summary>answer</summary>
 
-They get closer to 1.6180339887…, the *golden ratio*, which is exactly
-(1 + √5)/2. The answers go above it, then below it, then above again, and
-each time they come closer. That is a limit, found in a very different way from the one in
+The ratios approach approximately 1.6180339887,
+the *golden ratio*, whose exact value is
+$(1 + \sqrt{5})/2$. They alternate below and above
+that value.
+
+Our computation illustrates convergence. A mathematical
+argument would establish the behaviour of the infinite
+sequence. We explore this distinction further in
 [Limits: getting closer without arriving](tutorial:approaching-a-limit).
 
-The loop goes by index because each step needs two elements: this one, and
-the one before it.
+Here the index is useful because the calculation involves
+two neighbouring terms.
 
 </details>
 
 ## 8. Backwards
 
-Can you build `result`, the list `xs` backwards, without `reverse()` or
-`[::-1]`?
+Suppose we want to traverse a list from its other end.
+Can we construct `result`, a new list containing the
+elements of `xs` in reverse order, without using a
+reversal method or a slice?
 
 ```python exec
 id: backwards-1
@@ -260,9 +302,15 @@ print(result)
 A slice with a step of -1 walks backwards through the whole list.
 ```
 
+How would we check that the original list remains
+unchanged? An empty list offers another case to examine.
+
 ## 9. The longest word
 
-Can you set `longest` to the longest word in the list?
+Imagine examining words in a collection and keeping
+the longest seen so far. The variable `longest`
+should contain the first word of maximum length
+in the non-empty list.
 
 ```python exec
 id: the-longest-word-1
@@ -291,13 +339,20 @@ words = ["OTTER", "OWL", "HEDGEHOG", "BAT"]
 longest = max(words, key=len)
 print(longest)
 ---
-`key=len` tells `max()` to compare the words by their length. It is much
-easier to read once you have written the loop yourself.
+`key=len` tells `max()` to compare the words by their length. Both approaches keep the first word of maximum length. A pair of words
+of equal length would let us test that behaviour.
 ```
+
+Can we invent a list on which changing a strict
+comparison to an inclusive comparison would produce
+a different result?
 
 ## 10. Above the average
 
-How many of these numbers are above their average? Can you set `above`?
+A report on a non-empty collection of numbers
+needs to tell us how many are strictly above its
+arithmetic mean. The answer will be stored in
+`above`.
 
 ```python exec
 id: above-the-average-1
@@ -323,15 +378,20 @@ for number in numbers:
         above = above + 1
 print(above)
 ---
-The average is 18, and two numbers are above it. It takes two passes
-through the list: the first finds the average, and the second compares
-each number with it. One pass cannot do it, because the average depends on
-numbers the loop has not reached yet.
+The average is 18, and two numbers are above it. This approach makes two passes: the first calculates the mean, and the
+second compares each number with it. The comparison uses the final
+mean, not the running mean as each number is visited.
 ```
+
+A list whose entries are all equal would let us
+investigate the word "strictly" in that description.
 
 ## 11. Most often
 
-Can you set `most` to the number that appears most often in the list?
+We want to identify the value occurring most
+frequently in a non-empty list. If several values
+have the same greatest frequency, `most` should
+contain the one that occurs first.
 
 ```python exec
 id: most-often-1
@@ -359,14 +419,22 @@ print(most)
 ---
 3, three times. `numbers.count()` walks the whole list, inside a loop that
 walks the whole list too, so the work grows with the square of the length.
-For seven numbers, nobody notices. For a million, you would wait. If two
-numbers tie, the first one found wins here: the problem did not say.
+For a list twice as long, this approach does roughly four times the
+work. Later, dictionaries will give us another way to count frequencies.
+The strict comparison keeps the first occurrence when counts tie.
 ```
+
+What might happen to the amount of work done
+by this program if the collection grew to several
+thousand elements? We will explore another way of
+representing frequencies when we meet dictionaries.
 
 ## 12. Once each
 
-Can you build `once`, the list with its repeated values removed, keeping
-the order they first appear in?
+Imagine creating an index of all the different
+values that appear in a collection. We want
+`once` to contain each value exactly once,
+in the order of its first appearance.
 
 ```python exec
 id: once-each-1
@@ -393,13 +461,18 @@ record of what the loop has already seen. `number not in once` is `True`
 when `number` is not in the list yet.
 ```
 
+Could we check our result by applying the same
+operation again? Would a list containing no
+duplicates change at all?
+
 ## 13. Next door
 
 <div class="dl-world" data-world="secret-messages">
 
-Doubled letters are a clue when breaking a code. In English, EE, LL, SS and
-OO are common. Can you build `doubles`, a list of the *index*{.term} of every
-letter that is the same as the one after it?
+Repeated letters can provide clues about an
+encoded message. We want `doubles` to contain
+the index of each letter that is identical to
+the letter immediately after it.
 
 ```python exec
 id: next-door-1--secret-messages
@@ -430,13 +503,19 @@ print(doubles)
 stops one early, so `index + 1` never runs off the end.
 ```
 
+What should the result be for "EEE"? The two
+overlapping pairs give us an interesting case
+to investigate.
+
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
-An *edge* in a picture is where dark meets light. Can you build `edges`,
-a list of the *index*{.term} of every pixel below 128 whose right-hand
-neighbour is 128 or more?
+We will describe one kind of edge in a picture
+as a transition from a brightness below 128 to
+one at least 128 immediately to its right.
+The list `edges` should contain the indexes
+of the darker pixels at those transitions.
 
 ```python exec
 id: next-door-1--pixel-art
@@ -464,16 +543,22 @@ for index in range(len(row) - 1):
 print(edges)
 ---
 `[1, 4]`. `range(len(row) - 1)` stops one early, so `index + 1` never runs
-off the end. Photo software finds edges this way, in every row and every
-column.
+off the end. This is a simple threshold-based transition detector. More general
+image edge detectors can consider changes in several directions and
+the magnitude of those changes.
 ```
+
+What would happen if we reversed the row?
+How might we develop a detector that recognised
+transitions in both directions?
 
 </div>
 
 ## 14. From earlier: a condition that is always true
 
-From *Making decisions with if, elif and else*. This is meant to say
-whether a letter is a vowel. Why does it say `vowel` for every letter?
+The following program is intended to identify an
+uppercase vowel. We can investigate its condition
+using a letter that is not a vowel.
 
 ```python exec
 id: from-earlier-always-true-1
@@ -486,16 +571,23 @@ else:
 
 <details class="dl-answer"><summary>answer</summary>
 
-`or` joins whole conditions, and `"E"` on its own is not a comparison.
-Python treats a non-empty string as true, so the whole condition is always
-`True`. Each part needs its own comparison:
-`letter == "A" or letter == "E" or ...`. Or, shorter, `letter in "AEIOU"`.
+The first operand compares `letter` with "A".
+The remaining operands are non-empty strings,
+which are truthy in Python.
+
+To express the intended rule using comparisons,
+we need a comparison for each letter:
+`letter == "A" or letter == "E" or ...`.
+
+For a single uppercase character, the expression
+`letter in "AEIOU"` expresses the same rule.
 
 </details>
 
 ## 15. From earlier: how many times round
 
-From *Repeating steps with loops*.
+What sequence of values does this loop visit?
+The counter provides a way to check our prediction.
 
 ```python exec
 id: from-earlier-how-many-times-1
@@ -513,14 +605,20 @@ What will it print?
 
 <details class="dl-answer"><summary>why</summary>
 
-6. The range gives 2, 5, 8, 11, 14 and 17. The next would be 20, and a
-range stops before its stop.
+The range produces 2, 5, 8, 11, 14 and 17.
+It excludes its stopping value, 20. The count
+is therefore 6.
 
 </details>
 
 ## 16. From earlier: print or return
 
-From *Writing your own functions*.
+A function can calculate a value and display it.
+Its caller may also want to use that value in
+another calculation.
+
+What result does the call below actually give
+its caller?
 
 ```python exec
 id: from-earlier-print-or-return-1
@@ -544,8 +642,13 @@ What will the last line print?
 
 <details class="dl-answer"><summary>why</summary>
 
-`8`, then `None`. `double` prints 8, and then ends without a `return`, so
-it returns `None`, and `result` holds that. With
-`return n * 2` in place of the `print`, it would print 8 once.
+The first output is 8, displayed from inside
+the function. The second is `None`, the result
+of calling a function whose execution reaches
+the end without returning a value.
+
+If the function instead used `return n * 2`,
+the caller would receive the number 8 and
+display it once.
 
 </details>

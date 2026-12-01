@@ -1,16 +1,15 @@
 ---
 title: "The equals sign: a closer look at =, == and maths"
 year: "2026-2027"
-version: 2026.11.04.3
+version: 2026.11.30.1
 ---
 
 # The equals sign: a closer look at =, == and maths
 
-In [Making decisions](tutorial:making-decisions), one equals sign gave a
-name a value, and two equals signs asked a question. In maths, one equals
-sign says that two things are the same. That is three jobs for one sign.
-Here are two ideas about what `=` does in Python. Both are reasonable, and
-they cannot both be true.
+In [Making decisions](tutorial:making-decisions), we used `=` to assign a
+value to a name and `==` to compare two values. Maths uses a single equals
+sign for equality. What happens if we bring that mathematical interpretation
+to a line of Python?
 
 **Idea A.** `=` means what it means in maths. `score = score + 5` says
 that `score` and `score + 5` are the same, so it can never be true.
@@ -20,9 +19,10 @@ and then gives the answer the name on the left.
 
 ## An experiment
 
-The two ideas predict different things for this cell. Idea A says the
-second line is impossible, so Python stops with an error. Idea B says
-Python adds 5 to 10 and gives `score` the new value, 15.
+Consider the three lines in the next cell. If Python interprets the second
+line as an equation, as idea A suggests, we might expect an error. Under
+idea B, we expect Python to add 5 to 10 and associate `score` with the
+new value, 15.
 
 ```python exec
 id: an-experiment-1
@@ -34,7 +34,7 @@ print(score)
 ```predict
 type: choice
 
-Which will you see?
+What will happen when this cell runs?
 
 - An error
   - This is what idea A predicts.
@@ -43,11 +43,12 @@ Which will you see?
 - 10
 ```
 
-Run it. It prints 15, as idea B predicts. The second line was not a
-statement about `score`. It was an instruction, and Python ran it once.
+The output is 15, supporting idea B. The second line is an assignment:
+an instruction that changes the value associated with `score`.
 
-Now let's ask the question that idea A had in mind. `==` asks whether two
-values are equal, and answers `True` or `False`. What will this print?
+We can express the comparison from idea A using `==`, which evaluates
+to `True` or `False` according to whether the two values are equal. What
+result do you expect from the next cell?
 
 ```python exec
 id: an-experiment-2
@@ -58,29 +59,27 @@ print(score == score + 5)
 ```predict
 type: choice
 
-What will it print?
+Will the comparison in this cell give `True` or `False`?
 
 - True
 - False
 ```
 
-It prints `False`. 15 is not the same as 20. The maths statement "score
-equals score plus 5" is false, and `==` says so. `=` never asks this
-question.
+The comparison gives `False` because 15 and 20 are different values.
+Using `==` lets us ask the mathematical question directly.
 
 ## What each idea does with a line
 
-Idea A reads `score = score + 5` as a statement that two sides are the
-same. A statement is true or false, and this one is false, so Python would
-stop. Idea B reads it as an instruction. Python calculates the right-hand
-side, and then gives the answer the name on the left. An instruction is not
-true or false. It happens.
+In idea A, the expression is an equation claiming that both sides are
+equal. Idea B treats the line as an assignment, carried out in order:
+Python evaluates the expression on the right, then associates the name
+on the left with the result. That is the difference between describing
+a relationship and changing the state of a program.
 
-In maths, $x = 5$ and $5 = x$ say the same thing. The sign states a fact
-about both sides, so it works both ways. Idea B gives the sign a different
-shape. The left side has to be a name that can receive a value, so a
-*program*{.term} cannot reverse it. Here is a cell to test that. It is
-meant to fail.
+In maths, $x = 5$ and $5 = x$ say the same thing. An equation describes a relationship between both sides. An assignment
+has a direction: the left side specifies a target for the value from the
+right. What happens if we reverse a simple assignment in a Python
+*program*{.term}, as in the next cell?
 
 ```python exec
 id: why-idea-a-feels-right-1
@@ -88,13 +87,13 @@ score = 15
 15 = score
 ```
 
-Python stops with a `SyntaxError`. Python can give a name a value. It
-cannot give the number 15 a value. The error message asks whether you
-meant `==`.
+The `SyntaxError` identifies the problem: a number written directly in the
+code cannot serve as the target of an assignment. The error message even
+suggests `==`, the operator we could use to compare the two sides.
 
-Now let's put the two jobs side by side. The slider sets `amount`. The
-cell first asks the question `score == score + amount`, which is what idea
-A reads the line as. Then it runs the instruction `score = score + amount`.
+The next cell compares the two operations using the same starting score.
+A slider lets us vary `amount`. The first printed line answers the equality
+question, while the second reports the value of `score` after assignment.
 
 ```python exec
 id: what-each-idea-does-1
@@ -107,9 +106,9 @@ score = score + amount
 print("score after the instruction:", score)
 ```
 
-Move the slider through 0. Can you find the one amount where the question
-prints `True`? What does the instruction do with that amount, and with
-every other amount?
+As we explore the slider values above, which value of `amount` makes the
+comparison give `True`? How does the assignment behave at that value and
+at other values?
 
 Fortran used `=` for this instruction in 1957, and most languages since
 have done the same. Some, such as Pascal, write `:=` instead, so that `=`
@@ -117,7 +116,9 @@ can keep its maths meaning.
 
 ## Where else it happens
 
-An `if` needs a question, so it needs `==`. What happens here?
+An `if` statement needs a condition. When that condition compares two
+values for equality, we use `==`. What happens when the next cell uses
+a single equals sign instead?
 
 ```python exec
 id: where-else-it-happens-1
@@ -131,7 +132,8 @@ Python stops before it runs anything, and asks again whether you meant
 
 <details class="dl-answer"><summary>one change that does it</summary>
 
-Write `if score == 15:`. One equals sign gives a value. Two ask a question.
+The condition `if score == 15:` compares the value of `score` with 15.
+When the comparison gives `True`, the indented line runs.
 
 </details>
 

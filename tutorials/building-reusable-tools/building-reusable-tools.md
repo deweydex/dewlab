@@ -1,7 +1,7 @@
 ---
 title: "Designing and testing good functions"
 year: "2026-2027"
-version: 2026.10.10.1
+version: 2026.11.30.1
 worlds:
   secret-messages: Codes and hidden messages, the kind spies and puzzle-setters make.
   pixel-art: Pictures made of small squares, the way a screen draws them.
@@ -20,8 +20,10 @@ covers:
 
 # Designing and testing good functions
 
-Here is a function that calculates the average, the mean, of a list of
-numbers. It works on the first list. What happens on the second?
+Suppose we are writing a program to summarise the measurements
+recorded by a weather station each day. We have a function that
+calculates the arithmetic mean. What would happen on a day when
+the station recorded no measurements?
 
 ```python exec
 id: a-mean-that-works-1
@@ -43,16 +45,21 @@ What will the last line do?
   - An empty list has length 0, and it divides by 0.
 ```
 
-It stops with a `ZeroDivisionError`. The function is right for every list
-its author tried, and wrong for one they did not. This page shows how to
-write functions that other people, and you next month, can rely on. We
-say what a function promises, test that it keeps the promise, and decide
-on purpose what it does with the inputs nobody thought of.
+The first result is 20.0. The second call raises a
+`ZeroDivisionError`: the arithmetic mean of an empty collection
+is undefined. What would we want the rest of the weather program
+to know about that day?
+
+This is a question about the design of the function, as well as
+the calculation. We will explore ways to describe what a function
+promises, examine whether it keeps that promise and combine it with
+other functions.
 
 ## What makes a good function?
 
-A good function does one thing, and makes clear what it does. As you read
-this one, ask what makes it easy to use.
+Imagine that a classmate has written the averaging function and
+we want to use it in our own program. The text at the beginning
+of the next function tells us something about how to use it.
 
 ```python exec
 id: what-makes-a-good-function-1
@@ -71,20 +78,34 @@ print(mean([10, 20, 30]))
 print(mean([1, 2, 3, 4, 5]))
 ```
 
-The string in triple quotes under the `def` line is a *docstring*: a
-description of the function, written at the top of it. It says what the
-function does, what it needs, and what it returns. Together, those are
-the function's *contract*: its promise. Give it this, and it gives you
-that. Anyone can read the docstring, and use `mean()` without reading its
-code. From here on, every function we write has one. One clear sentence is
-often enough.
+The string in triple quotes is a *docstring*. Here it explains
+what the function calculates, what we can supply as an argument
+and what we receive in return. Together these describe its
+*contract*.
+
+A docstring may be a single sentence for a simple operation.
+For a more involved function, we might want to know whether
+it changes the data we pass to it, what happens when the
+input is unsuitable, or how it chooses between several
+possible results.
+
+We can make some of those decisions before writing the body
+of the function. For example, a contract for this mean says
+that the list must contain at least one number.
 
 ## Testing as a habit
 
-A *test* gives a function an input whose answer we already know, and
-checks that the function gives that answer. Python has a statement for
-it. `assert` is followed by something that should be `True`. If it is,
-nothing happens. If it is not, the *program*{.term} stops with an `AssertionError`.
+How would we establish that our function calculates the result
+described in its docstring? A *test* compares its actual behaviour
+with something we expect.
+
+Python gives us the statement `assert`. If the expression
+after it is true, execution continues. If the expression is
+false, Python raises an `AssertionError`, which stops the
+*program*{.term} unless the exception is handled.
+
+The three tests below examine different inputs. What kinds of
+behaviour does each one help us investigate?
 
 ```python exec
 id: testing-as-a-habit-1
@@ -94,15 +115,26 @@ assert mean([-10, 10]) == 0
 print("All three tests passed.")
 ```
 
-Change one of the expected answers to something wrong, and run it again.
-A test that passes is silent, and a test that fails says which line. Now
-we do some detective work.
+A list of one number checks whether that number can be returned
+as the mean. The last case checks a collection whose positive
+and negative values cancel. The first is a more general example.
+
+We can change one of the expected results and see what an
+assertion failure looks like. The failure tells us that the
+result and expectation disagree; we still need to decide
+whether the function, the test or our interpretation of the
+contract is responsible.
 
 ### Which one is right?
 
-Four people wrote `mean`. One version is right. The other three are wrong,
-each in its own way, and each gives the right answer for some lists. Can
-your tests tell which one is right?
+Here are four different implementations of the mean. Imagine
+that we are reviewing them and want to discover which calculations
+they actually perform.
+
+The function `try_all(numbers, expected)` runs the same test
+against all four. Before adding any new tests, we might predict
+the result for each version, tracing how it accumulates the
+numbers and calculates the final value.
 
 ```python exec
 id: testing-as-a-habit-2
@@ -142,37 +174,47 @@ def try_all(numbers, expected):
 try_all([10, 20, 30], 20)
 ```
 
-Add more calls to `try_all`, each with a list and the mean you know it
-has. Which lists catch which versions? What is the smallest set of lists
-that leaves only one version agreeing every time?
+Can we design a case that distinguishes version c from version a?
+What about one that distinguishes all four? Our aim is to find
+a small collection of tests that exposes the differences between
+these particular implementations.
 
 <details class="dl-answer"><summary>one way it goes</summary>
 
-`[10, 20, 30]` catches b, which leaves out the first number, and d, which
-keeps only the last. It does not catch c. Its mean is a whole number, so
-`//` gives the same answer as `/`. A list with a mean that is not whole,
-such as `[1, 2]`, catches c. So `[10, 20, 30]` and `[1, 2]` together leave
-only a.
+For the supplied input, versions a and c both give 20.
+Version b leaves out the first value, while version d replaces
+the accumulator on every iteration.
 
-Version a passes both lists, and no list we have tried catches it. That
-does not prove it is the one without a mistake. Each test is a question,
-and a good set asks different questions: a middle case, an edge, a case
-where two ways of being wrong would give different answers.
+With the list `[1, 2]`, the mean is 1.5. All three alternative
+implementations return 1, each for a different reason. That
+single test distinguishes version a from the other three,
+although it does not distinguish the three incorrect versions
+from one another.
+
+We have evidence that a implements the desired operation on
+these inputs. For greater confidence, we can also reason about
+the loop: does the accumulator include every element exactly
+once?
 
 </details>
 
 ## Functions calling functions
 
-Small, tested functions can be built into bigger ones. The *standard
-deviation* measures how spread out numbers are around their mean. To find
-it for a list of numbers:
+The mean is useful on its own, but it can also become part of
+another calculation. The *standard deviation* describes the
+spread of a collection of numbers around its mean.
 
-1. Find the mean.
-2. For each value, take its difference from the mean, and square it.
-3. Find the mean of those squares.
-4. Take the square root.
+For the population standard deviation, we treat the supplied
+collection as the whole group we want to describe. We calculate it
+in four stages:
 
-How many times does this function call `mean()`?
+1. Find the mean of the values.
+2. Find each value's difference from that mean and square it.
+3. Calculate the mean of the squared differences.
+4. Take its square root.
+
+We already have a function for the first stage. Where else
+can we use it?
 
 ```python exec
 id: functions-calling-functions-1
@@ -187,19 +229,33 @@ def std_dev(numbers):
 print(std_dev([10, 20, 30]))
 ```
 
-It calls `mean()` twice, once for the numbers and once for the squared
-differences. The averaging code is written once, in `mean()`. If a bug
-appears in `mean()`, one fix there fixes `std_dev()` too, and each
-function can be tested on its own. This is the main idea of modular
-design.
+The function calls `mean()` first on the original list, then
+on the list of squared differences. We can investigate each
+of these calculations separately and see how their results
+combine.
+
+Even without calculating the precise standard deviation of
+a long list ourselves, we know some things it should do.
+Identical numbers have zero spread. Adding 100 to every
+number changes the mean but leaves the spread unchanged.
+These properties offer ways to test a calculation for which
+we may not have an independently worked-out numeric answer.
+
+Floating-point results can differ slightly through rounding.
+When that is relevant, we can compare the difference against
+a suitable tolerance.
 
 ### Your turn
 
-The *range* of a list, in statistics, is the difference between its
-largest and smallest values. It has nothing to do with Python's `range()`.
-Can you write `data_range(numbers)`, with a docstring, using `max()` and
-`min()`? Then write your own tests for it, in the second cell: an ordinary
-list, one where every value is the same, and one with negative numbers.
+Another measure of spread is the statistical *range*: the
+difference between the largest and smallest values. This
+is distinct from Python's `range()` function, which produces
+a sequence of integers.
+
+The function `data_range(numbers)` should calculate this
+measure for a non-empty list. The first cell is for developing
+it and exploring the supplied examples. The second is for
+tests of our own design.
 
 ```python exec
 id: your-turn-1
@@ -237,11 +293,20 @@ answer right? With one value, the range is 0. With no values, `max()`
 stops with a `ValueError`, which the next section is about.
 ```
 
+What property would we expect if we added a constant to all
+the numbers? Could our tests check that property as well as
+the results for particular lists?
+
 ## Handling edge cases
 
-An empty list is an *edge case*: an unusual input, at the edge of what a
-function expects, that it has to handle on purpose. There are three
-things a function can do with one. Here is the one that looks helpful.
+A collection containing no elements is one example of an
+*edge case*: a situation at the boundary of the inputs or
+behaviour we expect.
+
+Our weather station can have a day with no measurements.
+Suppose the function handles that case by displaying a
+message. What happens when another part of the program
+tries to use the result?
 
 ```python exec
 id: handling-edge-cases-1
@@ -266,14 +331,15 @@ What happens?
   - With nothing to add, the mean counts as 0.
 ```
 
-It prints the message, and then stops with a `TypeError`, a line later,
-somewhere else. `print` is for the person watching. The program that
-called `mean` never sees the message. It gets `None`, as
-[Writing your own functions](tutorial:writing-your-own-functions) showed a
-function without a `return` always does. So the error appears far from
-its cause.
+The message appears, but then the addition raises a
+`TypeError`. When the empty-input branch finishes without
+a return value, the call evaluates to `None`, as we saw in
+[Writing your own functions](tutorial:writing-your-own-functions).
+The person watching saw the explanation, but the code that
+called the function did not receive a number.
 
-The two better ways both tell the caller.
+Here are two contracts that communicate the absence of a
+mean explicitly.
 
 ```python exec
 id: handling-edge-cases-2
@@ -293,21 +359,34 @@ print(mean_or_none([]))
 print(mean([]))
 ```
 
-`return None` gives the caller a value that means "no answer", which they
-can check for with `if result is None`. `raise` stops the function with an
-error of its own, naming the problem, at the place it happened. Which
-should you choose? If an empty list is normal, and the caller can do
-something sensible with no answer, return `None`. If it is a mistake,
-raise an error. A mistake that stops the program at once is much easier to find than one
-that travels.
+The first returns `None`. A caller can recognise that
+result with `if result is None`. The second raises a
+`ValueError` at the point where it detects an input
+outside its contract.
+
+Consider two different programs. One summarises a weather
+station's measurements, where a day with no observations
+is a possibility. Another calculates a statistic from a
+dataset that must have at least one observation. Which
+contract would you choose for each program, and why?
 
 ### Your turn
 
 <div class="dl-world" data-world="secret-messages">
 
-Can you write `most_common(text)`, which returns the capital letter
-that appears most often in `text`, and raises a `ValueError` when `text`
-has no capital letters at all? Then write your own tests for it.
+In [Dictionaries: looking things up by name](tutorial:looking-things-up-by-name),
+we wrote code to find a letter of maximum frequency. That
+operation could become a reusable part of a cipher analysis
+program.
+
+We will develop `most_common(text)` to return an uppercase
+character of maximum frequency, using Python's `.isupper()`
+to identify those characters. If there are none, the function
+raises a `ValueError`.
+
+The examples and test cell give us a place to investigate its
+contract. We might want to know what happens when several
+letters have the same maximum frequency.
 
 ```python exec
 id: your-turn-2--secret-messages
@@ -366,10 +445,17 @@ down anywhere? It could be.
 
 <div class="dl-world" data-world="pixel-art">
 
-A row of pixels is a list of brightness numbers, from 0 for dark up to 255
-for bright. Can you write `most_common_brightness(row)`, which returns the
-brightness that appears most often in `row`, and raises a `ValueError` when
-`row` has no pixels at all? Then write your own tests for it.
+A picture editor might use the most frequently occurring
+brightness to describe a row of pixels. We can turn our
+dictionary-based counting operation into a function.
+
+The contract of `most_common_brightness(row)` is to return
+a brightness of maximum frequency, or raise a `ValueError`
+if the row is empty. A row containing 0 is particularly
+interesting: zero is a valid brightness, not a missing value.
+
+The test cell is a place to explore that distinction, as
+well as the behaviour when two brightnesses tie.
 
 ```python exec
 id: your-turn-2--pixel-art
@@ -427,10 +513,13 @@ written down anywhere? It could be.
 
 ## Variable scope revisited
 
-Our functions now call other functions, so it is worth checking *scope*{.term},
-from [Writing your own functions](tutorial:writing-your-own-functions).
-Each function has its own workspace, and the *variables*{.term} made inside it
-disappear when it finishes.
+As we begin combining more functions, it helps to revisit
+*scope*{.term}. Imagine two functions both using a
+*variable*{.term} named `line`. Does each one need to know
+about the other's choice of name?
+
+The following function creates a title and an underline.
+Its caller receives the combined string.
 
 ```python exec
 id: variable-scope-revisited-1
@@ -444,22 +533,30 @@ print(underlined("Monthly report"))
 # print(line)
 ```
 
-It gives a `NameError`, because `line` exists only inside `underlined`.
-That is a help, not a nuisance. Many functions can each have a variable
-called `total` or `line`, and none of them clashes with another.
-Information goes in only through *parameters*{.term}, and leaves only through
-`return`.
+In a fresh session, uncommenting the final statement raises
+a `NameError`: `line` is a local name in the function call.
+Other functions can have local names of their own.
+
+We can design a function to communicate through its
+*parameters*{.term} and return value. Some functions also read
+global names or modify objects shared with their caller.
+As we saw with lists, those dependencies can matter when
+combining and testing code. Knowing about them helps us
+understand a function's behaviour in a larger program.
 
 ## Looking back
 
-A test that passes tells you less than a test that fails. Why? What would
-make you trust a function you did not write?
+What would give you confidence in a function you did not
+write? We have explored several sources of evidence: a
+contract that describes its purpose, examples that distinguish
+possible implementations, properties that should hold for
+whole groups of inputs, and a trace of the algorithm itself.
 
-Here is a challenge. Test your *bubble sort*{.term} from
-[Sorting a list](tutorial:putting-things-in-order) on a hundred lists
-nobody chose. Make each list at random, sort it, and check the answer
-against Python's own `sorted()`. What is the smallest list that catches a
-broken sort?
+Our challenge brings these ideas together with
+[Sorting a list](tutorial:putting-things-in-order). The code
+below compares the result of *bubble sort*{.term} with Python's
+`sorted()` for 100 randomly generated lists. Since bubble
+sort changes its argument, the test supplies a copy.
 
 ```python challenge
 import random
@@ -477,21 +574,26 @@ for trial in range(100):
 print("100 random lists, all sorted the same way as sorted().")
 ```
 
+We could substitute a different implementation or deliberately
+introduce a small bug. Would the same tests detect it? A fixed
+random seed would let us repeat an experiment, and changing
+the kinds of lists generated could explore a wider range
+of behaviour. If an assertion fails, we might try to find
+the smallest list that reproduces the failure.
+
 The next page, [Finding bugs in bigger programs](tutorial:when-it-goes-wrong),
-uses these habits when something does go wrong in a program of several
-functions.
+develops this idea of using evidence to investigate a problem
+across several functions.
 
 ## Where to read more
 
-Everything here is covered elsewhere too, often in a form that will suit you
-better than this one.
-
 Schafer, C. (2017). *Python Tutorial: Unit Testing Your Code with the
-unittest Module*. <https://www.youtube.com/watch?v=6tNS--WetLI>. This page
-tests with `assert`. That is the first step, and this video is the second.
+unittest Module*. <https://www.youtube.com/watch?v=6tNS--WetLI>.
+An introduction to Python's tools for organising and running
+groups of tests.
 
 Python Software Foundation. *The Python Tutorial*, section 4.9, "More on
 Defining Functions".
 <https://docs.python.org/3/tutorial/controlflow.html#more-on-defining-functions>.
-This is the official reference for docstrings, default values, and everything else
-a function definition can do.
+A reference for docstrings, default arguments and other aspects
+of function definitions.

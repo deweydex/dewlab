@@ -2,7 +2,7 @@
 title: "Dictionaries: looking things up by name — Practice"
 practice_for: looking-things-up-by-name
 year: "2026-2027"
-version: 2026.10.10.1
+version: 2026.11.30.1
 worlds:
   secret-messages: Codes and hidden messages, the kind spies and puzzle-setters make.
   pixel-art: Pictures made of small squares, the way a screen draws them.
@@ -10,14 +10,19 @@ worlds:
 
 # Dictionaries: looking things up by name — Practice
 
-These problems are on dictionaries, and three more are from earlier pages. Try each problem
-before you open anything under it, and run the cells to test your guesses.
-Problem 11 follows the world you chose on the page.
+A dictionary allows a program to express relationships between
+values. We can use one to associate a word with its translation,
+an item with its count or a character with a colour.
+
+The following problems investigate how those relationships are
+represented and how we can build them from other data.
 
 ## 1. Five lookups
 
-With `sizes = {"S": "small", "M": "medium", "L": "large"}`, what does each
-of these give? Try them in the cell.
+A shop associates the names of three clothing sizes with their
+abbreviations. Given
+`sizes = {"S": "small", "M": "medium", "L": "large"}`,
+what would each expression produce?
 
 - (a) `sizes["M"]`
 - (b) `len(sizes)`
@@ -33,13 +38,19 @@ print(sizes["M"])
 
 <details class="dl-answer"><summary>answer</summary>
 
-(a) `'medium'`. (b) 3, the number of pairs. (c) `False`, because `in` checks
-the keys, and medium is a value. (d) `'?'`, the default. (e) A
-`KeyError: 'XL'`.
+The results are "medium", 3, `False`, and "?".
+The last expression raises a `KeyError`.
+
+Membership in a dictionary checks its keys. The two
+expressions involving XL illustrate a different distinction:
+a missing key can produce a supplied default or an exception.
 
 </details>
 
 ## 2. The same key twice
+
+Our next dictionary is constructed with two pairs that
+have the same key. How many entries will it contain?
 
 ```python exec
 id: the-same-key-twice-1
@@ -60,13 +71,21 @@ What will it print?
 
 <details class="dl-answer"><summary>why</summary>
 
-`{'E': 2, 'T': 4}`. Each key appears only once, and the second `"E"`
-replaces the first one's value, as `counts["E"] = 2` would. Python gives
-no warning, so a repeated key can lose a value without you noticing.
+The dictionary contains `{'E': 2, 'T': 4}`. A key has
+one associated value, so the later pair for E replaces
+its earlier value.
+
+Suppose we wanted to keep both measurements made for E.
+What could we use as its value so that the measurements
+remained distinguishable?
 
 </details>
 
 ## 3. The first pair
+
+Dictionaries preserve insertion order. Does that mean
+we can use their positions as we use the positions of
+a list?
 
 ```python exec
 id: the-first-pair-1
@@ -85,13 +104,20 @@ What will it print?
 
 <details class="dl-answer"><summary>why</summary>
 
-A `KeyError: 0`. Python looked for the key `0`, and there is none. A
-dictionary finds values by key, never by position, even though it keeps
-its pairs in order.
+The expression raises a `KeyError` for the integer 0.
+Looking up a dictionary entry uses its key rather than
+its position.
+
+We could add an entry whose key was actually 0.
+Would retrieving that entry depend on where we inserted it?
 
 </details>
 
 ## 4. Two changes
+
+The next example modifies the counts for two letters.
+Only one of those letters already appears in the
+dictionary.
 
 ```python exec
 id: two-changes-1
@@ -114,15 +140,22 @@ What will it print?
 
 <details class="dl-answer"><summary>why</summary>
 
-`{'E': 3, 'T': 1}`. `.get("T", 0)` gives 0 for a missing key, so T starts
-at 1 with no error. `counts["T"] + 1` would have stopped with a
-`KeyError`.
+The result is `{'E': 3, 'T': 1}`. Looking up T with
+`.get("T", 0)` supplies a starting count of zero.
+The assignment creates an entry with a count of one.
+
+The existing count for E can be retrieved directly
+and increased. What would happen if we tried that
+same approach on a letter we had not yet counted?
 
 </details>
 
 ## 5. How many in all
 
-Can you set `total` to the number of pieces of fruit counted in `counts`?
+Our dictionary describes the quantities of fruit
+in a shop. We want `total` to contain the number
+of individual pieces, rather than the number of
+different kinds of fruit.
 
 ```python exec
 id: how-many-in-all-1
@@ -155,10 +188,16 @@ print(total)
 24.
 ```
 
+An empty dictionary offers a useful case to check:
+how many pieces of fruit would it represent?
+
 ## 6. The rarest
 
-A café kept a count of the drinks it sold in a day. Which drink sold least
-often? Can you set `rarest`?
+A café has recorded the number of drinks sold.
+We want `rarest` to identify a drink with the
+lowest sales count. If several have that count,
+the first in the dictionary's order should be
+selected. Assume that the dictionary is non-empty.
 
 ```python exec
 id: the-rarest-1
@@ -190,10 +229,17 @@ Starting from `"tea"` works because `"tea"` is a key. Starting from `""`
 would stop with a `KeyError` on the first comparison.
 ```
 
+Our solution can be adapted to a café whose drinks
+have different names. How could we select an
+initial candidate without knowing a key in advance?
+
 ## 7. By first letter
 
-Can you set `groups` to a *dictionary*{.term} that keeps the words in *lists*{.term}, by
-their first letter?
+A dictionary can associate each initial letter with
+a list of words beginning with that letter.
+Our variable `groups` should contain such a
+*dictionary*{.term}, with *lists*{.term} as its values.
+Assume each word is non-empty.
 
 ```python exec
 id: by-first-letter-1
@@ -226,10 +272,16 @@ print(groups)
 values are lists, so `append()` changes the list inside the dictionary.
 ```
 
+Could we check that each input word appears in the
+correct group, and that the total number of words
+across the groups has not changed?
+
 ## 8. Counting a vote
 
-A class voted for the colour of a poster. Can you set `votes` to how many
-votes each colour got?
+A class is choosing a colour for a poster. Each entry
+in `ballots` represents one person's choice.
+The dictionary `votes` should associate each colour
+that occurs with the number of votes it receives.
 
 ```python exec
 id: counting-a-vote-1
@@ -255,11 +307,19 @@ colours before it starts. A new one gets a count the first time it
 appears.
 ```
 
+How might we extend the program to report all the
+winning colours when there is a tie?
+
 ## 9. Two lists into one dictionary
 
-A phrasebook has been kept as two lists, in matching order. Can you set
-`phrasebook` to one dictionary, with each Irish word as a *key*{.term} and its
-English word as the *value*{.term}?
+Our phrasebook begins with two lists of equal
+length. Each Irish word corresponds to the English
+word at the same position, and each Irish word
+occurs once.
+
+We want `phrasebook` to represent those relationships
+directly: each Irish word becomes a *key*{.term}, and
+its translation becomes the associated *value*{.term}.
 
 ```python exec
 id: two-lists-into-one-1
@@ -291,25 +351,44 @@ english = ["dog", "horse", "cow", "lamb"]
 phrasebook = dict(zip(irish, english))
 print(phrasebook)
 ---
-Two lists in matching order are easy to break: sort one, and the pairs no
-longer match. One dictionary keeps each pair together.
+Sorting either list independently would change the correspondence.
+A dictionary represents the pairs directly, though each key still
+has just one associated value. If we allowed multiple translations,
+we could instead associate each word with a list.
 ```
+
+A phrasebook might also contain several translations of
+one word. How could we change the representation to
+support that?
 
 ## 10. List or dictionary
 
-For each of these, would you use a list or a dictionary, and why?
+Consider the operations that a program might need
+to perform on each of these collections:
 
-1. The moves in a game of chess, in the order they were played.
-2. The phone number of each person in your contacts.
-3. How many times each word appears in a book.
-4. The high scores on a game's leaderboard, best first.
+1. The moves made during a game of chess.
+2. The phone numbers of people in an address book.
+3. The number of occurrences of each word in a book.
+4. A game's high scores, displayed in descending order.
+
+Which kind of collection would you choose for each,
+and what would its entries represent?
 
 <details class="dl-answer"><summary>one way to answer</summary>
 
-1. A list, because the order matters. 2. A dictionary, because you look a
-number up by the person's name. 3. A dictionary. Each word is a key, and its
-count the value. 4. A list, because the order matters, though each entry might
-be a small dictionary holding a name and a score.
+A list can preserve the order of the chess moves.
+An address book could use a dictionary with a unique
+contact identifier as its key, and a collection of phone
+numbers among the contact's details.
+
+For the book, a dictionary can associate each word
+with a count. A leaderboard might be a list ordered
+by score, with each entry containing a player's name
+and score.
+
+In each case the representation depends on the
+operations we want to support. We might also use a
+combination of lists and dictionaries.
 
 </details>
 
@@ -317,9 +396,15 @@ be a small dictionary holding a name and a score.
 
 <div class="dl-world" data-world="secret-messages">
 
-This key has only the letters it needs. Can you write `decode(message,
-key)`, which decodes each letter that is in the key, and leaves anything
-else, such as a space, as it is?
+Imagine we are developing a decoder but only know
+some of the substitutions. We want to see the
+partially decoded message while retaining the
+characters whose mappings are still unknown.
+
+The function `decode(message, key)` should return a
+string with each mapped character replaced by its
+corresponding letter. Other characters should remain
+unchanged.
 
 ```python exec
 id: letting-things-through-1--secret-messages
@@ -355,14 +440,20 @@ The default in `.get()` can be the thing being looked up. Here that means
 "if there is no code for it, leave it alone".
 ```
 
+For a key mapping individual characters to individual
+characters, the length of the message should remain the
+same. Can we check that property while experimenting
+with new partial keys?
+
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
-A picture's rows are strings of characters, and `shades` joins each
-character to a brightness. Can you write `brightness(row, shades)`, which
-turns a row of characters into a list of brightnesses, and makes any
-character that is not in `shades` 0?
+Our picture consists of characters that represent
+brightness values. We would like
+`brightness(row, shades)` to return a list of the
+corresponding numbers, using 0 whenever the character
+has no entry in `shades`.
 
 ```python exec
 id: letting-things-through-1--pixel-art
@@ -395,15 +486,22 @@ def brightness(row, shades):
     return values
 ---
 `brightness("# x", shades)` gives `[255, 0, 0]`: a space and an x are
-both unknown, so both are black. Is black a good choice? For a space,
-probably. For an x, it might hide a mistake in the picture.
+both unknown, so both are black. Is black a good choice? A default of 0 can be appropriate for a blank space, but it can also
+conceal an unexpected symbol. Could we use a stricter contract for a
+picture editor that needs to report invalid characters?
 ```
+
+The default is a design decision. Would we want the
+program to distinguish an unknown symbol from a
+symbol deliberately mapped to zero? What could we
+return or report in a different version?
 
 </div>
 
 ## 12. From earlier: two names for one dictionary
 
-From *Comprehensions, grids and aliasing*.
+We investigated shared lists in the grids tutorial.
+What happens when two names refer to a dictionary?
 
 ```python exec
 id: from-earlier-two-names-1
@@ -424,15 +522,25 @@ What will it print?
 
 <details class="dl-answer"><summary>why</summary>
 
-`{'S': 'small', 'M': 'medium'}`. A dictionary is *mutable*{.term}, like a
-list, so the same thing happens. `spare = sizes` gives one dictionary a
-second name. For a separate copy, write `spare = dict(sizes)`.
+The dictionary printed is
+`{'S': 'small', 'M': 'medium'}`. Both names refer to the
+same *mutable*{.term} object, so adding an entry through
+one name affects what we observe through the other.
+
+The expression `dict(sizes)` creates a separate outer
+dictionary. If one of its values were a list, however,
+that list would still be shared. We can investigate
+that relationship using a dictionary of word groups
+like the one we built earlier.
 
 </details>
 
 ## 13. From earlier: counting from 1
 
-From *Lists and looping over them*.
+Sometimes the numbers we display need to begin at 1
+even though the positions in the collection begin at
+zero. What does the second argument of
+`enumerate()` change?
 
 ```python exec
 id: from-earlier-counting-from-1-1
@@ -451,24 +559,33 @@ What will the last line print?
 
 <details class="dl-answer"><summary>why</summary>
 
-`3 Z`. The second number given to `enumerate()` is where the counting
-starts. The list's own *indexes*{.term} are still 0 to 2.
+The final line displays `3 Z`. The argument 1
+sets the starting count. The list still has
+*indexes*{.term} 0, 1 and 2.
 
 </details>
 
 ## 14. From earlier: which error
 
-From *Reading an error message*. Which error does each of these raise?
+Consider these three expressions:
 
 - (a) `int("12.5")`
 - (b) `[1, 2, 3][3]`
 - (c) `"12" + 5`
 
+Which operation fails in each case, and what kind of
+exception would identify that problem?
+
 <details class="dl-answer"><summary>answer</summary>
 
-(a) A `ValueError`, because `int()` wants a whole number written in
-digits, and 12.5 has a point. `float("12.5")` works. (b) An `IndexError`,
-because three *elements*{.term} have indexes 0 to 2. (c) A `TypeError`, because
-`+` will not join a string to a number.
+The conversion in (a) raises a `ValueError`, because
+the text does not represent an integer. The lookup in
+(b) raises an `IndexError`: there is no position 3.
+The addition in (c) raises a `TypeError` because its
+two operand types do not support that operation together.
+
+Each message provides a different kind of information.
+What exception would we expect from an unsuccessful
+dictionary lookup?
 
 </details>

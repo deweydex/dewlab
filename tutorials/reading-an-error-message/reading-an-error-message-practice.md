@@ -2,43 +2,54 @@
 title: "Reading an error message — Practice"
 practice_for: reading-an-error-message
 year: "2026-2027"
-version: 2026.10.09.1
+version: 2026.11.30.1
 ---
 
 # Reading an error message — Practice
 
-Here your guess is the exercise. Before you run a cell, say which error you
-think it will raise, or whether it will run at all. Then run it, and read
-what comes back from the bottom up.
+An unexpected result gives us something to investigate. In some
+cases Python can tell us which operation failed; in others we need
+to compare the result with what we expected the program to do.
 
-Everything here uses only names, types, arithmetic, text, `print`, `input`
-and `if`. There are no new tools, only new messages to read.
+On this page we can practise both kinds of investigation.
 
 ## 1. Which kind
 
-For each of these, is it a *syntax error*{.term}, a *runtime error*{.term}, a *logical error*{.term},
-or no error at all?
+Consider four pieces of a program. Would Python be able to
+interpret each one? What might happen when it runs?
 
 - (a) `if total > 10` followed by an indented `print(total)`
 - (b) `result = 10 + "5"`
 - (c) `age = int("thirty")`
 - (d) `average = total / count`, where `count` is 0
 
+Which would we describe as a *syntax error*{.term}, a
+*runtime error*{.term}, a *logical error*{.term}, or no error?
+
 <details class="dl-answer"><summary>answer</summary>
 
-(a) A syntax error: the colon is missing after `10`, so Python cannot read
-the line, and runs nothing. (b) A runtime error, a `TypeError`: the line is
-valid Python, but Python will not add a number to a string. (c) A runtime
-error, a `ValueError`: `int` wants a string and got one, but `"thirty"` is
-not written in digits. (d) A runtime error, a `ZeroDivisionError`. In real
-programs, this error usually comes from a count that is zero when the
-code expected it not to be.
+The missing colon in (a) prevents Python from interpreting
+the statement. That is a syntax error.
+
+The other three are syntactically valid but raise exceptions
+when they run:
+
+- (b) raises a `TypeError` because addition of an integer and a
+  string is unsupported.
+- (c) raises a `ValueError` because "thirty" is not a string
+  that `int()` can interpret as an integer.
+- (d) raises a `ZeroDivisionError` because the divisor is zero.
+
+Could we invent a fifth example that runs successfully but
+produces a result different from the one we intended?
 
 </details>
 
 ## 2. Five times two
 
-Somebody wanted the answer 10.
+Someone wants to double the number five. Before running
+their program, we can consider which operation Python will
+actually perform.
 
 ```python exec
 id: five-times-two-1
@@ -59,14 +70,20 @@ What will it print?
 
 <details class="dl-answer"><summary>why</summary>
 
-It prints `55`, with no error. This is a logical error. `*` with a string repeats
-the string. The line looks as if it should work, because `5 * 2` gives 10,
-until you see that the value is a string. A value that came from `input()`
-is always a string.
+The output is 55: the string "5" repeated twice.
+The code is valid Python, but it does not perform the
+intended numeric calculation. This is a logical error.
+
+We can investigate a similar situation when a program
+receives a number written as text through `input()`.
+What would the program need to do before multiplying it?
 
 </details>
 
 ## 3. A number from text
+
+Here is another calculation, this time using an explicit
+conversion before the multiplication.
 
 ```python exec
 id: a-number-from-text-1
@@ -80,9 +97,15 @@ type: number
 What will it print?
 ```
 
+Could we choose a different string for the initial value
+that would cause an exception instead of producing an answer?
+
 ## 4. Name the error
 
-Before you run each cell, write the error you expect in its *comment*{.term}.
+Each of the next four examples includes space in a
+*comment*{.term} to record our reasoning. We can examine the
+values and the operation, predict what will happen and then
+compare the prediction with Python's message.
 
 ```python exec
 id: naming-the-error-early-1
@@ -112,19 +135,31 @@ print(17 % 0)
 
 <details class="dl-answer"><summary>answer</summary>
 
-A `TypeError`: Python cannot add a string and a number, though `value * 3`
-would work and give `121212`. A `ValueError`: the type is right, because
-`int` wants a string, but the content is not a number. A `NameError`,
-ending `Did you mean: 'message'?`: read to the end of a message before you
-search yourself. And a `ZeroDivisionError`, described as
-`integer modulo by zero`. A remainder is a kind of division, and nothing
-divides by zero.
+**The addition.** A `TypeError` results from trying to add
+a number to a string. Replacing addition with multiplication
+would give a valid operation, but would that suit the intended
+calculation?
+
+**The conversion.** A `ValueError` indicates that the text
+"twelve" cannot be read as an integer by `int()`.
+
+**The name.** Python raises a `NameError` when it encounters
+`mesage`, a name that has not been defined. Some versions
+also suggest the spelling `message`.
+
+**The remainder.** A `ZeroDivisionError` reports integer
+modulo by zero. The quotient and remainder of division by
+zero are undefined.
 
 </details>
 
 ## 5. A decimal comma
 
-In many countries, people write a decimal comma: 12,50, not 12.50.
+In many countries, writing twelve euro and fifty cents as
+12,50 rather than 12.50 is entirely ordinary.
+
+What happens when somebody enters that first representation
+into a program that converts the text using `float()`?
 
 ```python exec
 id: naming-the-error-early-4
@@ -136,31 +171,43 @@ print(price)
 
 <details class="dl-answer"><summary>answer</summary>
 
-A `ValueError`. Python only understands a decimal point, so `"12,50"` is
-the right type for `float`, with content it cannot read. If `typed` came
-from `input()`, the person using the program did nothing wrong. The
-program needs to say what to type, or check what it got.
+The conversion raises a `ValueError`: the built-in function
+does not recognise this representation as a floating-point
+number.
+
+We could explain which format the program expects, or design
+a conversion that recognises a particular local number
+format. Replacing every comma with a point could introduce
+another problem. What might a person mean when they enter
+`1,234`?
 
 </details>
 
 ## 6. Where to look first
 
-In a *traceback*{.term}, where do you find the error that stopped the *program*{.term}? And
-when a syntax error puts its marker under a word that looks fine, where do
-you look?
+Imagine receiving a *traceback*{.term} several lines long.
+Which part tells us about the operation that could not be
+performed?
+
+A syntax error might instead mark the position of a word
+that appears to be valid. Where else might we investigate?
 
 <details class="dl-answer"><summary>answer</summary>
 
-At the last line. It names the error and describes it. The lines above it
-say where, with the line number and a copy of the line.
+The last line of a traceback usually names the exception and
+describes the problem. The frames above it help us trace
+execution to the operation involved.
 
-For the marker, look just before it. Python complains at the moment it
-becomes sure something is wrong, which is often a character or two after
-the real mistake, or on the next line.
+A syntax-error marker shows where the parser encountered a
+problem. Sometimes its cause is earlier, such as a bracket
+left open on a preceding line.
 
 </details>
 
 ## 7. The line that failed, and the line responsible
+
+We want this program to report a total of 50. The following
+implementation raises an exception instead.
 
 ```python exec
 id: reading-a-short-traceback-1
@@ -170,42 +217,59 @@ total = letters + extra
 print("Total:", total)
 ```
 
-Which line failed, and which line is *responsible*?
+What operation fails? Where does the value involved in that
+operation come from?
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. Read the last line first. What kind of error is it?
-2. Which line number does the traceback name? That is the line that
-   failed.
-3. What types are `letters` and `extra`? Which line gave `extra` its type?
+- The last line of the traceback identifies the type of error.
+- The line number helps locate the operation.
+- We can trace the names used in that operation back to the
+  assignments that determined their values.
 
 </details>
 
 <details class="dl-answer"><summary>answer</summary>
 
-Line 3 failed, `total = letters + extra`, with a `TypeError`. Line 2 is
-responsible: `extra = "5"` made `extra` a string. Line 3 is written the
-way it should be. It was given a value of a type it could not use.
+The addition on line 3 raises a `TypeError`. Its second
+operand is the string assigned to `extra` on line 2.
+
+There are several possible repairs. If we control the data,
+we might represent both values as integers. If the second
+value comes from a person's typed response, the program
+might need to interpret that text before adding it.
+
+The traceback identifies the failing operation, but the
+purpose and structure of the program help us choose a repair.
 
 </details>
 
 ## 8. Some output, then an error
 
-Some of your output appeared above a traceback. What does that tell you?
+Suppose a program produces several lines of output before
+we see a traceback. What can we infer about its execution?
 
 <details class="dl-answer"><summary>answer</summary>
 
-It tells you it is a runtime error. Python read the whole program, started to run
-it, and got that far before it stopped. A syntax error prints nothing of
-yours at all, because nothing runs.
+If the output belongs to the same run, the program reached
+the statements that produced it before the exception stopped
+execution.
+
+A syntax error in a cell prevents that cell from running
+at all. In an interactive session, however, output from
+other cells or previous runs may still be visible. We need
+to know which run produced the evidence we are examining.
 
 </details>
 
 ## 9. Up by how much
 
-A price goes from 50 to 60. It goes up by 10, which is 20% of the old price.
-Percentage change is measured against the old value. This program runs.
-Does it agree?
+A price changes from 50 to 60. The increase of 10 is 20%
+of the original price.
+
+We have an independent calculation with which to compare
+the output of this program. Does its value for `change`
+describe the increase we intended?
 
 ```python exec
 id: when-nothing-looks-wrong-practice-1
@@ -229,14 +293,19 @@ new = 60
 change = (new - old) / old * 100
 print("Change:", change, "%")
 ---
-It divided by the new value, and gave about 16.67% instead of 20%. That is
-close enough to look believable, which is why nobody notices it.
+The original divides by the new value, producing approximately 16.67%
+instead of 20%. Comparing against our independently calculated result
+reveals the disagreement. What should the program report if the old
+price is zero and percentage change is undefined?
 ```
+
+Once we understand the calculation, what would we expect
+from a price that has fallen rather than risen?
 
 ## 10. Exactly on the line
 
-A gate opens when the weight on it is 128 or more. Run the cell with
-`weight` set to 127, then 128, then 129.
+A gate should open when a weight is at least 128 units.
+Our program represents that decision with `opened`.
 
 ```python exec
 id: when-nothing-looks-wrong-practice-2
@@ -260,29 +329,43 @@ else:
     opened = False
 print(opened)
 ---
-With `>`, a weight of exactly 128 did not open the gate. Logical errors
-live at boundaries, so try the boundary itself, one below it and one above
-it.
+With `>`, a weight of exactly 128 does not open the gate. The boundary
+itself distinguishes the two conditions, while adjacent values help
+check the behaviour on either side.
 ```
+
+Can we find a weight for which the original implementation
+and the intended rule disagree? The nearby values 127 and
+129 give us two more cases to examine.
 
 ## 11. The habit that catches them
 
-What is the one habit that catches logical errors?
+A *program*{.term} runs without raising an exception.
+What evidence would help us decide whether it performs the
+calculation we intended?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Try the program on answers you already know. Before you trust a program
-on numbers you cannot check, give it numbers you can: halfway between 100
-and 300 is 200, and ten percent of 50 is 5. If the program says something
-else, you have found something.
-[Designing and testing good functions](tutorial:building-reusable-tools),
-later in the series, turns that habit into tests.
+One approach is to choose a few inputs whose answers we
+can establish independently. For example, halfway between
+100 and 300 is 200, and ten percent of 50 is 5.
+
+We might also examine a property that many results should
+have, or compare the program with a different way of solving
+the same problem. Each gives us a basis for investigating
+a disagreement.
+
+[Designing and testing good functions](tutorial:building-reusable-tools)
+develops these approaches into tests that we can run again
+as our programs change.
 
 </details>
 
 ## 12. Two at once
 
-This program has two mistakes. Can you fix them? Run it after each fix.
+The following program has two syntax-related problems.
+Python might be able to identify the second only after it
+can interpret the first part of the program.
 
 ```python exec
 id: fixing-early-1
@@ -311,10 +394,16 @@ first thing it cannot read. So a new message after a fix does not mean the
 fix failed. It can mean Python got further.
 ```
 
+What changes in the message after each repair? Once the
+program runs, we can also test whether it displays the
+intended result for a weight below the threshold.
+
 ## 13. Next year
 
-In a real program, `age` would come from `input("How old are you? ")`. Can
-you fix the last line?
+The following value might have come from a person's
+response to an `input()` prompt. We want the program
+to calculate their age next year and include it in a
+sentence.
 
 ```python exec
 id: fixing-early-2
@@ -331,15 +420,26 @@ a number first, and the comma lets `print` show text and a number side by
 side, with no `str()` needed.
 ```
 
+After repairing the calculation, we could try a different
+age or a response that does not represent an integer.
+What would a useful message to that person say?
+
 ## 14. Better news
 
-Why is an error message better news than no error message?
+We have examined a mixture of exceptions and unexpected
+results. When does Python's message give us enough
+information to identify a cause, and when do we need
+to establish the intended behaviour ourselves?
 
 <details class="dl-answer"><summary>one good answer</summary>
 
-An error message says where and what. A syntax error stops you before
-anything happens, and a runtime error names the line and the reason. A
-logical error says nothing at all. It may not be found for weeks, and by
-then it has produced a great deal of confident output that nobody meant.
+An exception identifies an operation that Python was
+unable to complete. A logical error may not give us that
+kind of clue.
+
+In either case, our understanding of the program's purpose
+matters. A known result, a comparison with another approach
+or a property that the output should satisfy gives us
+something concrete to investigate.
 
 </details>
