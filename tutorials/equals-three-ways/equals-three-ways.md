@@ -11,8 +11,9 @@ value to a name and `==` to compare two values. Maths uses a single equals
 sign for equality. What happens if we bring that mathematical interpretation
 to a line of Python?
 
-**Idea A.** `=` means what it means in maths. `score = score + 5` says
-that `score` and `score + 5` are the same, so it can never be true.
+**Idea A.** Perhaps `=` expresses equality, as in mathematics. Under that
+interpretation, `score = score + 5` claims that two numbers differing by
+5 are equal.
 
 **Idea B.** `=` is an instruction. Python calculates the right-hand side,
 and then gives the answer the name on the left.
@@ -127,10 +128,11 @@ if score = 15:
     print("Fifteen!")
 ```
 
-Python stops before it runs anything, and asks again whether you meant
-`==`. Can you make the cell print `Fifteen!`?
+Python reports a syntax error before executing any statements in the
+cell. The message may suggest `==`. What change would make the cell
+print `Fifteen!`?
 
-<details class="dl-answer"><summary>one change that does it</summary>
+<details class="dl-answer"><summary>one possible change</summary>
 
 The condition `if score == 15:` compares the value of `score` with 15.
 When the comparison gives `True`, the indented line runs.
