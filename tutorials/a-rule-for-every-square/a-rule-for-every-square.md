@@ -1,14 +1,16 @@
 ---
 title: "A rule for every square: patterns and spirals"
 year: "2026-2027"
-version: 2026.10.22.1
+version: 2026.12.01.1
 ---
 
 # A rule for every square: patterns and spirals
 
-So far we chose which squares to paint. Another way is to ask every
-square a question. Here are some pictures that come from one question
-each. Yours will look different, and that is the point.
+We have been making pictures by choosing the shapes we want
+to paint and then identifying the squares along those shapes.
+What if we approached the problem from the other direction?
+Given the position of a square, we could calculate how much
+ink belongs there, without tracing a line or filling a region.
 
 ![A black and white spiral with arms that stay the same width.](a-spiral.png)
 
@@ -16,18 +18,24 @@ each. Yours will look different, and that is the point.
 
 ![Black and white rings around the centre, each 6 squares wide.](rings.png)
 
-A **rule** is a function that takes $x$ and $y$ and gives back how much
-ink the square at that point gets. In Python a function is a value like
-any other, so you can give a rule to another function, the way you give
-it a number or a list. This page makes one function that paints from any
-rule, and then asks what rules make stripes, a checkerboard, rings, a
-disc and a spiral.
+Each of these pictures can be described by a function that
+takes two coordinates, $x$ and $y$, and returns an amount
+of ink. We will call such a function a *rule*. Because Python
+allows us to pass a function as an argument to another function,
+we can develop one drawing operation that works with many
+different rules. The mathematics of the pattern can then change
+while the code that visits the canvas remains the same.
 
 ## Two operators for patterns
 
-The operators `//` (divide and drop the remainder) and `%` (the
-remainder) are useful for patterns. Run the cell. It prints `x // 8` and
-`x % 2` for some values of $x$.
+In the programming tutorials, we used floor division (`//`)
+to count complete groups and remainder (`%`) to describe
+values that repeat in a cycle. Together, they give us a useful
+way of describing patterns on a canvas.
+
+The next cell displays several calculations for a collection
+of horizontal coordinates. Before running the example, we
+can consider what happens when $x$ crosses a multiple of eight.
 
 ```python exec
 id: two-operators-1
@@ -42,14 +50,28 @@ What is the last number the cell prints? It is `(x // 8) % 2` for x =
 24.
 ```
 
-What does `x // 8` give for $x$ from 0 to 7, and then from 8 to 15? It
-counts which block of 8 the number is in. The `% 2` turns that count
-into 0, 1, 0, 1, and so on, which is a stripe.
+For the non-negative coordinates of our canvas, `x // 8`
+identifies the block of eight columns to which a square
+belongs. Every value from 0 to 7 belongs to block 0,
+whereas the values from 8 to 15 belong to block 1.
+Applying `% 2` to those block numbers gives us alternating
+amounts of ink: 0, 1, 0, 1 and so on.
 
 ## Painting from a rule
 
-How would you paint a canvas from any rule? The rule needs $x$ and $y$.
-Which of the two is the column, and which is the row?
+Rather than writing a new loop for every picture, we can
+describe the process of visiting every square in
+`paint_where(canvas, rule)`. At each position, the function
+will call `rule(x, y)` and add the returned amount to the
+square's existing value. Our convention remains the same as
+in `paint_xy()`: $x$ is the column and $y$ is the row.
+
+The test uses `lambda x, y: x`, an expression that creates
+a function taking two arguments and returning the first.
+We could express the same rule with a named function whose
+body is simply `return x`. On a rectangular canvas, the
+result should let us distinguish the horizontal coordinate
+from the vertical one.
 
 ```python exec
 id: paint-where-1
@@ -86,16 +108,23 @@ def paint_where(canvas, rule):
             ink = rule(column, row)      # x is the column and y is the row
             canvas[row][column] = canvas[row][column] + ink
 ---
-Here is one answer. Yours may be different and work too. Every square
-asks the rule for its ink, and the ink is added, so rules can build on
-pictures that are already there. The column is $x$ and the row is $y$,
-the same convention as `paint_xy`.
+The nested loops visit each square once, supplying its column and row
+as the horizontal and vertical coordinates of the rule. Since the
+returned amount is added to the existing value, we can also apply a
+rule to a picture that has already been painted.
 ```
+
+How could we check that the operation adds ink rather than
+replaces it? Applying the same rule twice to a blank canvas
+gives us one way of investigating that property.
 
 ## Rules for pictures
 
-Each of these canvases is 64 by 64. Can you write the rule that paints
-each of them? Yours does not need to match.
+All four pictures in this section use a canvas of 64 by 64.
+We can begin with a rule for vertical stripes, then develop
+variations that depend on both coordinates. The cells provide
+space to define a rule, apply it using `paint_where()` and
+display the resulting picture.
 
 ![Vertical black and white stripes, each 8 squares wide.](stripes.png)
 
@@ -114,9 +143,16 @@ canvas = make_canvas(64, 64)
 paint_where(canvas, stripes)
 show_picture(canvas)
 ---
-Here is one answer. Yours may be different and work too. `x // 8` is the
-number of the block of 8 columns, and `% 2` turns it into 0 or 1.
+Floor division by 8 groups the columns into blocks of eight. Taking
+the remainder modulo 2 then assigns alternating blocks the values
+0 and 1, giving us the white and black stripes.
 ```
+
+For a checkerboard, we need the pattern to change when we
+cross a boundary in either direction. We could think of
+each eight-by-eight block as having its own row and column
+number. What property of those two numbers would give
+neighbouring blocks different shades?
 
 ![A checkerboard of black and white squares, each 8 squares wide.](a-checkerboard.png)
 
@@ -135,9 +171,21 @@ canvas = make_canvas(64, 64)
 paint_where(canvas, checkerboard)
 show_picture(canvas)
 ---
-Here is one answer. Yours may be different and work too. A square is
-black when the block number across plus the block number up is odd.
+Adding the horizontal and vertical block numbers gives a value whose
+parity changes whenever we move to a neighbouring block. The remainder
+modulo 2 produces the alternating shades in both directions.
 ```
+
+The next pattern also consists of alternating bands, though
+their positions depend on the distance from a central point
+rather than the horizontal coordinate alone. If the centre
+is $(32,32)$, Pythagoras gives the distance from any point
+$(x,y)$ as
+
+$$d = \sqrt{(x-32)^2+(y-32)^2}.$$
+
+Could we use that distance in place of the column number
+in our stripe rule?
 
 ![Black and white rings around the centre, each 6 squares wide.](rings.png)
 
@@ -157,10 +205,16 @@ canvas = make_canvas(64, 64)
 paint_where(canvas, rings)
 show_picture(canvas)
 ---
-Here is one answer. Yours may be different and work too. The distance
-from the centre is `math.sqrt(dx * dx + dy * dy)`. Rings are stripes of
-that distance.
+Pythagoras gives the distance from the centre. We can group those
+distances into bands of width six and alternate their shades in the
+same way that we alternated the shades of the vertical stripes.
 ```
+
+We can also use distance to define a filled circle, or
+*disc*, by assigning ink to the squares whose positions
+lie within a chosen radius of the centre. For a radius of
+24, which squares along the horizontal line through the
+centre would belong to the disc?
 
 ![A solid black disc in the middle of a white canvas.](a-disc.png)
 
@@ -181,22 +235,37 @@ canvas = make_canvas(64, 64)
 paint_where(canvas, disc)
 show_picture(canvas)
 ---
-Here is one answer. Yours may be different and work too. A square is
-inside the disc when its distance from the centre is at most the radius.
-Comparing squares avoids the square root.
+A point belongs to the disc when its distance from the centre is at
+most 24. Since both distances are non-negative, comparing their squares
+is equivalent to comparing the distances themselves and avoids having
+to calculate a square root.
 ```
 
-What happens when a rule returns a number bigger than 1? Try showing the
-canvas with `darkest=2`. What rule would you invent?
+These rules return either zero or one, but the drawing
+operation does not require us to use just two shades.
+A rule that returns an increasing amount of ink as we
+approach the centre could produce a shaded disc, for example.
+What mathematical expression might give us that effect?
 
 ## A spiral
 
-A spiral is a rule too. A square at a distance `radius` from the centre,
-at an angle `angle`, sits on an arm of the spiral when the radius, minus
-a steady amount for every turn, is a multiple of the gap between the
-arms. `math.atan2(dy, dx)` gives the angle of a point, from $-\pi$ to
-$\pi$. Can you make this picture, with the centre at (50, 50) and a gap
-of 12?
+A ring pattern depends only on the distance from a central
+point. To transform the rings into a spiral, we can allow
+the position of each band to change as we turn around the
+centre.
+
+Python's `math.atan2(dy, dx)` gives the angle of a direction
+from the positive horizontal axis, using radians between
+$-\pi$ and $\pi$. By dividing by $2\pi$, we can express
+that angle as a fraction of a full turn. If the radius
+increases by twelve units with every turn, we can subtract
+twelve times that fraction before applying our repeating
+band rule.
+
+The following picture has its centre at $(50,50)$. Can we
+develop a rule that produces the repeating spiral bands?
+Once we have a working version, we might change the gap
+between the bands or reverse the direction of the spiral.
 
 ![A black and white spiral on a 101 by 101 grid. The arms stay the same width, and the gap between them is 12 squares.](a-spiral.png)
 
@@ -221,20 +290,28 @@ canvas = make_canvas(101, 101)
 paint_where(canvas, spiral)
 show_picture(canvas)
 ---
-Here is one answer. Yours may be different and work too. `turns` is the
-angle as a fraction of a full turn. The radius minus 12 times that
-fraction is a multiple of 12 along an arm, so `% 12 < 5` keeps a band 5
-squares wide.
+Dividing the angle by $2\pi$ expresses it as a fraction of a turn.
+Subtracting twelve times that fraction from the radius shifts the
+radial pattern according to the angle. The remainder selects a band
+five units wide in the radial direction, repeating every twelve units.
+A jump of one full turn changes the expression by twelve, which leaves
+the remainder unchanged.
 ```
 
 ## Looking back
 
-A rule paints every square, and `paint_where` adds. How would the
-picture change if the rule returned 2 for a stripe instead of 1? What
-does `darkest` do?
+What difference did it make to separate the calculation of
+ink at a single position from the operation that visits
+every square? We can now investigate a rule at a few chosen
+coordinates before drawing the entire picture, and we can
+combine patterns without changing the traversal of the canvas.
 
-A challenge: make a plaid, with two kinds of stripe that cross, so that
-where they cross there is more ink.
+Our next challenge is to make a plaid from two sets of
+stripes, with more ink where the horizontal and vertical
+stripes overlap. Could we describe each set of stripes
+using a separate rule and then combine their results?
+The earlier experiments with overlapping shapes offer a
+way to predict the shades we should see.
 
 ```python challenge
 # A plaid from a rule. Your toolkit has paint_where and show_picture.
@@ -244,6 +321,6 @@ canvas = make_canvas(80, 80)
 ## Where to read more
 
 Wikipedia. *Sierpinski triangle.*
-<https://en.wikipedia.org/wiki/Sierpi%C5%84ski_triangle>. A famous
-picture that a one-line rule can paint, using the operator `&` on $x$
-and $y$.
+<https://en.wikipedia.org/wiki/Sierpi%C5%84ski_triangle>.
+A geometric pattern that can be investigated using a bitwise
+AND operation (`&`) on the coordinates of a square.
