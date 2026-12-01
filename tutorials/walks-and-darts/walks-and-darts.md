@@ -1,26 +1,35 @@
 ---
 title: "Walks and darts: what chance can compute"
 year: "2026-2027"
-version: 2026.10.22.1
+version: 2026.12.01.1
 ---
 
 # Walks and darts: what chance can compute
 
-Chance is useful for more than pictures. A walker that chooses its
-direction at random wanders somewhere surprising, and a hail of random
-darts can estimate a number we normally find by geometry. Here is a
-walk. Yours will look different, and that is the point.
+In the previous tutorial, random choices allowed us to construct a
+city without specifying each building. We can also use those choices
+to model a process or estimate a quantity that might be difficult
+to calculate directly. Here we will investigate a wandering path,
+then use a collection of random points to estimate $\pi$.
 
 ![A white 101 by 101 grid with a dark, ragged cloud of squares in the middle, where a walker has crossed its own path many times.](a-random-walk.png)
 
-This page adds two functions, a random walk and an estimate of $\pi$.
-
 ## A random walk
 
-Start in the middle of a canvas. At every step, choose one of four
-directions at random: up, down, left or right. Step that way, and paint
-where you land. Where do you end up after a thousand steps? How would
-you stop the walker from leaving the canvas? Think of `min` and `max`.
+Imagine a walker on a square grid who chooses one of four
+directions at random before each move. Unlike the independent
+points we scattered earlier, the position reached by one move
+determines where the next move begins.
+
+Our function `random_walk(canvas, steps, seed)` should begin at
+the middle of a non-empty canvas. In each iteration, we paint
+the current position, then choose a direction and move. A move
+that would cross the boundary leaves the walker at the edge,
+which means that exactly one layer of ink is added in each
+iteration.
+
+How could we use the dimensions of the canvas to calculate
+the starting position and constrain the proposed moves?
 
 ```python exec
 id: random-walk-1
@@ -84,13 +93,16 @@ def random_walk(canvas, steps, seed):
         row = min(max(row, 0), len(canvas) - 1)             # stay on the canvas
         column = min(max(column, 0), len(canvas[0]) - 1)
 ---
-Here is one answer. Yours may be different and work too.
-`random.randint(0, 3)` chooses a direction. `min(max(row, 0),
-len(canvas) - 1)` pushes a row that left the canvas back to the nearest
-edge.
+Each random integer corresponds to one of the four possible
+directions. After calculating a new position, the nested `min` and
+`max` calls constrain the coordinates to the canvas. A proposed move
+beyond an edge leaves the walker on that edge.
 ```
 
-Can you make a wandering path like this one? Try a few thousand steps.
+The following image records the positions visited by a walk of
+several thousand steps. We can vary the seed to obtain different
+paths, or change the number of steps to explore how the pattern
+develops.
 
 ![A white 101 by 101 grid with a dark, ragged cloud of squares in the middle, where a walker has crossed its own path many times.](a-random-walk.png)
 
@@ -105,13 +117,16 @@ canvas = make_canvas(101, 101)
 random_walk(canvas, 4000, 11)
 show_picture(canvas, darkest=6)
 ---
-Here is one answer. Yours may be different and work too. The canvas is
-101 by 101, the walk has 4000 steps and `darkest` is 6.
+The walk paints 4000 layers of ink, distributed across the squares
+visited. Since the walker can return to a previous position, the
+darker areas reveal places where the path has crossed itself repeatedly.
 ```
 
-How many different squares does a walk visit after 100, 1000 and 10 000
-steps on a large canvas? Does ten times the steps give ten times the
-squares?
+Since every visit adds a layer of ink, summing the canvas gives
+us the number of recorded visits. Counting the squares with
+positive ink instead tells us how many different positions
+the walker visited. Would we expect those two quantities to
+grow at the same rate?
 
 ```python exec
 id: random-walk-3
@@ -133,16 +148,28 @@ Will 10 000 steps visit about ten times as many squares as 1000 steps?
 - About the same number
 ```
 
+The example uses a larger canvas and a fixed seed, allowing us
+to compare different lengths of the same sequence of moves.
+We could repeat that experiment with several seeds to investigate
+how much the number of visited squares varies between walks.
+
 ## Darts at a square
 
-Draw a square of side 1 and a quarter of a circle of radius 1 inside it.
-The square has an area of 1, and the quarter circle has an area of $\pi
-/ 4$. Throw darts at random at the square. The fraction that land inside
-the quarter circle should be about $\pi / 4$.
+Consider a square with sides of length 1, containing a quarter
+circle of radius 1. Its area is 1, and the quarter circle covers
+$\pi/4$ of that area. If we choose points uniformly across the
+square, the probability of choosing one inside the quarter
+circle is therefore $\pi/4$.
 
-A dart at $(x, y)$ is inside when $x^2 + y^2 \le 1$. How would you write
-a function that throws a number of darts and returns its estimate of
-$\pi$?
+We do not need to know $\pi$ to decide whether a point lies
+inside the circle. From Pythagoras, a point $(x,y)$ lies within
+a distance of 1 from the origin when $x^2+y^2\leq 1$.
+
+Could we use that condition to estimate the area from a large
+number of randomly chosen points? Our function
+`estimate_pi(darts, seed)` should accept a positive integer
+number of darts and return four times the fraction that land
+inside the quarter circle.
 
 ```python exec
 id: estimate-pi-1
@@ -190,14 +217,17 @@ def estimate_pi(darts, seed):
             inside = inside + 1
     return 4 * inside / darts                   # the quarter circle covers pi / 4 of the square
 ---
-Here is one answer. Yours may be different and work too. The quarter
-circle covers $\pi / 4$ of the square, so four times the fraction inside
-is an estimate of $\pi$. A different seed gives a different estimate,
-and none is exact.
+The quarter circle occupies $\pi/4$ of the unit square. For uniformly
+sampled points, the fraction inside estimates that area, and multiplying
+by four gives an estimate of $\pi$. The estimate varies with the sample;
+repeating the calculation with the same seed reproduces the same sample.
 ```
 
-Predict first: will 100 darts give a better answer than 10 000? Will the
-answer ever be exactly $\pi$? Run the cell.
+We might expect a larger sample to give a more accurate estimate,
+although there is no guarantee that every increase in sample
+size will improve the result. The next cell uses the same seed
+for several sample sizes, so we can investigate how the estimate
+develops as we include more points.
 
 ```python exec
 id: estimate-pi-2
@@ -212,9 +242,11 @@ tolerance: 0.05
 What is the last number the cell prints, for 100 000 darts?
 ```
 
-We can also see the darts. Can you throw darts at a square canvas and
-let the ones inside the quarter circle come out darker, like this? The
-picture should show the quarter circle.
+We can also represent the experiment as a picture. On a
+hundred-by-hundred canvas, each randomly selected position
+receives one layer of ink, with an additional layer if it
+belongs to the quarter circle. The resulting image should
+reveal the shape whose area we are estimating.
 
 ![A white 100 by 100 grid with grey and black squares scattered over it. The black squares fill a quarter of a circle in the bottom left corner.](darts.png)
 
@@ -238,14 +270,17 @@ for dart in range(1500):
 print(4 * inside / 1500)
 show_picture(canvas, darkest=2)
 ---
-Here is one answer. Yours may be different and work too. Every dart
-paints its square, and a dart inside the circle of radius 99 paints it a
-second time, so `darkest=2` shows the inside as black.
+A dart inside the quarter circle contributes two layers of ink,
+whereas one outside contributes one. Multiple darts can also land on
+the same square, so the colour is not an exact record of membership.
+This discrete grid illustrates the continuous sampling calculation,
+although rounding the possible positions changes the probability slightly.
 ```
 
-How different are the answers if you run `estimate_pi` with 1000 darts
-and five different seeds? How many darts would you need to be sure of
-the second decimal place?
+How much variation would we see in estimates that use the same
+number of darts but different seeds? We can compare the next
+five results with one another, and with the value of $\pi$
+provided by Python's `math` module.
 
 ```python exec
 id: estimate-pi-4
@@ -255,12 +290,20 @@ for seed in range(5):
 
 ## Looking back
 
-The error of a Monte Carlo estimate shrinks like $1 / \sqrt{n}$, so a
-hundred times the darts gives only ten times the accuracy. What does
-that cost, if you want ten times the accuracy?
+We have used random sampling to estimate an area, an approach
+known as a *Monte Carlo method*. The typical sampling error
+decreases in proportion to $1/\sqrt{n}$, where $n$ is the
+number of independent samples. Reducing that error by a factor
+of ten therefore requires roughly a hundred times as many
+samples, although the accuracy of any particular estimate
+remains uncertain.
 
-A challenge: use darts to estimate the area of a shape that is hard to
-measure, such as a disc with a square hole in it.
+Our challenge is to estimate the area of a shape whose formula
+might not be familiar to us, such as a disc with a square hole.
+We would need to describe a region from which to sample points
+and develop a rule that identifies which points belong to the
+shape. Could we display the sampled points alongside the
+calculated estimate?
 
 ```python challenge
 # A hard shape, and darts. Your toolkit has random, paint_xy and estimate_pi.
@@ -270,6 +313,5 @@ import random
 ## Where to read more
 
 Wikipedia. *Monte Carlo method.*
-<https://en.wikipedia.org/wiki/Monte_Carlo_method>. Where the idea of
-answering a question by random sampling came from, and how widely it is
-used.
+<https://en.wikipedia.org/wiki/Monte_Carlo_method>. An introduction
+to the use of random sampling in numerical calculations.
