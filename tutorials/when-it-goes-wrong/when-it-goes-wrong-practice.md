@@ -10,12 +10,18 @@ worlds:
 
 # Finding bugs in bigger programs — Practice
 
-These problems use predictions to investigate errors and unexpected
-results. We can make a hypothesis about what will happen, compare it
-with the actual behaviour and use the evidence to locate the cause.
-The final three problems connect to earlier pages.
+A program may report an error at the point where it encounters
+a problem, even though the decision that caused the problem was
+made much earlier.
+
+These examples offer a way to investigate that distinction.
+We can trace values through a program, test individual functions
+and compare actual results with the behaviour we intended.
 
 ## 1. Which error
+
+Consider the positions of the letters in the following word.
+What will happen when the program tries to retrieve position 5?
 
 ```python exec
 id: which-error-1
@@ -36,12 +42,19 @@ What will it do?
 
 <details class="dl-answer"><summary>why</summary>
 
-It raises an `IndexError: string index out of range`. A string is indexed like a
-list, and fails like one: five letters have positions 0 to 4.
+Python raises an `IndexError`: the five letters have
+non-negative indexes from 0 through 4.
+
+We could use the length of the string to calculate its
+last index. What assumption would that calculation
+make about the string?
 
 </details>
 
 ## 2. A count that starts from nothing
+
+Our dictionary begins without any entries. We want
+to record the first occurrence of a fig.
 
 ```python exec
 id: a-count-that-starts-from-nothing-1
@@ -61,16 +74,21 @@ What will it do?
 
 <details class="dl-answer"><summary>why</summary>
 
-It raises a `KeyError: 'fig'`. The right-hand side runs first, and it asks for a *key*{.term}
-that is not there yet. `counts.get("fig", 0) + 1` starts it at 0.
+The calculation on the right-hand side tries to
+retrieve a *key*{.term} that does not exist.
+Python raises a `KeyError` before making the
+assignment.
+
+If an absent entry represents a count of zero,
+`counts.get("fig", 0) + 1` expresses that rule.
 
 </details>
 
 ## 3. A name that was a function
 
-What would happen here? Could we distinguish the line where an error
-occurs from the earlier statement that causes it? What change would
-preserve the intended behaviour?
+The following program intends to construct a list
+of the letters in "AB". We can trace what the name
+`list` refers to at each stage.
 
 ```python exec
 id: a-name-that-was-a-function-1
@@ -81,20 +99,30 @@ print(letters)
 
 <details class="dl-answer"><summary>answer</summary>
 
-It raises a `TypeError: 'list' object is not callable`. `list` was
-Python's function for making lists, and the first line gave the name to a
-list. From then on, `list(...)` tries to call a list. A different name,
-such as `numbers`, fixes it. In an interactive session, restarting Python or reloading the page
-restores the original binding. Removing the shadowing name with
-`del list` also works if it was defined at the top level.
+The first assignment associates the name `list`
+with a list object. The next line attempts to call
+that object, raising a `TypeError`.
+
+The name of the original collection could instead
+be `numbers`. That would leave the built-in
+`list()` available.
+
+If we already made the original assignment in
+an interactive session, restarting Python or
+removing the shadowing name with `del list`
+at the top level can restore access to the
+built-in function.
 
 </details>
 
 ## 4. Two things to find
 
-Could we predict the two calls' behaviour? If an exception occurs,
-what does its *traceback*{.term} tell us about the failed operation and
-the arguments that led to it?
+Imagine calculating the individual prices of
+items in a basket. One function retrieves a
+price, and another uses it for each item.
+
+What would we expect from each of the calls in
+this example?
 
 ```python exec
 id: two-things-to-find-1
@@ -116,30 +144,42 @@ print(basket_prices(["fig", "pear"], prices))
 
 <details class="dl-answer"><summary>answer</summary>
 
-`return prices[item]` failed, with `KeyError: 'pear'`. The final call includes a pear, but the price dictionary has no pear
-entry. The appropriate change depends on the contract: should the
-basket contain only known products, or should we handle a missing
-price explicitly?
+The first call displays `[2, 3, 2]`. The second
+raises a `KeyError` when `price_of` evaluates
+`prices[item]` for "pear".
+
+We can trace the pear back through the calls to
+the second basket. What ought a checkout program
+do when one of the prices is unavailable? Its
+purpose will help us choose how to handle the
+missing entry.
 
 </details>
 
 ## 5. The whole chain
 
-Why does a traceback show the whole chain of calls, and not only the line
-that failed?
+Why might a *traceback*{.term} contain several
+function calls when only one operation raised
+the exception?
 
 <details class="dl-answer"><summary>answer</summary>
 
-The failing operation may be far from the source of the problem in
-the *program*{.term}. The traceback records the active chain of calls,
-helping us identify where to inspect arguments and assumptions. It
-is not a complete history of every earlier value or statement.
+The failing operation may belong to a function
+called by another function, which was itself
+called from elsewhere.
+
+The traceback records that active chain. It
+provides places to investigate how a value
+reached the operation, although it does not
+record the whole history of the *program*{.term}.
 
 </details>
 
 ## 6. The same name twice
 
-This is meant to print each group's number, and its total after four rounds.
+Our next program should display each group's
+number alongside its total after four rounds.
+The two loops both use the same name.
 
 ```python exec
 id: the-same-name-twice-1
@@ -161,10 +201,14 @@ What will the first line print?
 
 <details class="dl-answer"><summary>why</summary>
 
-It prints `3 4`, three times. Both loops use the name `i`, so the inner loop
-overwrites the outer one's, and when the `print` runs, `i` is the inner
-loop's last value. Separate names such as `group` and `round_number` would keep the two
-values distinct. Could we predict the output after that change?
+The program displays `3 4` three times.
+The inner loop associates `i` with its successive
+values and leaves it at 3. The final statement
+of each outer iteration therefore displays
+the last round number rather than the group number.
+
+We could choose separate names that describe
+the two roles. How would the output then change?
 
 </details>
 
@@ -172,10 +216,13 @@ values distinct. Could we predict the output after that change?
 
 <div class="dl-world" data-world="secret-messages">
 
-This function is intended to count uppercase Es in a word. It runs
-but returns 0 even for words containing E. Which supplied example
-exposes the bug? Could we explain the cause, repair it and add a
-*test*{.term} that distinguishes the two implementations?
+The function `count_e(word)` is intended to
+return the number of uppercase E characters
+in a word.
+
+We have an implementation and a few test cases.
+Which inputs reveal a difference between the
+result we intend and the one we observe?
 
 ```python exec
 id: counting-in-the-wrong-thing-1--secret-messages
@@ -220,14 +267,23 @@ number, never equal to `"E"`. A word with no E gives 0 either way, which
 is why a test on `"SKY"` passes the bug.
 ```
 
+Could we construct the smallest possible input
+that exposes the bug? It might become another
+test to keep alongside our repair.
+
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
-This function should return a column of a rectangular picture from
-top to bottom, given a valid column index. Some inputs conceal the
-bug. Could we find a counterexample, explain the cause and add a
-*test*{.term} that would catch it again?
+The function `column(picture, c)` should return
+the values in column `c` from top to bottom,
+for a rectangular picture and a valid column
+index.
+
+The implementation does not always return
+the intended values. The test cell offers a
+place to investigate which examples reveal
+the problem.
 
 ```python exec
 id: counting-in-the-wrong-thing-1--pixel-art
@@ -274,15 +330,23 @@ with distinct values lets us investigate both incorrect results and
 invalid indexing.
 ```
 
+What does a rectangular picture tell us that a
+square picture might conceal? Could we choose
+a grid on which each pixel has a distinct value?
+
 </div>
 
 ## 8. Where it stops being right
 
-This function should count whitespace-separated words longer than
-four characters, but returns 0 for the example. Could we inspect
-what each iteration of the *loop*{.term} treats as a word? A labelled
-`print` might give us evidence about where our reasoning differs from
-what the code actually does.
+We want a function that counts the tokens of
+a sentence that contain more than four
+characters. The tokens are separated by
+whitespace.
+
+The example sentence contains two such words.
+Our program returns a different result.
+How could we inspect the values being examined
+during the *loop*{.term}?
 
 ```python exec
 id: where-it-stops-being-right-1
@@ -298,19 +362,27 @@ print(long_words("we walked to the harbour"))
 
 <details class="dl-answer"><summary>answer</summary>
 
-`print("word:", word)` inside the loop shows `w`, then `e`, then a space. A
-loop over a string uses its characters, not its words. Every
-"word" has length 1. `for word in sentence.split():` gives the words, and
-the answer 2: "walked" and "harbour".
+A labelled diagnostic such as
+`print("word:", word)` reveals individual
+characters: "w", "e", a space, and so on.
+
+Each value has length 1. Iterating over
+`sentence.split()` instead would let us
+examine the tokens. In the example, "walked"
+and "harbour" meet the length condition.
+
+We could keep a test containing several spaces
+between words to investigate the repaired
+implementation.
 
 </details>
 
 ## 9. Test the pieces
 
-This program should convert a list of Celsius temperatures into
-Fahrenheit, but its results do not all agree with the conversion rule.
-Could we test each function independently with a known value and
-locate the *bug*{.term}?
+The following program converts Celsius values
+into Fahrenheit. We want to establish which
+part of its calculation produces an unexpected
+result.
 
 ```python exec
 id: test-the-pieces-1
@@ -330,34 +402,48 @@ print(convert_all([0, 100]))
 
 <details class="dl-answer"><summary>answer</summary>
 
-`to_fahrenheit(100)` should give 212, the boiling point of water, and it
-gives about 87.6. The `5 / 9` is the wrong way up. With `9 / 5`, it
-gives 212.0. `to_fahrenheit(0)` gives 32 either way, so a test on 0 alone
-would pass the bug. `convert_all` was fine from the start. A test of
-`convert_all` would have pointed at the bug too. Testing the conversion directly isolates the failing calculation
-from the list-processing logic. Which additional input would help
-check the repair?
+We can investigate `to_fahrenheit(100)`
+independently of the list-processing function.
+The result is approximately 87.6, although
+100°C corresponds to 212°F.
+
+The multiplier should be 9/5 rather than
+5/9. A test using zero alone would not have
+detected that difference, since both versions
+produce 32 for zero.
+
+We could compare the repaired function with
+another known conversion, then rerun the test
+of the complete list-processing operation.
 
 </details>
 
 ## 10. Explain it to a duck
 
-Some programmers keep a rubber duck on their desk. When they are stuck,
-they explain their code to it, line by line, out loud. Why would that
-help?
+Some programmers explain a difficult piece of
+code to a rubber duck. What might that add to
+an investigation they have already been working
+on by themselves?
 
 <details class="dl-answer"><summary>answer</summary>
 
-When you explain a line, you have to say what it does, not what you meant
-it to do. The bug is in the gap between the two. Describing the actual operations can expose an assumption that we
-had not examined. A rubber duck, a classmate or even a written trace
-can give us a way to make that reasoning explicit.
+Describing the individual operations can
+make our assumptions explicit. We might,
+for example, discover that we described a loop
+as visiting words even though the expression
+it iterates over is a string.
+
+A partner, a written trace or an explanation
+to an inanimate object can all give us a
+different way of examining the program.
 
 </details>
 
 ## 11. From earlier: raise on purpose
 
-From *Designing and testing good functions*.
+A function's contract can include an exception
+for an unsupported input. Consider the rule
+in this version of `half()`.
 
 ```python exec
 id: from-earlier-raise-on-purpose-1
@@ -381,31 +467,48 @@ What will the last line do?
 
 <details class="dl-answer"><summary>why</summary>
 
-It prints 4 for 8, and then stops with
-`ValueError: half() needs an even number`. The error is the function's
-own, with its own message, at the place the problem was found.
+The first call displays 4. The second raises
+the `ValueError` described by the function.
+It does so before performing the division.
+
+We could test that exception as part of
+the function's intended behaviour.
 
 </details>
 
 ## 12. From earlier: nearly in order
 
-From *Sorting a list: bubble, insertion and selection sort*. A list is
-already *sorted*{.term} except for its last *element*{.term}. How might the three algorithms compare on this input? We can count
-comparisons and movements separately.
+Imagine a list that is already *sorted*{.term}
+except that the final *element*{.term} belongs
+somewhere earlier.
+
+How much work would our three sorting
+algorithms do? Does the answer depend on the
+position where that final element belongs?
 
 <details class="dl-answer"><summary>answer</summary>
 
-In this situation, *insertion sort*{.term} needs only one comparison
-per earlier insertion, then moves the last element into the sorted
-prefix. The exact work depends on where that last element belongs.
-*Selection sort*{.term} still searches the whole unsorted part every time, and
-*bubble sort*{.term}, without a flag, still makes every comparison.
+Our *insertion sort*{.term} performs one element
+comparison for each earlier insertion, then
+moves the final value into its position in
+the sorted prefix. The number of shifts depends
+on where it belongs.
+
+*Selection sort*{.term} still examines the
+remaining unsorted portion on each pass.
+Our fixed-pass *bubble sort*{.term} also makes
+its usual number of comparisons.
+
+The amount of movement and the number of
+comparisons offer separate measures of cost.
 
 </details>
 
 ## 13. From earlier: a number and a letter
 
-From *Lists and looping over them*.
+The following loop receives both a position
+and a character on each iteration. We would
+like to display them together.
 
 ```python exec
 id: from-earlier-a-number-and-a-letter-1
@@ -424,8 +527,16 @@ What will it do?
 
 <details class="dl-answer"><summary>why</summary>
 
-It raises a `TypeError`, because `+` will not join a number to a string. `str(index) +
-letter` gives `0A`, and `print(index, letter)` shows both with a space
-between.
+The addition raises a `TypeError`, since
+the position is an integer and the character
+is a string.
+
+The expression `str(index) + letter`
+would join their textual representations.
+Passing both as arguments to `print()`
+would display them with a space between.
+
+Which representation would suit a report
+that somebody else needs to read?
 
 </details>
