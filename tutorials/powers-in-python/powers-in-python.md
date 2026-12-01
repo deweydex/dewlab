@@ -10,8 +10,9 @@ In [Algorithms, pseudocode and your first Python](tutorial:first-steps#a-few-mor
 `2 ** 3` gave 8: two to the power of three. On some calculators and in spreadsheets, the same calculation is written
 as `2^3`. Does that notation carry over to Python? There are two possibilities.
 
-**Idea A.** `^` means a power, as it does on a calculator or in a
-spreadsheet. `2 ^ 3` is another way to write `2 ** 3`.
+**Idea A.** The symbol `^` represents a power on many calculators and in
+spreadsheets. Perhaps Python uses the same convention: `2 ^ 3` would
+then be another way to write `2 ** 3`.
 
 **Idea B.** In Python, only `**` means a power. `^` does some other job.
 
@@ -47,7 +48,7 @@ Can we find a pair of numbers for which both operators give the same
 result? The *cell*{.term} above is a place to experiment with different
 pairs.
 
-<details class="dl-answer"><summary>one pair that does it</summary>
+<details class="dl-answer"><summary>one pair of values</summary>
 
 Very few pairs agree. `2 ^ 2` is 0 and `2 ** 2` is 4. `5 ^ 2` is 7 and
 `5 ** 2` is 25. Even `0 ^ 1` gives 1 and `0 ** 1` gives 0. With whole
@@ -124,7 +125,7 @@ How might we change the expression in the cell above so that the base of
 the power is $-3$ and the result is 9? Brackets offer a way to group the
 negative number.
 
-<details class="dl-answer"><summary>one change that does it</summary>
+<details class="dl-answer"><summary>one possible change</summary>
 
 `print((-3) ** 2)`. The brackets group the negative number, making $-3$ the base of the power.
 
@@ -132,5 +133,5 @@ negative number.
 
 ## Where to read more
 
-Python's documentation lists every operator and the order it runs in:
+Python's documentation lists the operators in order of precedence:
 [operator precedence](https://docs.python.org/3/reference/expressions.html#operator-precedence).
