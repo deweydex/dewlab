@@ -10,48 +10,66 @@ worlds:
 
 # Searching a list: linear and binary search — Practice
 
-These problems explore searching for a value, a position or a boundary.
-Some ask us to trace a search without writing code. We can then compare
-that reasoning with a program, investigate the assumptions it relies on
-and consider how much work each approach does.
+A search might tell us where an item occurs, whether
+it occurs at all or where it would belong in an ordered
+collection. Each question offers different information
+and may require different work.
+
+We can investigate these possibilities by tracing
+searches, comparing their results and counting the
+elements they examine.
 
 ## 1. Why -1
 
-Why does `linear_search` return `-1` when the target is not there, and
-not `0`?
+Our linear search returns -1 when it cannot find
+the target. Why would returning 0 make it difficult
+for the caller to interpret the result?
 
 <details class="dl-answer"><summary>answer</summary>
 
-`0` is a real index: the first *element*{.term}. A search that returned `0` for "not
-there" would look the same as one that found the target first. Our search returns non-negative indices for matches, so `-1` can
-serve as a sentinel for "not there". In Python
-it is a real index too, the last element, so a caller who forgets to check
-for `-1` may retrieve the last element instead of reporting a missing target.
-For an empty list, indexing at `-1` raises an error.
+Zero is the *index*{.term} of the first element.
+Returning zero for an absent target would make
+absence indistinguishable from a match at that
+position.
+
+Since our search returns non-negative indexes
+for matches, -1 can represent absence. In Python,
+however, -1 also works as an index for the last
+element of a non-empty list. The caller needs
+to check the result before using it as an index.
 
 </details>
 
 ## 2. Counting looks
 
-*Linear search*{.term} looks at a list of 100 items. How many elements does it inspect when the target occurs only at the
-first position, only at the last position, or nowhere? What is the
-average number of inspections if there is exactly one match, equally
-likely to occur at any position?
+Imagine a collection of 100 items. How many
+*elements*{.term} would a linear search inspect
+if the only match occurred at the first position,
+the last position, or nowhere?
+
+If there is exactly one match, equally likely to
+be at any position, what is the mean number of
+inspections?
 
 <details class="dl-answer"><summary>answer</summary>
 
-It makes 1, 100 and 100. On average, about half the list: (1 + 2 + … + 100) / 100
-= 50.5. A missing target is the worst case, because linear search has to
-look at everything before it can say no.
+The first three counts are 1, 100 and 100.
+
+The mean for a single equally likely match is
+
+$$\frac{1+2+\dots+100}{100}=50.5.$$
+
+A search with no match needs to examine every
+element before returning its result.
 
 </details>
 
 ## 3. The last one
 
-Could we write `last_index(items, target)` to return the *index*{.term}
-of the last match, or `-1` when there is no match? What should happen
-with an empty list? Could the search direction affect how much work
-we do?
+Our earlier search returned the first matching
+position. We now want `last_index(items, target)`
+to return the last matching position, or -1
+if no match exists.
 
 ```python exec
 id: the-last-one-1
@@ -90,22 +108,43 @@ Searching from the end can stop at the first match it meets, which is the
 last one in the list.
 ```
 
+The two implementations search in different
+directions. Can we choose an example where the
+second examines far fewer elements? What happens
+when no element matches?
+
 ## 4. A trace
 
-*Binary search*{.term} looks for 72 in
-`[3, 7, 11, 15, 19, 23, 27, 31, 35, 40, 42, 55, 68, 72, 89]`. Which
-indexes does it inspect, in order? We could trace `low`, `high` and
-`mid` at each step, checking that the target remains in the interval.
+We want to find 72 in this ascending list:
+
+`[3, 7, 11, 15, 19, 23, 27, 31, 35, 40, 42, 55, 68, 72, 89]`
+
+Which positions will *binary search*{.term} examine?
+At each step we can record the interval described
+by `low` and `high`, along with its middle index.
 
 <details class="dl-answer"><summary>answer</summary>
 
-It looks at 7, then 11, then 13. At 7 it finds 31, and 72 is larger, so `low` becomes
-8. The middle of 8 to 14 is 11, which holds 55, so `low` becomes 12. The
-middle of 12 to 14 is 13, and that is 72. That makes three looks.
+| low | high | mid | Value |
+|---:|---:|---:|---:|
+| 0 | 14 | 7 | 31 |
+| 8 | 14 | 11 | 55 |
+| 12 | 14 | 13 | 72 |
+
+The target is larger than each of the first
+two examined values. In an ascending list we
+can therefore discard the positions up to
+and including those midpoints.
+
+The third inspection finds the target.
 
 </details>
 
 ## 5. Not sorted
+
+What happens to our reasoning about the
+remaining interval when the collection is
+not sorted?
 
 ```python exec
 id: not-sorted-1
@@ -138,50 +177,73 @@ What will it print?
 
 <details class="dl-answer"><summary>why</summary>
 
-It returns `-1`, with no error. The middle is 9, and 3 is smaller, so
-binary search stops looking in the right half, where 3 is. Without the sorted-order assumption, binary search can discard an
-interval containing the target. Nothing here checks that assumption.
-Could we construct an unsorted list where the search succeeds for one
-target but fails for another?
+The result is -1. The first midpoint holds 9,
+so the algorithm discards the right-hand part
+of the list. That part contains the target.
+
+The implementation does not check whether its
+input is sorted. Its reasoning about which
+positions can contain the target depends on
+that assumption.
+
+Could we find a target for which this same
+unsorted list happens to produce a correct
+answer?
 
 </details>
 
 ## 6. Why //
 
-Why does binary search calculate `mid = (low + high) // 2`, and not
-`(low + high) / 2`?
+The expression `(low + high) // 2` calculates
+an index for the midpoint. What would change
+if we used `/` instead?
 
 <details class="dl-answer"><summary>answer</summary>
 
-For integer operands, `/` gives a *float*{.term}, even when the answer
-is mathematically a whole number: `(0 + 14) / 2` is
-`7.0`. A list index must be a whole number, so `items[7.0]` stops with a
-`TypeError: list indices must be integers or slices, not float`. With integer operands, `//` gives an integer rounded towards negative
-infinity, which is suitable for the midpoint index here.
+For integer operands, division with `/` produces
+a *float*{.term}. Even when the result is 7.0,
+it is not a valid list index.
+
+Integer division with `//` gives an integer,
+rounding down when the exact quotient is between
+two integers. That makes its result suitable for
+selecting the lower of two middle positions.
 
 </details>
 
 ## 7. At most
 
-What is the largest number of elements inspected by our binary search
-on 1,000 items? On 1,000,000? We count a visit to a midpoint once, even
-if the code performs two comparisons there.
+Suppose our binary search examines at most one
+midpoint per iteration. What is the greatest
+number of inspections needed for a list of
+1,000 items? What about a million?
 
 <details class="dl-answer"><summary>answer</summary>
 
-The maximums are 10 and 20 inspections. With at most $k$ inspections,
-the search can cover up to $2^k-1$ elements. Increasing the list from
-1,000 to 1,000,000 adds just ten midpoint inspections in the worst case.
-What happens to the maximum when the length is exactly a power of 2?
+Ten inspections suffice for 1,000 items, and
+twenty for 1,000,000.
+
+With $k$ inspections, the search can cover up
+to $2^k-1$ elements. Each unsuccessful inspection
+reduces the remaining interval to at most half
+its previous length, rounded down.
+
+What happens to the maximum count when the
+length increases from $2^k-1$ to $2^k$?
 
 </details>
 
 ## 8. Where it would go
 
-Could we write `where_it_goes(items, target)` to find the insertion
-position in an ascending *sorted*{.term} list, before any equal values?
-Unlike a search for a match, this function always returns a position
-between 0 and the length of the list, inclusive.
+Imagine inserting a new value into an ascending
+*sorted*{.term} list. We want
+`where_it_goes(items, target)` to return the
+position where the value belongs, before any
+equal elements.
+
+The result may be anywhere from zero through
+the length of the list, including a position
+after its last element.
 
 ```python exec
 id: where-it-would-go-1
@@ -228,11 +290,17 @@ position onwards are at least as large. Python has this in its standard library,
 `bisect.bisect_left`.
 ```
 
+The solution uses a slightly different interval
+from our original binary search. We can test it
+by inserting a value into a copy of the collection
+and checking whether the result remains sorted.
+
 ## 9. Every place
 
-Could we construct `places`, a list of every index where `4` appears
-in `numbers`, in ascending order? What should the result be when
-there are no matches?
+Suppose we want to find every occurrence of a
+value, rather than a single occurrence.
+The list `places` should contain the indexes
+of all the 4s in `numbers`, in ascending order.
 
 ```python exec
 id: every-place-1
@@ -267,15 +335,22 @@ element. Both implementations here are linear. For a sorted list, we
 could find the two boundaries of the matching block instead.
 ```
 
+Would our approach need to examine every element
+if the list were already sorted? Perhaps we could
+find where a block of equal values begins and ends.
+
 ## 10. The first one past a line
 
 <div class="dl-world" data-world="secret-messages">
 
-In the sorted list `words`, where do the words starting with M begin? The
-place where `"M"` would go is the answer, because `"M"` comes before every
-word that starts with M. Can you set `start` to it, with `where_it_goes`
-from problem 8? If you have not written it, the solution to problem 8 has one
-you can paste into the cell.
+Imagine building a word-finding tool for a puzzle.
+Our collection contains uppercase English words in
+alphabetical order.
+
+We want `start` to identify the insertion position
+of "M". That position is the beginning of the
+block of words starting with M, if there are any.
+The function from problem 8 offers one approach.
 
 ```python exec
 id: the-first-one-past-a-line-1--secret-messages
@@ -315,14 +390,22 @@ which is 13. For a letter no word starts
 with, both are the same place, and the range is empty.
 ```
 
+How could we also find the end of that block?
+If there were no words beginning with M, what
+relationship would we expect between the two
+positions?
+
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
-The list `brightnesses` holds a picture's brightnesses, sorted. Where do
-the bright pixels, 128 or more, begin? Can you set `start` to that index, with
-`where_it_goes` from problem 8? If you have not written it, the solution to
-problem 8 has one you can paste into the cell.
+Our collection contains the brightness values of
+a picture, sorted in ascending order. We want
+`start` to identify the position where the values
+of at least 128 begin.
+
+We can use the insertion-position function from
+problem 8.
 
 ```python exec
 id: the-first-one-past-a-line-1--pixel-art
@@ -359,21 +442,28 @@ at them one by one. What should the count be when every pixel is below
 need to avoid indexing at `start`.
 ```
 
+The sorted representation lets us count the bright
+pixels from the boundary position and the length
+of the list. How should the calculation behave
+if no pixel is bright enough?
+
 </div>
 
 ## 11. What is missing
 
-Our `binary_search` gives `-1` for an item that is not there. Can you use
-that to find the items that are missing? Could we compose repeated calls to `binary_search` to construct
-`missing`, retaining the order of the requested items? Problem 5
-provides a working implementation if we need it. How would repeated
-requests for the same missing item be represented in the result?
+A program may need to look up many values in
+the same collection. Our binary search returns
+-1 when a target is absent. We can use that
+result to construct a list of missing values.
+Problem 5 contains the search function.
 
 <div class="dl-world" data-world="secret-messages">
 
-The sorted list `words` holds the words a codebreaker knows. The list
-`message` is a decoded message, one word per item. Which of its words are
-not in `words`, in the order they appear in `message`?
+A codebreaker has a vocabulary of known words
+and a proposed decoding of a message. We want
+`missing` to contain the words from the message
+that are not in the vocabulary, in the order
+they appear, including repeats.
 
 ```python exec
 id: what-is-missing-1--secret-messages
@@ -424,13 +514,23 @@ print(missing)
 looks.
 ```
 
+If we expanded the vocabulary, would the number
+of missing words necessarily increase or
+decrease? What could we learn by comparing
+the results for two different vocabularies?
+
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
-The sorted list `lit` holds the numbers of a picture's lit pixels. The list
-`wanted` holds seven pixel numbers. Which of them are not lit, in the order
-they appear in `wanted`?
+The sorted list `lit` contains the positions of
+the lit pixels of a picture. We have another
+list, `wanted`, describing positions we would
+like to examine.
+
+We want `missing` to contain the requested
+positions that are not in `lit`, preserving
+their order and any repeats.
 
 ```python exec
 id: what-is-missing-1--pixel-art
@@ -477,22 +577,27 @@ print(missing)
 looks.
 ```
 
+Could this operation help us investigate whether
+a particular shape appears in a picture? What
+other information might we need?
+
 </div>
 
 ## 12. Searching with a limit
 
-A search can look for the first element satisfying a condition rather
-than an exact match. For an unordered sequence, could we adapt linear
-search to return the *index* of the first item above a limit, or `-1`
-if there is none? The supplied cases test equality at the boundary,
-absence and an empty sequence.
+So far, our searches have mostly looked for
+an exact match. We can also look for the first
+position where a condition holds.
 
 <div class="dl-world" data-world="secret-messages">
 
-Our `first_after(letters, limit)` works with uppercase English letters.
-It returns the index of the first letter that comes after `limit`.
-For these characters, Python's string ordering agrees with alphabetical
-order, so `"X" > "M"` is `True`.
+The function `first_after(letters, limit)`
+should return the index of the first uppercase
+English letter that comes strictly after the
+limit in alphabetical order, or -1 if no
+letter qualifies.
+
+The letters in the message need not be sorted.
 
 ```python exec
 id: searching-with-a-limit-1--secret-messages
@@ -530,9 +635,11 @@ before M, and X does not. It is the same loop as `linear_search`, with
 
 <div class="dl-world" data-world="pixel-art">
 
-Our `first_brighter(values, limit)` returns the index of the first
-brightness strictly above `limit`. Brightness values range from 0 to
-255. How would the contract change if equality also counted?
+Our function `first_brighter(values, limit)`
+should return the index of the first brightness
+strictly greater than the limit, or -1 if
+none qualifies. The values need not be in
+brightness order.
 
 ```python exec
 id: searching-with-a-limit-1--pixel-art
@@ -567,9 +674,16 @@ def first_brighter(values, limit):
 
 </div>
 
+How would the algorithms change if the search
+were for the first value greater than *or equal
+to* the limit? A value equal to the limit offers
+a way to distinguish the two rules.
+
 ## 13. From earlier: the last three
 
-From *Lists and looping over them*.
+Negative indexes give us positions relative to
+the end of a collection. What does the following
+slice select?
 
 ```python exec
 id: from-earlier-the-last-three-1
@@ -591,14 +705,17 @@ What will it print?
 
 <details class="dl-answer"><summary>why</summary>
 
-The answer is `HMS`. `-3` is the cut three places from the end, and a *slice*{.term} with no
-second number runs to the end.
+The result is "HMS". The start at -3 is three
+positions from the end. With no stopping value,
+the *slice*{.term} continues to the end of the
+string.
 
 </details>
 
 ## 14. From earlier: counting with a generator
 
-From *Comprehensions, grids and aliasing*.
+A condition can select values for a generator
+expression. What does the following sum count?
 
 ```python exec
 id: from-earlier-counting-with-a-generator-1
@@ -613,14 +730,20 @@ What will it print?
 
 <details class="dl-answer"><summary>why</summary>
 
-The answer is 4. The generator gives a 1 for each S, and `sum()` adds them up.
-`"MISSISSIPPI".count("S")` gives the same.
+There are four occurrences of S. The generator
+produces a 1 for each of those occurrences,
+which the sum adds together.
+
+The string method `.count("S")` provides
+another way of checking our result.
 
 </details>
 
 ## 15. From earlier: a count that starts itself
 
-From *Dictionaries: looking things up by name*.
+A dictionary can keep a separate count for each
+value a program encounters. How does the
+following loop create and update those counts?
 
 ```python exec
 id: from-earlier-a-count-that-starts-itself-1
@@ -643,8 +766,13 @@ What will it print?
 
 <details class="dl-answer"><summary>why</summary>
 
-The answer is `{'B': 1, 'A': 3, 'N': 2}`. `.get(letter, 0)` gives 0 the
-first time a letter appears, so there is no `KeyError`. The *keys*{.term} stay in the order
-they were added: B first, because BANANA starts with B.
+The dictionary is `{'B': 1, 'A': 3, 'N': 2}`.
+The default in `.get(letter, 0)` supplies an
+initial count of zero for a letter whose entry
+does not yet exist.
+
+The *keys*{.term} remain in insertion order,
+so they appear in the order in which the letters
+were first encountered.
 
 </details>
