@@ -62,9 +62,10 @@ work with and return a result that other parts of a program can use.
 
 ## Defining a function
 
-A *function* groups code into a reusable operation. Once we have defined
-it, we can call it whenever we need that operation. The example below
-allows the caller to supply a different name each time.
+A *function* groups code into a reusable operation. After defining the
+function, we can call that operation whenever we need the result or
+behaviour. The example below allows the caller to supply a different
+name each time.
 
 ```python exec
 id: functions-reusable-algorithms-1
@@ -84,15 +85,15 @@ the definition unchanged?
 
 - `def greet(name):` defines a function called `greet`. The line ends with
   a colon, like an `if` or a `for` line. Nothing is printed yet.
-- The indented `print` line runs each time the function is called, not
-  when it is defined.
+- The indented `print` line runs on each function call, rather than
+  during the definition.
 - `greet("Ada")` calls the function. Python puts `"Ada"` into `name`, and
   runs the indented line.
 
 </details>
 
-The name `name` is a *parameter*: it identifies a value that the function
-will receive. The indented code beneath `def` forms the *function body*.
+A *parameter*, such as `name` in our example, is a name that receives a
+value when we call the function. The indented code beneath `def` forms the *function body*.
 In a call such as `greet("Ada")`, `"Ada"` is the *argument*, the actual
 value associated with the parameter for that call.
 
@@ -233,8 +234,8 @@ print(larger(5, 5))
 ```
 
 For `larger(10, 2)`, `a > b` is `True`, so the function returns 10 and
-stops. For `larger(5, 5)`, it is `False`, so the function continues to the
-last line and returns `b`, which is 5.
+stops. The same comparison is `False` for `larger(5, 5)`, so execution
+continues to the last line and the function returns `b`, which is 5.
 
 ### Your turn
 
@@ -333,18 +334,19 @@ def checker(x, y):
         return "#"
     return "."
 ---
-It returns the pixel rather than printing it, so another function can use
-it to build a whole picture. We do that in a later section.
+The return value describes one pixel. Another function can use that value
+to build a whole picture, as we will explore in a later section.
 ```
 
 </div>
 
 ## Return or print?
 
-When we calculate a result, we have a choice about where it goes. Should
-it appear on the screen immediately, or should it become available to
-another part of our program? The next cell defines two functions that
-both calculate double a number, but handle the result differently.
+What should a function do with the result of a calculation? Perhaps we
+want to display the value immediately, or perhaps another part of our
+program needs the value for a further calculation. The next cell defines
+two functions that both double a number but handle their results
+differently.
 
 ```python exec
 id: return-or-print-1
@@ -361,8 +363,8 @@ double_and_print(5)
 ```predict
 type: text
 
-What will the cell show under it? Write each line you expect, or write
-"nothing".
+What output do you expect beneath the cell? There is space to record
+each expected line, or "nothing" if you expect no output.
 ```
 
 Only the second call displays a line. The expression
@@ -391,11 +393,12 @@ refers to the integer 10.
 | | `print` inside the function | `return` inside the function |
 |---|---|---|
 | Who sees the value? | a person, on the screen | the code that called the function |
-| Can we store it or calculate with it? | no | yes |
+| Can the caller store or calculate with the value? | no | yes |
 | What does the call return? | `None` | the value |
 
-Returning an answer gives the caller a choice: it can display the
-result, store it or use it in another calculation. A function designed
+Returning a value gives the calling code several possibilities: displaying
+the result, storing the result under a name or using the value in another
+calculation. A function designed
 specifically to display information may reasonably use `print()` instead.
 Some functions even do both, though separating calculation from display
 often makes our code easier to reuse.
@@ -543,8 +546,8 @@ def encode(message, shift):
 def decode(message, shift):
     return encode(message, -shift)
 ---
-`decode` is one line, because `encode` already does the work. (This
-solution brings its own `encode` with it, in case yours is not finished.) And
+`decode` is one line, because `encode` already does the work. (The solution includes a definition of `encode`, so the example can
+run independently.) And
 `decode(encode("OTTER", 5), 5)` gives back `OTTER`: the inverse undoes
 the function.
 ```
@@ -556,8 +559,8 @@ the function.
 When we mirror a picture left to right, column 0 goes to the last
 column, and the last goes to column 0. For a picture `width` pixels wide,
 can you write `mirror(x, width)`, which returns the column that `x` moves
-to? The third case below mirrors a column twice. What do you expect it to
-give?
+to? The third case below mirrors a column twice. Which column would you
+expect as the result?
 
 ```python exec
 id: your-turn-5--pixel-art
@@ -726,9 +729,9 @@ def draw_checkerboard(width, height):
 
 print(draw_checkerboard(8, 4))
 ---
-It returns the picture instead of printing it, so a caller can print it,
-store it, or change it first. `checker` decides each pixel;
-`draw_checkerboard` only puts them in order.
+The function returns a string representing the picture, leaving the
+calling code free to display, store or transform the result. `checker`
+determines each pixel, while `draw_checkerboard` assembles the rows.
 ```
 
 </div>
@@ -736,11 +739,11 @@ store it, or change it first. `checker` decides each pixel;
 ## Scope: where variables live
 
 A name's *scope* determines where in our code we can refer to it directly.
-A name assigned inside a function normally has *local scope*: it belongs
-to that function, with a separate local binding for each call.
+A name assigned inside a function normally has *local scope*, with a
+separate local binding for each call.
 
-Look at the last line of the next cell. It is a *comment*{.term}, so it does not
-run. What do you think would happen if it did run?
+The last line of the next cell is a *comment*{.term}, so Python skips the
+line. What would happen if we removed the comment marker?
 
 ```python exec
 id: scope-where-variables-live-1
@@ -771,8 +774,8 @@ local name. Earlier, `discount_rate` was an example of a global variable.
 Using parameters for the values a calculation needs makes its dependencies
 clear and can help us test or reuse the function independently.
 
-What happens when a function gives a new value to a name that also
-exists outside it? What do you think this cell prints?
+What happens when a function assigns a value to a local name with the
+same spelling as a global name? What do you think this cell prints?
 
 ```python exec
 id: scope-where-variables-live-2
@@ -804,7 +807,8 @@ The second cell is for testing our predictions:
 
 1. A global assignment of `total = 1000` establishes a starting value.
 2. Calls to both functions let us observe their individual results.
-3. Displaying the global `total` lets us see whether either call changed it.
+3. Displaying the global `total` lets us see whether either call changed
+the global binding.
 
 What results would convince us that the three names refer to independent
 values?
@@ -821,9 +825,9 @@ id: your-turn-10
 
 ## Looking back
 
-Which is easier to test: a function that prints its answer, or one that
-returns it? Think of the comparison tables on this page. Could they have
-shown your answer if the function had only printed it?
+How does returning a value help us investigate a function? Think of the
+comparison tables on this page. Could those tables compare the returned
+values with our expectations if the function only displayed its answer?
 
 <div class="dl-world" data-world="secret-messages">
 
@@ -833,7 +837,7 @@ candidates automatically? The starting point below suggests keeping the
 shift with the highest count of E's.
 
 Once we have a working program, we can encrypt messages of our own with
-known shifts and see whether it recovers them. What happens for a very
+known shifts and investigate whether our decoder recovers the originals. What happens for a very
 short message or an English sentence with no E's? Could two candidates
 have the same score? A frequency-based method is a heuristic: a useful
 guess, rather than a guarantee of the correct answer.
@@ -896,8 +900,8 @@ many values together, and our functions start to work on whole lists.
 
 Python Software Foundation. *The Python Tutorial — Defining Functions.*
 <https://docs.python.org/3/tutorial/controlflow.html#defining-functions>.
-This is the official reference for `def`, `return` and parameters. It also shows
-default values for parameters, which this page does not cover.
+The official reference covers `def`, `return`, parameters and further
+possibilities such as default parameter values.
 
 Downey, A. B. (2015). *Think Python: How to Think Like a Computer Scientist*
 (2nd ed.). Green Tea Press. Free at <https://greenteapress.com/wp/think-python-2e/>.
