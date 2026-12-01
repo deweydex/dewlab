@@ -1,17 +1,16 @@
 ---
 title: "Strings and polygons: curves from straight lines"
 year: "2026-2027"
-version: 2026.10.22.1
+version: 2026.12.01.1
 ---
 
 # Strings and polygons: curves from straight lines
 
-In the last series every picture was made of straight lines, and some of
-them looked curved. Here is how that happens. Take two straight arms
-that meet at a corner, and join points along one arm to points along the
-other. Every thread is straight, and together the threads trace a curve.
-Here are three pictures from this page. Yours will look different, and
-that is the point.
+Can we draw a curve using only straight lines? Imagine stretching
+threads between two straight arms that meet at a corner. As we move
+the ends of the threads along the arms, the region outlined by the
+threads begins to take on a curved shape, even though each individual
+thread remains straight.
 
 ![Four curves made only of straight lines. Each curve bows towards the middle of the canvas.](four-curves.png)
 
@@ -19,22 +18,37 @@ that is the point.
 
 ![Two stars side by side, a five-pointed star and a seven-pointed star, drawn in thin lines.](two-stars.png)
 
-This page adds four functions to your toolkit: a fan of threads, the
-corners of a polygon, a polygon and a star. They all use `paint_segment`
-from the last page. We also meet `math`, the module that comes with
-Python and knows about circles.
+All three pictures can be made with the segment function from
+[Segments and starbursts](tutorial:segments-and-starbursts).
+What differs between them is the rule we use to choose the endpoints
+of each segment. In this tutorial, we will develop those rules into
+functions for drawing fans of threads, regular polygons and stars,
+using a little geometry to describe quite elaborate patterns.
 
 ## String art
 
-Put points at equal distances along each of two arms that meet at a
-corner. Join the first point on one arm to the last point on the other,
-then the second to the second-last, and so on. How would you paint this?
+Imagine the two arms of a fan divided into five equal intervals.
+The first thread joins the outer end of one arm to the corner.
+For the next thread, we move one end towards the corner and the
+other away from it, by one interval along each arm. The final
+thread coincides with the second arm.
 
-A point is a pair of numbers, so we pass each one as a pair: `(x, y)` is
-a *tuple*. The line `corner_x, corner_y = corner` takes a pair apart
-into two names. At each step a point that is a *fraction* of the way
-from $P$ to $Q$ sits at $P + (Q - P) \times$ fraction. What is the
-fraction at the first step, and what is it at the last?
+If $P$ and $Q$ represent positions, a point a fraction $t$ of the
+way from $P$ to $Q$ has position
+
+$$P + (Q-P)t.$$
+
+We can apply this calculation to the horizontal and vertical
+coordinates separately. At $t=0$, the result is $P$; at $t=1$,
+the result is $Q$. What would a fraction of one half give us?
+
+In Python, we can represent a point as a *tuple*, a collection
+of values written here as `(x, y)`. The assignment
+`corner_x, corner_y = corner` associates two separate names with
+the two coordinates. Our function `paint_fan()` receives three
+such points and a positive integer number of steps. We want
+each successive thread to join the positions calculated using
+the same fraction along the two arms.
 
 ```python exec
 id: a-fan-1
@@ -101,13 +115,19 @@ def paint_fan(canvas, corner, first_end, second_end, steps):
         y2 = round(corner_y + (second_y - corner_y) * fraction)
         paint_segment(canvas, x1, y1, x2, y2)
 ---
-Here is one answer. Yours may be different and work too. `fraction` goes
-from 0 to 1. At 0 the first end is at `first_end` and the second end is
-at the corner. At 1 the first end has reached the corner and the second
-end has reached `second_end`. The threads together make a parabola.
+The fraction varies from 0 to 1, so at the beginning the thread joins
+`first_end` to the corner, and at the end it joins the corner to
+`second_end`. Between those two positions, both endpoints move at a
+constant rate along their respective arms. The resulting straight lines
+trace the envelope of a parabola; our finite, rounded collection of
+threads gives us a drawing of that curve.
 ```
 
-Can you make a curve out of straight threads, like this one? A canvas of about 101 by 101 and 20 threads will do. Yours does not need to match.
+The following example uses a canvas of 101 by 101 squares, so
+the arms from its bottom-left corner extend 100 units along
+the axes. Twenty intervals would place adjacent attachment
+points five units apart. Could we reproduce the fan, or design
+one that extends along arms of different lengths?
 
 ![A white 101 by 101 grid. Straight threads join the left edge to the bottom edge, and together they form a curve that bows towards the bottom-left corner.](a-fan.png)
 
@@ -122,13 +142,16 @@ canvas = make_canvas(101, 101)
 paint_fan(canvas, (0, 0), (0, 100), (100, 0), 20)
 show_picture(canvas, darkest=2)
 ---
-Here is one answer. Yours may be different and work too. The corner is
-(0, 0), the arms reach (0, 100) and (100, 0), and 20 steps give 21
-threads.
+With the corner at (0, 0), the endpoints (0, 100) and (100, 0)
+give us two perpendicular arms of equal length. Twenty intervals
+along each arm provide twenty-one threads, including the two arms.
 ```
 
-Can you make four curves, one in each corner? Which numbers change from
-one corner to the next?
+By changing the three points in our function call, we can
+construct fans in other parts of the picture. The next image
+combines one fan from each corner. Before drawing, we might
+consider which points the neighbouring fans have in common
+and where their threads are likely to overlap.
 
 ![A white 101 by 101 grid with four curves of straight threads, one in each corner, that together make a star with curved sides.](four-curves.png)
 
@@ -146,23 +169,45 @@ paint_fan(canvas, (100, 100), (100, 0), (0, 100), 20)
 paint_fan(canvas, (0, 100), (100, 100), (0, 0), 20)
 show_picture(canvas, darkest=6)
 ---
-Here is one answer. Yours may be different and work too. Each fan has
-its corner on a different corner of the canvas, and its arms reach the
-two neighbours. The threads cross in the middle, so `darkest=6` shows
-the crowded places.
+Each fan begins at a different corner of the canvas and extends to
+the two neighbouring corners. Where their threads cross, the ink
+accumulates, so a larger display scale makes the overlapping patterns
+easier to distinguish.
 ```
 
-What if the corner of a fan sits in the middle of a canvas? What happens
-with arms of different lengths, or with more and fewer steps? When does
-the curve stop looking like a curve?
+How does the appearance of a fan depend on the angle between
+its arms, their lengths and the number of threads? We could
+hold two of these properties constant while changing the
+third, comparing the resulting curves on canvases of the
+same size and using the same display scale.
 
 ## Polygons
 
-A polygon is a ring of segments. To find its corners, place points
-evenly on a circle. A full turn is $2\pi$ radians, and `math.cos` and
-`math.sin` turn an angle into the $x$ and $y$ of a point on a circle of
-radius 1. How would you paint a triangle, a hexagon or a twelve-sided
-polygon from one function?
+A regular polygon has vertices spaced evenly around a circle.
+Rather than working out each vertex independently, we can
+calculate its position from the angle through which we would
+turn to reach it.
+
+Python's `math` module provides the functions `cos()` and
+`sin()`, which give the horizontal and vertical coordinates
+of a point on a circle of radius 1. These functions use
+*radians*, with a full turn corresponding to $2\pi$. A
+polygon with $n$ sides therefore needs an angle of $2\pi/n$
+between consecutive vertices.
+
+To move from the unit circle at the origin to a circle of
+radius $r$ centred at $(c_x,c_y)$, we multiply the coordinates
+by $r$ and then add the corresponding coordinates of the
+centre:
+
+$$x=c_x+r\cos(\theta),\qquad y=c_y+r\sin(\theta).$$
+
+Our function `polygon_points()` will return a list of the
+resulting points, with the coordinates rounded to whole
+numbers so that our drawing functions can use them. For the
+four vertices of a square, we can work out the expected
+positions without using trigonometry, giving us a useful
+first test of the calculation.
 
 ```python exec
 id: polygon-points-1
@@ -209,12 +254,23 @@ def polygon_points(center_x, center_y, radius, sides):
         points.append((x, y))
     return points
 ---
-Here is one answer. Yours may be different and work too. `2 * math.pi *
-corner / sides` spreads the corners evenly. Multiplying by the radius
-and adding the centre moves the point from a circle of radius 1 at the
-origin to the circle you want. `round` turns each number into a whole
-number of squares.
+Dividing the full turn by `sides` gives the angle between consecutive
+corners. The cosine and sine supply coordinates on a unit circle;
+multiplication by the radius and addition of the centre transform
+those coordinates to the desired circle. Rounding then chooses a
+square of the canvas for each corner.
 ```
+
+Now that we can generate vertices, we need to connect them.
+The function `paint_polygon(canvas, points)` should join
+each point to the following one, and close the shape by
+joining the last point back to the first. The list therefore
+describes the order of the sides as well as their endpoints.
+
+We encountered a similar circular relationship in
+[Variables, data types and text](tutorial:storing-and-computing),
+when the letter after Z was A. Could we use the same
+remainder calculation to return to the beginning of a list?
 
 ```python exec
 id: polygon-1
@@ -250,12 +306,18 @@ def paint_polygon(canvas, points):
         x2, y2 = points[(index + 1) % len(points)]   # the % joins the last point back to the first
         paint_segment(canvas, x1, y1, x2, y2)
 ---
-Here is one answer. Yours may be different and work too. The `%` gives
-the remainder, so `(index + 1) % len(points)` is the next position, and
-it comes back to 0 after the last point.
+The expression `(index + 1) % len(points)` gives the next position
+in the list, returning to position 0 after the final index. This
+allows the same operation to draw every side, including the closing
+side from the last point back to the first.
 ```
 
-Can you draw a triangle, a hexagon, a twelve-sided polygon and a pentagon on one canvas, like these? Each has a radius of about 30.
+Here are four polygons drawn on a single canvas. The number
+of vertices changes from one shape to another, while the
+centres and radii determine how the shapes fit into the
+available space. Could we create our own arrangement of
+polygons, perhaps using the number of sides to explore how
+closely a polygon can approximate a circle?
 
 ![A white 160 by 160 grid with four outlines: a triangle at the top left, a hexagon at the top right, a twelve-sided polygon at the bottom left and a pentagon at the bottom right.](four-polygons.png)
 
@@ -273,15 +335,24 @@ paint_polygon(canvas, polygon_points(40, 40, 32, 12))
 paint_polygon(canvas, polygon_points(115, 40, 32, 5))
 show_picture(canvas, darkest=2)
 ---
-Here is one answer. Yours may be different and work too. One function
-draws every shape. Only `sides` changes.
+We use the same two functions for all four shapes: `polygon_points`
+calculates the vertices and `paint_polygon` joins them. Choosing the
+centre, radius and number of sides gives us control over the size,
+position and shape of each outline.
 ```
 
 ## Stars
 
-What if every point joined the point two places on, instead of the next
-one? With five points, that makes a five-pointed star. How would you
-paint it? What is `paint_polygon` in terms of your new function?
+Instead of joining consecutive vertices, suppose we connect
+each vertex to the one two positions further around the
+circle. With five vertices, that rule gives us a five-pointed
+star, and a different offset can produce a different pattern
+without changing the original points.
+
+Our function `paint_star(canvas, points, step)` will use the
+step to choose the destination of every segment. How much
+of the polygon function can we reuse, and what would we
+expect when the step is 1?
 
 ```python exec
 id: star-1
@@ -315,12 +386,16 @@ def paint_star(canvas, points, step):
         x2, y2 = points[(index + step) % len(points)]
         paint_segment(canvas, x1, y1, x2, y2)
 ---
-Here is one answer. Yours may be different and work too. A step of 1 is
-exactly `paint_polygon`. The `%` brings the position back round the
-ring.
+The only change from `paint_polygon` is the offset used to select
+the next vertex. With a step of 1, both functions produce the same
+outline. Larger steps allow us to connect non-neighbouring vertices
+while the remainder operation keeps the indexes within the ring.
 ```
 
-Can you draw two stars side by side, like these? One has five points and one has seven. Which step makes each one?
+The two stars below have five and seven points respectively.
+A step of 2 works for the first, but the second offers several
+possible designs depending on how many positions we advance.
+Which of those designs would you choose for your own picture?
 
 ![A white 90 by 170 grid with two stars drawn in thin lines: a five-pointed star on the left and a seven-pointed star on the right.](two-stars.png)
 
@@ -336,23 +411,33 @@ paint_star(canvas, polygon_points(42, 45, 40, 5), 2)
 paint_star(canvas, polygon_points(127, 45, 40, 7), 3)
 show_picture(canvas, darkest=2)
 ---
-Here is one answer. Yours may be different and work too. Five points
-with a step of 2 make the five-pointed star, and seven points with a
-step of 3 make the seven-pointed one.
+With five vertices, a step of 2 produces the five-pointed star shown
+here. With seven vertices, a step of 3 produces the other star. We
+could investigate other choices of step on the same seven vertices.
 ```
 
-Could you draw an eight-sided polygon, and then an eight-pointed star
-that skips 3 points? Which skips give one closed path, and which give
-several shapes? What does a skip of 4 do?
+What happens when we begin with eight vertices and connect
+each one to the vertex three positions further along? We
+could compare the result with steps of 2 and 4, tracing the
+sequence of vertex indexes starting from 0. Some choices
+give one closed path through every vertex, while others
+give separate cycles. What relationship between the number
+of vertices and the step determines which occurs?
 
 ## Looking back
 
-`paint_polygon` is `paint_star` with a step of 1. A star with 8 points
-and a step of 2 falls apart into two squares. What do the numbers 8 and
-2 have in common that makes this happen? What about 7 and 2?
+We have used fractions to locate points along a segment,
+angles to locate points around a circle and remainders to
+choose connections between those points. In each case, a
+mathematical rule gives us a way to generate a geometric
+pattern without specifying all of its coordinates by hand.
 
-A challenge: draw a flower, with a ring of polygons that overlap round a
-centre.
+Our next challenge is to draw a flower using a ring of
+overlapping polygons. We already have a function that
+generates points on a circle: could those points become
+the centres of the petals? A change to the number of
+centres or the size of the polygons may produce a quite
+different flower.
 
 ```python challenge
 # A flower of polygons. Your toolkit has polygon_points and paint_polygon.
@@ -361,6 +446,6 @@ canvas = make_canvas(120, 120)
 
 ## Where to read more
 
-Wikipedia. *String art.* <https://en.wikipedia.org/wiki/String_art>. How
-threads between nails make curves, and why the envelope of straight
-lines is a parabola.
+Wikipedia. *String art.* <https://en.wikipedia.org/wiki/String_art>.
+An exploration of patterns made by straight threads, including the
+parabolic curves they can trace.
