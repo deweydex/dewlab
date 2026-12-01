@@ -1,28 +1,38 @@
 ---
 title: "A floor in perspective: tiles that run away"
 year: "2026-2027"
-version: 2026.10.22.1
+version: 2026.12.01.1
 ---
 
 # A floor in perspective: tiles that run away
 
-Picture a floor of square tiles that runs away from you. The lines that
-run away all meet at one point on the horizon, the *vanishing point*.
-The lines across the floor seem to bunch together as they get further
-away. Here is a floor, with a row of posts on each side. Yours will look
-different, and that is the point.
+Imagine standing at the end of a long tiled corridor. Although
+the tiles are all the same size, the ones further away appear
+smaller, while the edges running along the corridor seem to
+converge at a point in the distance.
 
 ![A floor of tiles that runs away to a vanishing point, with a row of posts on each side.](a-floor-with-posts.png)
 
-This page makes one function, `paint_floor`, and then adds posts that
-use the same idea.
+In [Lines from equations](tutorial:lines-from-equations), we
+used a *vanishing point* to determine the direction of the
+receding edges of a cube. Here we will develop that idea into
+a way of drawing a tiled floor, using a relationship between
+the distance of an object and its apparent size and position.
+The same relationship will help us add rows of posts that
+stand convincingly on the floor.
 
 ## Bunching towards the horizon
 
-A point on the floor that is `distance` steps away lands `400 /
-distance` rows below the horizon. Before you paint, run the cell. It
-prints `round(400 / distance)` for distances 4 to 12. What do you notice
-about the gaps?
+One feature of a simple perspective projection is that apparent
+size varies inversely with distance. An object twice as far
+away appears half as large, and its projected position moves
+closer to the vanishing point.
+
+For our drawing, we will represent the vertical distance below
+the horizon using the expression $400/d$, where $d$ describes
+the distance along the floor. The constant 400 determines the
+scale of our particular picture. The next cell calculates the
+rounded offsets for distances 4 through 12.
 
 ```python exec
 id: a-floor-probe
@@ -36,16 +46,32 @@ type: number
 What is the last number the cell prints, for a distance of 12?
 ```
 
-Equal steps in the world give rows that bunch towards the horizon. A
-distance of 8 is twice as far as a distance of 4, so it lands half as
-far below the horizon.
+At distance 4, the offset is 100; at distance 8, the offset
+is 50. Although successive distances differ by the same amount,
+their projected positions do not. We can examine the differences
+between consecutive offsets to see why the rows of tiles appear
+closer together towards the horizon.
 
 ## A floor
 
-The lines along the floor run from the bottom edge to the vanishing
-point. The rows across the floor are at distances 4, 5, 6 and so on.
-Which function paints a line between two points? Where does a row at
-this distance land?
+Our tiled floor consists of two sets of lines. The first set
+runs from the bottom edge of the canvas towards the vanishing
+point, while the second crosses the floor at successive
+distances. We can use our segment function for the first set
+and our horizontal-line function for the second.
+
+Suppose the horizon is at row 100. A point at distance $d$
+will be drawn at row
+
+$$y = 100 - \operatorname{round}(400/d).$$
+
+We would like `paint_floor(canvas, horizon, vanishing_x, spacing)`
+to use this same relationship for distances 4 through 39.
+The parameters describe the position of the vanishing point
+and the spacing between the starting points of the receding
+lines. For this version, we assume a horizon at row 100 or
+higher, within the canvas, so the calculated horizontal rows
+remain on the picture. The spacing is a positive integer.
 
 ```python exec
 id: a-floor-1
@@ -89,13 +115,17 @@ def paint_floor(canvas, horizon, vanishing_x, spacing):
         y = horizon - round(400 / distance)
         paint_horizontal(canvas, y, 0, columns - 1)
 ---
-Here is one answer. Yours may be different and work too. The lines to
-the vanishing point stay straight because they are segments. The rows
-come from `horizon - round(400 / distance)`, so they bunch up towards
-the horizon.
+The first loop constructs the receding tile edges by joining points
+along the bottom row to the vanishing point. In the second loop, the
+term `400 / distance` describes the projected distance below the
+horizon. Subtracting the rounded value from the horizon gives rows
+that become closer together as the represented distance increases.
 ```
 
-Can you make a floor of tiles that runs away to a point on the horizon, like this one? Put the horizon high on the canvas and the vanishing point in the middle.
+The following floor uses a canvas of 120 rows by 200 columns.
+What would change if we moved the vanishing point to the left
+while keeping the horizon at the same height? We can compare
+that with a change to the spacing between the receding lines.
 
 ![A white 120 by 200 grid. Lines run from the bottom edge to a point on the horizon at the middle. Rows cross them and bunch together towards the horizon.](a-floor.png)
 
@@ -110,17 +140,38 @@ canvas = make_canvas(120, 200)
 paint_floor(canvas, 100, 100, 20)
 show_picture(canvas, darkest=2)
 ---
-Here is one answer. Yours may be different and work too. The canvas is
-120 by 200, the horizon is at row 100, the vanishing point is at column
-100 and the lines along the floor start 20 squares apart.
+For this canvas, the row at distance 4 falls on row 0, and the
+row at distance 8 falls on row 50. The vanishing point at (100, 100)
+gives all the receding lines a common destination, while their
+starting positions are twenty squares apart.
 ```
+
+As the distance grows, some consecutive distances may round
+to the same row number. Where would we expect that to happen
+first, and how would the extra ink appear in our picture?
+The drawing gives us a way to investigate the consequences
+of rounding in a perspective projection.
 
 ## Posts along the floor
 
-Everything on the floor shrinks the same way. A post at `distance`
-stands on the floor at row `horizon - 400 / distance`, rises `300 /
-distance` rows, and stands `600 / distance` squares to the left or right
-of the vanishing point. Can you add posts to your floor?
+If we add objects to our scene, their projected positions
+and dimensions need to follow the same perspective model.
+Imagine a pair of rows of posts, one on each side of the
+floor. Each pair stands at an equal distance from us.
+
+For our chosen scale, the position and height of a post at
+distance $d$ are described by three related quantities:
+
+- Its base is approximately $400/d$ squares below the horizon.
+- Its height is approximately $300/d$ squares.
+- Its horizontal displacement from the vanishing point is
+  approximately $600/d$ squares, to either the left or the right.
+
+The shared denominator means that as a post recedes into the
+distance, its base approaches the horizon, its height becomes
+smaller and its horizontal position approaches the vanishing
+point. Could we calculate the two endpoints of each vertical
+segment from those three quantities?
 
 ![The same floor with a row of thin vertical posts on each side. The posts get shorter and closer together towards the vanishing point.](a-floor-with-posts.png)
 
@@ -142,24 +193,35 @@ for distance in range(4, 30):
     paint_segment(canvas, right_x, base_y, right_x, top_y)
 show_picture(canvas, darkest=2)
 ---
-Here is one answer. Yours may be different and work too. A post twice as
-far away looks half as tall and half as far from the vanishing point, so
-the same $1 / \text{distance}$ rule gives its height and its sideways
-position. The vanishing point is the only place where the rows and the
-posts meet.
+In this model, doubling the distance halves both the projected height
+of a post and its horizontal displacement from the vanishing point,
+before rounding. Because the feet of the posts use the same projected
+floor coordinates, they meet the corresponding rows of tiles. The
+nearest posts may extend beyond the canvas, where `paint_xy` skips
+out-of-bounds squares.
 ```
 
-What changes if the horizon sits lower, or the vanishing point moves to
-the left? Which parts of the floor change?
+We could investigate the perspective model by changing the
+height of all the posts without moving their feet, or by
+varying the separation between the two rows of posts.
+What would happen if we lowered the horizon below row 100?
+That change would also give us a reason to consider how
+our floor function handles horizontal lines outside the
+canvas, in contrast to the boundary checks in `paint_xy()`.
 
 ## Looking back
 
-A distance of 8 lands half as far from the horizon as a distance of 4.
-What does that tell you about how a post looks when it is twice as far
-away?
+The same inverse relationship has allowed us to draw both
+the floor and the objects that stand on it. Although their
+sizes and positions vary across the picture, their dimensions
+in the scene need not change.
 
-A challenge: paint a road that narrows towards the horizon, with a post
-on each side at every distance.
+Our next challenge is to draw a road that narrows towards
+the horizon, with posts or lamp standards along either side.
+Which quantities would determine the width of the road at
+each distance? We might develop a function that calculates
+the projected position of a point and use that function
+throughout the drawing.
 
 ```python challenge
 # A road to the horizon. Your toolkit has paint_floor, paint_segment and paint_rectangle.
@@ -169,5 +231,6 @@ canvas = make_canvas(120, 200)
 ## Where to read more
 
 Wikipedia. *Vanishing point.*
-<https://en.wikipedia.org/wiki/Vanishing_point>. How artists since the
-Renaissance have drawn lines that meet at the horizon.
+<https://en.wikipedia.org/wiki/Vanishing_point>. An exploration
+of the geometry of perspective drawings and how receding
+parallel lines converge in a projected image.
