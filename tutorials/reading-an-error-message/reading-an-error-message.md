@@ -20,10 +20,12 @@ covers:
 
 # Reading an error message
 
-What happens when Python encounters a name it doesn't recognise? The next
-cell gives us a small program to investigate. Can you spot the problem and
-predict how far the program will get before comparing your prediction with
-Python's response?
+What happens when Python encounters a name that has not been
+defined? In the following example, we can investigate both what
+Python does when the problem arises and what happens to the
+operations we intended to perform afterwards.
+
+How far do you expect the program to get?
 
 ```python exec
 id: a-first-error-1
@@ -32,39 +34,45 @@ message = "Hello"
 print(mesage)
 ```
 
-The error report includes `NameError: name 'mesage' is not defined`, and
-some versions of Python also suggest `message`. Python has parsed the
-*program*{.term} and executed the first two assignments. The third line
-contains `mesage`, a name without an associated value. The report
-identifies that name and the line where the lookup failed.
+The report includes `NameError: name 'mesage' is not defined`,
+and some versions of Python may suggest `message`. We can see
+that the third line contains a spelling different from the one
+we used in the assignment on the previous line. Python has
+successfully executed the first two assignments, but cannot
+find a value associated with the name used in the third.
 
-Debugging is a normal part of programming. With practice, we become better
-at using an error message to form an explanation of what happened. The
-message is evidence, rather than a judgement about our ability.
-
-In this tutorial, we'll investigate deliberately broken examples using the
-Python we've already encountered. We'll look at how to read an error report,
-trace the values in a program, and recognise a problem even when Python
-reports no error at all.
+As we develop larger programs, we will encounter many situations
+in which the code we have written behaves differently from what
+we expected. Learning to interpret an error message gives us
+one way of investigating such a situation, rather than having to
+guess which part of our program needs attention. In this tutorial,
+we will explore several kinds of error, including the ones for
+which Python cannot give us a message at all.
 
 ## Three kinds of wrong
 
-Three useful categories of programming error help us decide where to look
-and what kind of investigation to carry out.
+When a *program*{.term} behaves unexpectedly, our investigation
+will depend in part on whether Python was able to interpret
+and execute the code. We can distinguish three useful categories.
 
-A *syntax error* occurs when code does not follow the grammatical rules of
-Python. A missing colon after an `if` is one example. Python detects this
-while parsing the cell, before executing any of its statements.
+A *syntax error* concerns the grammatical rules of the language:
+a missing colon after an `if`, for example, prevents Python
+from interpreting the structure of the statement. Because
+Python detects such problems while parsing the cell, none of
+the statements in that cell can begin to execute.
 
-A *runtime error* occurs during execution. An expression can follow Python's grammatical rules, while the actual
-values cause the operation to fail. Dividing
-by zero and converting `"hello"` to an integer are examples. An unhandled
-runtime error stops execution and produces an error report.
+A *runtime error* arises when Python has been able to interpret
+the code but encounters an operation that cannot be performed
+with the supplied values. A division by zero or an attempt to
+convert the string `"hello"` into an integer might produce
+such an error. Unless the resulting exception is handled,
+execution stops and Python produces an error report.
 
-A *logical error*, or logic error, occurs when our code expresses the wrong
-calculation or decision. Python may complete the program successfully, but
-its behaviour differs from what we intended. Discovering this kind of error
-requires us to compare the program with the problem it is supposed to solve.
+A *logical error*, or logic error, gives us a different problem:
+the code may be grammatically correct and may run successfully,
+but the calculation or decision does not correspond to what
+we intended. We therefore need some way to compare the
+program's behaviour with our understanding of the problem.
 
 | Kind | What happens | How we discover the error |
 |---|---|---|
@@ -74,8 +82,10 @@ requires us to compare the program with the problem it is supposed to solve.
 
 ## Errors Python catches before it starts
 
-The following example has a syntax error. When we run the cell, what can
-Python tell us about the problem?
+We can begin with a small example in which Python cannot parse
+an `if` statement. What information does the resulting message
+provide, and how might that information help us identify the
+part of the code that needs attention?
 
 ```python exec
 id: errors-python-catches-before-it-starts-1
@@ -84,36 +94,38 @@ if hours > 10
     print("That is a long day")
 ```
 
-Three parts of the report can help us locate the problem:
+Three parts of the report are particularly useful:
 
 - The **line number**, which gives us a starting point.
-- **The source line**, often with a marker identifying the expression or
-  position involved.
+- The **source line**, often with a marker identifying an
+  expression or position.
 - The **kind of error**, here `SyntaxError`, and its description.
 
-How do those clues relate to the code in the cell above? Where would we
-expect a colon to appear in an `if` statement?
+In recent versions of Python, the description may be as specific
+as `expected ':'`. We can compare the marked line with the
+structure of an `if` statement from our previous tutorial to
+understand why Python expected a colon at that point.
 
-In recent versions of Python, these descriptions have become much more
-helpful. They often name the exact fix. This one says `expected ':'`.
-
-The location reported by Python is a clue, rather than a guarantee that
-we will find the cause at precisely that position. A parser may discover
-that something is wrong only after reading further into the code. When
-the marked expression looks correct, the preceding characters or lines
-are often worth examining.
+Sometimes the reported location will be a little further along
+in the program than the actual cause of the problem, because
+the parser may discover a difficulty only when trying to
+interpret a subsequent character or line. If the marked part
+of the code appears correct, the preceding lines may provide
+a useful place to continue our investigation.
 
 ### Your turn
 
-Four small programs give us a chance to practise interpreting different
-syntax errors. For each cell, we can work through the same investigation:
+Each of the next four programs contains a syntax error, and
+we have a chance to investigate the kinds of information
+Python provides in different circumstances. For each example,
+we might work through the following stages:
 
-1. Run the cell and identify the clues in its error message.
-2. Form an explanation of the cause. What change would address it?
-3. Try that change and run the cell again to see whether the explanation
-   was correct.
-
-How does the information in the error report differ between the four cases?
+1. Examining the error message and locating the relevant part
+   of the code.
+2. Forming an explanation of the problem and considering what
+   change would address the cause.
+3. Trying the change and comparing the resulting behaviour
+   with our explanation.
 
 ```python exec
 id: syntax-your-turn-1
@@ -145,28 +157,34 @@ result = (5 + 3
 print(result)
 ```
 
-In the first cell, the error may be reported near `hours`, even though the
-cause is the preceding word, `iff`. Python interprets `iff` as a name
-rather than the keyword `if`. Two names in that position do not form a
-valid statement.
+In the first example, the marker may appear near `hours`
+even though the underlying problem is the preceding word
+`iff`. Because Python treats `iff` as a name rather than
+as the keyword `if`, the two names together do not form
+a valid statement.
 
-The third cell raises an `IndentationError`, a kind of `SyntaxError`.
-Here the `if` needs an indented body. The report may refer to line 3,
-where the `if` begins, or to line 4, where Python expected the body to be.
-The *comment*{.term} counts as line 1.
+The third example concerns indentation, which in Python
+expresses the structure of a program. An `IndentationError`
+is a kind of `SyntaxError`, and the message here may refer
+either to the `if` on line 3 or to the statement on line 4
+that should have been part of its body. The initial
+*comment*{.term} counts as line 1.
 
-The fourth example demonstrates how an error report can help us trace a
-problem back to its source. With an open parenthesis, Python allows an
-expression to continue onto subsequent lines. Recent Python versions can
-report *'(' was never closed* and identify the opening parenthesis.
-Other versions and programming languages may report the later position
-where parsing failed instead.
+The final example gives us another way to see why the location
+of an error can differ from its cause. Since an open parenthesis
+allows an expression to continue over several lines, Python
+may read further into the cell before discovering that the
+parenthesis was never closed. Recent versions can identify
+the opening parenthesis directly, whereas another version or
+language might indicate the later position where parsing failed.
 
 ## Errors that happen while it runs
 
-A runtime error occurs after Python has successfully parsed the code.
-In the next cell, there are two calls to `print()`. Which of them, if any,
-do you expect to produce output?
+When an error occurs during execution, the program may have
+performed a number of operations before reaching the one
+that cannot be completed. Looking at the following example,
+which of the two calls to `print()`, if any, would you expect
+to produce output?
 
 ```python exec
 id: runtime-errors-1
@@ -175,37 +193,40 @@ print("The price is", price)
 print("With delivery:", price + delivery)
 ```
 
-The first call displays the price. Python then attempts to evaluate
-`price + delivery` for the second call and encounters the undefined name
-`delivery`. This gives us evidence about execution order: the program has
-already performed the earlier operations when it reaches the failing one.
-A runtime error can also occur on the very first operation.
+The first call displays the price, because the name `price`
+has already been associated with a value. To make the second
+call, Python needs to evaluate the expression
+`price + delivery`, but has no value associated with
+`delivery`. The resulting error interrupts the program at
+that point, without undoing the output of the earlier call.
 
-Here are the runtime errors you can meet with what we know so far, and
-what each one is telling you.
+There are several kinds of runtime error that we can already
+encounter using the operations we have met:
 
 | Error | What it means |
 |---|---|
-| `NameError` | You used a *variable*{.term} that was never created, or whose name is misspelled. |
-| `TypeError` | The operation does not support the type or combination of types supplied. Adding an integer to a string is one example. |
-| `ValueError` | The type is right, but the content is wrong. `int("hello")` gives `int` a string, which is what `int` wants, but not a string that means anything as a number. |
-| `ZeroDivisionError` | A division or remainder operation used zero as the divisor. We may need to investigate how that value became zero. |
+| `NameError` | Python could not find a value associated with a name. |
+| `TypeError` | The operation does not support the type or combination of types supplied, such as adding an integer to a string. |
+| `ValueError` | The operation accepts the type of the supplied value, but not that particular value, as when `int("hello")` cannot interpret the text as an integer. |
+| `ZeroDivisionError` | A division or remainder operation used zero as its divisor. |
 
-A `NameError` for a misspelled name may include a suggestion such as
-`Did you mean: 'score'?` Python has found a similar name. We can use that
-suggestion as a hypothesis and check whether the name refers to the value
-we actually wanted.
+In the case of a misspelled name, Python might offer a
+suggestion such as `Did you mean: 'score'?`. Since the
+similarity between two names does not establish that they
+refer to the same intended information, we can treat that
+suggestion as a possible explanation and check the values
+involved.
 
 ### Your turn
 
-Each of the next four cells raises one of the errors in the table. The
-comment at the end is a place to record your prediction, with a short
-explanation of why that error might occur. Running the cell gives us a
-way to compare the explanation with Python's report.
-
-Once we understand the cause, could we produce a working version of each
-example? There may be more than one sensible fix, depending on what we
-want the program to do.
+Each of the next four cells raises an exception of one of
+the kinds in the table. The comment at the end of each
+cell provides a place to record a prediction and, perhaps
+more importantly, our reasoning about the operation that
+might fail. Once we have compared those predictions with
+Python's messages, could we develop working versions of
+the programs? The appropriate changes may depend on the
+results we want the programs to produce.
 
 ```python exec
 id: runtime-your-turn-1
@@ -236,9 +257,10 @@ print("Speed:", distance / hours)
 # I think it raises:
 ```
 
-The first two examples involve strings, but their errors belong to
-different categories. The following cell introduces a conversion before
-addition. What result do you expect this time?
+Although the first two examples both involve strings,
+the exceptions tell us about different problems. We can
+investigate the distinction by introducing a conversion
+before the addition in the first example.
 
 ```python exec
 id: runtime-the-fix-1
@@ -252,33 +274,41 @@ type: number
 What output, if any, do you expect?
 ```
 
-The result is 12: `int()` converts the text to an integer before Python
-adds 2. Compare the reasons for the earlier errors:
+The result is 12, because `int()` interprets the digits
+as an integer before Python adds 2. Comparing the earlier
+examples helps us distinguish the two errors:
 
-- `"10" + 2` raises `TypeError` because `+` cannot combine a string and an
-  integer in this way.
-- `int("not a number")` raises `ValueError` because `int()` accepts strings,
-  but this particular string does not represent an integer.
+- `"10" + 2` raises a `TypeError` because addition of
+  a string and an integer is not defined.
+- `int("not a number")` raises a `ValueError` because
+  the function accepts strings, but the supplied text
+  cannot be interpreted as an integer.
 
-What if the intended result of the first example was the text `102`
-instead of the number 12? That would call for a different conversion.
-The right fix depends on the behaviour we want.
+If our intention had been to display the text `102`,
+rather than the number 12, we would have needed a different
+conversion. Choosing an appropriate repair depends on
+understanding the intended behaviour, not merely finding
+an expression that runs successfully.
 
-How might this conversion arise in an interactive program? A call to
-`input()` returns the person's response as a string.
-`int(input("How old are you? "))` attempts to interpret that string
-as an integer. A response of `thirty` produces a `ValueError`.
+This consideration becomes particularly important in an
+interactive program, where the value we receive may be
+someone's typed response to a question. A call such as
+`int(input("How old are you? "))` interprets the response
+as an integer, but a person might enter the word
+`thirty` instead of a sequence of digits. In that case,
+the conversion produces a `ValueError`.
 
 ## Reading a traceback
 
-When an unhandled exception stops a program, Python normally displays a
-*traceback*: a report identifying the active chain of calls and the
-operation where the exception occurred. Our short examples produce only
-a few lines.
+When an unhandled exception stops execution, Python normally
+displays a report called a *traceback*, which describes the
+exception and the chain of calls active at the point where
+the operation failed. We will begin with a short program,
+so the report will contain only a few lines.
 
-In the following cell, the same calculation appears twice. Will both
-calculations succeed? If an error occurs, which line do you expect the
-traceback to identify?
+In the following example, the same expression appears
+twice. What might cause one calculation to succeed and
+the other to fail?
 
 ```python exec
 id: a-short-traceback-1
@@ -289,7 +319,8 @@ people = people - 3
 print("Each person pays", bill / people)
 ```
 
-Here is the same report again, with its parts marked.
+We can examine the resulting report in a little more
+detail using the annotated version below.
 
 <div class="dl-drawn dl-traceback">
 <p class="dl-tb-edge">The top says a report is starting.</p>
@@ -303,39 +334,46 @@ Here is the same report again, with its parts marked.
 <p class="dl-tb-edge">The bottom line identifies the exception and is a useful starting point.</p>
 </div>
 
-A useful starting point is the bottom line, where Python names and
-describes the error. The preceding lines help us locate the operation:
-the cell, the line number, the code itself, and sometimes a marker under
-the expression that failed. The words `in <module>` refer to code at the
-top level of the program. When we begin writing our own *functions*{.term},
-a traceback can show the sequence of function calls as well.
+The bottom line gives us a useful place to begin because
+we can read both the kind of exception and a description
+of the operation that failed. In the preceding lines,
+Python identifies the cell, line number and source code,
+sometimes including a marker beneath the expression
+involved. The words `in <module>` tell us that the code
+is at the top level of the program; when we begin writing
+our own *functions*{.term}, we may also see several
+function calls in the report.
 
-Line 5 fails, even though its calculation is identical to the one on line 3.
-What changed between the two divisions? We can trace the value of `people`
-from its assignment on line 2, through the first division, to the subtraction
-on line 4. By line 5, `people` is zero.
+Although the traceback points to the division on line 5,
+the preceding lines explain why the same calculation
+produced a value on line 3. If we follow the value associated
+with `people`, from the assignment of 3 through the first
+division and the subtraction on line 4, we can see how
+the divisor became zero before the second division.
 
-The line that *failed* and the earlier operation that produced the
-problematic value are different. A traceback identifies where execution
-stopped. Tracing values through the preceding code helps us understand
-why execution stopped at that point.
-
-How should a bill-splitting program behave when there are no people left?
-Could we use a condition from the previous tutorial to give a meaningful
-message instead of attempting the division?
+The distinction between the location where an error becomes
+apparent and the operation that produced the problematic
+value is worth remembering. Rather than changing the
+division immediately, we might consider how the program
+should behave when there are no people among whom to split
+the bill. Could a conditional statement from our previous
+tutorial help us express that decision?
 
 ### Your turn
 
-In a real program, the first line would be
-`typed = input("How many hours did you work? ")`. Here we set `typed`
-ourselves, as if somebody had typed the word `seven`.
+The value in the next cell represents a response that
+somebody might have typed after a question such as
+`input("How many hours did you work? ")`. We have supplied
+the word `seven` ourselves so that we can investigate the
+program's behaviour without having to type a response on
+each run.
 
-The comments at the end of the next cell give us space to record three
-findings: the kind of error, the line that failed, and the earlier source
-of the problematic value. How does the traceback help us distinguish them?
-
-Which values of `typed` would help us investigate our explanation?
-How would the program behave with `"7"`, `"7.5"` or an empty string?
+The comments at the end of the cell provide a place to
+distinguish three findings: the kind of error, the operation
+where execution stopped and the source of the value that
+caused the problem. Once we have an explanation, we can
+compare the program's behaviour for other inputs, perhaps
+`"7"`, `"7.5"` or an empty string.
 
 ```python exec
 id: a-short-traceback-2
@@ -351,9 +389,11 @@ print("You earned", pay)
 
 ## When nothing looks wrong
 
-Suppose we are writing a program to find the midpoint between two positions
-on a line. For the positions 100 and 300, we can work out the intended answer
-ourselves. Does the next cell calculate that answer?
+Suppose we want a program to calculate the midpoint between
+two positions on a line. Given the positions 100 and 300,
+we can determine the intended midpoint independently of
+the program and compare that result with the output of the
+following cell.
 
 ```python exec
 id: when-nothing-looks-wrong-1
@@ -369,32 +409,45 @@ type: number
 What output, if any, do you expect?
 ```
 
-The program produces 250, whereas the midpoint is 200. Division takes
-precedence over addition, so Python divides `right` by 2 before adding
-`left`. The expression `(left + right) / 2` groups the addition first.
+The program produces 250, rather than the intended midpoint
+of 200. This is a question of precedence: Python evaluates
+the division of `right` by 2 before adding `left`, whereas
+we want to divide the sum of the two positions by 2. We
+could express the intended grouping as
+`(left + right) / 2`.
 
-**A test is most useful when we know what behaviour to expect.** Imagine
-we had started with positions 0 and 300. Would that test have revealed the
-mistake? Can we choose two or three pairs of positions that would distinguish
-the original program from the corrected one? The cell above lets us investigate.
+Notice that if our first example had instead used 0 and
+300 as the two positions, the original expression would
+have produced the correct midpoint. **A test is particularly
+useful when we know what behaviour to expect and can choose
+an example that reveals a difference between two possible
+implementations.** Which other pairs of positions would
+help us investigate the midpoint calculation?
 
-A program can pass one test and still be wrong. Choosing examples that expose
-a difference between possible solutions is part of designing a program.
+Choosing such examples is part of designing a program, as
+a successful run or even a correct result for one input
+does not establish that the same calculation will work
+for every other input we intend to support.
 
 ### Your turn
 
-The task in each world returns to a program we met earlier. We have an
-expected result and a calculation to investigate. Can we explain the
-unexpected behaviour, repair the program, and find a test that would have
-missed the error?
+We can return to the transformation from the variables
+tutorial and use our understanding of the intended result
+to investigate a mistake in the implementation. As well as
+finding a repair, we would like to identify a test that
+would not have revealed the original error.
 
 <div class="dl-world" data-world="secret-messages">
 
-Our cipher should move X three places forwards: Y, Z, then A. The next
-cell has an error in its calculation. Where does the value begin to differ
-from our intended result? A working version should give `A` for X and
-also handle letters whose shifts stay within the alphabet. Which examples
-would help us check both situations?
+Moving X forward three places should take us through Y and Z
+to A. In the following program, however, the calculated
+position differs from the intended one. At what stage
+does that happen?
+
+We want our repaired version to work both for letters that
+wrap around the alphabet and for letters whose shifted
+positions remain within the alphabet. Can we choose examples
+that distinguish those two situations?
 
 ```python exec
 id: when-nothing-looks-wrong-2--secret-messages
@@ -430,11 +483,14 @@ printed `[`, the character after Z, because nothing sent the count back to
 
 <div class="dl-world" data-world="pixel-art">
 
-Our brightness experiment uses a scale from 0 to 255 that wraps back to 0.
-Increasing 250 by 10 should give 4. The next cell has an error in its
-calculation. Where does the value begin to differ from our expectation?
-A working version should give `4` for this example and also handle increases
-that stay below 256. Which examples would help us check both situations?
+Our earlier brightness transformation used a cycle of 256
+values, so increasing 250 by 10 should give 4. We can use
+that expectation to locate the stage of the calculation
+where the next program produces a different value.
+
+The repaired program should also work for increases that
+remain below 256. What examples would allow us to compare
+the two kinds of input?
 
 ```python exec
 id: when-nothing-looks-wrong-2--pixel-art
@@ -468,13 +524,18 @@ brackets make the remainder apply to the whole sum.
 
 ## Looking back
 
-Which of the three kinds of error has been hardest to investigate so far?
-How might testing small parts of a program as we develop them help us
-locate a problem earlier?
+We have investigated problems in the grammar of a program,
+problems with the operations performed during execution and
+problems in the way we express an intended calculation.
+Which of those investigations have you found most interesting
+or difficult, and how might testing smaller parts of a
+program change the kinds of evidence available to you?
 
-Our next program contains three different kinds of error. A syntax error
-prevents execution, a runtime error interrupts execution, and a logical
-error leads to an unintended result. Can we identify each of the three?
+The next program contains an example of each of the three
+kinds of error. Since the syntax error prevents the other
+operations from being executed, we can explore how the
+information available to us changes as we repair different
+parts of the program.
 
 ```python challenge
 # One syntax error, one runtime error and one logical error.
@@ -491,28 +552,33 @@ print("Tins:", tins)
 
 <details class="dl-answer"><summary>the three</summary>
 
-The syntax error is `print("Area:" area)`, which needs a comma after
-`"Area:"`. Python reports the syntax error before executing any line. The logical
-error is `width + length / 2`: division takes precedence over addition,
-so the expression gives 8 rather than the intended mean of 5. The runtime error is `print("Tins:", tins)`,
-because nothing called `tins` exists.
+The call `print("Area:" area)` is missing the comma between
+its arguments, which produces a syntax error and prevents
+the cell from running. After addressing that problem, we
+can investigate the calculation
+`width + length / 2`, which gives 8 rather than the intended
+mean of 5 because division takes precedence over addition.
+Finally, the call `print("Tins:", tins)` produces a runtime
+error because there is no value associated with `tins`.
 
 </details>
 
-Every unexpected result gives us an opportunity to investigate. An error
-report helps us locate a failing operation, while a test helps us notice a
-mismatch between what a program does and what we intended. In both cases,
-we can develop and test an explanation, then use the results to improve
-the program.
+An error report and a test offer different kinds of evidence:
+one may help us locate an operation that could not be performed,
+while the other may reveal that the program's behaviour differs
+from what we intended. In both situations, our understanding of
+the problem gives us a basis for developing an explanation and
+investigating a possible change.
 
-As our programs begin to repeat steps, hold lists and divide their work
-among functions, these investigations become more interesting.
-[Finding bugs in bigger programs](tutorial:when-it-goes-wrong) returns to
-these ideas in more complex examples.
+As we begin to organise our programs using loops, lists and
+functions, the relationship between the cause of an error and
+the point where we discover the error may become less immediate.
+We will return to those questions in
+[Finding bugs in bigger programs](tutorial:when-it-goes-wrong).
 
 ## Where to read more
 
 Corey Schafer (2015). *Python Tutorial: Using Try/Except Blocks for Error
-Handling.* <https://www.youtube.com/watch?v=NIWwJbo-9_8>. This video shows
-how a program can handle the errors from this page on purpose, instead
-of fixing the line that raised them.
+Handling.* <https://www.youtube.com/watch?v=NIWwJbo-9_8>. The video
+explores how a program can anticipate and handle exceptions, including
+the kinds we have encountered on this page.
