@@ -16,8 +16,8 @@ covers:
 
 # Algorithms, pseudocode and your first Python
 
-Our first example is a single line of Python. What do you expect to see
-beneath the code cell when it runs?
+Our first example is a single line of Python. What output do you expect
+to see beneath the code cell?
 
 ```python exec
 id: hello-1
@@ -33,8 +33,8 @@ What will appear under the cell?
   - The quotes tell Python where the text starts and ends. Are they part
     of the text?
 - print("Hello, world!")
-  - This is what you would see if Python showed the line instead of
-    running it.
+  - This is what you would see if Python displayed the source code rather
+    than executing the line.
 ```
 
 To run a cell, press its **Run** button, or hold Ctrl and press Enter. The
@@ -94,7 +94,8 @@ What will the last line show?
 - 25.0
   - Division in Python always gives a number with a decimal point.
 - 100 / 4
-  - Without quotes, Python calculates the sum instead of showing it.
+  - Without quotes, Python evaluates the division rather than displaying
+    the expression.
 ```
 
 Compare these calculations with `print("Hello, world!")`. Quotes identify
@@ -240,8 +241,8 @@ print(320 * 240)
 print(4000 * 3000 / (320 * 240))
 ---
 The old screen has 76,800 pixels, and the photo has 12 million, about 156
-times more. The brackets make Python calculate the old screen's pixels
-first, before it divides.
+times more. The brackets group the calculation of the old screen's pixel count,
+which becomes the divisor.
 ```
 
 </div>
@@ -255,7 +256,7 @@ them. Here is one for making a cup of tea:
 1. Fill the kettle with water.
 2. Switch the kettle on.
 3. While the water has not boiled, wait.
-4. Pour the water into a cup with a tea bag in it.
+4. Pour the water into a cup containing a tea bag.
 5. Wait three minutes.
 6. Take the tea bag out.
 
@@ -275,7 +276,7 @@ how much detail that requires.
 What is something you do most days? Making breakfast, getting to college
 or logging in to a computer might be a good starting point. Could you
 describe that activity as a sequence of numbered steps? How much
-detail would somebody need who had never done it before? You could write
+detail would somebody attempting the activity for the first time need? You could write
 the steps on paper, or in **Your notes**, in the **Notes** panel at the top
 right of the page.
 
@@ -333,7 +334,7 @@ steps into Python. How closely does the finished code follow your plan?
 
 Spies used to send messages in blocks of five letters, so nobody listening
 could count the words. A message has 47 letters. How many full blocks of
-five does it make? Then, how many letters are left over for the last one?
+five letters can we make? Then, how many letters are left over for the last one?
 
 ```python exec
 id: your-turn-2--secret-messages
@@ -361,8 +362,8 @@ Nine full blocks, and two letters left over for a short last block.
 
 <div class="dl-world" data-world="pixel-art">
 
-A row of a picture is 50 pixels wide. You want to fill it with tiles 8
-pixels wide. How many whole tiles fit? Then, how many pixels are left over
+Suppose we fill a row of 50 pixels with tiles that are each 8 pixels
+wide. How many whole tiles fit? Then, how many pixels are left over
 at the end?
 
 ```python exec
@@ -395,9 +396,9 @@ Six whole tiles, and two pixels left over at the end.
 a question on this page where only one of them gives an answer that makes
 sense?
 
-A challenge: a clock shows 22:00. What time will it show 5 hours later? And
-40 hours later? Can you make Python go back to 0 after 23, the way a clock
-does? One of the operators on this page does it in one step.
+A clock shows 22:00. What time will the clock show five hours later?
+What about forty hours later? One of the operators on this page can help
+us express the cycle of 24 hours in a single calculation.
 
 ```python challenge
 # It is 22:00. What time will it be 5 hours later?
@@ -408,7 +409,7 @@ print(later)
 ```
 
 The next page, [Variables, data types and text](tutorial:storing-and-computing),
-gives values names. It also shows how Python can split text into pieces.
+explores how to give values names and work with pieces of text.
 
 ## Where to read more
 
@@ -425,10 +426,9 @@ Python Software Foundation. *The Python Tutorial*, sections 3.1 and 3.1.1.
 reference for the arithmetic operators, including the exact behaviour of `//` and `%`.
 
 Khan Academy. *Intro to algorithms*.
-<https://www.khanacademy.org/computing/computer-science/algorithms>. It goes
-more slowly, with exercises, if the pace here was too quick.
+<https://www.khanacademy.org/computing/computer-science/algorithms>. These lessons offer a more gradual introduction, with exercises.
 
 CrashCourse (2017). *Intro to Algorithms: Crash Course Computer Science
-#13.* <https://www.youtube.com/watch?v=rL8X2mlNHPM>. It explains what makes
-a set of steps an algorithm, with sorting and finding a route as examples.
+#13.* <https://www.youtube.com/watch?v=rL8X2mlNHPM>. The video explores what makes a set of steps an algorithm, using
+sorting and route finding as examples.
 The video is about eleven minutes long.
