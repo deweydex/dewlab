@@ -50,12 +50,12 @@ The cell above gives us a way to test other divisions. Can you find:
 
 What distinguishes the two cases?
 
-<details class="dl-answer"><summary>what decides it</summary>
+<details class="dl-answer"><summary>how floor division rounds</summary>
 
-When the result of `/` is positive, rounding down and removing the decimal
-part give the same answer: `7 // 2` is 3. When it is negative and not
-whole, rounding down gives the next number further from zero: `-7 // 2` is
--4. When the division is exact, there is nothing to remove or round:
+For a positive quotient, rounding down and truncating towards zero give
+the same integer: `7 // 2` is 3. A negative, non-integer quotient reveals
+the difference: `-7 // 2` is -4, whereas truncating -3.5 gives -3. When
+the quotient is already an integer, neither operation changes its value:
 `-8 // 2` is -4.
 
 </details>
