@@ -67,7 +67,7 @@ worked with individual pixels. What if we wanted to transform an entire
 row, perhaps hundreds of pixels wide? A *loop*{.term} can create its
 negative: every `#` becomes `.` and every `.` becomes `#`. Before running
 the next cell, what would `negative` contain after the first three pixels?
-What would it contain at the end?
+What would `negative` contain at the end?
 
 ```python exec
 id: a-loop-that-flips-1--pixel-art
@@ -123,7 +123,7 @@ print("Done")
 ```predict
 type: number
 
-What is the last number it prints?
+What is the final number displayed by the loop?
 ```
 
 The values displayed are 2, 4, 8, 16, 32 and 64, followed by `Done`. Once
@@ -149,7 +149,7 @@ page) allows us to interrupt it.
 
 ### Trace it by hand
 
-Tracing a program means following its state as it runs. In the next cell,
+Tracing a program means following changes in its state during execution. In the next cell,
 the *comments*{.term} at the bottom provide space for a trace of both
 `total` and `n`. Before running the code, can you fill in those values
 for each iteration? Which value of `n` finally makes the condition false?
@@ -179,7 +179,7 @@ the opening example was also an accumulator, built from characters rather
 than numbers.
 
 Would changing the order of the two assignments inside this loop change
-the answer? A trace can help us explain the difference before testing it.
+the answer? A trace can help us predict how the order affects the result.
 
 ### Your turn
 
@@ -208,8 +208,8 @@ shift
 ```
 
 ```hint
-What is the loop waiting for? Can you say it in one sentence that starts
-"Keep going while…"?
+What condition needs to remain true for the loop to continue? Could you
+express that condition in a sentence beginning "Keep going while…"?
 ```
 
 ```hint
@@ -227,22 +227,22 @@ while chr((ord(letter) - ord("A") - shift) % 26 + ord("A")) != "E":
     shift = shift + 1
 print(shift)
 ---
-The shift is 12. A code-breaker who finds it can move every letter of the
-message back by 12. This is the oldest way of breaking a Caesar shift:
-count the letters.
+The shift is 12. A codebreaker can use the shift of 12 to move every letter of the message
+backwards. Frequency analysis can suggest a possible shift, which we can
+then test by decoding the message.
 ```
 
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
-Imagine a pixel pattern growing across a 64-pixel-wide screen. Starting
-at 3 pixels, it grows by 5 pixels at a time. How many steps does it take
-to reach or exceed the width of the screen? The cell below already has
+Imagine a pixel pattern growing across a screen 64 pixels wide. The
+pattern begins at three pixels and grows by five pixels at a time.
+How many steps are needed to reach or exceed the width of the screen? The cell below already has
 names for the current `width` and the number of `steps`.
 
-Once the loop works, what happens with an initial width of 64? Could it
-reach exactly 64 from its original starting width?
+Once the loop works, what happens with an initial width of 64? Would a
+pattern beginning at three pixels ever have a width of exactly 64?
 
 ```python exec
 id: your-turn-2--pixel-art
@@ -270,8 +270,9 @@ while width < 64:
     steps = steps + 1
 print(steps)
 ---
-Thirteen steps, and the pattern ends 68 pixels wide. A while loop suits
-this because nobody knew the number of steps in advance: the loop found it.
+Thirteen steps bring the width to 68 pixels. The `while` loop expresses
+the stopping condition directly, so we can obtain the step count even
+without calculating that count in advance.
 ```
 
 </div>
@@ -320,7 +321,7 @@ for i in range(10, 0, -1):
 print("Liftoff!")
 ```
 
-| Call | Numbers it gives |
+| Call | Sequence of integers |
 |---|---|
 | `range(stop)` | from 0 up to, but not including, `stop` |
 | `range(start, stop)` | from `start` up to, but not including, `stop` |
@@ -397,12 +398,12 @@ $1 + 2 + 3 + 4 + 5$, they write:
 
 $$\sum_{i=1}^{5} i$$
 
-The large symbol is the capital Greek letter sigma. It means "add up the
-expression, for each value of $i$ from 1 to 5." The variable $i$ is
-called the *index* of the sum.
+The large symbol is the capital Greek letter sigma. Here the notation
+means "add the value of the expression for each value of $i$ from 1 to
+5." We call $i$ the *index* of the sum.
 
-Does that sound like something we have already written? It is exactly
-what a loop with an accumulator does.
+How does that description relate to our earlier loop with an accumulator?
+Both describe a sum of successive terms.
 
 ```python exec
 id: sigma-notation-mathematics-meets-loops-1
@@ -420,10 +421,10 @@ of the program:
 | The decision | In $\sum_{i=1}^{5} i$ | In the loop |
 |---|---|---|
 | What the index is called | the $i$ under the sigma | the `i` in `for i in ...` |
-| Where it starts | the $1$ in $i = 1$ | the `1` in `range(1, 6)` |
-| Where it stops | the $5$ above the sigma | the `6` in `range(1, 6)` |
+| First index | the $1$ in $i = 1$ | the `1` in `range(1, 6)` |
+| Last index | the $5$ above the sigma | the `6` in `range(1, 6)` |
 | What gets accumulated | the $i$ after the sigma | the `+ i` in `total = total + i` |
-| What the total starts at | nothing — it is assumed | `total = 0`, written out |
+| Initial total | zero, implicit in the notation | `total = 0`, written out |
 
 The stopping boundary is worth considering. Sigma includes the upper
 index 5, whereas `range` excludes 6. Both describe the same five values. The number in `range` marks a
@@ -463,8 +464,8 @@ for i in range(1, n + 1):
 print(str(n) + "! =", product)
 ```
 
-Why does `product` start at 1 and not at 0? What would happen if it
-started at 0?
+Why does `product` start at 1 rather than 0? How would an initial product
+of zero affect every subsequent multiplication?
 
 A sum starts at 0, because adding 0 changes nothing. A product starts at
 1, because multiplying by 1 changes nothing. In mathematics, 0 is called
@@ -510,8 +511,8 @@ id: your-turn-5
 
 ## Nested loops
 
-A *nested loop* is a loop inside another loop. One way to imagine it is
-moving through a picture: for every row, we visit each column in turn.
+A *nested loop* is a loop inside another loop. Imagine visiting every
+pixel in a picture: for each row, we visit each column in turn.
 Each iteration of the outer loop starts a fresh traversal of the inner loop.
 
 <div class="dl-world" data-world="secret-messages">
@@ -527,7 +528,8 @@ for row in range(4):
     print()   # end the row
 ```
 
-It prints a grid of letters, four rows of five, from A to T. The outer loop
+The output is a grid of letters from A to T, arranged in four rows of
+five. The outer loop
 runs 4 times, and for each of those the inner loop runs 5 times, so the
 `print` inside runs 20 times, once for every letter of the grid.
 `row * 5 + column` gives each place its own number, from 0 to 19, and
@@ -551,11 +553,12 @@ for row in range(4):
     print()   # end the row
 ```
 
-It draws a checkerboard, four rows of eight. The outer loop runs 4 times, and for
-each of those the inner loop runs 8 times, so the `if` runs 32 times, once
-for every square of the grid. `(row + column) % 2` is 0 or 1. Each new row
-adds 1 to `row`, so it starts on the other one, and the squares alternate
-down the picture as well as along it.
+The output is a checkerboard with four rows of eight squares. The outer
+loop runs four times, and the inner loop runs eight times for each row,
+so Python evaluates the condition 32 times. The expression
+`(row + column) % 2` alternates between 0 and 1 across a row. Increasing
+`row` by one reverses the pattern in the next row, so the squares
+alternate vertically as well.
 
 </div>
 
@@ -651,7 +654,7 @@ print("Total:", count)
 ```predict
 type: number
 
-How many numbers does it find?
+How many numbers satisfy the condition?
 ```
 
 The four matches are 21, 42, 63 and 84. Since 3 and 7 have no common
@@ -702,8 +705,8 @@ message = "MEET ME BY THE OLD TREE"
 count = message.count("E")
 print(count)
 ---
-A string can count its own characters. It is the same loop, written by
-somebody else.
+The string method `.count()` gives us the number of occurrences without
+writing the counting loop ourselves.
 ```
 
 </div>
@@ -745,8 +748,8 @@ row = "..##.###..#"
 count = row.count("#")
 print(count)
 ---
-A string can count its own characters. It is the same loop, written by
-somebody else.
+The string method `.count()` gives us the number of occurrences without
+writing the counting loop ourselves.
 ```
 
 </div>
@@ -817,7 +820,6 @@ reference for `for`, `range()`, and the rest of Python's looping tools,
 including a few this page does not have room for.
 
 Veritasium (2021). *The Simplest Math Problem No One Can Solve: Collatz
-Conjecture.* <https://www.youtube.com/watch?v=094y1Z2wpJg>. If a number is
-even, halve it. If it is odd, multiply it by 3 and add 1. Repeat. Every
-number anyone has tried reaches 1, but nobody has proved that every number
-will. The rule is a `while` loop in four lines. About twenty-two minutes.
+Conjecture.* <https://www.youtube.com/watch?v=094y1Z2wpJg>. The Collatz rule halves an even positive integer or multiplies an odd
+one by three and adds one. Every positive starting integer tested so far
+has eventually reached 1, but a general proof remains unknown. The rule is a `while` loop in four lines. About twenty-two minutes.
