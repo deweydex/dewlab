@@ -1,34 +1,45 @@
 ---
 title: "A kernel that learns: nudging and following the gradient"
 year: "2026-2027"
-version: 2026.10.22.1
+version: 2026.12.01.1
 ---
 
 # A kernel that learns: nudging and following the gradient
 
-Random guessing ignores what it learns. A better idea is to start with a
-kernel and improve it a little at a time. Here is the up and down edge
-picture again, made by a kernel that the computer found by itself. Yours
-will look different, and that is the point.
+In [How wrong is a kernel?](tutorial:how-wrong-is-a-kernel), we
+developed a way of measuring the difference between a kernel's
+output and a target. Our random search retained the best kernel
+it encountered, but the weights of that candidate did not help
+us decide where to look next. Could we use the changes in the
+score to guide the search?
 
 ![The practice picture's up and down edges, as black bars, the same as the mystery result.](a-learned-edge-picture.png)
 
-This page has two ways to improve a kernel. The first nudges one weight
-at a time. The second works out in one pass which way every weight
-should move. That is the first step of how machines **learn**, and we do
-it with nothing more than the lists, loops and functions you already
-have.
+This picture was made using weights calculated by a learning
+algorithm. We will explore two ways of finding those weights:
+first by experimenting with small changes to individual weights,
+then by calculating a direction in which all the weights can move
+together. Both approaches use the lists, loops and mathematical
+operations we have already developed.
 
 ## Nudging
 
-For one weight, try making it a bit bigger and a bit smaller. Keep
-whichever of the three, as it was, bigger or smaller, gives the lowest
-score. Do that for every weight in turn, and you have one **round** of
-learning.
+Suppose we begin with a kernel of zeros. Changing one of the
+weights will affect every output position whose window contains
+a nonzero value at the corresponding location. We could investigate
+whether the change improves the score by calculating the output
+again and comparing it with the target.
 
-How would you write a function that does one round? Careful with the
-copy: if you change the kernel that was passed in, the old kernel is
-lost.
+For each weight, we will consider three possible values: its
+current value, that value plus a chosen amount, and that value
+minus the same amount. Once we have compared their scores, we
+retain the best of the three before moving on to the next weight.
+Visiting every weight in this way completes one round.
+
+Our function `nudge_kernel(canvas, target, kernel, amount)`
+should return a new kernel, preserving the supplied one so that
+we can compare the results. How could we construct a copy whose
+rows can be changed independently of the original?
 
 ```python exec
 id: nudge-1
@@ -86,16 +97,23 @@ def nudge_kernel(canvas, target, kernel, amount):
             new_kernel[row][column] = best_value          # keep whichever of the three was best
     return new_kernel
 ---
-Here is one answer. Yours may be different and work too. `[row[:] for
-row in kernel]` is a new list for every row, so the old kernel stays as
-it was. Each weight is tried three ways, and the best of the three is
-kept.
+Copying each row gives us an independent kernel to modify. For
+one weight at a time, the function compares the score at its current
+value with the scores at two neighbouring values. Retaining the best
+of those three choices ensures that the score cannot increase during
+the round.
 ```
 
-Can you start from a kernel of zeros, and repeat the round 30 times with
-an amount of 0.5, halving the amount every 10 rounds? Print the score
-every 10 rounds, and then the kernel. Is the answer close to the one the
-hidden kernel had?
+We can now investigate what happens when we begin with nine
+zero weights and apply this operation repeatedly. The next cell
+supplies our familiar practice picture and its directional edge
+response as the target.
+
+Could we carry out thirty rounds, beginning with nudges of 0.5
+and halving the amount after every ten rounds? Recording the
+score at regular intervals will help us see how the search
+progresses, and comparing the resulting weights with the known
+kernel gives us another way to investigate the result.
 
 ```python exec
 id: nudge-2
@@ -132,14 +150,17 @@ for round_number in range(1, 31):
 for row in kernel:
     print([round(weight, 2) for weight in row])
 ---
-Here is one answer. Yours may be different and work too. Nudging gets
-close and then stalls, because the weights depend on one another, and a
-nudge to a single weight cannot move along a diagonal valley. It also
-costs two extra convolutions for every weight in every round.
+Reducing the amount of each nudge allows the search to make finer
+adjustments as it progresses. The weights influence one another's
+effect on the output, however, so a change to just one weight may
+not improve the score even when a simultaneous change to several
+weights would. Each round evaluates three candidates for each weight,
+including the current value.
 ```
 
-Could the nudging learner find a blur? Make a target with a blur kernel,
-start from zeros, and see what it finds. Why can it only get close?
+Instead of finding an edge detector, could the same method
+recover an averaging kernel? The next experiment changes the
+target but leaves the search procedure essentially the same.
 
 ```python exec
 id: nudge-3
@@ -154,21 +175,44 @@ for row in kernel:
     print([round(weight, 2) for weight in row])
 ```
 
+One useful comparison would be to run the search for the same
+number of rounds with several different nudge sizes. When a
+search stops improving, how might we distinguish a step that
+is too large from a need to change several weights together?
+
 ## Which way is downhill?
 
-Nudging runs the whole convolution twice for every weight in every
-round. There is a faster way. For each weight, we can work out in one
-pass how the score changes when that weight goes up. That number is the
-**gradient** of the weight. If it is positive, the weight should come
-down. If it is negative, the weight should go up. The size of the change
-we make is the gradient times a number we choose, called the **learning
-rate**.
+To decide whether a nudge helps, our function repeatedly
+calculates the convolution and its score. Could we instead
+use the mathematics of the score to determine how each
+weight affects the loss?
 
-The cell below holds `kernel_gradient`, which we give you. Read it
-before you run it. At every output square, `error` is how far the output
-is from the target. The weight at `(i, j)` met the square `canvas[row +
-i][column + j]` there, so the bigger that square, the more this weight
-is to blame.
+Imagine the loss as a height above a landscape of possible
+weight values. A *partial derivative* tells us how that
+height changes as we vary one weight while holding the others
+constant. Collecting all those derivatives gives us the
+*gradient* of the loss. A positive component suggests that
+a small decrease in the corresponding weight will reduce
+the loss; a negative component suggests a small increase.
+
+We can obtain those derivatives from the mean squared error
+introduced on the previous page. If there are $N$ output
+positions and the response at position $(r,c)$ differs from
+the target by $e_{r,c}$, the loss is the sum of the squared
+errors divided by $N$.
+
+When the weight $w_{i,j}$ changes, the response at $(r,c)$
+changes in proportion to the input value at $(r+i,c+j)$.
+The contribution of that output position to the derivative is
+
+$$\frac{2}{N}e_{r,c}\,\mathrm{canvas}_{r+i,c+j}.$$
+
+We obtain the whole derivative by adding those contributions
+over every output position. The provided function below
+calculates the output once, then accumulates the contributions
+to each weight's derivative. We can explore the loops to see
+how the indexes connect the output position, the input patch
+and the kernel weight.
 
 ```python exec
 id: gradient-1
@@ -190,9 +234,12 @@ def kernel_gradient(canvas, target, kernel):
     return gradient
 ```
 
-How would you write `train_kernel`? Start from a kernel of zeros, and
-repeat many times: find the gradient, move every weight a little the
-opposite way, and note the score.
+Our next function will use the returned gradient to update
+the kernel. We will begin with zeros, calculate the gradient
+and subtract a chosen multiple of each component from its
+corresponding weight. The multiplier is called the *learning
+rate*. After each round, we record the score of the new kernel
+so that we can investigate how the loss changes.
 
 ```python exec
 id: train-kernel-1
@@ -240,15 +287,19 @@ def train_kernel(canvas, target, size, rounds, rate):
         scores.append(score(convolve(canvas, kernel), target))
     return kernel, scores
 ---
-Here is one answer. Yours may be different and work too. Each round
-finds the gradient, moves every weight by `rate` times its gradient in
-the opposite direction, and saves the score. This is gradient descent,
-which trains every neural network.
+The gradient is calculated from the current kernel before any of the
+weights change. Subtracting the gradient multiplied by the learning
+rate moves all the weights together in the direction of decreasing
+loss. This is gradient descent, an approach used in many methods
+for training neural networks. The size of the step matters: moving
+in a downhill direction does not guarantee a lower loss if we move
+too far.
 ```
 
-Can you train a kernel for 200 rounds with a learning rate of 0.1, print
-its weights, and show the picture it makes? Does it look like the
-mystery result?
+We can begin with a learning rate of 0.1 and two hundred
+rounds, then compare the resulting picture with our target.
+What would we expect the scores to look like if the updates
+are working as intended?
 
 ![The practice picture's up and down edges, as black bars, the same as the mystery result.](a-learned-edge-picture.png)
 
@@ -273,13 +324,18 @@ for row in kernel:
     print([round(weight, 2) for weight in row])
 show_picture(absolute(convolve(practice, kernel)), darkest=3)
 ---
-Here is one answer. Yours may be different and work too. The kernel the
-learner finds has weights near -1 on the left and 1 on the right, which
-is the hidden kernel.
+We can compare the printed weights with the directional kernel that
+produced the target, as well as examining the scores. Similar output
+on this picture is evidence that the kernel has learned the desired
+operation here. Applying both kernels to other pictures would help
+us investigate how closely their behaviour agrees elsewhere.
 ```
 
-What happens to the final score with a learning rate of 0.001, 0.1 and
-0.5? What does a rate that is too big do, and why?
+The learning rate affects how far we move in the direction
+suggested by the gradient. A very small rate may require many
+rounds, whereas a large rate can carry us beyond the region
+where the loss decreases. The next cell lets us compare three
+rates with the same starting kernel and number of rounds.
 
 ```python exec
 id: train-kernel-3
@@ -300,8 +356,10 @@ What will a learning rate of 0.5 give?
 - The same score as 0.1
 ```
 
-What happens to the final score with 10, 50, 200 and 500 rounds? When
-would you stop?
+We could also keep the rate fixed and vary the number of rounds.
+Rather than judging the result by the last score alone, how
+might a graph of the recorded scores help us decide whether
+further training is worthwhile?
 
 ```python exec
 id: train-kernel-4
@@ -312,13 +370,18 @@ for rounds in [10, 50, 200, 500]:
 
 ## A mystery kernel
 
-The cell below hides a kernel. It runs the hidden kernel on the practice
-picture and keeps only the result, `seen`. We do not look inside. Can a
-learner find the kernel from the practice picture and `seen` alone? What
-would you expect a kernel that does this to look like? What does it do
-to a flat area, and to an edge?
+We have been testing our methods using a target created by a
+kernel whose weights we know. In the next investigation, we
+can treat the function that makes the target as a black box:
+our learner has access to the original picture and the output,
+but does not use the weights inside the function.
 
 ![A black and white picture of the practice picture's edges in every direction, as outlines of the blocks and the line.](the-mystery-picture.png)
+
+The target shows changes in several directions. Before training,
+we might consider what such a kernel would do in a region of
+constant ink, and what arrangement of positive and negative
+weights could explain the outlines.
 
 ```python exec
 id: hidden-1
@@ -338,9 +401,10 @@ seen = hidden(practice)
 show_picture(absolute(seen), darkest=3)
 ```
 
-Can you let a learner find the hidden kernel, with 600 rounds and a rate
-of 0.25? What does the kernel it finds do to a flat area? What does it
-do at an edge?
+The next cell provides space for our investigation. We could
+start with six hundred rounds and a rate of 0.25, examining
+the learned weights and using the target to calculate their
+score.
 
 ```python exec
 id: hidden-2
@@ -368,16 +432,19 @@ for row in kernel:
     print([round(weight, 2) for weight in row])
 print("score:", round(scores[-1], 6))
 ---
-Here is one answer. Yours may be different and work too. The hidden
-kernel is the Laplacian, with a centre of -4 and 1 on the four
-neighbours. It adds up to 0, so a flat area gives 0, and it finds edges
-and corners in every direction. The learner recovers the weights to
-within a small error.
+The mystery kernel is a discrete Laplacian: its central weight is
+-4, and its four nearest neighbours have weights of 1. Its weights
+sum to zero, so a constant region gives no response. We can compare
+the learned weights and the final score with those of this known
+kernel, rather than judging the result solely by appearance.
 ```
 
-What if the result had been recorded with a few errors in it? The cell
-below adds a little noise to `seen`. Does the learner still find the
-kernel? Does the score reach 0?
+So far, the target values have been the exact outputs of a
+kernel. What if the measurements contained errors? The next
+experiment introduces noise into a copy of the target and
+trains using those modified values. We can compare the learned
+weights with the earlier result, considering why a score of
+zero may no longer be possible.
 
 ```python exec
 id: hidden-3
@@ -404,8 +471,10 @@ for row in kernel:
 print("score:", round(scores[-1], 4))
 ```
 
-What if the hidden kernel shifts the picture one square to the right?
-Make a target with it and let the learner find it.
+A shift of the picture provides a different kind of mystery.
+We could construct a target using a kernel that selects one
+of the neighbours of the central pixel, then investigate
+whether the learner recovers the chosen weight.
 
 ```python exec
 id: hidden-4
@@ -427,25 +496,35 @@ kernel, scores = train_kernel(practice, shifted, 3, 300, 0.25)
 for row in kernel:
     print([round(weight, 2) for weight in row])
 ---
-Here is one answer. Yours may be different and work too. The kernel the
-learner finds is almost all zeros, with a weight near 1 beside the
-centre, which is the shift.
+A weight near 1 to the right of the centre selects the neighbouring
+pixel to the right. Relative to the identity kernel's cropped output,
+features move one square to the left. Comparing the learned kernel
+with this single-weight pattern gives us another way to assess how
+well the search recovered the operation.
 ```
 
 ## Looking back
 
-In the last series a person chose the kernel. Here the computer chose it
-by comparing its output with a target. What did we have to provide for
-that to work? What if there was no target at all?
+Our learner adjusted weights by comparing the result of a
+calculation with a supplied target. This is a small example
+of *supervised learning*: the desired outputs give us information
+with which to evaluate and improve a model.
 
-A neural network that recognises pictures has layers with many kernels,
-and it learns all of their weights in the same way, by following the
-gradient of a score. What would the target be if the job was to tell
-cats from dogs?
+A neural network for recognising pictures may contain many
+layers of operations and learn thousands or millions of
+weights by using gradients of a loss. The idea of using the
+loss to guide updates remains related to what we have explored,
+although the network's output and target need not be pictures.
+For example, what information could we provide as a target
+for a model that distinguishes cats from dogs?
 
-A challenge: choose a picture of your own and a kernel that you like.
-Make the target by convolving, and let `train_kernel` find the kernel
-again. Does it find it exactly?
+For our final challenge, we can choose a picture and a kernel,
+construct the corresponding target and let our learner try to
+recover the weights. Would a uniform canvas provide enough
+information to distinguish all nine weights of a kernel?
+We could compare that case with a picture containing edges
+and textures, and test the learned operation on a picture
+that was not used for training.
 
 ```python challenge
 # Learn a kernel of your own. Your toolkit has convolve, score and train_kernel.
@@ -455,6 +534,6 @@ picture = cube_picture()
 ## Where to read more
 
 Grant Sanderson (3Blue1Brown) (2017). *Gradient descent, how neural
-networks learn.* <https://www.youtube.com/watch?v=IHZwWFHWa-w>. The same
-idea of following the slope of a score downhill, in a network with
-thousands of weights.
+networks learn.* <https://www.youtube.com/watch?v=IHZwWFHWa-w>.
+A visual exploration of the loss landscape and gradients in a
+network containing many weights.
