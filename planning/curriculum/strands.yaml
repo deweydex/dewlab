@@ -1,7 +1,7 @@
 # The six columns the topic map is drawn in.
 #
-# `outcomes.yaml` already gives every outcome a fine strand, twenty-one of
-# them, which is too many to read as columns. This file gathers those into
+# `outcomes.yaml` already gives every outcome a fine strand, and there are
+# too many of those to read as columns. This file gathers those into
 # six, and names the handful of topics that belong somewhere other than where
 # their fine strand would put them.
 #

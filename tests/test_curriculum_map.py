@@ -230,7 +230,7 @@ class TestTheUnplannedLine:
         # Guards the zero case: "every one of the 0 outcomes still to write
         # has a proposal" is a sentence nobody wrote on purpose.
         nothing_left = cm.unplanned_line({c: "taught" for c in outcomes}, [])
-        assert "Everything in both descriptors is written" in nothing_left
+        assert "Every outcome in the descriptors is written" in nothing_left
         assert "0" not in nothing_left
 
         # Every outcome with no proposal gets named.

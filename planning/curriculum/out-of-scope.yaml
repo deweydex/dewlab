@@ -58,7 +58,7 @@ returned:
     now: >
       Restored as a core component of *The unit circle: sine, cosine and tangent*. Exact values in surd
       form represent geometric landmark coordinates on the unit circle derived
-      directly via the Pythagorean theorem. See planning/outlines/the-unit-circle.md.
+      directly via the Pythagorean theorem.
 
   - code: MIT-2.3
     date: 2026-08-23
@@ -66,7 +66,7 @@ returned:
       Venn diagrams previously excluded as pen-and-paper notation.
     now: >
       Restored as a dedicated modular tutorial (*Venn diagrams: drawing sets and their overlaps*), computing diagrams
-      directly from Python set operations via Matplotlib. See planning/outlines/venn-diagrams.md.
+      directly from Python set operations via Matplotlib.
 
 # Historical scope resolutions
 settled:

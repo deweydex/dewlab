@@ -1,7 +1,7 @@
 # Curriculum map
 
 **Generated — do not edit by hand.** `python3 dev/curriculum_map.py`
-rebuilds it from three files, and CI fails if this one is out of date:
+rebuilds it from the files below, and CI warns when it is out of date:
 
 - `planning/curriculum/outcomes.yaml` — every learning outcome in the
   QQI module descriptors.
@@ -10,8 +10,7 @@ rebuilds it from three files, and CI fails if this one is out of date:
 - `planning/curriculum/out-of-scope.yaml` — what we have decided not to
   teach, so a decision stops looking like a gap.
 
-Every link below goes to the section of the live site that does the work,
-so this doubles as a way of finding where anything is taught.
+Every link goes to the section of the live site that teaches the outcome.
 
 ## Where we stand
 
@@ -109,12 +108,9 @@ graph LR
 
 ## The series as it stands
 
-Solid arrows are the reading order. A dashed arrow means the later
-tutorial names the earlier one in its own text — evidence of a real
-dependency rather than an intention, found by reading the tutorials
-themselves. A tutorial with several dashed arrows into it is
-load-bearing and expensive to move; one with none is cheap to move, and
-possibly not pulling its weight where it is.
+A solid arrow is the reading order. A dashed arrow means the later
+tutorial names the earlier one in its own text, so moving a tutorial
+with several dashed arrows into it means editing the pages after it.
 
 ```mermaid
 graph TD
@@ -241,7 +237,6 @@ graph TD
   T14 -.->|builds on| T8
   T14 -.->|builds on| T11
   T15 -.->|builds on| T1
-  T15 -.->|builds on| T10
   T17 -.->|builds on| T12
   T18 -.->|builds on| T10
   T18 -.->|builds on| T14
@@ -294,133 +289,6 @@ graph TD
   T54 -.->|builds on| T52
   T55 -.->|builds on| T50
 ```
-
-## What is missing, and where it would go
-
-Dashed boxes are proposed. Placement is argued in
-`planning/curriculum/proposed.yaml` and each has an outline in
-`planning/outlines/`.
-
-```mermaid
-graph TD
-  T1["1. Algorithms, pseudocode and your first Python"]
-  T2["2. Powers: a closer look at ** and ^"]
-  T3["3. Variables, data types and text"]
-  T4["4. Dividing: a closer look at //, / and 0.1"]
-  T5["5. Making decisions with if, elif and else"]
-  T6["6. The equals sign: a closer look at =, == and maths"]
-  T7["7. Reading an error message"]
-  T8["8. Repeating steps with loops"]
-  T9["9. Starting a total: a closer look at total = 0"]
-  T10["10. Writing your own functions"]
-  T11["11. Lists and looping over them"]
-  T12["12. Comprehensions, grids and aliasing"]
-  T13["13. Two names, one list: a closer look at copying"]
-  T14["14. Dictionaries: looking things up by name"]
-  T15["15. A program of your own"]
-  T16["16. Searching a list: linear and binary search"]
-  T17["17. Sorting a list: bubble, insertion and selection sort"]
-  T18["18. Designing and testing good functions"]
-  T19["19. Finding bugs in bigger programs"]
-  T20["20. How programming languages came to be"]
-  T21["21. Sets: building them from sorted lists"]
-  T22["22. Venn diagrams: drawing sets and their overlaps"]
-  T23["23. Logic: truth tables, XOR and De Morgan's laws"]
-  T24["24. Counting: factorials, permutations and combinations"]
-  T25["25. Probability: simple, compound and conditional"]
-  T26["26. Chance: a closer look at small samples"]
-  T27["27. The Monty Hall problem: three doors and a simulation"]
-  T28["28. Checking: a closer look at two methods that agree"]
-  T29["29. Statistics: averages, spread and frequency"]
-  T30["30. Charts: choosing the right chart for your data"]
-  T31["31. Make it: a chart that tells the truth, and one that lies"]
-  T32["32. Number types, powers and logarithms"]
-  T33["33. Polynomials: representing and combining them in Python"]
-  T34["34. Squaring: a closer look at (a + b)²"]
-  T35["35. Functions and their graphs"]
-  T36["36. Rearranging formulae: changing the subject"]
-  T37["37. Dividing: a closer look at (2x + 6) / 2"]
-  T38["38. The fraction line: a closer look at v - u / a"]
-  T39["39. Solving equations: linear, quadratic and simultaneous"]
-  T40["40. Parabolas: completing the square"]
-  T41["41. Parabolas: a closer look at the sign in (x - h)²"]
-  T42["42. Complex numbers: roots that are not real"]
-  T43["43. Make it: a tool of your own, built from formulas"]
-  T44["44. Straight lines: slope, and the line that breaks the formula"]
-  T45["45. Distance and Pythagoras: how far apart two points are"]
-  T46["46. The unit circle: sine, cosine and tangent"]
-  T47["47. Angles: a closer look at degrees and radians"]
-  T48["48. Sine and cosine waves: amplitude, period and shift"]
-  T49["49. The seasons: a closer look at the Earth and the Sun"]
-  T50["50. Solving triangles: the sine rule and the cosine rule"]
-  T51["51. Limits: getting closer without arriving"]
-  T52["52. Derivatives: the rate of change of a curve"]
-  T53["53. Derivative rules: power, sum, product and chain, found by experiment"]
-  T54["54. The slope of a wave: how fast daylight and tides change"]
-  T55["55. Make it: a model of your own, built from angles and waves"]
-
-  T1 --> T2
-  T2 --> T3
-  T3 --> T4
-  T4 --> T5
-  T5 --> T6
-  T6 --> T7
-  T7 --> T8
-  T8 --> T9
-  T9 --> T10
-  T10 --> T11
-  T11 --> T12
-  T12 --> T13
-  T13 --> T14
-  T14 --> T15
-  T15 --> T16
-  T16 --> T17
-  T17 --> T18
-  T18 --> T19
-  T19 --> T20
-  T20 --> T21
-  T21 --> T22
-  T22 --> T23
-  T23 --> T24
-  T24 --> T25
-  T25 --> T26
-  T26 --> T27
-  T27 --> T28
-  T28 --> T29
-  T29 --> T30
-  T30 --> T31
-  T31 --> T32
-  T32 --> T33
-  T33 --> T34
-  T34 --> T35
-  T35 --> T36
-  T36 --> T37
-  T37 --> T38
-  T38 --> T39
-  T39 --> T40
-  T40 --> T41
-  T41 --> T42
-  T42 --> T43
-  T43 --> T44
-  T44 --> T45
-  T45 --> T46
-  T46 --> T47
-  T47 --> T48
-  T48 --> T49
-  T49 --> T50
-  T50 --> T51
-  T51 --> T52
-  T52 --> T53
-  T53 --> T54
-  T54 --> T55
-
-
-  classDef new fill:#fdf6ec,stroke:#b5651d,color:#7a4310,stroke-dasharray:4 3;
-  class  new;
-```
-
-| Proposed | Goes after | Closes | Size |
-|---|---|---|---|
 
 ## Every outcome
 
@@ -599,7 +467,7 @@ graph TD
 
 ## Vocabulary
 
-The tutorials mark a term being introduced by putting it in italics the first time it means something particular. **310 terms** are marked that way, and asking two questions of them is free.
+The tutorials mark a term being introduced by putting it in italics the first time it means something particular. **299 terms** are marked that way, and asking two questions of them is free.
 
 ### Introduced more than once
 
@@ -614,13 +482,14 @@ The same word presented as new in two places. Either it is being introduced twic
 | *derivative* | 33, 52 |
 | *frequency* | 29, 48 |
 | *function* | 1, 10 |
-| *how* | 19, 20, 51 |
+| *immutable* | 11, 13 |
 | *index* | 8, 11, 32 |
+| *mutable* | 11, 13 |
 | *pride and prejudice* | 21, 24, 30 |
 | *range* | 18, 29, 35 |
 | *see* | 22, 51 |
 | *solve* | 33, 39 |
-| *what* | 19, 20 |
+| *standard deviation* | 18, 29 |
 | *zahlen* | 3, 32 |
 
 ### Used before it was introduced
@@ -629,16 +498,15 @@ A word appearing in an earlier tutorial than the one that stops to explain it. S
 
 | Term | First appears in | Introduced in |
 |---|---:|---:|
-| *after* | 1 | 7 |
+| *adjacent* | 11 | 50 |
 | *aliasing* | 11 | 12 |
 | *amplitude* | 46 | 48 |
-| *argument* | 9 | 10 |
-| *at* | 1 | 11 |
+| *argument* | 8 | 10 |
+| *arrangements* | 11 | 24 |
 | *average* | 7 | 51 |
 | *bar chart* | 14 | 30 |
-| *base* | 20 | 32 |
+| *base* | 2 | 32 |
 | *beats* | 35 | 36 |
-| *before* | 1 | 20 |
 | *between* | 1 | 50 |
 | *binary* | 2 | 20 |
 | *binary search* | 8 | 16 |
@@ -650,16 +518,26 @@ A word appearing in an earlier tutorial than the one that stops to explain it. S
 | *combination* | 23 | 24 |
 | *cosine* | 42 | 46 |
 | *cosine rule* | 45 | 50 |
-| *difference* | 4 | 21 |
+| *dataset* | 15 | 29 |
+| *debugging* | 7 | 19 |
+| *denominator* | 4 | 36 |
+| *difference* | 1 | 21 |
 | *element* | 8 | 11 |
 | *equal* | 3 | 21 |
+| *equation* | 3 | 33 |
+| *evaluate* | 7 | 33 |
 | *exclusive or* | 2 | 23 |
-| *expression* | 8 | 33 |
-| *graph* | 12 | 35 |
-| *how* | 1 | 19 |
+| *exponent* | 2 | 32 |
+| *expression* | 1 | 33 |
+| *floating-point number* | 1 | 3 |
+| *frequency* | 10 | 29 |
+| *how* | 1 | 51 |
 | *identity* | 8 | 33 |
+| *independent* | 10 | 25 |
 | *indices* | 11 | 32 |
 | *inside* | 1 | 50 |
+| *integer* | 2 | 3 |
+| *irrational* | 5 | 32 |
 | *key* | 1 | 14 |
 | *know* | 1 | 51 |
 | *large* | 8 | 51 |
@@ -670,36 +548,40 @@ A word appearing in an earlier tutorial than the one that stops to explain it. S
 | *look* | 2 | 52 |
 | *mean* | 3 | 29 |
 | *median* | 19 | 29 |
-| *merge* | 17 | 21 |
-| *opposite* | 3 | 50 |
+| *merge* | 16 | 21 |
+| *midpoint* | 7 | 45 |
+| *mutually exclusive* | 20 | 25 |
+| *opposite* | 4 | 50 |
 | *outcome* | 21 | 25 |
-| *parallel* | 35 | 44 |
-| *period* | 22 | 48 |
+| *parallel* | 20 | 44 |
+| *period* | 20 | 48 |
+| *population* | 18 | 29 |
 | *power* | 1 | 32 |
 | *probability* | 21 | 25 |
-| *range* | 16 | 18 |
-| *reaches* | 5 | 51 |
+| *range* | 3 | 18 |
+| *reaches* | 7 | 51 |
+| *return* | 1 | 10 |
 | *root* | 10 | 35 |
+| *sample* | 14 | 29 |
 | *scaling* | 12 | 33 |
 | *see* | 1 | 22 |
 | *selection sort* | 8 | 17 |
-| *sequence* | 5 | 12 |
+| *sequence* | 1 | 12 |
 | *set* | 1 | 21 |
-| *share* | 3 | 36 |
+| *share* | 1 | 36 |
 | *sine* | 42 | 46 |
 | *sine rule* | 45 | 50 |
-| *solution* | 10 | 39 |
-| *solve* | 10 | 33 |
-| *statistics* | 18 | 29 |
-| *subject* | 8 | 36 |
+| *solution* | 1 | 39 |
+| *solve* | 1 | 33 |
+| *statistics* | 25 | 29 |
+| *string* | 1 | 3 |
 | *symmetric* | 21 | 29 |
 | *tangent* | 42 | 46 |
+| *term* | 5 | 33 |
 | *test* | 1 | 18 |
 | *transposing* | 12 | 36 |
 | *unit circle* | 42 | 46 |
-| *value* | 3 | 14 |
-| *what* | 1 | 19 |
-| *your turn* | 1 | 5 |
+| *value* | 1 | 14 |
 
 ## Scope questions, settled
 

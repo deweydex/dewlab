@@ -203,6 +203,7 @@ def problems_in(doc: Path) -> list[str]:
 ANCHORED = {
     "PEDAGOGICAL_STYLE_GUIDE.md": ROOT / "planning" / "PEDAGOGICAL_STYLE_GUIDE.md",
     "WRITING_TUTORIALS.md": ROOT / "docs" / "WRITING_TUTORIALS.md",
+    "HOW_DEWLAB_THINKS.md": ROOT / "docs" / "HOW_DEWLAB_THINKS.md",
 }
 ANCHOR_CITE_RE = re.compile(
     r"\b(" + "|".join(re.escape(name) for name in ANCHORED) + r")#([\w-]+)")
