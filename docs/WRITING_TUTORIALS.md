@@ -266,16 +266,22 @@ readings[readings["evening"] > 14]
 ````
 
 <a id="cell-ids"></a>
-`id` is how saved progress finds this cell again. Write it in small letters and
-hyphens. The usual shape is `<section-slug>-<n>`: `filter-evening-1` is the
-first cell under a heading whose slug is `filter-evening`. A cell inside a
-world variant adds its world after two hyphens, `your-turn-1--planets`, and
-the build fails without it ([Worlds](#worlds)). An id must be unique within
-the tutorial, and it should stay the same when you edit the cell. That is
-what lets you fix a typo without wiping what students have written. Once a
-tutorial has been in front of a class, a cell id is the key somebody's saved
-work lives under, and renaming one throws that work away. The editor warns
-about this; believe it.
+`id` is how saved progress finds this cell again: once a tutorial has been in
+front of a class, a cell id is the key somebody's saved work lives under.
+
+> **Never rename a cell id once a class has used the tutorial.** Renaming one
+> throws that saved work away. Keep the id when you edit the cell, and you can
+> fix a typo without wiping what students have written. The editor warns
+> about this; believe it.
+
+An id follows these rules:
+
+- Small letters and hyphens only.
+- Unique within the tutorial.
+- Usually `<section-slug>-<n>`: `filter-evening-1` is the first cell under a
+  heading whose slug is `filter-evening`.
+- Inside a world variant, the world comes after two hyphens:
+  `your-turn-1--planets`. The build fails without it ([Worlds](#worlds)).
 
 `hint` is optional. It appears behind a small **?** on the cell, so it is
 available without being in the way.
@@ -411,11 +417,14 @@ the reasoning.
 <a id="blocks"></a>
 ## Blocks attached to a cell
 
-A block is a fence that belongs to one cell: a solution, the inputs to try,
-the lines to type, a prediction, a hint, or a challenge. Write it after its cell. With a
-`for:` line, it belongs to the cell that line names instead. A cell's blocks
-may follow it in any order, and every block uses the same `key: value`
-header lines a cell does.
+A block is a fence that belongs to one cell. There are six kinds, each with a
+section below: `solution`, `inputs` (the inputs to try), `typed` (the lines to
+type), `predict` (a prediction), `hint` and `challenge`. Three rules apply to
+all of them:
+
+- Write a block after its cell. A cell's blocks may follow it in any order.
+- A block with a `for:` line belongs to the cell that line names instead.
+- Every block uses the same `key: value` header lines a cell does.
 
 **Status.** Every block here is live.
 
@@ -581,14 +590,18 @@ sure yet*. "I'm not sure yet" opens the cell's first hint straight away, so
 make that the hint that asks a question, and offers two ways on: make a
 guess now, or run it and see.
 
-After the run, the guess and what the cell printed sit side by side; for
-printed output the cell is the answer key, so you write nothing more. A
-number is compared with the last number the cell printed, within
-`tolerance:` (0 unless you say). Anything else is compared with the whole
-output or its last line, ignoring spacing but not case. When they say the
-same thing, the page says so. When they differ, it says nothing about it,
-shows the note for the option the reader chose, and asks "Which line
-explains what you saw?"
+After the run, the guess and what the cell printed sit side by side. For
+printed output the cell is the answer key, so you write nothing more. The page
+compares the two like this:
+
+| Output | Compared with | Rule |
+|---|---|---|
+| A number | The last number the cell printed | Within `tolerance:`, 0 unless you set one |
+| Anything else | The whole output, or its last line | Spacing ignored; case not ignored |
+
+When they match, the page says so. When they differ, the page does not
+announce the mismatch: it shows the note for the option the reader chose and
+asks "Which line explains what you saw?"
 
 Guesses save with the cell, and go into the notebook export above their
 cell. The end of the page lists the reader's surprises: the cells where the
@@ -1443,12 +1456,18 @@ there makes the curriculum map count it as one.
 <a id="marking-a-term"></a>
 ## Marking a new term
 
-Put a term in italics the first time it means something particular on the
-page: `*binary search*`. A page whose key terms should stand out may set them
-in bold italics, `***binary search***`. The italics are what mark the term,
-and the bold is only how it looks; everything that reads the marks reads both.
-Stress on an ordinary word (*not* the same) is fine, because the tools skip a
-short list of stress words.
+Mark a term the first time it means something particular on the page, in one
+of two ways:
+
+| Mark | Written as | When |
+|---|---|---|
+| Italics | `*binary search*` | Any new term |
+| Bold italics | `***binary search***` | A page whose key terms should stand out |
+
+The italics are what mark the term, and the bold is only how it looks, so
+everything that reads the marks reads both. Italics that stress an ordinary
+word (*not* the same) are fine, because the tools skip a short list of stress
+words.
 
 Four things read these marks:
 
@@ -1767,33 +1786,30 @@ which is also the guide for a teacher who has never used GitHub.
 
 ## Before you open a pull request
 
-Run `python3 check.py tutorials/<id>` (or `courses/<course>.yaml`) and fix
-every line that starts with *Problem*. When it reports none, it offers to
-open the pull request for you — [`CHECK_YOUR_WORK.md`](CHECK_YOUR_WORK.md).
+Work through these in order:
 
-Run `python3 build.py` and fix anything it fails on — a link to a page that
-does not exist, a missing `alt`. Read what it notes, too: a link or a
-`covers:` entry naming a section the page no longer has builds, and goes to
-the top of the page, but is worth tidying.
-
-Run `python3 dev/curriculum_map.py` if you touched `covers:` or
-`outcomes.yaml`, and check that the coverage gaps it reports are the ones you
-expect. The map also counts the terms your prose puts in italics, so any edit
-can make it out of date. That is reported on the pull request as a warning and
-does not stop it; commit the regenerated map if you like, or leave it for a
-maintainer.
-
-Run `python3 -m pytest` and make sure it is green. `python3 -m pytest -m
-advisory` runs the house checks it leaves out, which are reported on the pull
-request and never block it.
-
-If you added or changed a code cell, run it. Every number a tutorial or practice
-page states as an answer should have been executed, not reasoned about. Open the
-page in a browser and click through it.
-
-Then read the page against the style guide's
-[checklist](../planning/PEDAGOGICAL_STYLE_GUIDE.md#checklist). That one is about
-how the page teaches; this list is about whether it builds.
+1. Run `python3 check.py tutorials/<id>` (or `courses/<course>.yaml`) and fix
+   every line that starts with *Problem*. When it reports none, it offers to
+   open the pull request for you ([`CHECK_YOUR_WORK.md`](CHECK_YOUR_WORK.md)).
+2. Run `python3 build.py` and fix anything it fails on, such as a link to a
+   page that does not exist or a missing `alt`. Read its notes too: a link or
+   a `covers:` entry naming a section the page no longer has still builds, and
+   goes to the top of the page, but is worth tidying.
+3. If you touched `covers:` or `outcomes.yaml`, run
+   `python3 dev/curriculum_map.py` and check that the coverage gaps it reports
+   are the ones you expect. The map also counts the terms your prose puts in
+   italics, so any edit can make it out of date; the pull request reports that
+   as a warning that does not stop it. Commit the regenerated map, or leave it
+   for a maintainer.
+4. Run `python3 -m pytest` and make sure it is green.
+   `python3 -m pytest -m advisory` runs the house checks it leaves out, which
+   the pull request reports and never blocks on.
+5. If you added or changed a code cell, run it. Every number a tutorial or
+   practice page states as an answer should have been executed, not reasoned
+   about. Open the page in a browser and click through it.
+6. Read the page against the style guide's
+   [checklist](../planning/PEDAGOGICAL_STYLE_GUIDE.md#checklist). That list is
+   about how the page teaches; this one is about whether it builds.
 
 Where you made a real decision — something somebody could reasonably have
 done differently — say why in the pull request description. Anything still

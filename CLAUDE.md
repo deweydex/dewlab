@@ -40,6 +40,7 @@ It is short; if you read one part, read `#voice`.
 | Looking for a video to link from a page | `planning/video-library/README.md` |
 | Wondering why something works the way it does | the comment beside the code, then `git blame` for its pull request |
 | Wondering which rules a page must follow and which are advice | `docs/HOW_DEWLAB_THINKS.md` |
+| Writing or changing project documentation (not tutorials) | `docs/WRITING_DOCUMENTATION.md` |
 | Anything else | `README.md` |
 
 `CONTRIBUTING.md` has the rule that matters most when you touch code: a
