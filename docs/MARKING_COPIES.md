@@ -36,12 +36,19 @@ skips the PDF.
 ## The rubric
 
 `init-rubric` lists the template's `##` headings with `marks: null`. It does
-not guess marks. Each part names a heading, its marks, and optionally the
-criteria it is awarded for (they must add up to the part's marks). Only the
-headings named in the rubric are kept in the stripped copy, each shown with
-its marks, and the cover page carries the points table with a blank "Mark
-given" column. With no rubric, headings up to level two are kept and there is
-no table.
+not guess marks. Each part of the rubric names:
+
+- a heading
+- its marks
+- optionally, the criteria it is awarded for, which must add up to the part's
+  marks
+
+The rubric decides what the stripped copy keeps:
+
+| | With a rubric | Without a rubric |
+|---|---|---|
+| Headings kept | Only those the rubric names, each shown with its marks | All headings up to level two |
+| Cover page | The points table, with a blank "Mark given" column | No table |
 
 ## The PDF
 

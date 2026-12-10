@@ -1,7 +1,6 @@
 # The test suite, explained
 
-Three directories, and each one earns its split by a different real
-question, not by convention:
+The tests live in three directories, and each answers a different question:
 
 - **`tests/`** (root) — does this standalone Python module work, on its
   own, with no build and no browser? `tutorial_tools.py`, `from_notebook.py`,

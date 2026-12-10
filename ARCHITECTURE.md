@@ -1,10 +1,10 @@
 # Architecture
 
-The other door in, for reading the code rather than writing a tutorial —
-read `docs/WRITING_TUTORIALS.md` first if you're writing one; this document
-assumes that and goes underneath it. It maps what the pieces are and how
-they fit together; why a piece is the way it is lives in the comment beside
-it.
+This document maps the code for someone reading or changing it: what the
+pieces are and how they fit together. Why a piece is the way it is lives in
+the comment beside it. If you are writing a tutorial, read
+`docs/WRITING_TUTORIALS.md` first; this document assumes it and goes
+underneath it.
 
 There is no backend: nothing here is a server you deploy, a database you
 migrate, or an API you version. Four separate programs, none aware of the
