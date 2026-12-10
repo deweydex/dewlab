@@ -622,6 +622,10 @@ DEWMINI_ASSET_FILES = (
     "examples/data-investigation.ipynb",
     "examples/math-and-charts.ipynb",
     "examples/word-frequency.ipynb",
+    "examples/practice-word-chain-referee.ipynb",
+    "examples/practice-quest-gate.ipynb",
+    "examples/practice-cafe-order-taker.ipynb",
+    "examples/practice-ip-address-checker.ipynb",
 )
 
 
