@@ -14,8 +14,8 @@ these can help. Some are part of dewlab, and some come with your browser.
 line under them. The course uses each of these words in a particular way.
 Point at one, or tap it, and a small box shows what it means. With the
 keyboard, press Tab to reach the word, and Enter to open the Reference at
-it. If you would rather not see the lines, open **Settings**, then
-**Reading**, and turn off **Definitions on hover**.
+it. If you do not want the lines, open **Settings**, then **Appearance**, and
+choose **off** beside *Definitions on hover*.
 
 **Look a word up.** Select a word in the reading. If the Reference knows it,
 a small **Look up** button appears. Press it, and the Reference opens at that
@@ -25,9 +25,15 @@ word. If you met it on an earlier page, it links back there.
 what it means to you, or its translation into your own language, and press
 **Save**. On a phone, press and hold the word to select it. After that, the
 word has a thin dashed line under it wherever it appears again, on any page.
-Point at it, or tap it, to see your own meaning. Your list is in **Notes**,
-under **My words**. To keep a copy, or to move it to another browser, open
-**Settings**, then **Imports & Exports**.
+Point at it, or tap it, to see your own meaning. If you do not want these
+lines, choose **off** beside *My words on the page*, in **Settings**, then
+**Appearance**.
+
+Your list is in **Notes**, under **My words**. You can search it there, change
+a meaning, or delete a word. The list is saved in this browser. To keep a copy,
+or to move it to another browser, open **Settings**, then **Imports &
+Exports**, and press **Export my words**. In the other browser, press **Import
+my words** there.
 
 **Change how the page looks.** Open **Settings**, at the top right, and
 then **Appearance**. There you can choose:
@@ -36,7 +42,7 @@ then **Appearance**. There you can choose:
 - light or dark;
 - a font built for easier reading: Lexend, or OpenDyslexic;
 - **High contrast**, which gives black text on white, or white on black in
-  dark mode;
+  dark mode, in Lexend;
 - **Patterns in pictures**, which adds stripes to the coloured parts of
   some pictures, so you can tell the parts apart without the colours.
   **High contrast** turns it on too;

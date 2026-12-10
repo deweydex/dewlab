@@ -1,123 +1,84 @@
-# Frequently asked questions
+# Frequently Asked Questions
 
-Quick answers to the questions people ask most before or during a tutorial.
-[`FOR_STUDENTS.md`](FOR_STUDENTS.md) walks through the reading page itself,
-feature by feature — this page is for the questions that come before that, or
-around it.
+Short answers to the questions people ask most.
+[Using dewlab](FOR_STUDENTS.md) explains the buttons and panels on a page.
 
 ---
 
-## Which course should I take?
+## Which Course Should I Take?
 
-If you are in a class, the one your teacher tells you: the courses match the
-modules your college enrols you in. If you are choosing on your own,
-[Studying here](https://deweydex.github.io/dewlab/studying.html) says what
-each course is for. Two of them, Programming and Maths, Integrated and the
-Dewey Track, teach the same two modules in different ways, and that page says
-how they differ.
+If you are in a class, take the one your teacher tells you. If you are learning
+on your own, [Studying here](https://deweydex.github.io/dewlab/studying.html)
+says what each course is for.
 
-## Do I need to know Python, or maths, already?
+## Do I Need to Know Python, or Maths, Already?
 
-No. Tutorials start from nothing and build up. If a tutorial expects
-something from an earlier one, the topic map shows what, and you can go back
-and read that page first.
+No. Each course says what it needs, and most of them start from nothing. If a
+page expects something you have not met, the
+[topic map](https://deweydex.github.io/dewlab/map.html) shows what to read first.
 
-## Is dewlab free? Do I need to make an account?
+## Is dewlab Free? Do I Need to Make an Account?
 
-Yes, and no. There is no sign-up, no login, and no fee. Open a tutorial and
-start.
+dewlab is free, and you do not need an account. Open a tutorial and start.
 
-## Does getting something wrong count against me?
+## Does Getting Something Wrong Count Against Me?
 
-No. Nothing here is scored, nothing marks you right or wrong, and nobody sees
-your answers. A mistake tells you something about the method, not about you.
-That is as true of the practice-page problems as it is of the tutorials
-themselves.
+No. Nothing here is scored, and nobody sees your answers. A mistake is
+information about a method.
 
-Some cells have a table of cases under them. When you ask, it shows what
-your code gives for each case beside what one solution gives. It never says
-which is right: where the two differ, that is something to look at, and you
-decide what it means.
+## What If I Do Not Finish a Tutorial in One Sitting?
 
-## What if I do not finish a tutorial in one sitting?
+Close the page whenever you like. Your work is saved in this browser while you
+type, and it will be there when you come back.
 
-Close the tab. Your work is saved in your own browser as you go. It will be
-there when you come back, later the same day or after a longer gap. If you
-do not quite remember a word when you come back, the Reference panel is
-there for that.
+## Will My Work Follow Me to a Different Computer?
 
-## Will my work follow me to a different computer?
+No. **Your work stays in the browser you used, and it is deleted if you clear
+that browser's data.** [Your work is saved](FOR_STUDENTS.md#your-work-is-saved)
+says how to keep a copy and take it to another computer.
 
-No, not on its own. Your work is saved in the browser you were using, not to
-an account, so it stays on that machine. Clearing your browser data will also
-clear it. If you want a copy you can move or keep, the **Notes** panel has
-**Export a copy**, which saves one to a file, and **Load a copy**, which brings
-it back. Loading a copy replaces the matching cell edits and notes, so export
-the current version first if you want to keep it.
+## Can I Skip Ahead, or Go Back to Something Earlier?
 
-## Can I skip ahead, or go back to something earlier?
+Yes. The pages of a series are easiest to read in order, but you can open any
+page at any time.
 
-Yes. A series is written to be read in order, and that is the easiest way
-through it. Nothing stops you from jumping ahead or going back. The topic map
-shows what a tutorial usually expects first, if you want to check before
-skipping.
+## What Does dewlab Know About Me?
 
-## What does dewlab know about me?
+Nothing. There is no account and no tracking. Your code runs on your own device,
+and your work is saved there.
 
-Nothing, unless you choose to send a report. The Python runs in your own
-browser tab, and your work is saved on your own device, not on a server. There
-is no account and no tracking.
+If you choose to report a problem with a cell, a form opens on GitHub with your
+code and its last result in it. Nothing is sent until you send the form.
 
-If you use a cell's report link to tell us about a problem, that opens a form
-on GitHub with your code and the cell's last output included. Nothing else is
-sent, and nothing is sent without you choosing to.
+## What Do Reset and Clear Do?
 
-## What does reset do?
+**Reset** ↺ clears a cell's result and keeps your code. **Clear** ↻ returns the
+cell to the tutorial's code, so **it deletes your changes**. It asks you first.
+[Running a cell](FOR_STUDENTS.md#running-a-cell) explains all the buttons.
 
-The reset button on a cell restores the code the tutorial started with and
-clears the cell's visible result. It replaces your edits in that one cell.
-It does not clear the values Python already holds from running earlier cells.
+## Can I Use dewlab on a Phone?
 
-**Restart Python**, in the **Python** panel, starts a fresh Python session
-while keeping your code in the editors. Earlier cells may need to run again
-before a later cell can use their values.
+Yes. The reading, the cells and the panels all work on a phone. Work that you do
+on your phone stays on your phone.
 
-**Start again**, in the **Notes** panel, restores the tutorial's cells and
-clears your notes, after asking you first. It leaves cells you added yourself
-in place.
+## What Happens to My Work When the Course Is Over?
 
-## I found a mistake in a tutorial. What do I do?
+It stays in your browser until you delete it. You can also
+[take a tutorial with you](FOR_STUDENTS.md#taking-a-tutorial-with-you) as one
+file, a PDF or a Jupyter notebook.
 
-Please say something — you do not need to be certain it is a mistake first.
-The quickest way is the line at the bottom of the page itself, "Something
-wrong on this page? Tell us." [`REPORTING_A_PROBLEM.md`](REPORTING_A_PROBLEM.md)
-says where to send it without that line, and what is useful to include
-either way.
+## A Tutorial Is Too Hard, or Too Easy. Is That Normal?
 
-## Can I use dewlab on a phone?
+Yes. Everyone in a class starts from a different place. If a page is too hard,
+[Studying here](https://deweydex.github.io/dewlab/studying.html) has a list of
+things to try. If it is too easy, try the last problems on its practice page.
 
-Yes. The reading, the cells, and the panels all work on a phone screen.
-Your settings and your saved work carry over the same way they do on a
-computer.
+## Can I Write Python Without a Tutorial?
 
-## What happens to my work once the course is over?
+Yes. [The Notebook](DEWMINI.md) is an empty page for your own code.
 
-It stays exactly where it already was: saved in your browser, on your own
-device, for as long as you keep it there. **Settings**, under **Imports &
-Exports**, can also save a copy that outlasts this site: one file, as an HTML
-page, a PDF, or a Jupyter notebook. `FOR_STUDENTS.md` says more, under "Taking a tutorial with you".
+## I Found a Mistake. What Do I Do?
 
-## A tutorial feels too hard, or too easy. Is that normal?
-
-Yes, both. Nobody in a classroom is at exactly the same point, and a
-tutorial cannot know which one you are on any given day. If it feels too
-hard, the topic map and the Reference panel are the two real places to
-check what it is assuming. You can also go back to an earlier page, or ask
-your teacher to look at it with you. If it feels too easy, the practice
-page usually has a harder problem near the end of the set.
-
-## I want to try Python without following a tutorial. Can I?
-
-Yes — that is what the [dewlab Notebook](DEWMINI.md) is for. It is a blank
-page with nowhere in particular to go: add a cell, run it, and see what
-happens.
+Please tell us, even if you are not sure that it is a mistake. Press the flag at
+the bottom right of the page. [Reporting a problem](REPORTING_A_PROBLEM.md) says
+what happens next.

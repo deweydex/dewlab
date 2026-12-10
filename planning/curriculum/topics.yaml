@@ -1,11 +1,10 @@
 # The topics on the knowledge map, in plain English.
 #
-# What each topic actually is and where it turns up in computing. This is the
-# file the map page reads, and it doubles as a glossary: everything a student
-# would want to know about a topic before deciding whether to open the tutorial.
+# What each topic is and where it turns up in computing, for the topic tree.
+# (The topic map reads `map/graph.json`.)
 #
 # A topic is not the same thing as a learning outcome. `outcomes.yaml` holds
-# the four QQI module descriptors, which are the awarding body's and are not
+# the QQI module descriptors, which are the awarding body's and are not
 # ours to cut up; a topic is ours, and several may serve one outcome where the
 # descriptor bundles ideas a student meets separately. So each topic carries
 # an `outcome:` naming the one it serves, and every outcome must still be

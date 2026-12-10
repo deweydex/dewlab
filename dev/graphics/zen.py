@@ -6,9 +6,8 @@
 
 The module's readers meet each idea as a thing before they meet it as
 symbols, the way a Montessori classroom hands a child fraction circles and
-golden beads before it writes anything down
-(planning/outlines/zen-of-slashes-and-surds.md). These are those things,
-drawn: a pizza cut into equal slices, a wall of fraction bars, a sheet of
+golden beads before it writes anything down (planning/COURSE_NOTES.md). These
+are those things, drawn: a pizza cut into equal slices, a wall of fraction bars, a sheet of
 paper folded again and again, and the golden beads. Later strands add a
 number line, a grid cut two ways for a fraction of a fraction, rows of
 hearts to count and cancel for the rules of powers, squares and cubes of

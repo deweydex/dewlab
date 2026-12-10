@@ -685,7 +685,7 @@ def unplanned_line(states: dict[str, str], proposals: list[dict]) -> str:
     orphans = sorted(wanted - planned)
     if not wanted:
         return (
-            "**Everything in both descriptors is written.** Nothing is "
+            "**Every outcome in the descriptors is written.** Nothing is "
             "outstanding."
         )
     if not orphans:
@@ -781,7 +781,7 @@ def render() -> str:
         "# Curriculum map",
         "",
         "**Generated — do not edit by hand.** `python3 dev/curriculum_map.py`",
-        "rebuilds it from three files, and CI fails if this one is out of date:",
+        "rebuilds it from the files below, and CI warns when it is out of date:",
         "",
         "- `planning/curriculum/outcomes.yaml` — every learning outcome in the",
         "  QQI module descriptors.",
@@ -790,8 +790,7 @@ def render() -> str:
         "- `planning/curriculum/out-of-scope.yaml` — what we have decided not to",
         "  teach, so a decision stops looking like a gap.",
         "",
-        "Every link below goes to the section of the live site that does the work,",
-        "so this doubles as a way of finding where anything is taught.",
+        "Every link goes to the section of the live site that teaches the outcome.",
         "",
         "## Where we stand",
         "",
@@ -835,25 +834,25 @@ def render() -> str:
     parts += [
         "## The series as it stands",
         "",
-        "Solid arrows are the reading order. A dashed arrow means the later",
-        "tutorial names the earlier one in its own text — evidence of a real",
-        "dependency rather than an intention, found by reading the tutorials",
-        "themselves. A tutorial with several dashed arrows into it is",
-        "load-bearing and expensive to move; one with none is cheap to move, and",
-        "possibly not pulling its weight where it is.",
+        "A solid arrow is the reading order. A dashed arrow means the later",
+        "tutorial names the earlier one in its own text, so moving a tutorial",
+        "with several dashed arrows into it means editing the pages after it.",
         "",
         sequence_graph(tutorials, refs),
         "",
-        "## What is missing, and where it would go",
-        "",
-        "Dashed boxes are proposed. Placement is argued in",
-        "`planning/curriculum/proposed.yaml` and each has an outline in",
-        "`planning/outlines/`.",
-        "",
-        proposal_graph(tutorials, proposals),
-        "",
-        proposal_table(proposals, outcomes),
-        "",
+    ]
+    if proposals:
+        parts += [
+            "## What is missing, and where it would go",
+            "",
+            "Dashed boxes are proposed in `planning/curriculum/proposed.yaml`.",
+            "",
+            proposal_graph(tutorials, proposals),
+            "",
+            proposal_table(proposals, outcomes),
+            "",
+        ]
+    parts += [
         "## Every outcome",
         "",
         outcome_tables(outcomes, modules, found, scope),

@@ -1,50 +1,38 @@
-# The topic editor
+# The Topic Editor
 
-A page for drawing the topic graph by hand: which topic a student needs
-before which, what helps, what is applied where, and what goes both ways.
-One self-contained file, no build step, no server. Open `index.html` in a
-browser, or reach it on the site at `/topic_editor/`. Nothing on the site
-links to it: it is a tool for whoever is drawing the graph, not a page a
-student would open.
+A page for drawing the topic graph: which topic needs which, what helps, and
+what goes together. Open `index.html` in a browser, or go to `/topic_editor/` on
+the site, where no page links to it. The **Help** button opens the guide,
+`help.html`.
 
-`help.html` is the guide, and ships beside it. The Help button opens it.
+## Change the Graph
 
-## Where the graph comes from and goes to
+1. Draw in the editor. Your work stays in the browser.
+2. Press **Export**, which saves `topic-graph-edits.json`.
+3. Run `python3 dev/apply_topic_edits.py topic-graph-edits.json`. The script
+   writes your changes into `topics.yaml`, `strands.yaml` and
+   `topic-positions.json`, in `planning/curriculum/`.
+4. Run `python3 dev/generated.py --fix`, which puts the new graph back into the
+   editor and the pair game.
 
-The page carries the graph as a JSON blob, written by
-`dev/build_topic_editor.py` from the same sources the map is drawn from:
-`topics.yaml`, the judgements and decisions under `review/`, and the wall in
-`strands.yaml`. CI runs `--check` so the copy cannot drift.
+After step 3, `topics.yaml` says `authored: true`, and the graph is read from
+the YAML. The judgements in `planning/curriculum/review/` stop counting.
 
-The editor never writes a file. Export gives `topic-graph-edits.json`, and
-
-    python3 dev/apply_topic_edits.py topic-graph-edits.json
-
-writes it into `topics.yaml`, `strands.yaml` and `topic-positions.json`.
-After that `topics.yaml` carries `authored: true`, and `draw_topic_graph.py`
-reads the graph from the YAML rather than from the judgements, which stay as
-the record of how it got there.
-
-## The five kinds of link
+## The Kinds of Link
 
 | In the editor | In `topics.yaml` | Direction |
 |---|---|---|
-| requires | `needs`, on the topic that needs the other | one way, decides the order |
-| helps | `helps`, on the topic that helps | one way |
-| applied in | `applied_in`, on the tool | one way |
-| interdependent | `interdependent`, on both | none |
-| involves | `involves`, on both | none |
+| requires | `needs`, on the topic that needs the other | One way, and decides the order |
+| helps | `helps`, on the topic that helps | One way |
+| applied in | `applied_in`, on the tool | One way |
+| interdependent | `interdependent`, on both | None |
+| involves | `involves`, on both | None |
 
-Only `requires` decides the rows on the map. A `requires` link that would
-make a loop is refused in the editor and turned into `helps`.
+A `requires` link that would make a loop becomes `helps`.
 
 ## Layout
 
-Nothing is imposed. Topics repel, links pull, and a one-way link leans its
-far end lower, so an order emerges as it is drawn. Positions are the
-author's once dragged, and go into the export under `pos`. *Build out from
-here* is the other mode: one topic pinned at the centre and every unlinked
-topic in hexagonal rings around it, a tap bringing one in.
-
-The README is for a reader of the repository and is not copied to the
-site; `help.html` is.
+Topics push each other apart, links pull them together, and a one-way link puts
+its far end lower. A topic you drag stays where you put it. *Build out from
+here* puts one topic at the centre with the unlinked ones in rings around it,
+and a tap brings one in.

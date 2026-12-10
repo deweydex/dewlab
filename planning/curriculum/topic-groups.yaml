@@ -1,31 +1,11 @@
-# Broader topic groups for the "browse by topic" page (tree.html's own
-# sibling — see write_topics_page() in build.py), one level up from
-# `topics.yaml`'s per-outcome entries and cutting across module/series
-# boundaries entirely.
+# The groups on the Browse by Topic page (`write_topics_page()` in
+# builder/finding.py). Each group is:
+#   name      the heading on the page
+#   intro     one or two plain sentences, for a reader deciding whether to open it
+#   tutorials tutorial ids, in a sensible reading order for this group
 #
-# `topics.yaml` answers "what does MIT-3.4 mean and what does it need
-# first" for the prerequisite map. This file answers a different
-# question: "I want to practice trigonometry today, in whatever order —
-# what's there?" A reader following the strict module order never needs
-# this file at all; it exists for the one who already has some of the
-# course behind them and wants to jump to a topic rather than page
-# through thirty-odd tutorials in series order to find it.
-#
-# Each group is:
-#   name    — the heading on the topics page.
-#   intro   — one or two plain-English sentences, written for the reader
-#             deciding whether to open this group, not a dictionary
-#             definition. No unexplained jargon.
-#   tutorials — a list of {module, slug} pairs, in a sensible reading
-#             order for that group specifically (not the course's own
-#             series order). A tutorial can appear in more than one
-#             group when it genuinely spans two — that's the point of
-#             this being separate from the strict, one-place-only series
-#             structure.
-#
-# A {module, slug} naming a tutorial that doesn't exist (a typo, or one
-# renamed) is a build error (see topics_page_data() in build.py) rather
-# than a silently broken link.
+# A tutorial may be in more than one group. An id the build cannot find is
+# skipped, with a note.
 
 groups:
   - key: fractions-and-powers-from-the-start

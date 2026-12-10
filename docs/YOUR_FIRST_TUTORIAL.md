@@ -1,179 +1,140 @@
-# Your first tutorial
+# Your First Tutorial
 
-This page takes you from nothing to a tutorial you can send for review. It is
-for a teacher or a course author. You do not need to know Git, and you do not
-need to be a programmer to write the words; the code cells are copied from a
-template and you change them.
+From nothing to a page sent for review, in about an hour. You do not need to
+know Git, and the code is copied from a template.
 
-Plan for about an hour for the first time, most of it setting up. After that,
-a new page starts in one minute.
+To fix a sentence on a page that already exists, see
+[`EDITING_A_PAGE.md`](EDITING_A_PAGE.md).
 
-If you only want to fix a typo or a sentence on a page that already exists,
-you do not need any of this. [`EDITING_A_PAGE.md`](EDITING_A_PAGE.md) shows how
-to change it in your browser.
+## Words on This Page
 
-## Words used on this page
+| Word | Meaning |
+|---|---|
+| Terminal | A window where you type commands: PowerShell on Windows, Terminal on a Mac |
+| Repository | The project's folder of files, kept on GitHub |
+| Branch | A separate copy of the files, where you make one change |
+| Pull request | Your proposal to add that change. Somebody reads it first |
+| Frontmatter | The lines between two `---` lines at the top of a file |
+| Cell | A box of code a reader can run |
+| Id | The name of a tutorial's folder, such as `first-steps` |
 
-- **Terminal**: a window where you type a command and press Enter. On Windows
-  it is called PowerShell. On a Mac it is called Terminal.
-- **Repository**: the project's folder of files, kept on GitHub.
-- **Pull request**: your proposal to add your files to the project. Somebody
-  reads it before anything changes for students.
-- **Tutorial id**: the folder name, like `first-steps`. It is the page's web
-  address, and each student's saved work is stored under it. Choose it once.
+## Before You Start
 
-## Once: get the project
+1. Install [Python](https://www.python.org/downloads/) 3.12 or later and
+   [Git](https://git-scm.com/downloads), and make a free
+   [GitHub](https://github.com) account.
+2. Copy the project to your computer. If you were invited to work on it:
 
-You need [Python](https://www.python.org/downloads/) (version 3.12 or later),
-[Git](https://git-scm.com/downloads) and a free [GitHub](https://github.com)
-account.
+   ```bash
+   git clone https://github.com/deweydex/dewlab
+   cd dewlab
+   ```
 
-**If you were invited to work on the project**, copy it to your computer:
+   If you were not, open the
+   [project](https://github.com/deweydex/dewlab) and press **Fork** to make your
+   own copy. Then, with your own user name:
 
-```bash
-git clone https://github.com/deweydex/dewlab
-cd dewlab
-```
+   ```bash
+   git clone https://github.com/YOUR-USER-NAME/dewlab
+   cd dewlab
+   git remote add upstream https://github.com/deweydex/dewlab
+   ```
 
-**If you were not invited**, which is most people and is how it should be, make
-your own copy first. Open the project on GitHub and press **Fork**. GitHub makes
-a copy under your name. Then copy that one to your computer, using your own user
-name in the address, and tell Git where the original is:
+3. Install what the project needs:
 
-```bash
-git clone https://github.com/YOUR-USER-NAME/dewlab
-cd dewlab
-git remote add upstream https://github.com/deweydex/dewlab
-```
+   ```bash
+   pip install -r requirements-dev.txt
+   ```
 
-Either way, then install what the project needs:
-
-```bash
-pip install -r requirements-dev.txt
-```
-
-## 1. Make the page
-
-First make a branch, which is a separate line of work for this one change:
+## 1. Make the Page
 
 ```bash
 git switch -c add-my-tutorial
-```
-
-Then make the page:
-
-```bash
 python3 new.py my-tutorial "A title for it"
 ```
 
-Choose the id with small letters, digits and hyphens: `fractions-on-a-number-line`,
-not `Fractions Lesson 1`. The command makes a folder in `tutorials/` named for your id,
-with the tutorial and its practice page inside. Both are copies of a working
-example, with your title, today's date as the version, and this school year.
+The first line makes a branch. The second makes a folder in `tutorials/`, with a
+tutorial and its practice page in it.
 
-## 2. Look at it
+Put your own id in place of `my-tutorial`, here and below. Use small letters,
+digits and hyphens, as in `fractions-on-a-number-line`. **Choose it once:** the id
+is the page's address, and each student's work is saved under it.
+
+## 2. Look at It
 
 ```bash
 python3 build.py --serve
 ```
 
-This builds the site, which takes about half a minute, and then prints an
-address: `http://localhost:8000/`. Open it in your browser. Your page is at the
-address with `/tutorials/<id>.html` added, where `<id>` is the id you chose.
+After about half a minute, open `http://localhost:8000/tutorials/my-tutorial.html`
+in your browser. Only your own computer can open this address.
 
-The address works only on your own computer. Nobody else can open it.
-
-To see a change you make, press Ctrl-C in the terminal to stop it, and run the
-same command again.
+To see a change, press Ctrl-C and run the command again.
 
 ## 3. Write
 
-Open `tutorials/<id>/<id>.md` in any text editor. The grey notes
-in `<!-- -->` comments say why each part of the example is there. Read each one,
-change the content, and delete the note.
+Open `tutorials/<id>/<id>.md` in a text editor, where `<id>` is your id. A note
+in `<!-- -->` says what each part is for. Read the note, change the part, and
+delete the note.
 
-Three things to keep:
+- Open by running something and asking about it.
+- Keep to one idea, about an hour of somebody's evening.
+- Start every cell with an `id:` line.
 
-- **Start by running something and asking about it.** Do not start by defining
-  a word. The page then names the idea once the reader has seen it.
-- **One idea, about an hour of somebody's evening.**
-- **Every cell has an `id:` as its first line.** Once students have saved work
-  under a cell id, do not change it. [`CHECK_YOUR_WORK.md`](CHECK_YOUR_WORK.md)
-  has the checklist.
+The style guide says
+[who you are writing for](../planning/PEDAGOGICAL_STYLE_GUIDE.md#who-reads-this),
+and has a [checklist](../planning/PEDAGOGICAL_STYLE_GUIDE.md#checklist). To add a
+prediction, a hint or an answer, see
+[Blocks](WRITING_TUTORIALS.md#blocks).
 
-The [style guide](../planning/PEDAGOGICAL_STYLE_GUIDE.md#who-reads-this) says
-who reads these pages: adults coming back to education, some reading in a
-second language, some with a screen reader. Write for the person at home at ten
-at night, when nobody can answer a question. Its
-[checklist](../planning/PEDAGOGICAL_STYLE_GUIDE.md#checklist) is short and is
-worth reading before you send anything.
+### For Every Reader
 
-### So that every reader can use the page
+- Say what each picture shows: `![A table sorted by date](a-sorted-table.png)`.
+- Use `##` for a section and `###` inside it. A screen reader cannot find a
+  heading that is only in bold.
+- When a colour means something, say so in words as well.
+- Use short paragraphs and common words.
 
-- **A description on every picture.** Put the words in the square brackets:
-  `![A table sorted by date](a-sorted-table.png)`. If a picture is only
-  decoration, leave the brackets empty. The build stops on a picture tag with
-  no description at all.
-- **Real headings, in order.** Use `##` for a section and `###` inside it. Bold
-  text is not a heading, and a screen reader cannot jump to it.
-- **Colour is never the only signal.** If a line is red, say in words what the
-  red means.
-- **Short paragraphs, plain words.** A sentence a reader has to read twice is
-  too long for the person reading in their second language.
+## 4. Put It on a Course
 
-## 4. Put it on a course
-
-Until you do, the page builds, but no course page links to it. Open the file
-for your course in `courses/`, for example `courses/computational-methods.yaml`,
-and add your id to the right list:
+Open the course's file, such as `courses/computational-methods.yaml`, and add
+your id to a list. The list is the reading order.
 
 ```yaml
 contents:
-  - title: Python fundamentals
-    tutorials: [first-steps-cm, my-tutorial, storing-and-computing]
+- title: Python fundamentals
+  tutorials:
+  - first-steps-cm
+  - my-tutorial
+  - powers-in-python
 ```
 
-The order of the list is the reading order.
-[`WRITING_TUTORIALS.md`](WRITING_TUTORIALS.md) explains courses and series.
-
-## 5. Check it
+## 5. Check It
 
 ```bash
-python3 check.py tutorials/my-tutorial
+python3 check.py tutorials/my-tutorial courses/computational-methods.yaml
 ```
 
-It reads your page the way the build does. Then it runs your page: each cell
-in order, and each answer you wrote in a `solution` block. It tells you in
-plain words what to fix. A line that starts with **Problem** must be fixed. A
-line that starts with **Note** is only something good to know.
+After about fifteen seconds, fix every line that starts with **Problem**, and run
+the command again. A **Note** is only for you to know.
 
-Run it again after each fix. It takes about a quarter of a minute.
-
-## 6. Send it
+## 6. Send It
 
 ```bash
-python3 check.py tutorials/my-tutorial --pr
+python3 check.py tutorials/my-tutorial courses/computational-methods.yaml --pr
 ```
 
-When there are no problems, this commits your files, pushes them to your copy,
-and opens GitHub's page for a new pull request to the project, with the title
-and description already written. Read them, change what you like, and press the
-green button.
+1. The command sends the files you name, so name the course file too. Then it
+   opens GitHub, with a pull request written for you.
+2. Add a line to the description saying why you made the page this way.
+3. Press the green button.
 
-The pull request asks you two questions: what changes, and why. If you chose
-between two ways of doing something, say which you chose and why. That is where
-the project keeps its reasons.
+Somebody reads it, and may ask you to change something. Students see nothing
+until it is approved.
 
-Somebody reads your pull request and may ask you to change something. Nothing
-reaches students until it is approved and merged. [`CHECK_YOUR_WORK.md`](CHECK_YOUR_WORK.md)
-says more about this step.
+## If You Are Stuck
 
-## When you are stuck
-
-- A **Problem** line you do not understand: copy it into an
-  [issue](https://github.com/deweydex/dewlab/issues/new) and say which command
-  you ran.
-- A block you have not used before (a prediction, a solution, a choice of
-  world): [`WRITING_TUTORIALS.md`](WRITING_TUTORIALS.md#blocks) has each one,
-  and `docs/templates/` has a working example of every page shape.
-- How the whole project fits together: [`../README.md`](../README.md).
+- A **Problem** you do not understand: paste it into an
+  [issue](https://github.com/deweydex/dewlab/issues/new).
+- Trouble sending your page: [`CHECK_YOUR_WORK.md`](CHECK_YOUR_WORK.md).
+- A page to copy: [`templates/`](templates/README.md).

@@ -205,8 +205,7 @@ function showDetail(node, byCode, panel) {
         `${node.where.title}</a>`
       : "",
     planned:
-      '<p class="dl-tree-state">Not written yet. It is on the plan — see ' +
-      "<code>planning/outlines/</code>.</p>",
+      '<p class="dl-tree-state">Not written yet.</p>',
     excluded:
       '<p class="dl-tree-state">Deliberately not covered on this course. ' +
       "It is here so you know it exists.</p>",

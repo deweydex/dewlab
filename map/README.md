@@ -1,77 +1,106 @@
-# The topic map's data
+# The Topic Map
 
-`map.html` draws every topic as a town on a map. This folder holds what it draws.
+`map.html` draws every topic as a town on a map, and lists them all underneath
+for a reader who cannot use the picture. This folder holds its data.
 
-| File | What it is | Who writes it |
+| File | What it holds | Who writes it |
 |---|---|---|
-| `graph.json` | The map itself: continents, countries (regions), districts, topics with the pages that teach them and what they need first, landmarks, and the words that go with them. | A person. |
-| `layout.json` | Where everything goes: each town's place, the land, the sea, the bridges. | `python3 dev/map_layout.py`. Do not edit it by hand. |
+| `graph.json` | The continents, countries, districts, topics and landmarks, and what each topic needs | A person |
+| `layout.json` | Where everything stands | `python3 dev/map_layout.py`, and nobody by hand |
 
-The build reads both files and the tutorials. A page's title, its section
-headings and the courses it is on come from the tutorial, not from here, so a
-renamed page cannot leave a wrong name on the map.
+Page titles, section headings and courses come from the tutorials.
 
-## The list under the map
+## Change the Map
 
-`map.html` also writes every topic as a list, for a reader with no script, a
-screen reader or a keyboard. It is also the part of the page below the picture,
-so it is written to help a student choose a path. It has three ways in:
+1. Edit `graph.json`.
+2. Run `python3 dev/map_layout.py`, which takes about ten seconds.
+3. Run `python3 build.py`. It stops if `graph.json` names a tutorial, a topic or
+   a place that is not there.
+4. Commit both files, and say in the pull request that the map moved. A new
+   layout can move every town.
 
-- **Follow a course.** One fold for each course, with the topics the course
-  teaches in the order it teaches them. The order comes from the course file, not
-  from `graph.json`.
-- **Places to begin.** The topics that are taught and need nothing first, by country.
-- **Browse by country.** Every country, in the colour it has on the map, with how many topics it has, what to begin
-  with, which countries it uses topics from and which use its topics.
+A tutorial that is not on the map needs adding as a step of the topic it
+teaches, or as a landmark. The build says how many are missing.
 
-A topic that needs nothing first carries a "Begin here" badge. Each topic then names the pages that teach it, once each and in the order the
-steps are written, with the sections it uses as parts. Steps with another role
-(`closer-look`, `context`, `applies`) follow under their own label. A topic says
-what it needs first, what it leads to (a list of more than four folds), and which
-courses use it. A step that names a page twice is one entry, so list a page's
-sections as separate steps without worrying about repeats.
+## The Levels
 
-## When the build refuses
+| Level | In `graph.json` | What it is |
+|---|---|---|
+| Continent | `continents` | A group of countries. Each country is on one. The one of kind `start` holds the tower |
+| Country | `regions` | A subject, such as Number or Databases |
+| District | `districts` | Three to ten related topics, such as Fractions |
+| Town | `topics` | One thing a learner can say "I can do this" about |
+| Street | a topic's `steps` | A page, or a section of one, in reading order |
+| Landmark | `landmarks` | A page that is not an idea, such as a project |
 
-The build stops, and names the problem, when:
+A topic:
 
-- a topic or a landmark names a tutorial that does not exist;
-- a topic needs something that is not a topic;
-- a topic is in `graph.json` but not in `layout.json`.
+```json
+{
+  "id": "adding-fractions",
+  "name": "Adding and subtracting fractions",
+  "district": "fractions",
+  "plain": "Putting fractions together and taking one from another.",
+  "needs": ["equivalent-fractions"],
+  "steps": [
+    {"tutorial": "adding-slices", "section": null, "role": "teaches"},
+    {"tutorial": "the-hidden-bracket", "section": null, "role": "closer-look"}
+  ],
+  "outcomes": ["MIT-2.1"],
+  "replaces": [],
+  "size": "Two short pages for a beginner."
+}
+```
 
-It notes, and builds, when a topic names a section the tutorial no longer
-has (the map links to the top of the page instead), and when `layout.json`
-places a topic `graph.json` no longer has (it is ignored).
+| Field | What to write |
+|---|---|
+| `id` | Short, with hyphens, and specific: `python-lists`, never `lists`. No outcome code |
+| `name` | What a learner would call it, in one to six common words |
+| `plain` | One or two short sentences. Names and descriptions follow the [style guide](../planning/PEDAGOGICAL_STYLE_GUIDE.md#plain-language) |
+| `needs` | The topics a learner cannot sensibly start without |
+| `steps` | `tutorial` is a page's id. `section` is the anchor of one heading, or `null` for the whole page. A page may be named more than once |
+| `outcomes` | The codes from `planning/curriculum/outcomes.yaml` that it serves, if any |
+| `replaces` | Codes it succeeds in `planning/curriculum/topics.yaml`, if any |
+| `size` | Why it is one topic |
 
-A topic with no place in the layout means the map changed and the layout did not. Run
-`python3 dev/map_layout.py` and commit `layout.json`. It takes about ten
-seconds and gives the same layout for the same graph. A change to the graph
-settles the whole map again, so it can move towns that did not change. That is
-accepted: the map may change. Check
-`git diff --stat map/layout.json` before committing, and say in the pull
-request that the map moved.
+| A step's `role` | When |
+|---|---|
+| `teaches` | The page or section teaches this topic |
+| `closer-look` | It takes up one misunderstanding about the topic |
+| `context` | It is background reading |
+| `applies` | It uses the topic without teaching it. Use sparingly |
 
-## Changing the map
+| A landmark's `kind` | What it is |
+|---|---|
+| `project` | Something to make |
+| `orientation` | How a course or the site works |
+| `review` | Looking back over earlier work |
+| `context` | Background reading that fits no topic |
 
-**A tutorial is not on the map yet.** The build says so in a note. Add it as a
-step of the topic it teaches, with the role `teaches`, or as a landmark.
+A landmark's `at` lists the topics it draws on.
 
-**A step.** `{"tutorial": "<id>", "section": "<anchor or null>", "role": "teaches"}`.
-The roles are `teaches`, `closer-look`, `context` and `applies`.
+## Choosing Topics
 
-**A topic needs another.** Add its id to `needs`. A need means *you cannot
-sensibly start this without that*, because every need closes a door
-(`planning/topic-map/BRIEF.md` has the rule).
+**A topic is one to three sittings of work for the learner arriving at it.** Near
+the start a topic holds little, because small steps are where a beginner gets
+stuck. Further in, a topic can hold much more.
 
-**A new topic, district or country.** Add it to `graph.json`, then run the
-layout script. A country must be on exactly one continent. The first
-continent of kind `start` is where the tower and the Prerequisite Plains
-are, and the towns that need nothing first stand on the plains.
+| Do this | When |
+|---|---|
+| Split a topic | Something later needs only part of it, or it covers more than about four pages that teach different things |
+| Merge two topics | Nothing needs one without the other |
+| Make it a step | Nothing outside the topic needs it by itself |
+| Leave it off | It is a history, a survey of tools or a personal quality. List the outcome in `outcomes_culled`, with a reason |
 
-**Which countries share a continent** is not decided by hand. Run
-`python3 planning/topic-map/continents.py map/graph.json` to see the matrix of
-needs between countries and the groupings with the highest modularity.
+**Use as few needs as are true.** Being taught earlier, or being related, is not
+a need. List direct needs only: if C needs B and B needs A, C does not list A.
 
-`python3 planning/topic-map/validate.py graph map/graph.json` checks the
-graph against the pages and the course outcomes (it needs
-`python3 planning/topic-map/inventory.py` first).
+## Scripts
+
+Run these from the top of the repository.
+
+| Command | What it does |
+|---|---|
+| `python3 planning/topic-map/inventory.py` | Lists every page, for `validate.py` to read |
+| `python3 planning/topic-map/validate.py graph map/graph.json` | Checks that every page is placed, that needs make no loop, and that topics are even in size |
+| `python3 planning/topic-map/continents.py map/graph.json` | Suggests which countries belong on one continent, from the needs between them |

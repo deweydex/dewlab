@@ -28,9 +28,8 @@
 # run — and says plainly that reading an HTML form's own fields is Web
 # Authoring's job, not yet joined to this page. "Exporting a query's result to a CSV file"
 # and "Charting a query's result: one line per country" cover DBM-LO7's reports as a CSV export and
-# a matplotlib chart. Ten of the eleven are covered. DBM-LO1 (typical uses for
-# databases) has a topics.yaml entry but no page of its own yet — see
-# planning/CURRICULUM_MAP.md for the current state of every code.
+# a matplotlib chart.
+# planning/CURRICULUM_MAP.md has the current state of every code.
 #
 # `strand` groups an outcome for the map's colouring, and is our word rather
 # than the descriptor's: it answers "what kind of thing is this?" in a way a
@@ -425,9 +424,8 @@ outcomes:
   # than an ISP's own hosting — WA-LO3, WA-LO5, WA-LO12 and WA-LO13 below are
   # the clearest cases of the descriptor's own vocabulary and dewlab's
   # parting ways, not a disagreement about what the outcome means. WA-LO12
-  # (HTML/CSS code generators) has no dewlab equivalent yet and is not
-  # claimed as covered by anything, the same way DBM-LO1 is flagged in the
-  # section above. WA-LO10's "browser compatibility" is dev-tools diagnosis
+  # (HTML/CSS code generators) has no dewlab equivalent and is not claimed
+  # as covered by anything. WA-LO10's "browser compatibility" is dev-tools diagnosis
   # in one browser, not a multi-browser comparison — see
   # planning/CURRICULUM_MAP.md for the current state of every code.
   - code: WA-LO1

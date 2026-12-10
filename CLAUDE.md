@@ -1,62 +1,52 @@
 # dewlab
 
-Markdown in, a static site out. `README.md` has the full picture,
-`ARCHITECTURE.md` has the map. This file is only what you need before touching anything.
+Markdown in, a static site out. This file is what you need before touching
+anything. [`README.md`](README.md) describes the project, and
+[`docs/README.md`](docs/README.md) lists every guide.
 
-## Running things
+## Running Things
 
 ```bash
 pip install -r requirements-dev.txt     # first time only
 python3 build.py --clean                # writes site/ from scratch
-python3 new.py <id> "A title"           # starts a tutorial and its practice page from the templates
+python3 build.py --serve                # builds, and shows the site at localhost:8000
+python3 new.py <id> "A title"           # starts a tutorial and its practice page
 python3 check.py tutorials/<id>         # checks one tutorial and runs its solutions
-python3 -m pytest                       # unit + browser tests
-python3 -m pytest --ignore=tests/e2e -n auto   # unit tests on every core (pytest-xdist)
+python3 -m pytest tests --ignore=tests/e2e -n auto   # unit tests
+python3 -m pytest tests/e2e             # browser tests; CONTRIBUTING.md says what they need
 ```
 
-`site/` is gitignored and rebuilt every time. Never edit it. If you change
-anything under `vendor-src/`, or `assets/tutorial-runtime.js` (bundled
-directly into `assets/vendor/standalone.bundle.js`), rebuild
-`assets/vendor/` with `npm ci && npm run build` in `vendor-src/` and commit
-the result, or CI fails.
+## Rules
 
-## Before you write a word a student will read
+- **Never rename a cell's id or a tutorial's id (its folder name).** A
+  student's saved work is stored under both, and renaming either loses it. A
+  cell in a world variant ends in its world (`your-turn-1--planets`), which is
+  part of its id.
+- **Never edit `site/`.** Every build rewrites it.
+- **Rebuild `assets/vendor/` after changing `vendor-src/`,
+  `assets/tutorial-runtime.js` or a file the runtime imports**: run
+  `npm ci && npm run build` in `vendor-src/` and commit the result. The unit
+  tests do not notice, and CI fails.
+- **Read [`planning/PEDAGOGICAL_STYLE_GUIDE.md`](planning/PEDAGOGICAL_STYLE_GUIDE.md)
+  before writing anything a student will read**: a tutorial, a practice page, a
+  glossary, a course page, or text in `builder/` that ends up on a page. If you
+  read one part, read `#voice`.
+- **Change the document with the code.** A change is finished when the document
+  and the comments that describe it are right.
 
-Student-facing means the contents page, the topic tree, a glossary
-definition, a tutorial or practice page, and any string in the build
-(`builder/`) that ends up on a page — not code comments, not planning documents, not this
-file. Read `planning/PEDAGOGICAL_STYLE_GUIDE.md` before writing any of it.
-It is short; if you read one part, read `#voice`.
-
-## Where the rest lives
+## Where the Rest Lives
 
 | Doing | Read |
 |---|---|
-| Writing or editing a tutorial | `docs/YOUR_FIRST_TUTORIAL.md` if new to this, then `docs/WRITING_TUTORIALS.md` and the style guide |
+| Writing or editing a tutorial | [`docs/YOUR_FIRST_TUTORIAL.md`](docs/YOUR_FIRST_TUTORIAL.md) if new to this, then [`docs/WRITING_TUTORIALS.md`](docs/WRITING_TUTORIALS.md) and the style guide |
+| Adding a course or a dataset | [`docs/COURSES_AND_DATA.md`](docs/COURSES_AND_DATA.md) |
+| Adding a picture | [`docs/PICTURES.md`](docs/PICTURES.md) |
 | Writing a glossary file | `.claude/skills/tutorial-glossary/SKILL.md` |
 | Reviewing a tutorial's cell code | `.claude/skills/cell-code-review/SKILL.md` |
-| Working an issue from the report doors | `.claude/skills/triage-report/SKILL.md` |
-| Changing the build or the runtime | `CONTRIBUTING.md`, then `ARCHITECTURE.md`. `build.py` is only the command; the code is in `builder/` |
-| Looking for a video to link from a page | `planning/video-library/README.md` |
-| Wondering why something works the way it does | the comment beside the code, then `git blame` for its pull request |
-| Wondering which rules a page must follow and which are advice | `docs/HOW_DEWLAB_THINKS.md` |
-| Anything else | `README.md` |
-
-`CONTRIBUTING.md` has the rule that matters most when you touch code: a
-change isn't finished until the document describing that behaviour
-describes the new one. A stale comment is worse than no comment.
-
-## Two traps
-
-**Cell ids are a contract, and so is a tutorial's id.** Once a tutorial has
-been in front of a class, a cell id is the key somebody's saved work lives
-under, and the tutorial's id — its folder name — is the other half of that
-key. Renaming either throws that work away. A cell in a world variant ends
-in its world (`your-turn-1--planets`), so the world is part of its id too.
-
-**Editing `assets/tutorial-runtime.js` without rebuilding the vendor
-bundle looks harmless until CI catches it.** `standalone-bundle-is-current`
-rebuilds `assets/vendor/standalone.bundle.js` from scratch and fails on
-any difference from the committed copy — the one CI check a plain "the
-tests passed" locally won't have run, since it needs Node, not just
-Python.
+| Working an issue from the report links | `.claude/skills/triage-report/SKILL.md` |
+| Changing the build or the runtime | [`CONTRIBUTING.md`](CONTRIBUTING.md), then [`ARCHITECTURE.md`](ARCHITECTURE.md). `build.py` is the command, and the code is in `builder/` |
+| Changing the topic map | [`map/README.md`](map/README.md) |
+| Looking for a video to link to | `planning/video-library/README.md` |
+| Finding out why something works as it does | The comment beside the code, then `git blame` for its pull request |
+| Finding out which rules are enforced | [`docs/HOW_DEWLAB_THINKS.md`](docs/HOW_DEWLAB_THINKS.md#what-the-machine-holds-you-to) |
+| Seeing what is planned | [`planning/TODO.md`](planning/TODO.md) |
