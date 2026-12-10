@@ -4,8 +4,7 @@ title: Studying here
 
 # Studying here
 
-This page is about two things: which course is yours, and how to get the
-most from a page once you are in it.
+Here is how to choose a course, and how to get the most from a page.
 
 ## Choosing a course
 
@@ -52,6 +51,10 @@ function and want to build larger programs out of classes of your own.
 **Database Methods**, **Web Authoring** and **Full Stack** teach SQL, web
 pages, and the two together.
 
+**Experiments and Exercises** is for learning Python by trying things. Each
+page is a long list of small questions, with very little to read. You run a
+cell, change one thing, and see what happens.
+
 ## How to study here
 
 **Guess before you run.** When a page asks what a cell will print, say what
@@ -76,21 +79,14 @@ there on purpose, for the same reason.
 3. An earlier page. The [topic map](map.html) shows what a page expects you
    to have met already: a road joins each town to the towns it needs first.
 4. The **Reference** panel, for a word or a function you do not remember.
-5. A classmate, or your tutor. Show them the cell and what it printed.
+5. Another page on the same idea. **Search for a topic** is at the top left of
+   every page.
+6. A classmate, or your teacher. Show them the cell and what it printed.
 
 **Mistakes are part of the work.** Nothing on this site marks you right or
 wrong, and nothing is scored or sent anywhere. Where a page shows your
 result beside another one, the difference is something to look at, not a
 mark against you.
 
-## Reading helpers
-
 If you would like the page bigger, translated, or read aloud,
 [Reading helpers](reading-helpers.html) shows how.
-
-## Finding your way
-
-The [topic map](map.html) shows every topic as a town. Towns that belong
-together are in one country. Choose a town to see what it is, what comes
-before it, and which pages teach it. You can also search for a topic by name
-from any page.

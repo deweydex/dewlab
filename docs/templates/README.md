@@ -1,30 +1,24 @@
-# Page templates
+# Page Templates
 
-Six real pages, one of each shape a dewlab page can take. Together they make
-a small series, *Running totals*: a tutorial, its practice page, a closer
-look at the misconception the tutorial runs into, a mixed set, a making task
-to end the series, and a project brief. `python3 new.py my-tutorial "A title"` copies the first two into
-a new folder under `tutorials/`, named for your id, with your title and
-today's version. For the
-others, copy the one you need into `tutorials/<id>/` and change the id.
-Either way, change the content and delete the `<!-- -->` notes. Each note points to the reason for a choice in
-[`../../planning/PEDAGOGICAL_STYLE_GUIDE.md`](../../planning/PEDAGOGICAL_STYLE_GUIDE.md).
-The syntax they use is in
-[`../WRITING_TUTORIALS.md`](../WRITING_TUTORIALS.md#page-templates).
+A real page of each shape, to copy. Together they make a small series, *Running
+totals*, which is never published.
 
-| Shape | Template | What it shows |
+| Shape | Copy | What to look for in it |
 |---|---|---|
-| A tutorial | [running-totals.md](running-totals.md) | An opening that runs something and asks, two predict blocks, a walk-through in a fold after a "try changing" prompt, a task in three worlds with its solution, inputs and hint, and the closer with a challenge. |
-| A practice page | [running-totals-practice.md](running-totals-practice.md) | Several kinds of problem, a solution in two tiers, a "one way through it" fold for mathematics by hand, and two problems from earlier pages. |
-| A closer look | [where-the-total-starts.md](where-the-total-starts.md) | Two ideas, an experiment where only one matches what happens, and what each idea counts or does. |
-| A mixed set | [mixed-running-totals.md](mixed-running-totals.md) | Problems from across a series, with no label saying which page each comes from. |
-| A series-end making task | [a-total-you-can-see.md](a-total-you-can-see.md) | A first step anyone can take, then the reader's own piece of work in their world, with no top. |
-| A project brief | [a-scale-model-of-the-solar-system.md](a-scale-model-of-the-solar-system.md) | A group version and an individual version, and reflection questions instead of a rubric. |
+| Tutorial | [running-totals.md](running-totals.md) | Two predictions, a walk through the code in a fold, a task in three worlds, a challenge |
+| Practice page | [running-totals-practice.md](running-totals-practice.md) | Several kinds of problem, a solution in two tiers, two problems from earlier pages |
+| Closer look | [where-the-total-starts.md](where-the-total-starts.md) | Two ideas, and an experiment only one of them fits |
+| Mixed set | [mixed-running-totals.md](mixed-running-totals.md) | Problems that do not say which page they come from |
+| Making task | [a-total-you-can-see.md](a-total-you-can-see.md) | A first step anyone can take, then the reader's own work |
+| Project brief | [a-scale-model-of-the-solar-system.md](a-scale-model-of-the-solar-system.md) | A group version, an individual version, and questions for looking back |
 
-The templates are never published. `tests/build/test_templates.py` builds
-them in a temporary copy of the site on every test run, so a template that
-stops building fails there first.
+- For a tutorial and its practice page, run
+  `python3 new.py my-tutorial "A title for it"`. Add `--no-practice` for the
+  tutorial alone.
+- For any other shape, copy the file to `tutorials/<id>/<id>.md`, and change its
+  title and version.
+- Change the content, and delete the notes in `<!-- -->`.
 
-Everything they use is live: the solution, inputs, predict and challenge
-blocks and the worlds. Every solution in these templates is run,
-once per world, on every test run.
+What each shape is for is in the style guide's
+[Page Shapes](../../planning/PEDAGOGICAL_STYLE_GUIDE.md#page-shapes). How to write
+each block is in [`WRITING_TUTORIALS.md`](../WRITING_TUTORIALS.md#blocks).

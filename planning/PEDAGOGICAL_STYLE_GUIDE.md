@@ -36,8 +36,8 @@ works there works in class too.
 | <a id="discover-then-name"></a>**Discover, then name** | Runs or shows something, asks about it, and names the idea afterwards: the reader halves a sorted list until nothing is left to search, and then meets *binary search* | Opening with a definition |
 | <a id="predict-then-run"></a>**Predict in writing, then run** | Asks for a written guess, and waits | *What do you think? Run the cell to check.* |
 | <a id="worked-completed-own"></a>**Worked, then completed, then your own** | Gives an example to run and change, then one with a gap, then a task with no scaffold. A series follows the same line | Asking for the whole task first |
-| <a id="nothing-taught-once"></a>**Nothing is taught once** | Every practice page has two or three problems from earlier pages. Every series and course has a mixed set | A second example today in place of one next week |
-| <a id="low-floor-high-ceiling"></a>**Low floor, high ceiling** | Every task has a first step anyone can take, and more to do for a reader who finishes early | A task with one way in, or an end |
+| <a id="nothing-taught-once"></a>**Nothing is taught once** | Every practice page has two or three problems from earlier pages. Every series and course has a mixed set | Practice on today's idea alone |
+| <a id="low-floor-high-ceiling"></a>**Low floor, high ceiling** | Every task has a first step anyone can take, and more to do for a reader who finishes early | A task some readers cannot start |
 | <a id="choice-of-world"></a>**The reader chooses the world** | Teaches in one world (planets, the sea floor, pixel art) and offers its tasks in several. Says when data is invented. See [choosing a context](../docs/WRITING_TUTORIALS.md#choosing-a-context) | A bank balance, where a dinosaur's mass would do |
 | <a id="closer-look"></a>**A misconception gets a page of its own** | Teaches it on a closer look page, where two ideas make a prediction and one matches what happens | Flagging it on a reader's answer |
 
@@ -205,7 +205,8 @@ Help waits for an attempt.
   for a coordinate.
 - **Discover, then name, applies to variables.** Call it `state` until the page
   has said *stationary distribution*.
-- **Comments say why**, never what the code already says.
+- **Comments say why**, never what the code already says. `# average the two
+  coordinates` above `midpoint = (x1 + x2) / 2` adds nothing.
 - <a id="show-what-changed"></a>**Show only what changed.** Put code the reader
   has already seen in one setup cell or a shared include. Where a whole class
   must be repeated to add one method, mark the new lines with a comment.

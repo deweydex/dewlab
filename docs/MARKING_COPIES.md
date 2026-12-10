@@ -1,54 +1,53 @@
-# Marking copies of student work
+# Marking Copies of Student Work
 
-`dev/strip_submission.py` turns a student's submitted notebook (`.ipynb`) or
-`# %%` Python file into what the student wrote, and a PDF to mark on. It is
-for external examiners and moderation, and it is not part of the site build.
+`dev/strip_submission.py` takes a student's notebook (`.ipynb`) or `# %%` Python
+file, removes everything the teacher wrote, and makes a PDF to mark on. Use it
+for an external examiner, or for moderation.
 
-## The idea
+## Making the Copies
 
-The blank student notebook is the specification. A cell of a submission that
-is identical to a template cell (ignoring whitespace) is the teacher's and is
-dropped. Everything else is the student's and is kept whole, with its saved
-outputs. The rule can only delete on an exact match, so a surprise leaves too
-much in, never too little.
+1. Install what the script needs, once.
 
-Cells that are close to a template cell but not the same are kept and listed
-under `check:`. An edit to a cell the template marked "do not change" is
-flagged the same way, because it is something a marker wants to know.
+   ```bash
+   pip install nbconvert nbformat pyyaml ipython
+   apt-get install pandoc texlive-xetex texlive-fonts-recommended \
+       texlive-plain-generic texlive-latex-extra
+   ```
 
-## Use
+2. Make a rubric from the blank notebook that the students started with.
 
-```bash
-pip install nbconvert nbformat pyyaml ipython
-apt-get install pandoc texlive-xetex texlive-fonts-recommended \
-    texlive-plain-generic texlive-latex-extra
+   ```bash
+   python3 dev/strip_submission.py init-rubric template.ipynb > rubric.yaml
+   ```
 
-python3 dev/strip_submission.py init-rubric template.ipynb > rubric.yaml
-# fill in the marks, and the criteria if you want them on the points table
-python3 dev/strip_submission.py strip template.ipynb submissions/* \
-    --rubric rubric.yaml --out marking/
-```
+3. Open *rubric.yaml* and fill in the marks. It lists the notebook's `##`
+   headings with `marks: null`. You can add `criteria` under a heading; their
+   marks must add up to the marks for that heading.
 
-Per submission, `--out` gets `<name>.stripped.ipynb` (or `.py`) and
-`<name>.marking.pdf`, plus one CSV report for the batch. `--no-pdf`
-skips the PDF.
+4. Make the copies.
 
-## The rubric
+   ```bash
+   python3 dev/strip_submission.py strip template.ipynb submissions/* \
+       --rubric rubric.yaml --out marking/
+   ```
 
-`init-rubric` lists the template's `##` headings with `marks: null`. It does
-not guess marks. Each part names a heading, its marks, and optionally the
-criteria it is awarded for (they must add up to the part's marks). Only the
-headings named in the rubric are kept in the stripped copy, each shown with
-its marks, and the cover page carries the points table with a blank "Mark
-given" column. With no rubric, headings up to level two are kept and there is
-no table.
+5. Read what the script prints under `check:`, and look at those cells.
 
-## The PDF
+| File in `marking/` | What it is |
+|---|---|
+| `<name>.stripped.ipynb`, or `.py` | The student's own cells |
+| `<name>.marking.pdf` | The same, with a points table and a wide margin to write in. `--no-pdf` leaves it out. |
+| *strip_report.csv* | What was kept, dropped and flagged, for every student |
 
-It goes through LaTeX (XeLaTeX), so a student's `$x^2$` typesets as maths and
-accented text survives. Characters Latin Modern has no glyph for (CJK, emoji)
-print as blanks; the script says so under `check:`. The layout is
-`dev/strip_submission_templates/marking/`: A4, a wide right margin for
-writing, the file name on every page.
+## What the Script Keeps
 
-Student name and number stay, because they are cells the student edited.
+- **The script only removes a cell that matches a cell of the blank notebook**,
+  apart from spaces at the ends of lines. Everything else is kept, with its
+  results, so a student's work is never dropped.
+- A cell that is nearly the same as the teacher's is kept and listed under
+  `check:`. So is an edited cell that was marked "do not change".
+- Only the headings in the rubric are kept, each with its marks. With no rubric,
+  the first two levels of heading are kept, and there is no points table.
+- **The student's name and number stay in the copy.**
+- The PDF shows Chinese, Japanese and Korean characters and emoji as blanks. The
+  script lists them under `check:`.
