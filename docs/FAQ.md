@@ -23,8 +23,8 @@ dewlab is free, and you do not need an account. Open a tutorial and start.
 
 ## Does Getting Something Wrong Count Against Me?
 
-No. Nothing here is scored, and nobody sees your answers. A mistake tells you
-something about the method, and it tells nobody anything about you.
+No. Nothing here is scored, and nobody sees your answers. A mistake is
+information about a method.
 
 ## What If I Do Not Finish a Tutorial in One Sitting?
 

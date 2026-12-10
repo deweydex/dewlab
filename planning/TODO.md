@@ -18,6 +18,13 @@ when it is no longer wanted.
       tutorial arrives on no course. It also titles the pull request "Update".
 - [ ] **`planning/topic-map/inventory.py` crashes**: line 13 has a path from
       another computer.
+- [ ] **`check.py` says "No problems" to a page whose links go nowhere** or whose
+      picture has no `alt`. The build then refuses the page.
+- [ ] **The Notebook's `.py` and `.ipynb` downloads** turn SQL and JavaScript
+      cells into other kinds of cell. Found by reading the code, and not run.
+- [ ] Comments that point at nothing: `dev/report_patterns.py` (lines 11 and
+      148), `builder/finding.py` (line 1003), `tests/e2e/test_cell_report.py`
+      (line 1).
 - [ ] `tutorials/four-questions` tells the reader to press **reset** where it
       means **Clear**.
 

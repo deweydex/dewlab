@@ -25,7 +25,8 @@ What blocks a pull request:
 | Every `<img>` tag has an `alt` (`alt=""` for decoration) | A screen reader has nothing to read |
 | No page says what feels natural or obvious to the reader | The one rule of voice with a test, `tests/test_house_style.py` |
 
-`python3 check.py tutorials/<id>` checks all but the last in about fifteen seconds.
+`python3 check.py tutorials/<id>` checks most of these in about fifteen seconds,
+and `python3 build.py` checks the links and the `alt` text.
 
 ## Why, and How Far It Bends
 

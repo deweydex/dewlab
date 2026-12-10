@@ -1,7 +1,6 @@
 """Toolkit cells: a Python cell marked `toolkit: yes` is loaded into every
-later page of its course (docs/WRITING_TUTORIALS.md, "A toolkit the reader
-carries from page to page"). The build's half: the header and the
-`python toolkit-reference` fence parse, the reference never reaches the
+later page of its course (docs/WRITING_TUTORIALS.md, "Toolkit Cells").
+The build's half: the header and the `python toolkit-reference` fence parse, the reference never reaches the
 page, a later page's manifest lists earlier pages' entries in course order
 and none of its own, and the ways an author can get it wrong fail."""
 

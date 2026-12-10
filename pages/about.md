@@ -8,9 +8,10 @@ dewlab is an open educational project. We put writing, maths and code that runs
 on the same page, so that you can read about an idea and try it in the same
 place.
 
-It began in one classroom, and anyone can learn from it for free. There is no
-account, and nothing is scored. Your work stays on your own device, so it will
-not follow you to another computer, and clearing your browser's data deletes it.
+It began for one classroom, and anyone can learn from it for free. There is no
+account, and nothing is scored. A wrong answer here is information about a
+method, not about you. Your work stays on your own device, so it will not follow
+you to another computer, and clearing your browser's data deletes it.
 
 ## Where to start
 
