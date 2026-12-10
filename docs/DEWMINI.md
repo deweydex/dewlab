@@ -37,8 +37,9 @@ in the others too.
 In **File** view, **Run the file** runs everything from the top, and shows one
 result at the end.
 
-**Settings** has four longer examples that use real data, under *Keep a copy*.
-Each one opens in a new tab.
+**Settings** has more notebooks for you to open, under *Keep a copy*. Four are longer
+examples with real data, and four are practice briefs, where you plan, write and
+test a small program. Each one opens in a new tab.
 
 ---
 
