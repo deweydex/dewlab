@@ -229,9 +229,8 @@ did not.
 
 Our earlier `linear_search` function also supports an absent target.
 The counting loop in this experiment assumes that a match exists.
-How could we adapt it so that it reports the correct number of
-inspections even when there is no match, or when the collection
-is empty?
+How could we adapt the counting loop to report the correct number of
+inspections even when there is no match or the collection is empty?
 
 ## Binary search: the power of sorted data
 
@@ -331,9 +330,9 @@ def binary_search(items, target):
             low = mid + 1
     return -1
 ---
-31 is found at once: it is exactly in the middle. 3 and 89 each take four
-looks, the picture's four rows. `mid` has been checked already, so the new
-range leaves it out. With `high = mid`, the range could stop shrinking.
+The first midpoint contains 31. Finding 3 or 89 takes four inspections,
+corresponding to the four rows in the diagram. Each new range excludes
+the midpoint already examined. With `high = mid`, the range could stop shrinking.
 ```
 
 ### Your turn
@@ -396,9 +395,9 @@ found
 ```
 
 ```hint
-Loop over the shifts, `range(26)`. For each one, decode the word, and ask
-`binary_search(words, ...)` whether it is there. It is there when the
-result is not `-1`, and then you can append the shift to `found`.
+For each of the 26 shifts, we can decode the word and search the vocabulary
+using `binary_search(words, ...)`. A result other than `-1` identifies a
+match, so that shift belongs in `found`.
 ```
 
 ```solution
@@ -471,9 +470,9 @@ answers
 ```
 
 ```hint
-Loop over `points`. For each one, find its number, `row * 100 + column`.
-Is that number in `lit`? It is when `binary_search` does not return `-1`,
-and then you can append `True` to `answers`.
+For each point, `row * 100 + column` gives its number. The point belongs
+to the line when `binary_search` returns a result other than `-1`.
+How could we use that comparison to construct `answers`?
 ```
 
 ```solution
@@ -697,10 +696,9 @@ convince us?
 ## Divide and conquer
 
 In binary search, we split the problem into two smaller parts
-and discard one of them. This is a strategy for designing
-*algorithms*{.term}. It is sometimes described more precisely as
-*decrease and conquer*, because only one of the smaller problems
-needs solving. Other algorithms, such as merge sort, work on both
+and discard one of them. This strategy for designing
+*algorithms*{.term} is sometimes called *decrease and conquer*,
+because only one of the smaller problems needs solving. Other algorithms, such as merge sort, work on both
 parts and combine their results.
 
 Returning to our opening game, what is the greatest number of
@@ -719,8 +717,8 @@ $2^7 - 1 = 127$.
 
 ## Putting it together
 
-The two functions in the next cell make it possible to compare
-both searches using the same data. The list contains the 334
+The next cell contains both search functions, allowing us to compare
+their work on the same data. The list contains the 334
 multiples of 3 from 0 to 999. We want to find 600.
 
 The variable called `comparisons` counts inspections. Before
@@ -786,9 +784,8 @@ Our opening game offers one more investigation. Suppose each
 secret from 1 to 100 is equally likely and we always guess
 the middle. We know the worst case, but what is the average
 number of guesses? The starter below gives us a place to write
-a function that plays for any secret. Once we have that tool,
-we can use it for all 100 possibilities and examine the
-distribution of the results.
+a function that plays for any secret. Calling our function for each of the 100 possible secrets would let us
+examine the distribution of the results.
 
 ```python challenge
 # Guess my number, played by the computer, for every secret from 1 to 100.

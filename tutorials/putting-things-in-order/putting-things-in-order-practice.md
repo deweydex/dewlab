@@ -21,9 +21,8 @@ ordering the same data.
 ## 1. One pass
 
 The list `[5, 1, 4, 2, 8]` is about to undergo one
-left-to-right pass of *bubble sort*{.term}. Before running
-the cell, we can trace the neighbouring pairs it compares
-and predict the list after each *swap*{.term}.
+left-to-right pass of *bubble sort*{.term}. Before running the cell, we can trace the comparisons between
+neighbouring elements and predict the list after each *swap*{.term}.
 
 ```python exec
 id: one-pass-1
@@ -52,9 +51,8 @@ other parts of the list may still need work.
 
 ## 2. How many passes
 
-Continuing with that same list, when does it first become
-*sorted*{.term}? How would our implementation know that
-it could stop?
+After which pass does the list first become *sorted*{.term}? What
+evidence could tell our implementation that no further passes are needed?
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -148,7 +146,7 @@ for size in [10, 20, 40, 80]:
 
 <details class="dl-answer"><summary>answer</summary>
 
-For 10 elements the count is 45, and for 20 it is 190.
+The count is 45 for 10 elements and 190 for 20 elements.
 The initial order does not affect the count for this
 implementation.
 
@@ -167,8 +165,8 @@ a decision about the next?
 
 Our function `bubble_counted(items)` should still
 return the number of element comparisons and leave
-the original list unchanged. This time it should
-stop once a pass makes no swaps.
+the original list unchanged. The new stopping condition is a pass
+that makes no swaps.
 
 ```python exec
 id: stop-when-it-is-sorted-1
@@ -191,9 +189,8 @@ bubble_counted([5, 1, 4, 2, 8])
 ```
 
 ```hint
-After a pass that swaps nothing, is there anything left for the next pass
-to do? How could the function remember whether the pass it just made
-swapped anything?
+What can we establish about the list after a pass with no swaps? How
+could the function record whether any swaps occurred during a pass?
 ```
 
 ```hint
@@ -293,9 +290,8 @@ We have traced selection sort and examined its
 decisions. Our next task is to develop the function
 `selection_sort(items)` independently.
 
-It should return a new ascending list containing
-every original occurrence, while leaving its
-argument unchanged.
+The function should return a new ascending list containing every
+original occurrence, while leaving its argument unchanged.
 
 ```python exec
 id: selection-sort-from-nothing-1
@@ -321,9 +317,10 @@ def selection_sort(items):
         items[i], items[smallest] = items[smallest], items[i]
     return items
 ---
-It keeps the *index* of the smallest, not its value. With only the value,
-it could not do the swap, because it would not know where the value came
-from. `items[:]` makes the copy, so the caller's list is left alone.
+The algorithm records the *index* of the smallest element. Knowing only
+the minimum value would leave us without the position needed for the
+swap. The slice `items[:]` creates a separate list to sort, preserving
+the caller's original collection.
 ```
 
 What tests would allow us to investigate all
@@ -335,8 +332,7 @@ In insertion sort, we used this condition:
 
 `while j >= 0 and items[j] > current:`
 
-What difference would it make to reverse the
-two operands?
+How would reversing the two operands affect evaluation of the condition?
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -410,8 +406,8 @@ names = ["OTTER", "OWL", "HEDGEHOG", "BAT", "HARE", "WREN"]
 ordered = sorted(sorted(names), key=len)
 print(ordered)
 ---
-Sort alphabetically first, then by length. The second sort keeps the
-alphabetical order among names of the same length, because it is stable.
+The first sort establishes alphabetical order. The stable second sort
+preserves that order among names of equal length.
 ```
 
 ```solution
@@ -420,8 +416,9 @@ names = ["OTTER", "OWL", "HEDGEHOG", "BAT", "HARE", "WREN"]
 ordered = sorted(names, key=lambda name: (len(name), name))
 print(ordered)
 ---
-`lambda name: (len(name), name)` is a function with no name, written where
-it is used. It gives each name a pair: its length, then the name. Pairs
+The expression `lambda name: (len(name), name)` defines an anonymous
+function. For each name, the function returns a pair containing its
+length and the name itself. Pairs
 sort by their first value, and use the second only to break a tie.
 ```
 
@@ -473,9 +470,9 @@ best
 ```
 
 ```hint
-`letter in "ETAOIN"` is `True` for those six letters. Count the letters of
-`text` for which it is `True`. Then sort the decodings with `key=score`,
-largest first, and take the first one.
+The expression `letter in "ETAOIN"` identifies the six letters we want
+to count. Once `score()` calculates that count, how could we use the
+function as a sorting key to obtain the highest-scoring decoding?
 ```
 
 ```solution
@@ -629,8 +626,7 @@ values distinguishes two outcomes.
 
 An algorithm using at most $k$ such comparisons
 can distinguish at most $2^k$ possible orderings.
-It must therefore have a worst-case comparison
-count of at least $\lceil\log_2(n!)\rceil$,
+The worst-case comparison count must therefore be at least $\lceil\log_2(n!)\rceil$,
 which grows on the order of $n\log n$.
 
 An algorithm that knows something else about the
@@ -704,7 +700,7 @@ print(looks)
 ```predict
 type: number
 
-What will it print?
+What output do you expect?
 ```
 
 <details class="dl-answer"><summary>why</summary>
@@ -763,7 +759,7 @@ print(result)
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - [1, 2, 3]
   - `append()` adds 3, and gives back the list.

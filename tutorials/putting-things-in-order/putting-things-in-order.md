@@ -22,8 +22,9 @@ Imagine a folder of photographs named `1.jpg`, `2.jpg`, and
 so on. In what order would you expect to see them? The answer
 depends on how the program compares their names.
 
-Python can sort a list using `sorted()`. The next cell gives
-it three integers, then three strings containing the same digits.
+Python can sort a collection using `sorted()`. The next cell calls the
+function first with three integers, then with strings containing the
+same digits.
 Will both calls arrange the values in the same order?
 
 ```python exec
@@ -104,8 +105,8 @@ print("After one pass:", data)
 
 At every comparison, the larger of the two values ends up on the
 right. As we travel across the list, that lets a maximum value
-reach the end. On a second pass we can leave that last position
-alone, since it is already in its final place.
+reach the end. On a second pass we can leave the maximum value at the end of the list,
+since that position is already settled.
 
 The cell below repeats the passes. A bar in the output separates
 the part still being processed from the positions that have
@@ -148,9 +149,9 @@ their order has been mixed up. Reconstructing the function gives us
 an opportunity to express the two levels of repetition and the
 condition for a swap.
 
-The finished function should modify the supplied list and return
-it in ascending order. How would we test that it preserves repeated
-elements, rather than simply checking that the values ascend?
+The finished function should modify the supplied list and return the
+sorted list. How could our tests check both the ordering and the
+preservation of every occurrence, including duplicates?
 
 ```python exec
 id: your-turn-1
@@ -283,9 +284,9 @@ the first one in the unsorted part.
 
 ### Your turn
 
-The function below is an attempt at selection sort. It runs and
-can even sort certain lists correctly. However, its inner loop
-does not always identify the smallest element.
+The following implementation of selection sort produces the intended
+result for some lists, but the inner loop does not always identify the
+smallest element.
 
 The three cases give us evidence to investigate. In the inner
 loop, what is the meaning of `smallest` supposed to be?
@@ -312,8 +313,8 @@ selection_sort([4, 1, 3, 2])
 ```
 
 ```hint
-Trace `[3, 1, 2]` by hand. When `j` reaches 2, which element is it being
-compared with, and which should it be compared with?
+A trace of `[3, 1, 2]` may help. When `j` reaches 2, which two elements
+does the condition compare? Which pair would we want to compare?
 ```
 
 ```solution
@@ -327,10 +328,10 @@ def selection_sort(items):
     return items
 ---
 The broken version compared each element with `items[i]`, the first of the
-unsorted part, and not with the smallest found so far. So it found the
-*last* element smaller than the first, which is not always the smallest.
-It sorted `[5, 4, 3, 2, 1]` anyway, and gave `[2, 1, 3]` for `[3, 1, 2]`.
-A reversed list is a good test, and not enough on its own.
+unsorted part, and not with the smallest found so far. The loop therefore selected the *last* element smaller than the first,
+which need not be the minimum. The descending list `[5, 4, 3, 2, 1]`
+happened to produce a correct result, whereas `[3, 1, 2]` became
+`[2, 1, 3]`. Those two inputs investigate different behaviour.
 ```
 
 After repairing the function, we can compare the results with
@@ -374,7 +375,7 @@ remain in their original relative order. This property is called
 then sorted that result by length?
 
 A list also offers a method, `.sort()`. The following example
-explores an important difference between it and `sorted()`.
+investigates how `.sort()` differs from `sorted()`.
 
 ```python exec
 id: sorting-with-a-key-2
@@ -484,8 +485,9 @@ brightest_first
 ```
 
 ```hint
-`sorted(colours)` compares the lists as they are. Which `key=` makes it
-compare the brightness of each colour, and what puts the largest first?
+`sorted(colours)` compares the lists element by element. Which key
+function would compare colours by brightness, and how could we reverse
+the resulting order?
 ```
 
 ```solution
@@ -572,13 +574,14 @@ algorithm if moving an element were especially expensive?
 
 ## Looking back
 
-What did each algorithm know about the part of the list it had
-already processed? Those properties helped us understand both
-its correctness and its cost.
+What could we establish about the processed part of the list after each
+pass of an algorithm? Those properties help us understand correctness
+as well as the amount of work involved.
 
 *Shell sort* offers a chance to develop a new algorithm from
-one we already know. It sorts subsequences of elements separated
-by a gap, such as 4, then reduces that gap until it reaches 1.
+one we already know. Each pass sorts subsequences of elements separated
+by a gap, such as 4. Successive passes reduce the gap until the final
+gap is 1.
 The final pass is ordinary insertion sort, but by that point
 many elements may already be close to their final positions.
 

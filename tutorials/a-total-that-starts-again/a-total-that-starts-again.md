@@ -7,26 +7,33 @@ version: 2026.11.30.1
 # Starting a total: a closer look at total = 0
 
 In [Repeating steps with loops](tutorial:repeating-yourself#sigma-notation-mathematics-meets-loops),
-we placed `total = 0` before each *loop*{.term} that accumulated a sum.
-What difference would it make if that line were inside the loop instead?
-Two possible interpretations of assignment give us different predictions.
+we used a variable named `total` to accumulate a sum, giving the
+variable a value of zero before the *loop*{.term} began. Suppose
+we moved that assignment into the body of the loop. How would
+the change affect the final sum? We can consider two possible
+interpretations of the assignment.
 
-**Idea A.** `total = 0` establishes the initial value of `total` once,
-even if Python reaches that line again.
+**Idea A.** The line `total = 0` establishes a starting value,
+which remains the initial value for the calculation as a whole,
+even when Python reaches the same line again.
 
-**Idea B.** Python runs a line each time it reaches it. A line inside a
-loop is reached every time round.
+**Idea B.** Every time Python reaches an assignment, the name
+becomes associated with the value calculated on the right.
+An assignment within a loop therefore executes on each iteration.
 
 ## An experiment
 
-Imagine that we're adding 10 to a total on each of three days. In the
-cell below, both ideas agree about the first day but differ about the
-second and third:
+Imagine keeping track of the amount of money somebody saves over
+three days, putting aside 10 each day. Both ideas predict that the
+total will be zero at the beginning of the first day, but they
+give us very different accounts of what happens subsequently:
 
-- Under idea A, the starting totals are 0, 10 and 20; the final total is 30.
-- Under idea B, each day starts at 0; the final total is 10.
+- Under idea A, the starting totals are 0, 10 and 20, and
+  the final total is 30.
+- Under idea B, every day begins with a total of 0, and the
+  final total is 10.
 
-Which sequence do you expect Python to display?
+Which sequence do you expect to see when the following cell runs?
 
 ```python exec
 id: an-experiment-1
@@ -49,34 +56,42 @@ Which will you see?
 - Something else
 ```
 
-Each day starts at 0, which supports idea B. By the end of the third day,
-only that day's contribution remains in `total`.
+Each day starts at zero. Although we add 10 on every iteration,
+the preceding assignment resets the total, so only the third
+day's savings remain at the end of our calculation.
 
-How might we rearrange the lines in the cell above so that the total
-accumulates across all three days? The position of a single line makes
-the difference.
+Could we rearrange the lines so that each day's contribution
+becomes part of the sum for the whole three-day period?
 
-<details class="dl-answer"><summary>one change that does it</summary>
+<details class="dl-answer"><summary>one possible change</summary>
 
-With `total = 0` above the `for` line, the assignment happens once, before
-the loop begins. The starting totals become 0, 10 and 20, with 30 at the end.
+Moving `total = 0` above the `for` line separates the
+initialisation of the total from the operations we want to
+repeat. The name receives its starting value just once, before
+the loop begins, and each subsequent addition builds on the
+previous result. The starting totals become 0, 10 and 20,
+with 30 at the end.
 
 </details>
 
 ## What the line does under each idea
 
-Idea A treats `total = 0` as a declaration of a starting value. This
-resembles a convention in mathematics: "let $t = 0$" establishes a
-value for the duration of an argument.
+Idea A treats the assignment much like a declaration we might
+make in mathematics: "let $t = 0$" can establish a value for
+the duration of an argument. Under that interpretation, we
+might expect the line to have a special role as the beginning
+of the calculation, regardless of where we place the line.
 
-Idea B treats the same expression as an assignment: associate `total`
-with 0 whenever this line runs. Because the assignment is in the body of
-the loop, Python returns to it at the beginning of each iteration and
-resets the value.
+In Python, however, the meaning of an assignment is independent
+of whether we intend the value to be an initial one. When the
+assignment appears in the body of a loop, as in idea B, Python
+performs the operation whenever another iteration begins. The
+position of the line therefore determines whether an addition
+builds on the preceding total or on a newly assigned zero.
 
-The two ideas differ in what happens on the second day. Idea A leaves
-`total` at 10. Idea B sets it to 0 again before adding 10. The cell below
-lets us change the number of days and watch the end total.
+The slider in the following cell allows us to vary the number
+of days and compare the program's final total with the amount
+we would expect somebody to have saved.
 
 ```python exec
 id: what-the-line-does-under-each-idea-1
@@ -90,15 +105,18 @@ print("at the end:", total)
 print("if the line ran only once, the end would be:", days * 10)
 ```
 
-What happens to the final total as we vary the number of days using the
-slider above? Could we change the code so that the result depends on the
-number of days?
+Does the program's final total change as we move the slider?
+Once we rearrange the lines to make the program accumulate
+the savings, what relationship would we expect between that
+total and the number of days?
 
 ## Where else it happens
 
-The position of an assignment matters when we accumulate text as well as
-numbers. In the following cell, what string do you expect to have built
-by the end of the loop?
+The same distinction between establishing an initial value and
+repeatedly updating a value applies when we are working with
+text. In the following example, we want to build a string by
+adding one character at a time. What will remain when the
+loop has visited all three characters?
 
 ```python exec
 id: where-else-it-happens-1
@@ -115,13 +133,16 @@ type: text
 What will `letters` hold at the end?
 ```
 
-The result is `A`. At the beginning of every iteration, `letters = ""`
-resets the string, leaving only the last letter at the end. How could we
-change the cell above so that it accumulates all three letters?
+The result is `A`, because each iteration begins by associating
+`letters` with an empty string, before adding the current
+character. How might we separate the initialisation from the
+repeated calculation so that the resulting string contains
+all three letters?
 
 ## Where to read more
 
-Python Tutor, by Philip Guo, runs a program one line at a time and draws
-each name and its value as it changes. Paste either loop from this page
-into [pythontutor.com](https://pythontutor.com/) and watch `total`
-become 0 again.
+Python Tutor, by Philip Guo, illustrates changes in the
+relationships between names and values as a program executes.
+Either loop on this page would be an interesting example to
+explore in [pythontutor.com](https://pythontutor.com/), where
+we can examine the value of the accumulator at each step.

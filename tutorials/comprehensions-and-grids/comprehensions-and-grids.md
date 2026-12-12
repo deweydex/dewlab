@@ -48,9 +48,9 @@ What will the last line print?
 Both lists contain the same five numbers in the same order. The
 comparison with `==` checks their contents, *element*{.term} by
 element, and reports `True`. The shorter expression is a
-*comprehension*. As we work with it, we will see how to construct new
-collections, including whole grids, and investigate what it means to
-have two separate collections with the same contents.
+*comprehension*. We will use comprehensions to construct new collections,
+including whole grids, and investigate the difference between two separate
+lists with equal contents and two names for the same list.
 
 ## Comprehensions: a loop that builds a list
 
@@ -108,8 +108,8 @@ sentence = "MEET AT NOON"
 print([letter for letter in sentence if letter != " "])
 ```
 
-An `if` after the `for` clause is a *filter*. It decides whether
-a particular input contributes an element. We can combine the two ideas
+An `if` after the `for` clause acts as a *filter*, selecting which
+inputs contribute an element to the result. We can combine the two ideas
 we have met: for instance, we might calculate marks lost, but only
 for marks of 50 or more.
 
@@ -279,9 +279,8 @@ more becomes `"#"`, and every lower brightness becomes `"."`.
 The string `drawn` will contain one character for each input pixel.
 
 Here an expression of the form `value_if_true if condition else
-value_if_false` can choose between two values. Placed before the
-`for` clause of a generator expression, it still produces a value
-for every input.
+value_if_false` can choose between two values. Placed before the `for` clause of a generator expression, this
+conditional expression produces a value for every input, unlike a filter.
 
 The row in the cell will give us one picture. A row containing 127,
 128 and 129 would let us investigate exactly where the colour changes.
@@ -348,8 +347,8 @@ Reading from left to right, `grid[1]` retrieves the second row,
 element, giving 1. In screen coordinates where x counts across and y
 counts down, we would write `grid[y][x]`.
 
-There is a useful property of this particular cinema: it has more
-columns than rows. We can retrieve `grid[0][4]`. What happens if
+The cinema has more columns than rows, which gives us a useful way
+to investigate the order of the indexes. We can retrieve `grid[0][4]`. What happens if
 we exchange the indexes, as though x came first?
 
 To display the seats, we can visit each row in turn and build a
@@ -413,8 +412,7 @@ bigger = [[value + 1 for value in row] for row in grid]
 ```
 
 The inner comprehension creates a new row from an existing one.
-The outer comprehension collects those new rows. We have built
-another grid while leaving the first one as it was.
+The outer comprehension collects those new rows. The result is a new grid with the original unchanged.
 
 The same representation will be useful when working with matrices
 in [Matrices: adding, scaling and transposing a grid of numbers](tutorial:grid-of-numbers).
@@ -562,14 +560,15 @@ for row in picture:
     print(row)
 ---
 `picture[row][column] = 1` changes one value in the grid, and only in that
-row, because the comprehension made each row separately. The next section
-shows what happens when it does not.
+row, because the comprehension made each row separately. The next section explores what happens when several rows share the
+same list.
 ```
 
 A different operation creates the negative of a picture: the lit
 pixels become dark and the dark pixels become lit. This time
 we want a new grid, `negative`, while retaining the original.
-How could we check that applying the operation twice recovers it?
+How could we check that applying the operation twice recovers the
+original picture?
 
 ```python exec
 id: your-turn-2--pixel-art
@@ -810,8 +809,8 @@ print(row)
 print(darker)
 ---
 With `row[:]`, `darker` starts as a new list, so the loop changes only
-that one. A comprehension would do it too, and build the new list as it
-goes: `darker = [value // 2 for value in row]`.
+that one. A comprehension can calculate the darker pixels while constructing
+a separate list: `darker = [value // 2 for value in row]`.
 ```
 
 </div>
@@ -967,10 +966,10 @@ print(dot_product(digits, weights) % 11)
 ---
 The dot product is 132, which is 11 × 12, so the remainder is 0. Change
 one digit, and see the remainder change. What should `dot_product` do when
-the two lists have different lengths? This one stops with an `IndexError`
-when `b` is shorter, and ignores the extra when it is longer.
+the two lists have different lengths? This implementation raises an `IndexError` when `b` is shorter than `a`,
+and ignores extra elements when `b` is longer.
 [Designing and testing good functions](tutorial:building-reusable-tools)
-shows how to make it refuse on purpose.
+explores how a function can deliberately reject unsupported inputs.
 ```
 
 </div>
@@ -1025,10 +1024,10 @@ print(dot_product(weights, colour))
 About 93.54, where a plain average says 110: the red is strong, but red
 counts for less than green. The weights add up to 1, so white comes out
 at 255. What should `dot_product` do when the two lists have different
-lengths? This one stops with an `IndexError` when `b` is shorter, and
-ignores the extra when it is longer.
+lengths? This implementation raises an `IndexError` when `b` is shorter than `a`,
+and ignores extra elements when `b` is longer.
 [Designing and testing good functions](tutorial:building-reusable-tools)
-shows how to make it refuse on purpose.
+explores how a function can deliberately reject unsupported inputs.
 ```
 
 </div>
@@ -1100,9 +1099,8 @@ for row in picture:
 
 Our next page,
 [Looking things up by name](tutorial:looking-things-up-by-name),
-introduces a different way of organising collections. Instead
-of giving the position of a value, we will be able to retrieve
-it using a key that has meaning in our program.
+introduces a different way of organising collections. Rather than specifying a position, we can look up a value using a
+meaningful key.
 
 ## Where to read more
 

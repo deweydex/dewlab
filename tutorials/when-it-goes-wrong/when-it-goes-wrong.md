@@ -19,9 +19,8 @@ covers:
 
 # Finding bugs in bigger programs
 
-A shop keeps a record of the fruit it sells. We would like to
-turn that record into a dictionary containing the number sold of
-each kind. The following function is intended to do that.
+A shop records each piece of fruit sold. We would like to turn that
+record into a dictionary with a separate count for each kind of fruit. The following function is intended to do that.
 
 Before running the cell, we might trace the first two iterations.
 What does `counts` refer to after each one?
@@ -49,10 +48,9 @@ What will it print?
   - `counts` is made inside the loop, so `return` cannot see it.
 ```
 
-The result is `{'pear': 1}`. Each iteration creates a new empty
-*dictionary*{.term}, assigns it to `counts` and adds just one
-entry. The next iteration replaces that dictionary rather than
-building on it.
+The result is `{'pear': 1}`. Each iteration associates `counts` with a new empty *dictionary*{.term}
+and adds just one entry. The next iteration starts again with another
+empty dictionary instead of accumulating the counts.
 
 Moving one line outside the *loop*{.term} would let us accumulate
 all the counts, as we explored in
@@ -71,7 +69,7 @@ the problem may be quite far from the decision that caused it.
 Python's exception messages can tell us something about the
 operation that failed and the values involved.
 
-| Error | What we can learn from it |
+| Error | Information in the exception |
 |---|---|
 | `IndexError` | An index does not identify a position in the sequence. |
 | `KeyError` | A requested *key*{.term} is absent from the dictionary. |
@@ -177,9 +175,8 @@ inside `add_tax`, but neither the function name nor its
 implementation changed between calls.
 
 A *traceback*{.term} records the chain of calls active when the
-exception occurred. A useful way to investigate it is to begin
-with the last line, which identifies the exception. The frame
-above it identifies the operation that failed. Reading back
+exception occurred. The last line names and describes the exception;
+the frame immediately above identifies the operation that failed. Reading back
 through the other frames reveals how execution reached that
 operation.
 
@@ -256,8 +253,8 @@ at least one mark. In
 [Designing and testing good functions](tutorial:building-reusable-tools)
 we considered a similar decision for the mean.
 
-The traceback helps us locate the problem. The purpose of
-the program helps us decide what to do about it.
+The traceback helps us locate the problem. Our understanding of the
+program's purpose informs the choice of repair.
 
 </details>
 
@@ -293,9 +290,9 @@ What will it print?
   - The function gives its answer after looking at one letter.
 ```
 
-The output is `True False False`. When the function sees
-the T in TREE, it reaches `return False` and the call ends.
-That prevents it from examining the remaining letters.
+The output is `True False False`. On the first iteration for TREE,
+T does not satisfy the vowel condition. Python reaches `return False`
+and ends the call before examining R or either E.
 
 The intended meaning of the two answers is different: one
 matching letter is enough to establish that a vowel exists,
@@ -335,7 +332,7 @@ usual median of an even-length collection is the mean of
 its middle two values. What would the function return
 for `[10, 20]`?
 
-Our third example changes the collection while examining it.
+Our third example modifies a list during iteration over that same list.
 The method `.remove(value)` removes the first
 *element*{.term} equal to the supplied value. We would like
 to remove every zero from a list.
@@ -383,8 +380,8 @@ Our cipher program needs `reverse_key` to turn a mapping
 from plain letters to code letters into a mapping in the
 opposite direction. Assume that the code letters are distinct.
 
-The cell contains an implementation, but it does not always
-return the intended relationship. We can compare the input
+The implementation in the cell does not always return the intended
+relationship. We can compare the input
 and result for a single pair and use that to design a test.
 
 ```python exec
@@ -406,9 +403,9 @@ reverse_key({})
 
 ```hint
 after: 3 runs
-Add `print(reverse_key({"C": "E"}))` under the function. What did you
-expect it to print, and what did it print? Which line of the loop builds
-the new pair?
+A call such as `print(reverse_key({"C": "E"}))` offers a small example
+to investigate. What dictionary would you expect, and what does the
+function actually return? Which line constructs the new pair?
 ```
 
 ```python exec
@@ -425,7 +422,8 @@ def reverse_key(key):
         reverse[code] = letter
     return reverse
 ---
-The buggy version copied the key as it was. On an empty key, both versions
+The original implementation copied the existing mapping without reversing
+the pairs. On an empty key, both versions
 give `{}`, so a test on `{}` alone passes the bug. A test needs at least
 one pair, and a pair where the two letters differ.
 ```
@@ -467,8 +465,8 @@ lit_count("")
 
 ```hint
 after: 3 runs
-Add `print(lit_count("#.#"))` under the function. How many `#` does the
-row have, and what did it print? Which positions does
+The call `print(lit_count("#.#"))` lets us compare the number of lit
+pixels with the function's result. Which positions does
 `range(1, len(row))` give you?
 ```
 
@@ -655,7 +653,8 @@ What other evidence would we need if the program produced
 the correct result but was difficult for somebody to use?
 
 The challenge below is a small program that finds the first
-group with the most passing marks. It contains three bugs.
+group with the most passing marks. Three bugs in the starter give us
+opportunities to investigate the calculation.
 We can begin with a single group's pass count, then
 investigate the way the groups are compared.
 

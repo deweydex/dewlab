@@ -10,8 +10,7 @@ worlds:
 
 # Variables, data types and text — Practice
 
-The representation of a value affects the operations we can perform
-on it. In these problems we will examine the distinction between
+The operations available to us depend on how a value is represented. In these problems we will examine the distinction between
 numbers, text and Boolean values, and explore ways of naming and
 displaying the information in a program.
 
@@ -63,7 +62,7 @@ print(y)
 ```predict
 type: number
 
-What will it print?
+What output do you expect?
 ```
 
 <details class="dl-answer"><summary>why</summary>
@@ -120,8 +119,9 @@ b = "right"
 a, b = b, a
 print(a, b)
 ---
-Python can swap two names in one line. It finds both values on the
-right before it gives either name a new one.
+Python can exchange the values associated with two names in one line.
+Both expressions on the right are evaluated before either name receives
+a new value.
 ```
 
 Performing the same operation twice should recover the
@@ -198,7 +198,7 @@ print(5 * "3")
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - 15
   - This reads "3" as the number it looks like.
@@ -233,8 +233,8 @@ an exception. Why?
 <details class="dl-answer"><summary>answer</summary>
 
 With a numeric argument, `int()` truncates towards zero.
-With a string argument, it tries to interpret the contents
-as an integer. The characters in "3.7" do not form an
+With a string argument, `int()` tries to interpret the contents as an
+integer. The characters in "3.7" do not form an
 integer representation.
 
 We can convert that string to a floating-point number
@@ -257,7 +257,7 @@ print(int(-3.7))
 ```predict
 type: number
 
-What will it print?
+What output do you expect?
 ```
 
 <details class="dl-answer"><summary>why</summary>
@@ -284,7 +284,7 @@ print(bool("False"))
 ```
 
 ```predict
-What will it print?
+What output do you expect?
 
 - True
   - Text that is not empty counts as true, whatever it says.
@@ -394,9 +394,8 @@ step = 128
 new_brightness = (brightness + step) % 256
 print(new_brightness)
 ---
-200 becomes 72, and 72 made 128 steps brighter becomes 200 again. There are
-256 steps, so two moves of 128 go all the way round, and the pixel is back
-where it began. A paint program that intends to brighten a pixel might cap the value
+Adding 128 with wraparound changes 200 to 72. Repeating the operation
+recovers 200. Two additions of 128 complete a cycle of 256 values. A paint program that intends to brighten a pixel might cap the value
 at 255 instead of wrapping around. [Making decisions with if, elif and
 else](tutorial:making-decisions) shows how.
 ```
@@ -588,14 +587,13 @@ print(f"{share:.0f}")
 ```predict
 type: number
 
-What will it print?
+What output do you expect?
 ```
 
 <details class="dl-answer"><summary>why</summary>
 
 Formatting to zero decimal places displays 1.
-With `:.2f` the displayed value is 0.67, and with
-`:.4f` it is 0.6667.
+The format `:.2f` displays 0.67, while `:.4f` displays 0.6667.
 
 These operations produce strings for display; they do not
 change the value associated with `share`. Formatting can
@@ -700,9 +698,9 @@ score_two = 90
 average = (score_one + score_two) / 2
 print(average)
 ---
-Python divides before it adds, so the first version found `90 / 2`, which is
-45.0, and added 70 to it. The brackets make the addition happen first. The
-answer is `80.0`, not `80`, because `/` always gives a float.
+Division takes precedence over addition, so the first expression gives
+`70 + 45.0`. The brackets group the addition before the division. With
+these integer operands, `/` produces the floating-point result `80.0`.
 ```
 
 ## 22. From earlier: counting every option
@@ -744,8 +742,8 @@ codes = choices ** length
 print(codes)
 ---
 There are 456976 codes: 26 choices for each of 4 places, so
-26 × 26 × 26 × 26. Python accepted `^` without an error, but it does a job
-from logic, not a power.
+26 × 26 × 26 × 26. Python interprets `^` as bitwise exclusive OR (XOR), rather than
+exponentiation.
 ```
 
 </div>
@@ -785,8 +783,8 @@ colours = steps ** channels
 print(colours)
 ---
 There are 16777216 colours: 256 steps for each of 3 values, so
-256 × 256 × 256. Python accepted `^` without an error, but it does a job
-from logic, not a power.
+256 × 256 × 256. Python interprets `^` as bitwise exclusive OR (XOR), rather than
+exponentiation.
 ```
 
 </div>

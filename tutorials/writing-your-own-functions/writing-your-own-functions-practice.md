@@ -10,9 +10,9 @@ worlds:
 
 # Writing your own functions — Practice
 
-A function gives a calculation or an operation a name. Once we
-have defined it, we can use it in different circumstances and
-combine it with other operations.
+A function gives a calculation or operation a name. We can call the
+same function with different arguments and combine several functions
+to make larger calculations.
 
 These problems explore what happens during a call, the
 relationship between arguments and results, and ways to
@@ -52,8 +52,8 @@ wave
 
 <details class="dl-answer"><summary>answer</summary>
 
-The first defines a function without calling it. The second
-also calls it twice, so it displays "Hi!" twice.
+The first snippet only defines a function. The second also calls that
+function twice, displaying "Hi!" twice.
 
 In the third, the final expression refers to the function
 itself. An interactive cell may display a representation such
@@ -134,9 +134,9 @@ countdown(3)
 ```
 
 ```hint
-`range` can count down with a step of −1. Where does it stop, given that
-it never includes its stop value? And how far in should the `Go!` line be
-indented?
+A step of −1 makes `range()` count downwards. Which exclusive stopping
+value gives us a final number of 1? Where should the `Go!` line appear
+relative to the loop body?
 ```
 
 ```solution
@@ -181,9 +181,9 @@ is_even(-2)
 def is_even(n):
     return n % 2 == 0
 ---
-`n % 2 == 0` is already `True` or `False`, so the function can return it
-as it is. An `if` with `return True` and `return False` works too; this
-says the same thing in one line.
+The expression `n % 2 == 0` already produces a Boolean, so we can return
+the result directly. An `if` with `return True` and `return False` would
+express the same decision.
 ```
 
 Could we use our function to select the even numbers
@@ -211,8 +211,8 @@ factorial(0)
 ```
 
 ```hint
-It is an accumulator that multiplies. What should it start at? And what
-does your function return when the loop runs zero times?
+What initial value suits a product accumulator? The choice also
+determines the result when the loop runs zero times.
 ```
 
 ```solution
@@ -252,8 +252,8 @@ has_factor(7)
 has_factor(2)
 ```
 
-How many candidate divisors does it examine for each
-input before returning?
+How many candidate divisors does the function examine for each input
+before returning?
 
 <details class="dl-answer"><summary>why</summary>
 
@@ -356,9 +356,8 @@ What will the last line print?
 
 <details class="dl-answer"><summary>why</summary>
 
-Python evaluates the inner call first. It displays "hi"
-and returns `None`. The outer call receives that
-return value and displays it.
+Python evaluates the inner call first, displaying "hi" and returning
+`None`. The outer call receives `None` and displays that value.
 
 The result of calling a function and the effect it has
 on the output are distinct.
@@ -455,8 +454,8 @@ def reverse(message):
         backwards = letter + backwards
     return backwards
 ---
-Reversing a message twice puts it back as it was, so `reverse` is its
-own inverse. ROT13, a Caesar shift of 13, is another: 13 and 13 make the
+Reversing a message twice recovers the original message. The function
+`reverse` is therefore its own inverse. ROT13, a Caesar shift of 13, is another: 13 and 13 make the
 whole 26.
 ```
 
@@ -607,8 +606,8 @@ def distance(x1, y1, x2, y2):
     down = y2 - y1
     return (across ** 2 + down ** 2) ** 0.5
 ---
-Naming `across` and `down` makes the line with Pythagoras in it read like
-the formula.
+The names `across` and `down` describe the coordinate differences,
+helping us recognise Pythagoras's theorem in the final expression.
 ```
 
 What properties should hold if we exchange the
@@ -667,14 +666,13 @@ print(bump(), count)
 ```predict
 type: text
 
-What will it print?
+What output do you expect?
 ```
 
 <details class="dl-answer"><summary>why</summary>
 
-The output is `10 0`. The assignment inside
-`bump()` introduces a local name. It does not
-reassign the name outside the function.
+The output is `10 0`. The assignment inside `bump()` introduces a local name and leaves the
+global binding unchanged.
 
 The caller can use the returned value to make
 a change of its own. Later we will examine
@@ -750,7 +748,7 @@ print(steps)
 ```predict
 type: number
 
-What will it print?
+What output do you expect?
 ```
 
 <details class="dl-answer"><summary>why</summary>
@@ -794,9 +792,8 @@ number?
 
 <details class="dl-answer"><summary>answer</summary>
 
-The string is "0.67". The format specification
-changes the representation for display. It
-does not change the stored floating-point
-approximation to two thirds.
+The string is "0.67". Formatting changes the representation for display,
+while the stored floating-point approximation to two thirds remains
+unchanged.
 
 </details>
