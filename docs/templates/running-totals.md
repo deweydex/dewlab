@@ -8,15 +8,15 @@ worlds:
   pixels: Pixel art on a grid five squares wide.
 ---
 
-<!-- TEMPLATE: a tutorial. About an hour of somebody's evening, one idea.
-The notes in these comments are for you, the author; delete them when you
-copy the page. Each points to the reason in
-planning/PEDAGOGICAL_STYLE_GUIDE.md. -->
+<!-- EXAMPLE: a tutorial exploring running totals. The comments describe
+choices made for this page, not requirements for yours. Adapt or remove any
+part that does not help the reader. See planning/PEDAGOGICAL_STYLE_GUIDE.md.
+Delete these author notes when you copy the page. -->
 
 # Running totals: adding up as you go
 
-<!-- The opening runs or shows something, and asks about it. It does not
-define anything yet (#discover-then-name). "On this page we:" is optional. -->
+<!-- Here an experiment gives us an idea to name later (#discover-then-name).
+Other openings can work equally well. -->
 
 Line up the four rocky planets, Mercury, Venus, Earth and Mars, edge to
 edge. Would they reach all the way round the Earth? Here are their widths
@@ -34,9 +34,8 @@ print(total, "km of planet, and", equator, "km round the Earth")
 ```
 
 <!-- A predict block follows its cell in the source, and the page shows it
-above the cell. Two to four on a page, where the misconceptions are
-(#predict-then-run). No option is right or wrong; a note names the thinking
-that leads to it. -->
+above the cell. Here the prediction gives us something to compare with the
+result (#predict-then-run). The notes explore the reasoning behind options. -->
 
 ```predict
 type: choice
@@ -59,8 +58,8 @@ together are nearly one more. The four planets make about 2.86 Earths.
 
 ## What the loop does
 
-<!-- "Try changing" comes first; the line-by-line walk-through waits in a
-fold for the reader who wants it. -->
+<!-- Here the invitation to experiment comes before the optional detailed
+explanation. An explanation first might help in another context. -->
 
 Let's see what changes the total. Can you change the order of the
 planets in the list? Does the total change? What happens when `total`
@@ -108,7 +107,7 @@ A name that collects something as a loop goes round, like `total`, is
 called an *accumulator*. Where it starts decides everything: once, before
 the loop.
 
-<!-- A hint waits for an attempt. The first one asks a question
+<!-- This hint helps the reader investigate a possible source of difficulty
 (#stuck). -->
 
 ```hint
@@ -119,7 +118,7 @@ Which lines run once, and which run every time round? Try putting
 
 ## Your turn
 
-<!-- The task is an invitation (#invitations). Its variants follow the world
+<!-- This task invites exploration (#invitations). Its variants follow the world
 the reader chooses (#choice-of-world). Each variant's cell has its own id,
 the section's id with the world added after two hyphens, so switching world
 never overwrites saved work. -->
@@ -232,10 +231,8 @@ the rows together. The picture has 13 lit pixels.
 
 ## Looking back
 
-<!-- The closer: one question that belongs to this page, a challenge that
-opens in the Notebook, and, from the predict blocks, the reader's own
-surprises (added by the page, not written here). The practice page is
-linked by the build. -->
+<!-- This page concludes with a question and a challenge. Where present, the
+reader's predictions and links to practice are added by the build. -->
 
 Where does the start of a total belong, and why there? If you had to
 explain it to somebody who put `total = 0` inside the loop, what would you
