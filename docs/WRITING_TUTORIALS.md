@@ -1,7 +1,7 @@
 # Writing Tutorials
 
 How to write each part of a page. For a first page, start with
-[`YOUR_FIRST_TUTORIAL.md`](YOUR_FIRST_TUTORIAL.md). For how a page should read,
+[`YOUR_FIRST_TUTORIAL.md`](YOUR_FIRST_TUTORIAL.md). For questions about teaching and writing,
 see the [style guide](../planning/PEDAGOGICAL_STYLE_GUIDE.md).
 
 | To… | See |
@@ -106,7 +106,7 @@ covers:
 <a id="page-templates"></a>
 ## Page Kinds
 
-What each kind of page contains is in the style guide's
+Possible uses of each kind of page are in the style guide's
 [Page Shapes](../planning/PEDAGOGICAL_STYLE_GUIDE.md#page-shapes), and a page to
 copy is in [`templates/`](templates/README.md).
 
@@ -124,8 +124,8 @@ the reader's surprises, so leave those out of the page.
 
 **Tutorial**
 
-- Head the last section "Looking back", with one question and a
-  [challenge](#challenge).
+A concluding reflection or [challenge](#challenge) can be useful where it
+serves the learning. Neither is required.
 
 **Closer look**
 
@@ -139,21 +139,21 @@ the reader's surprises, so leave those out of the page.
 
 - Its title is the tutorial's, with " — Practice" added. Give a second page a
   title of its own.
-- A code problem has a `solution` and an `inputs` block. A problem done by hand
-  has a `dl-hint` [fold](#answers-and-hints), then a `dl-answer` fold titled "one
-  way through it".
-- A problem from an earlier page says so: *From Lists and sequences*.
-- Two solutions are titled "with what you've met so far" and "a shorter way
-  you'll meet later".
-- Share one cell of helper functions between the problems in a section.
+- To offer a runnable worked answer and comparisons, use `solution` and
+  `inputs` blocks. For mathematics by hand, a `dl-hint` or `dl-answer`
+  [fold](#answers-and-hints) can make help or a worked answer available.
+- You can identify a problem from an earlier page when that helps the reader.
+- Where two solutions are useful, give them titles that explain their differences.
+- Shared helper functions can avoid repetition; keep the code visible when
+  seeing it again would help a learner.
 
 <a id="context-pages"></a>
 **Context page**
 
 - Background a reader can do without: where an idea is used, its history, the
   deeper detail.
-- Common mistakes go on the practice page. A second idea goes in a second
-  tutorial.
+Misconceptions and related ideas can be explored wherever they make most sense
+for the learner.
 
 ## Cells
 
@@ -274,13 +274,14 @@ Do the four planets reach round the Earth?
 - After the run, the page shows the guess beside the output, and the note for
   the option chosen. A number is compared with the last number printed. Anything
   else is compared with the whole output or its last line, ignoring spaces.
-- Write two to four on a page.
+Use predictions where comparing an expectation with an outcome helps the
+reader understand something. There is no required number.
 
 <a id="hints-that-wait-for-an-attempt"></a>
 ### `hint`
 
-Help that appears under the cell after a few tries. What each hint should say is
-in [When a Reader Is Stuck](../planning/PEDAGOGICAL_STYLE_GUIDE.md#stuck).
+Help that appears under the cell after a few tries. For possible approaches to help, see
+[Where Might Difficulties Arise?](../planning/PEDAGOGICAL_STYLE_GUIDE.md#stuck).
 
 ````markdown
 ```hint
@@ -510,7 +511,7 @@ drops = [540, 610, 580, 600, 590, 620]
 <a id="choose-your-project"></a>
 ### Projects
 
-A choice of two to four short projects, and one of the reader's own.
+An optional choice of projects, which can include a project of the reader's own.
 
 ```yaml
 projects:
@@ -826,10 +827,10 @@ frame = await load_csv("life-expectancy.csv")
 
 ## Before You Open a Pull Request
 
-1. Run `python3 check.py tutorials/<id>`, and fix every **Problem**.
+1. Run `python3 check.py tutorials/<id> --no-pr`, and fix every **Problem**.
 2. Run `python3 build.py --serve`, which also checks the page's links. Open the
-   page, try every cell, and run every number it states.
-3. Read the page against the style guide's
-   [checklist](../planning/PEDAGOGICAL_STYLE_GUIDE.md#checklist).
+   page, try the cells and verify the examples, calculations and answers.
+3. Read the page from a learner's perspective, using the guide's
+   [reflection questions](../planning/PEDAGOGICAL_STYLE_GUIDE.md#checklist).
 
 [`CHECK_YOUR_WORK.md`](CHECK_YOUR_WORK.md) has the rest.
