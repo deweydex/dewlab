@@ -33,6 +33,7 @@ long exploration, a reference or part of a larger project. Its length and
 pace should follow its purpose, not a prescribed amount of time.
 
 <a id="how-learning-happens"></a>
+<a id="how-learning-happens-here"></a>
 ## What Are We Helping Someone Understand?
 
 It helps to identify what we hope a reader will be able to explain, notice,
@@ -89,6 +90,7 @@ for the tools available to authors.
 <a id="no-verdicts"></a>
 <a id="closer-look"></a>
 <a id="stuck"></a>
+<a id="when-a-reader-is-stuck"></a>
 ## Where Might Difficulties Arise?
 
 Our aim is to help a learner make sense of the work, not to make a judgement
@@ -190,6 +192,7 @@ on colour alone. Consider what a reader would learn if they could not see
 a diagram or use a mouse.
 
 <a id="say-it-directly"></a>
+<a id="two-pairs-from-real-pages"></a>
 <a id="before-and-after"></a>
 ### Examples of Editorial Choices
 
@@ -213,6 +216,8 @@ matters, or when ambiguity would distract from the learning. We need not
 turn every instruction into a question.
 
 <a id="feelings"></a>
+<a id="name-a-feeling-rarely-with-a-route"></a>
+<a id="say-what-an-idea-does"></a>
 <a id="no-reader-claims"></a>
 ### Respecting the Reader's Experience
 
@@ -260,6 +265,7 @@ materials. Explaining these connections is often more useful than enforcing
 a single vocabulary.
 
 <a id="checklist"></a>
+<a id="before-a-page-ships"></a>
 ## How Do We Know Whether the Material Is Useful?
 
 Before sharing a page, consider reading it from the perspective of somebody
