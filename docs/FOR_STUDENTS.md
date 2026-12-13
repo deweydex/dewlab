@@ -5,7 +5,9 @@ that you can change and run. You can try an idea in the same place where you
 read about it.
 
 You do not need to install anything or make an account. The code runs on your
-own device, inside the browser. Nothing is scored, and nobody sees your answers.
+own device, inside the browser. Tutorials are not scored and dewlab does not
+collect your answers. See [privacy and reporting](FAQ.md#what-does-dewlab-know-about-me)
+for what happens when you use external services or report a problem.
 
 Two pages on the site can help you start:
 
