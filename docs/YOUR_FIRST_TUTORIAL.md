@@ -1,7 +1,7 @@
 # Your First Tutorial
 
-From nothing to a page sent for review, in about an hour. You do not need to
-know Git, and the code is copied from a template.
+From a template to a tutorial sent for review. No previous experience with Git
+is needed; the commands below introduce the parts you will use.
 
 To fix a sentence on a page that already exists, see
 [`EDITING_A_PAGE.md`](EDITING_A_PAGE.md).
@@ -40,11 +40,8 @@ To fix a sentence on a page that already exists, see
    git remote add upstream https://github.com/deweydex/dewlab
    ```
 
-3. Install what the project needs:
-
-   ```bash
-   pip install -r requirements-dev.txt
-   ```
+3. Install the project's dependencies using the commands under
+   [Set Up](../CONTRIBUTING.md#set-up). You have already cloned the repository.
 
 ## 1. Make the Page
 
@@ -112,7 +109,7 @@ contents:
 ## 5. Check It
 
 ```bash
-python3 check.py tutorials/my-tutorial courses/computational-methods.yaml
+python3 check.py tutorials/my-tutorial courses/computational-methods.yaml --no-pr
 ```
 
 After about fifteen seconds, fix every line that starts with **Problem**, and run
@@ -124,13 +121,13 @@ the command again. A **Note** is only for you to know.
 python3 check.py tutorials/my-tutorial courses/computational-methods.yaml --pr
 ```
 
-1. The command sends the files you name, so name the course file too. Then it
-   opens GitHub, with a pull request written for you.
-2. Add a line to the description saying why you made the page this way.
-3. Press the green button.
+The command commits and pushes the named files without asking, then opens
+GitHub with a pull request prepared for you. Review the title and description,
+add a short explanation of your choices, and submit the pull request.
 
-Somebody reads it, and may ask you to change something. Students see nothing
-until it is approved.
+See [Check your work](CHECK_YOUR_WORK.md#open-a-pull-request) for the details,
+including what to do with other changed files. Students see the new material
+once it is merged and the site rebuilds.
 
 ## If You Are Stuck
 
