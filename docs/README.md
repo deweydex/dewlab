@@ -26,6 +26,8 @@ order.
   course organisation, downloads and classroom demonstrations.
 - [Marking copies of student work](MARKING_COPIES.md): preparing submitted
   notebooks for marking or moderation.
+- [dewmark](https://github.com/deweydex/dewmark): a separate project for
+  browser-based exams.
 
 ## Writing and editing tutorials
 
