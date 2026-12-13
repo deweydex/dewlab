@@ -34,6 +34,7 @@ tutorial is good. Such questions belong in editorial discussion.
 ## Educational Choices
 
 <a id="being-wrong"></a>
+<a id="no-verdicts"></a>
 <a id="discover-then-name"></a>
 <a id="nothing-is-taught-once"></a>
 <a id="two-to-four-predictions"></a>
