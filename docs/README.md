@@ -40,9 +40,9 @@ software.
   pull request.
 - [Check and submit your work](CHECK_YOUR_WORK.md): checking tutorials and
   troubleshooting submissions.
-- [Pedagogical style guide](../planning/PEDAGOGICAL_STYLE_GUIDE.md): the
-  educational intentions and writing guidance for pages.
-- [How dewlab thinks](HOW_DEWLAB_THINKS.md): why the guidance exists and which
+- [Pedagogical style guide](../planning/PEDAGOGICAL_STYLE_GUIDE.md): questions
+  for educators and examples of possible approaches.
+- [How dewlab thinks](HOW_DEWLAB_THINKS.md): the distinction between educational choices and
   requirements the software enforces.
 
 ### Authoring reference
