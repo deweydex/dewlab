@@ -23,7 +23,7 @@ dewlab is free, and you do not need an account. Open a tutorial and start.
 
 ## Does Getting Something Wrong Count Against Me?
 
-No. Nothing here is scored, and nobody sees your answers. A mistake is
+No. Tutorials are not scored, and your answers are not collected by dewlab. A mistake is
 information about a method.
 
 ## What If I Do Not Finish a Tutorial in One Sitting?
@@ -44,11 +44,13 @@ page at any time.
 
 ## What Does dewlab Know About Me?
 
-Nothing. There is no account and no tracking. Your code runs on your own device,
-and your work is saved there.
+There is no dewlab account or central store of your answers. Code runs on your
+own device and your work is saved in your browser. Loading the site, runtimes
+and external datasets can still involve requests to other services.
 
-If you choose to report a problem with a cell, a form opens on GitHub with your
-code and its last result in it. Nothing is sent until you send the form.
+If you use a cell's report link, it opens a GitHub form with your code and its
+last result. Check the form for private information before sharing it. See
+[Reporting a problem](REPORTING_A_PROBLEM.md).
 
 ## What Do Reset and Clear Do?
 
