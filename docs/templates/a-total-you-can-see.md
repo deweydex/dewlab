@@ -8,11 +8,9 @@ worlds:
   pixels: Pixel art on a grid five squares wide.
 ---
 
-<!-- TEMPLATE: a series-end making task. The reader makes something of
-their own, in their world, with everything from the series. It has a first
-step anyone can take and no top (#low-floor-high-ceiling). There is no
-solution block: the work is the reader's own, so there is nothing to
-compare it with. -->
+<!-- EXAMPLE: a making task. The reader creates something of their own,
+using ideas from the series. An accessible starting point leaves room to
+explore (#low-floor-high-ceiling). This task has no single worked answer. -->
 
 # Make it: a running total you can see
 
