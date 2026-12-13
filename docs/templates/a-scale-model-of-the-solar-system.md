@@ -4,10 +4,9 @@ year: "2026-2027"
 version: 2026.09.26.1
 ---
 
-<!-- TEMPLATE: a project brief. A group version and an individual version
-of the same project. It ends with reflection questions only: no rubric is
-shown to students. How a class runs it (time, groups, what is handed in)
-is the teacher's decision, so the brief does not say (#page-shapes). -->
+<!-- EXAMPLE: a project brief with group and individual versions and
+reflection questions. Teachers can adapt the expectations, assessment
+criteria and arrangements to their learners and context (#page-shapes). -->
 
 # Project: a scale model of the solar system
 
