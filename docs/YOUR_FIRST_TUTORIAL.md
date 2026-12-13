@@ -74,15 +74,14 @@ Open `tutorials/<id>/<id>.md` in a text editor, where `<id>` is your id. A note
 in `<!-- -->` says what each part is for. Read the note, change the part, and
 delete the note.
 
-- Open by running something and asking about it.
-- Keep to one idea, about an hour of somebody's evening.
-- Start every cell with an `id:` line.
+Think about what you want the reader to understand, what they already know,
+and how the examples or problems could help. The template is one possible
+approach: change or remove any part that does not serve your material.
 
-The style guide says
-[who you are writing for](../planning/PEDAGOGICAL_STYLE_GUIDE.md#who-reads-this),
-and has a [checklist](../planning/PEDAGOGICAL_STYLE_GUIDE.md#checklist). To add a
-prediction, a hint or an answer, see
-[Blocks](WRITING_TUTORIALS.md#blocks).
+Every runnable cell needs a stable `id:` line. For other features, including
+predictions, hints and answers, see [Blocks](WRITING_TUTORIALS.md#blocks).
+The [pedagogical guide](../planning/PEDAGOGICAL_STYLE_GUIDE.md) offers questions
+and examples to help you think through your choices.
 
 ### For Every Reader
 
