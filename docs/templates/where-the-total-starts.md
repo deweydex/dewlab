@@ -4,11 +4,9 @@ year: "2026-2027"
 version: 2026.09.26.1
 ---
 
-<!-- TEMPLATE: a closer look. One misconception, taught as an experiment.
-Both ideas make a prediction, only one matches what happens, and then the
-page shows what each idea counts or does (#closer-look). A
-predict block elsewhere links here from the option that shows this
-misconception. The page never says the reader held it. -->
+<!-- EXAMPLE: a closer look. Two plausible ideas lead to different
+predictions; we compare them with what happens (#closer-look). A link from
+another page can help learners find this explanation. -->
 
 # Starting a total: a closer look at total = 0
 
