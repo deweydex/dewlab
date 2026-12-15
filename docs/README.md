@@ -1,48 +1,82 @@
-# The Documents
+# dewlab documentation
 
-| You want to… | Read | Kind |
-|---|---|---|
-| Use a tutorial | [`FOR_STUDENTS.md`](FOR_STUDENTS.md), [`FAQ.md`](FAQ.md) | Reference |
-| Use the Notebook or the Workspace | [`DEWMINI.md`](DEWMINI.md) | Reference |
-| Report a mistake | [`REPORTING_A_PROBLEM.md`](REPORTING_A_PROBLEM.md) | Steps |
-| Change a page in your browser | [`EDITING_A_PAGE.md`](EDITING_A_PAGE.md) | Steps |
-| Write your first tutorial | [`YOUR_FIRST_TUTORIAL.md`](YOUR_FIRST_TUTORIAL.md) | Steps |
-| Check your work and send it | [`CHECK_YOUR_WORK.md`](CHECK_YOUR_WORK.md) | Steps |
-| Look up a cell, a block or a field | [`WRITING_TUTORIALS.md`](WRITING_TUTORIALS.md) | Reference |
-| Start a page from a template | [`templates/`](templates/README.md) | Reference |
-| Add a course, a dataset or a site page | [`COURSES_AND_DATA.md`](COURSES_AND_DATA.md) | Reference |
-| Add a drawn picture | [`PICTURES.md`](PICTURES.md) | Steps |
-| Know what a good page does | [Style guide](../planning/PEDAGOGICAL_STYLE_GUIDE.md) | Reference |
-| Know why, and which rules bend | [`HOW_DEWLAB_THINKS.md`](HOW_DEWLAB_THINKS.md) | Reasons |
-| Prepare students' work for marking | [`MARKING_COPIES.md`](MARKING_COPIES.md) | Steps |
-| Change the code | [`CONTRIBUTING.md`](../CONTRIBUTING.md), [`ARCHITECTURE.md`](../ARCHITECTURE.md) | Reference |
-| See what is planned | [`planning/TODO.md`](../planning/TODO.md) | List |
+Start with the task you want to do. You do not need to read these documents in
+order.
+
+## Learning
+
+- [Studying here](https://deweydex.github.io/dewlab/studying.html): choosing a
+  course and learning with the tutorials.
+- [Using dewlab](FOR_STUDENTS.md): running code, finding your way and keeping
+  your work.
+- [Reading helpers](https://deweydex.github.io/dewlab/reading-helpers.html):
+  accessibility, translation and listening to a page.
+- [Notebook and Workspace](DEWMINI.md): working on your own code and projects.
+- [Frequently asked questions](FAQ.md) and [reporting a problem](REPORTING_A_PROBLEM.md).
+
+## Teaching
+
+- [Classroom use and contact details](../LICENSE.md): please get in touch before
+  using dewlab with a class.
+- [About dewlab](https://deweydex.github.io/dewlab/about.html): the project,
+  its contributors and suggested assessments available on request.
+- [Curriculum map](../planning/CURRICULUM_MAP.md): how tutorials relate to QQI
+  learning outcomes.
+- [Features for teachers](https://deweydex.github.io/dewlab/features.html#for-teachers):
+  course organisation, downloads and classroom demonstrations.
+- [Marking copies of student work](MARKING_COPIES.md): preparing submitted
+  notebooks for marking or moderation.
+- [dewmark](https://github.com/deweydex/dewmark): a separate project for
+  browser-based exams.
+
+## Writing and editing tutorials
+
+Start here if you want to contribute teaching material rather than change the
+software.
+
+- [Edit a page in your browser](EDITING_A_PAGE.md): small changes to an existing
+  tutorial.
+- [Write your first tutorial](YOUR_FIRST_TUTORIAL.md): from a template to a
+  pull request.
+- [Check and submit your work](CHECK_YOUR_WORK.md): checking tutorials and
+  troubleshooting submissions.
+- [Pedagogical style guide](../planning/PEDAGOGICAL_STYLE_GUIDE.md): questions
+  for educators and examples of possible approaches.
+- [How dewlab thinks](HOW_DEWLAB_THINKS.md): the distinction between educational choices and
+  requirements the software enforces.
+
+### Authoring reference
+
+Use these when looking up a particular feature.
+
+- [Writing tutorials](WRITING_TUTORIALS.md): Markdown, page types, cells, hints,
+  solutions and other interactive features.
+- [Example templates](templates/README.md): working examples of different
+  page shapes.
+- [Courses, datasets and site pages](COURSES_AND_DATA.md): editing the material
+  around tutorials.
+- [Pictures](PICTURES.md): drawing and adding illustrations.
+
+## Developing and maintaining dewlab
+
+- [Contributing code](../CONTRIBUTING.md): setup, commands, testing and
+  submitting changes.
+- [Architecture](../ARCHITECTURE.md): how the build and browser software work.
+- [Topic map](../map/README.md), [topic editor](../topic_editor/README.md) and
+  [topic tree game](../topic_tree_game/README.md): tools for the topic structure.
+- [Planning](../planning/TODO.md): current plans and outstanding questions.
 
 ## How to Write One
 
-Each document is one kind.
+When a feature changes, update the document that owns its explanation in the
+same pull request. Link to it from other documents rather than repeating
+the explanation.
 
-| Kind | The reader wants | What it looks like |
-|---|---|---|
-| Reference | To look something up | An entry for each thing, all in the same shape |
-| Steps | To get something done | Numbered actions, each with its command and what appears |
-| Reasons | To know why | Short prose, in `HOW_DEWLAB_THINKS.md` or in a comment beside the code |
+Write for the person who needs the information: a short sequence of steps
+for a task, a working example and field descriptions for a reference, or prose
+for the reasoning behind a decision. Tables are useful when they make
+comparisons easier to scan.
 
-A reference entry has four parts:
-
-1. One line saying what the thing is for.
-2. A small example that works.
-3. A table of its fields, with their defaults.
-4. A short list of rules.
-
-| Rule | Example |
-|---|---|
-| State a rule once, and link to it elsewhere | Cell ids are in `WRITING_TUTORIALS.md#cell-ids` |
-| Put the rule first, then the reason in half a line | "Never rename a cell id: a student's saved work is stored under it." |
-| Use a table when three or more things are described in the same way | Buttons, fields, commands |
-| Leave out history, plans and issue numbers | Git has the history, and `planning/TODO.md` has the plans |
-| Leave out what the build already explains when it stops | `check.py` names the file and the fix |
-| Use Title Case For Headings in documents, and sentence case on the site | *Before a Page Ships* |
-
-When you change how something works, change its document in the same pull
-request.
+Use descriptive links and preserve existing heading anchors when reorganising
+a guide. Check links after editing with `python3 dev/check_doc_links.py` from
+the repository root.

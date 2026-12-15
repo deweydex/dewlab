@@ -5,11 +5,9 @@ year: "2026-2027"
 version: 2026.09.26.1
 ---
 
-<!-- TEMPLATE: a practice page. The mix of problem kinds is yours to choose.
-The kinds below are ideas, not a quota: predict, make, fix, explain, another
-way, open-ended. Two or three problems come from earlier pages
-(#nothing-taught-once). Code problems carry blocks; a problem done by hand
-gets a "one way through it" fold. -->
+<!-- EXAMPLE: a practice page. These are possible problem types, not a quota.
+Revisiting an earlier idea can help make connections (#nothing-taught-once).
+This page uses blocks for runnable answers and folds for written answers. -->
 
 # Running totals: adding up as you go — Practice
 
@@ -175,8 +173,7 @@ A loop gets the same answer, and you can check it:
 
 ## 6. From earlier: the first and the last
 
-<!-- From earlier. Two or three problems from earlier pages, named as
-such, so the reader meets an idea again a week later. -->
+<!-- An earlier idea revisited here to help the reader make connections. -->
 
 From *Lists and sequences*. With `widths = [4879, 12104, 12756, 6792]`, what
 do `widths[0]` and `widths[-1]` give?
@@ -202,7 +199,7 @@ where the value was given.
 
 ## 8. Your own list
 
-<!-- Open-ended: a first step anyone can take, and no top
+<!-- Open-ended: an accessible starting point with room for exploration
 (#low-floor-high-ceiling). -->
 
 Find a list of numbers you would like to add up: the goals in a season,

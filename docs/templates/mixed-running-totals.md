@@ -7,11 +7,10 @@ year: "2026-2027"
 version: 2026.09.26.1
 ---
 
-<!-- TEMPLATE: a mixed set. One per series, drawing on every page in it;
-and one per course, cumulative, drawing on every series so far. Both are
-listed under `mixed:` in the course file. The problems move between pages
-on purpose, and do not say which page each comes from: choosing the tool is
-part of the problem (#nothing-taught-once). -->
+<!-- EXAMPLE: a mixed set drawing on earlier ideas. Here choosing a method
+is part of the problem, so the problems do not name their source pages
+(#nothing-taught-once). Mixed sets are listed under `mixed:` in the course
+file when useful. -->
 
 # Mixed problems: running totals
 

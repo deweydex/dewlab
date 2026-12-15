@@ -46,11 +46,7 @@ entries:
 
 - `term`: as a reader would look it up. Lowercase unless a symbol or identifier (`@`, `len()`).
 - `kind`: one of `concept | function | operator | formula | keyword`. When two apply, take the more concrete (a named formula is `formula`).
-- `definition`: one to three sentences in the style guide's voice, with its plain-language rules (`PEDAGOGICAL_STYLE_GUIDE.md#plain-language`). It jogs the memory of something already met; it is not the tutorial's explanation again. The rules a glossary breaks most:
-  - Write a sentence, not a noun phrase: *A matrix is a grid of numbers.* The exception is `function` and `operator` entries, which lead with the verb: *Displays whatever is inside its parentheses.*
-  - One idea per sentence, about twenty words.
-  - Say what a thing is before what it is not.
-  - A metaphor may follow a plain statement. It never replaces one.
+- `definition`: a concise explanation that helps the reader remember or use a term. The [plain-language guidance](../../../planning/PEDAGOGICAL_STYLE_GUIDE.md#plain-language) offers useful considerations. A complete sentence often helps for concepts; a verb-led description may work better for functions and operators. Use as much explanation as the term needs, and avoid arbitrary sentence or word counts.
 - `example`: optional. Use it when a short fragment says more than another sentence (an operator, a call shape). Skip it for a pure concept.
 - `python`: for anything that names a Python object, the exact dotted name or a list of them, owner included:
 

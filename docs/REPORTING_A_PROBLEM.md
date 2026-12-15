@@ -22,6 +22,9 @@ sure. Many real mistakes are found when somebody says "this looked odd to me".
 
 If you use the flag on a cell, the form also has your code and its last result
 in it. A very long one is cut short, so paste the rest yourself if it matters.
+GitHub issues and discussions in this repository are public. Before sending the
+form, remove any personal information, passwords or other private data from the
+code, results or screenshots.
 
 You can also write on the
 [list of reports](https://github.com/deweydex/dewlab/issues) without a form. Ideas

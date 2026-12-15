@@ -8,8 +8,8 @@ pull request for you. If this is your first page, start with
 
 | Command | What it checks | Time |
 |---|---|---|
-| `python3 check.py tutorials/<id>` | One tutorial and its practice page | About 15 seconds |
-| `python3 check.py courses/<id>.yaml` | One course | A second |
+| `python3 check.py tutorials/<id> --no-pr` | One tutorial and its practice page | About 15 seconds |
+| `python3 check.py courses/<id>.yaml --no-pr` | One course | A second |
 | `python3 check.py` | The whole site | About two minutes, the first time |
 
 You can name several at once.
@@ -39,7 +39,9 @@ an `alt`. `python3 build.py --serve` checks both, and shows you the page.
    differently, say why you chose this way.
 4. Press the green button.
 
-Without `--pr`, the command asks you first. With `--no-pr`, it never asks.
+Use `--no-pr` when you only want to check files: it does not commit or push.
+Without either flag, the command can ask whether you want to commit and push.
+Use `--pr` when you are ready to do so without the confirmation prompt.
 
 GitHub then runs the tests. To run them yourself:
 

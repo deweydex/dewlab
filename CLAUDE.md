@@ -16,7 +16,7 @@ python3 -m pytest tests --ignore=tests/e2e -n auto   # unit tests
 python3 -m pytest tests/e2e             # browser tests; CONTRIBUTING.md says what they need
 ```
 
-## Rules
+## Technical Requirements and Editorial Guidance
 
 - **Never rename a cell's id or a tutorial's id (its folder name).** A
   student's saved work is stored under both, and renaming either loses it. A
@@ -27,10 +27,10 @@ python3 -m pytest tests/e2e             # browser tests; CONTRIBUTING.md says wh
   `assets/tutorial-runtime.js` or a file the runtime imports**: run
   `npm ci && npm run build` in `vendor-src/` and commit the result. The unit
   tests do not notice, and CI fails.
-- **Read [`planning/PEDAGOGICAL_STYLE_GUIDE.md`](planning/PEDAGOGICAL_STYLE_GUIDE.md)
-  before writing anything a student will read**: a tutorial, a practice page, a
-  glossary, a course page, or text in `builder/` that ends up on a page. If you
-  read one part, read `#voice`.
+- Consult the [pedagogical guide](planning/PEDAGOGICAL_STYLE_GUIDE.md) when
+  writing or editing learner-facing material. Its suggestions are not rules:
+  use educational judgement, preserve what works and do not impose a template,
+  quota or mechanical rewrite.
 - **Change the document with the code.** A change is finished when the document
   and the comments that describe it are right.
 

@@ -4,7 +4,7 @@ For a teacher who sees something to fix on a page, such as a typo or a sentence
 that is hard to follow. You do not need Git, and there is nothing to install.
 
 Your change goes to the course owner as a proposal, which GitHub calls a **pull
-request**. The page changes for everyone once the proposal is approved.
+request**. The page changes for everyone once the proposal is merged and the site rebuilds.
 
 ## What You Need
 
@@ -14,8 +14,10 @@ request**. The page changes for everyone once the proposal is approved.
 
 ## Make a Token
 
-A **token** is a long password that lets a page propose changes to this
-repository, and do nothing else.
+A **token** is a credential that lets the editor act on GitHub on your behalf.
+The permissions below allow it to write repository contents and pull requests.
+Limit it to this repository, keep it private, and revoke it in GitHub if you
+think someone else has obtained it.
 
 1. Sign in to GitHub. Open **Settings**, **Developer settings**, **Personal
    access tokens**, **Fine-grained tokens**, and press **Generate new token**.
@@ -31,9 +33,8 @@ repository, and do nothing else.
 
 1. Open the page. Open **Settings**, at the edge of the page, scroll to the
    bottom, and press **Edit this page**.
-2. The first time, paste your token and press **Start editing**. The token stays
-   in this browser. On a shared computer, press **Forget my token** when you
-   finish.
+2. The first time, paste your token and press **Start editing**. The token is saved in this browser. Use a trusted device and press **Forget my
+   token** when you no longer need it.
 3. Click a heading or a paragraph, and type. Click somewhere else to finish.
 4. Open **Settings** and press **Open pull request**. The page shows where your
    proposal is.
