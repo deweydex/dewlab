@@ -1,0 +1,14 @@
+# Who publishes this copy of dewlab. The build reads this file, and nothing
+# else in the code names the owner, so a copy published for another class
+# changes these lines and no others. A fork made only to send a change back
+# leaves them as they are.
+
+# The GitHub repository, as owner/name. The report links open issues and
+# discussions here, the footer's licence link points here, and "Edit this
+# page" proposes its changes here.
+repository: deweydex/dewlab
+
+# dewmark, the exam tools, was once published at this site's /dewmark/
+# address, and that address now sends a reader on to this one. Leave the
+# line out and the build writes no /dewmark/ page.
+dewmark: https://deweydex.github.io/dewmark/

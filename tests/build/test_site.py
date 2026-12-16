@@ -706,7 +706,7 @@ def test_the_topic_pair_game_and_the_topic_editor_are_published_when_present_and
     # dewmark moved to its own repository; its old address redirects there.
     # Nothing on the site links to /dewmark/, so a broken stub would go
     # unnoticed until somebody typed the address.
-    assert b.DEWMARK_HOME in (b.cfg.OUT / "dewmark" / "index.html").read_text()
+    assert b.site_settings()["dewmark"] in (b.cfg.OUT / "dewmark" / "index.html").read_text()
     # The topic pair game is published without its README.
     assert (b.cfg.OUT / "topic_tree_game" / "index.html").is_file()
     assert (b.cfg.OUT / "topic_tree_game" / "help.html").is_file()
@@ -768,3 +768,51 @@ class TestFeedbackFooter:
         assert f"kind={urllib.parse.quote_plus(options[0])}" in html
         assert f"kind={urllib.parse.quote_plus(options[1])}" in html
         assert options[2] not in html
+
+
+class TestSiteSettings:
+    """site.yaml names who publishes the site. A copy published for another
+    class changes that file, and no page may still send its readers, their
+    reports or their edits to the original repository."""
+
+    def settings(self, repo, monkeypatch, text):
+        path = repo / "site.yaml"
+        path.write_text(text)
+        monkeypatch.setattr(b.cfg, "SITE_SETTINGS", path)
+
+    def test_another_owner_reaches_every_page_and_nothing_names_the_first(self, repo, monkeypatch):
+        self.settings(repo, monkeypatch, "repository: ada/maths-class\n")
+        write(repo, "Some prose.\n")
+        b.build()
+        pages = {p: p.read_text() for p in b.cfg.OUT.rglob("*.html")}
+        assert pages
+        stale = sorted(str(p.relative_to(b.cfg.OUT)) for p, text in pages.items()
+                       if "deweydex" in text)
+        assert stale == []
+        page = built(repo)
+        assert "https://github.com/ada/maths-class/discussions/new" in page
+        assert "https://github.com/ada/maths-class/issues/new?" in page
+        assert "https://github.com/ada/maths-class/blob/main/LICENSE.md" in page
+        assert "https://github.com/ada/maths-class/blob/main/docs/EDITING_A_PAGE.md" in page
+        # No dewmark line, so no page at the old /dewmark/ address.
+        assert not (b.cfg.OUT / "dewmark").exists()
+
+    def test_the_edit_manifest_names_the_repository(self, repo, monkeypatch):
+        self.settings(repo, monkeypatch, "repository: ada/maths-class\n")
+        monkeypatch.setattr(b.cfg, "SOURCE_MAP", True)
+        write(repo, "Some prose.\n")
+        b.build()
+        assert manifest(built(repo))["edit"]["repo"] == "ada/maths-class"
+
+    @pytest.mark.parametrize("text, said", [
+        ("repository: dewlab\n", "owner/name"),
+        ("repository: https://github.com/ada/maths-class\n", "owner/name"),
+        ("repository: ada/maths-class\ndewmark: http://example.org/\n", "https://"),
+        ("repository: ada/maths-class\nrepo: ada/other\n", "does not know"),
+        ("- ada/maths-class\n", "one per line"),
+    ])
+    def test_a_setting_the_build_cannot_use_stops_it_with_the_reason(self, repo, monkeypatch, text, said):
+        self.settings(repo, monkeypatch, text)
+        write(repo, "Some prose.\n")
+        with pytest.raises(b.BuildError, match=said):
+            b.build()

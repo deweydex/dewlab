@@ -56,6 +56,9 @@ class Config:
         self.SCOPE_DATA = curriculum / "out-of-scope.yaml"
         self.TOPIC_GROUPS_DATA = curriculum / "topic-groups.yaml"
         self.OUTCOME_DATA = curriculum / "outcomes.yaml"
+        # Who publishes the site (site.yaml). The repository's own file even
+        # for a small test site, which has no reason to name another owner.
+        self.SITE_SETTINGS = REPO / "site.yaml"
         for name, path in others.items():
             if not hasattr(self, name):
                 raise AttributeError(f"the build has no path called {name}")

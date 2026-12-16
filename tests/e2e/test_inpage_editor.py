@@ -218,6 +218,7 @@ def leave(page):
 def test_the_page_names_its_source_and_the_button_is_there_but_the_editor_is_not_loaded(editing, site):
     page, fake, manifest = editing
     assert manifest["edit"]["path"] == "tutorials/a-page/a-page.md"
+    assert f"/repos/{manifest['edit']['repo']}" == REPO  # site.yaml's, where the fake answers
     assert page.is_visible("#dl-settings-edit") is False  # the Settings panel itself is closed
     page.click("#dl-settings-toggle")
     assert page.is_visible("#dl-edit-toggle")

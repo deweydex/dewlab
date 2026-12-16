@@ -1,14 +1,15 @@
 /* A client of GitHub's own API and nothing else: dewlab has no server to send
  * a change to. Used by the in-page editor (inpage-edit.js). The token is one the author pastes in; it stays in
  * this browser's localStorage and needs `contents: write` and `pull requests:
- * write` on this repository, nothing broader. It can propose commits and
- * cannot merge them. */
+ * write` on the site's repository, nothing broader. It can propose commits and
+ * cannot merge them. The repository, as owner/name, is the one site.yaml
+ * names; the build puts it in each page's manifest. */
 
 export const API = "https://api.github.com";
 export const TOKEN_KEY = "dewlab:editor:token";
-export const REPO = "deweydex/dewlab";
 
-export function githubClient(token) {
+export function githubClient(token, repo) {
+  const REPO = repo;
   async function call(path, options = {}) {
     const response = await fetch(API + path, {
       ...options,

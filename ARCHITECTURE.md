@@ -67,6 +67,7 @@ unless another file is named.
 | Course chosen by the reader | `write_routes()` | `initCourse()`, `drawCourseChrome()` | |
 
 `planning/feedback.yaml` turns the report links off on every page.
+`site.yaml` names the repository they open issues in.
 
 ### Anything Else
 
@@ -81,6 +82,7 @@ unless another file is named.
 | The topic map | [`map/README.md`](map/README.md); `map_data()` in `builder/finding.py`; `assets/map.js` |
 | The topic tree, the knowledge map | `tree_data()` and `render_knowledge_map()` in `builder/finding.py`; `assets/tree.js` |
 | Courses and old addresses | `courses/`; `write_course_page()` and `write_redirects()` in `builder/main.py` |
+| Who publishes the site: the repository behind the report links, the licence link, "Edit this page" and the pair game, and where `/dewmark/` leads | `site.yaml`, read by `site_settings()` in `builder/main.py` and nowhere else |
 | What `check.py` reports | `check.py`; `builder/solutions.py` runs the solutions |
 | A page's downloads | [Downloads](#downloads) |
 
@@ -136,7 +138,7 @@ A block of JSON in each page, `#dewlab-manifest`. `write()` writes it and
 | `glossary`, `notes`, `mathBasics`, `pythonBasics` | The Reference panel. `glossary` follows the first course that lists the page |
 | `datasets`, `versions` | The page's datasets and releases |
 | `assetBase`, `assetVersions`, `dataBase` | Where its files are |
-| `edit` | The markdown file, its git blob, and the page editor's files |
+| `edit` | The repository `site.yaml` names, the markdown file, its git blob, and the page editor's files |
 | `standalone`, `toolsSource`, `dataIndex`, `dataFiles` | In a downloaded page only |
 
 ## A Page in the Browser
@@ -218,7 +220,7 @@ A table's cells and a fold's contents are edited one at a time.
 
 | File | What it does |
 |---|---|
-| `assets/github-client.js` | Every call to GitHub. The token needs `contents: write` and `pull requests: write` on this repository, and cannot merge |
+| `assets/github-client.js` | Every call to GitHub, to the repository the page's manifest names. The token needs `contents: write` and `pull requests: write` on it, and cannot merge |
 | `assets/inpage-markdown.js` | What the rich editor is given, and what comes back |
 | `assets/inpage-cell.js`, `assets/inpage-table.js` | Cells; tables |
 | `vendor-src/milkdown-entry.js` | Crepe without its stylesheet, so the page's own styles apply |
