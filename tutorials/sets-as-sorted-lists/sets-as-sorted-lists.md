@@ -23,9 +23,9 @@ covers:
 
 # Sets: building them from sorted lists
 
-Two teams dig in the same valley. Each team writes down every dinosaur
-bone it finds, one line for each bone. (The notebooks are made up. The
-dinosaurs are real.)
+Two teams are digging for fossils in the same valley. For each
+bone, they write down the name of the dinosaur it came from.
+The notebooks below are made up. The dinosaurs are real.
 
 ```python exec
 id: sets-two-digs
@@ -39,50 +39,52 @@ print(len(set(dig_one + dig_two)), "different dinosaurs")
 ```predict
 type: number
 
-The notebooks have 10 lines between them. How many different dinosaurs
-did the two teams find?
+There are 10 entries in all. How many different names will the second
+line of output report?
 ```
 
-Python's `set()` removed every repeat in one step. A *set* is a
-collection of different elements, where the order does not matter and no
-element appears twice. In maths we write a set inside curly brackets, so
-$\{3, 1, 4, 1, 5\}$ is the same set as $\{1, 3, 4, 5\}$.
+There are four names. Whether Allosaurus appears once or a dozen
+times, it contributes one name to the total.
 
-On this page we build our own sets, so you can see what `set()` does.
-Sets give us a language for three kinds of question:
+Python’s `set()` collects the distinct names. In maths, a *set* is
+a collection of elements. What matters is which elements belong to
+it. Repeating an element or changing the order leaves the set
+unchanged. We write sets in curly brackets, so $\{3, 1, 4, 1, 5\}$
+and $\{1, 3, 4, 5\}$ describe the same set.
 
-- **membership**: is Diplodocus in this set?
-- **relationships**: which dinosaurs did both teams find?
-- **operations**: what do we get when we put two sets together?
+Keeping the notebooks separate lets us ask other questions.
 
-The rest of this series uses that language.
-[Venn diagrams](tutorial:venn-diagrams) draws sets as circles.
-[Logic](tutorial:logic-and-truth) finds the same rules in true and false.
-And in probability, an *event*, such as "the dice show a double", is a
-set of outcomes.
+- Did the first team find Diplodocus?
+- Which names appear in both notebooks?
+- What did the second team find that the first team missed?
+
+We’ll build functions to answer all three. Later we’ll use
+[Venn diagrams](tutorial:venn-diagrams) to draw the overlap and
+[logic](tutorial:logic-and-truth) to describe it with *and* and *or*.
 
 ## Why sorted lists?
 
-Python has its own `set` type. We build ours as sorted lists with no
-repeats, for two reasons.
+If order makes no difference to a set, why bother sorting it?
 
-First, it uses algorithms we already know. Finding an element in a sorted
-list is the binary search from
-[Searching a list](tutorial:finding-things). Combining two sorted lists
-uses a pattern called a merge, which we meet below.
+Imagine looking for Diplodocus on a page of names in alphabetical
+order. Once you reach Stegosaurus you know you’ve passed the place
+where Diplodocus would be. Given two alphabetical lists, you can
+also work through them side by side, looking for matches.
 
-Second, once you have built the operations yourself, you know what they
-do. Python's `set` gives the same results. Inside, it uses a different
-and faster method, called hashing.
+We’ll use sorted lists with no repeats to represent our sets. That
+lets us use the binary search from [Searching a list](tutorial:finding-things)
+and a way of combining lists called a *merge*.
+
+Python’s built-in `set` uses a different technique called *hashing*.
+It can use a value to work out where to look for it. We’ll compare
+the two approaches at the end.
 
 ## Making a set
 
-The first job is to take a list that might have repeats, and might not be
-in order, and make a sorted list with no repeats.
-
-One way is to sort the list first. In a sorted list, any repeats sit next
-to each other. Then we walk along the list and skip each item that
-is the same as the one before it.
+Where would you look for repeats in `[3, 1, 4, 1, 5]`? After sorting,
+the list is `[1, 1, 3, 4, 5]`. All copies of the same number now sit
+together. That means we only have to compare each item with the last
+one we kept.
 
 ```text
 SORT the items
@@ -93,7 +95,9 @@ FOR each item in the sorted items:
 RETURN result
 ```
 
-Can you write `make_set(items)` from that plan?
+How would you turn that plan into `make_set(items)`? The first
+call uses one of our notebooks. The tests include a list with
+three identical items and a list with no items at all.
 
 ```python exec
 id: sets-make-set
@@ -113,9 +117,9 @@ make_set(dig_one + dig_two)
 ```
 
 ```hint
-`sorted(items)` gives a new list in order. Look at each item in turn,
-and keep it only when it is different from the last item you kept. What
-should happen with the very first item, when nothing has been kept yet?
+`sorted(items)` gives us a new list in order. If `result` already
+holds something, `result[-1]` gives us its last item. What could we
+check first so that we can also handle an empty `result`?
 ```
 
 ```solution
@@ -130,14 +134,18 @@ def make_set(items):
 
 print(make_set(dig_one))
 ---
-Sorting puts repeats next to each other, so one comparison with the last
-item kept is enough. `len(result) == 0` has to come first, because on an
-empty list `result[-1]` would stop with an IndexError. And `or` never looks
-at its right side when the left side is already true.
+For the first item, `len(result) == 0` is true. That’s enough for
+`or`, so Python skips the rest of the test. This matters because
+looking up `result[-1]` in an empty list would raise an `IndexError`.
+From the second item onwards we have a value to compare with.
 ```
 
-A set compares its elements exactly. What happens when one team writes
-its dinosaurs with a small letter?
+Both teams recorded Stegosaurus. One wrote the name with a
+capital S and the other used a lower-case s. Will `make_set`
+keep both spellings?
+
+Once you’ve run the cell that defines `make_set`, you can
+check your prediction below.
 
 ```python exec
 id: sets-capitals
@@ -145,35 +153,40 @@ print(make_set(["stegosaurus", "Allosaurus", "Stegosaurus", "Allosaurus"]))
 ```
 
 ```predict
-How many elements will this set have?
+Which list will Python print?
 
-- 2
-  - A set has no repeats, and stegosaurus is Stegosaurus, however it is written.
-- 3
-  - To Python, a small s and a capital S are different letters.
-- 4
-  - Nothing here is an exact repeat.
+- `['Allosaurus', 'Stegosaurus']`
+  - This would give each dinosaur one entry. What would we need
+    to do to make the two spellings match?
+- `['Allosaurus', 'Stegosaurus', 'stegosaurus']`
+  - The two copies of `"Allosaurus"` match exactly. Python treats
+    a lower-case s and a capital S as different characters.
+- `['Allosaurus', 'Allosaurus', 'Stegosaurus', 'stegosaurus']`
+  - Sorting the entries puts both copies of `"Allosaurus"`
+    together. What does `make_set` do when it finds a repeat?
 ```
 
 <details class="dl-answer"><summary>What it shows</summary>
 
-Three: `['Allosaurus', 'Stegosaurus', 'stegosaurus']`. A small `s` and a
-capital `S` are different letters, so the two spellings are different
-elements. The capitals also come first, because Python sorts every capital
-letter before every small one. Real data often has this problem. The usual fix
-is to make the text match before it goes into a set, with `.lower()` or
-`.title()`.
+There are three entries in `['Allosaurus', 'Stegosaurus', 'stegosaurus']`.
+The two copies of `"Allosaurus"` match exactly. The other names
+start with different characters, `S` and `s`.
+
+If we want both spellings to count as one name, we can use
+`.lower()` on each name before we make the set. What information
+would we give up by doing that?
 
 </details>
 
 ## Membership testing
 
-Is a particular element in the set? Our sets are sorted, so a binary
-search can answer quickly. The binary search on
-[Searching a list](tutorial:finding-things) returned a position, or -1
-when the item was missing. For a set we want a plain `True` or `False`.
+Does the list include Diplodocus? A question about *membership*
+only needs a yes or no.
 
-Can you write `is_member(s, item)`, with a binary search?
+The binary search in [Searching a list](tutorial:finding-things)
+returned an index for a match and `-1` if the item was missing.
+Let’s adapt it for `is_member(s, item)`. With `s` already sorted,
+when can we return `True`, and when can we be sure of `False`?
 
 ```python exec
 id: sets-is-member
@@ -196,10 +209,10 @@ is_member([1, 3, 5, 7], 0)
 ```
 
 ```hint
-Keep two positions, `low` and `high`, the first and last places the item
-could be. Look at the item in the middle. If it is smaller than the one
-you want, everything to its left is smaller too, so the search can move
-`low` past it. When `low` passes `high`, there is nowhere left to look.
+`low` and `high` mark the first and last positions still worth
+checking. If the middle item is smaller than the one we want,
+we can move `low` past the middle. Which way would `high` move
+if the middle item were too large?
 ```
 
 ```solution
@@ -222,9 +235,9 @@ found = ["Allosaurus", "Camarasaurus", "Diplodocus", "Stegosaurus"]
 print(is_member(found, "Diplodocus"))
 print(is_member(found, "Tyrannosaurus"))
 ---
-It is the search from Searching a list, returning `True` where that
-returned a position, and `False` where it returned -1. It works on words
-as well as numbers, because Python can put words in order too.
+A match gives us `True` straight away. If `low` passes `high`,
+we’ve run out of places to look, so we return `False`. This also
+covers an empty list, where `low` starts at 0 and `high` at −1.
 ```
 
 ```question
@@ -236,51 +249,58 @@ A set has 1,000 elements. At most, about how many elements does
 `is_member` look at before it can say an item is not there?
 
 - About 10
-  - Each look halves what is left: 1,000, 500, 250, and so on, down to 1.
+  - Each check leaves at most half the list to search. After nine checks, at most one element remains.
 - About 500
-  - A search from the front needs half the set, on average.
+  - We might look at about half the list in a typical successful search from the front. Here the very first check rules out at least half the list.
 - 1,000
-  - A search from the front needs every element, to be sure.
+  - We might need all 1,000 checks in an unsorted list. The order here lets us rule out many places at once.
 ```
 
 ## Set operations: the merge pattern
 
-There are three main ways to combine two sets:
+Let’s call the names in the first notebook $A$ and the names
+in the second $B$. Three ways of comparing them are worth
+a closer look.
 
-- The *union* of two sets holds every element that is in either set, or
-  in both.
-- The *intersection* holds only the elements that are in both sets.
-- The *difference* of a and b holds the elements that are in a but not
-  in b.
+- The *union* includes every name that appears in either notebook,
+  including names in both.
+- The *intersection* keeps just the names the teams have in common.
+- The *difference* $A \setminus B$ gives us the names in the first
+  notebook that are missing from the second.
 
-We can build all three with one pattern, the one merge sort uses. Merge
-sort is a faster sort that combines two sorted lists into one, again and
-again, and that combining step is called a *merge*.
+A *merge* combines two sorted lists by reading them side by side.
+Merge sort uses this step repeatedly to put a longer list in order.
 
-Both of our sets are sorted. So we walk along both lists at the same
-time, with two pointers. A *pointer* here is an index, `i` for set a
-and `j` for set b, that marks our place in each list. At each step we
-compare the two current elements:
+Here’s a *merge walk* for the union. We’ll use numbers so it’s
+easier to follow the comparisons. A *pointer* marks our place
+in each list. Here that means an index, `i` in list `a` and `j` in
+list `b`. Both start at 0.
 
-- If they are equal, the element goes in the union and in the
-  intersection. Both pointers move forward.
-- If one is smaller, that element goes in the union, but not in the
-  intersection. Its pointer moves forward.
-- When one list ends, the rest of the other goes in the union.
+- When the values match, we keep one copy and move both pointers
+  forward.
+- When they differ, we keep the smaller value and move just
+  its pointer. The larger value may still match something further
+  along.
+- When we reach the end of one list, we copy whatever remains
+  in the other.
 
-We call this the *merge walk*. The picture shows it step by step.
+In the picture, the first two values match. The next comparison
+is between 3 and 2. Why do we leave the pointer on 3?
 
-![Five steps walking two sorted lists. Each step shows where both pointers
-sit, the comparison that makes, and which pointer moves as a result. Then
-what is left over in b, and the union they build.](merge-walk.svg)
+![Two sorted lists start with 1. We keep one 1, then take 2 from b,
+3 and 4 from a, and one 5 where the lists match again. We finish
+with the remaining 7 and 8 from b.](merge-walk.svg)
 
-Neither pointer ever goes backwards. So if set a has $n$ elements and set
-b has $m$, there are at most $n + m$ steps. For two sets of 1,000
-elements, that is at most 2,000 steps. Checking every element of a
-against every element of b would take $n \times m$ steps, which is
-1,000,000. The merge walk is an $O(n + m)$ algorithm.
+Each pointer moves forward through its own list once. With $n$
+elements in one list and $m$ in the other, that’s at most $n + m$
+steps. We write the running time as $O(n + m)$.
 
-Here is the merge walk written out for union.
+For two lists of 1,000 elements each we need at most 2,000 steps.
+Comparing every possible pair would take $1{,}000 \times 1{,}000$,
+or a million comparisons.
+
+The next cell uses the same lists as the diagram. Where in the
+code do the two pointers move together?
 
 ```python exec
 id: sets-union
@@ -328,35 +348,42 @@ What will the last line print?
   - The elements the two sets share.
 ```
 
-Try changing the equal case so that it appends `a[i]` twice. What happens
-to the union, and why?
+What would happen if the matching case added two copies of
+`a[i]`? You can try it by repeating the first `result.append(a[i])`
+line. Before using `union` again below, remove the extra line
+and run the cell again.
 
 <details class="dl-answer"><summary>What each part does</summary>
 
-- The first `while` runs as long as both pointers are still inside their
-  lists. Each time round it compares one element from each.
-- The three cases are the three bullets above: equal, a's smaller, b's
-  smaller. Each appends one element and moves at least one pointer.
-- When one list ends, the last two loops copy what is left of the
-  other. Only one of them does anything, because the list that ended has
-  nothing left.
+- The first `while` compares values while both lists have something
+  left to check.
+- On a match, we add one copy to the union and move both pointers.
+  Repeating the `append` line would give us two copies of 1 and
+  two copies of 5.
+- The last two loops pick up any remaining values. In this example,
+  `a` runs out first, so the loop for `b` adds 7 and 8. If the
+  lists finish together, both loops are skipped.
 
 </details>
 
 ### Your turn
 
-Using `union()` as your guide, can you write the other three? For each,
-ask two questions: which elements do we keep when `a[i] == b[j]`, and
-which when one is smaller?
+Here are the two teams’ finds as sorted lists. Running this first
+cell gives us `first_dig` and `second_dig` for the three functions
+that follow.
 
-The *symmetric difference* of a and b holds the elements that are in a or
-in b, but not in both. The tasks use the two digs, as sets:
+You can use `union` as a starting point for each function. The
+pointers still move in the same way. What changes is which values
+we keep, both during the comparisons and at the end.
 
 ```python exec
 id: sets-the-digs-as-sets
 first_dig = ["Allosaurus", "Diplodocus", "Stegosaurus"]
 second_dig = ["Allosaurus", "Camarasaurus", "Diplodocus"]
 ```
+
+Which names did both teams record? Let’s write `intersection(a, b)`
+to return the names they share.
 
 ```python exec
 id: sets-intersection
@@ -376,9 +403,9 @@ intersection(first_dig, second_dig)
 ```
 
 ```hint
-Only the equal case keeps anything. When one element is smaller, it
-cannot be in both, so its pointer moves forward and nothing is kept.
-When one list ends, is anything left that could be in both?
+Suppose one list has reached Diplodocus and the other is still
+on Camarasaurus. Could Camarasaurus appear later in the first
+list? Which pointer can we move on?
 ```
 
 ```solution
@@ -401,10 +428,14 @@ def intersection(a, b):
 
 print(intersection(first_dig, second_dig))
 ---
-It is the same walk as `union()`. Only the equal case appends, and
-nothing is copied at the end. Once one list ends, nothing left in the
-other can be in both.
+Allosaurus and Diplodocus appear in both lists. We only need
+`append` when we find a match. Once either list runs out there
+are no more pairs to compare.
 ```
+
+What did the first team find that the second team missed? For
+`difference(a, b)`, the order of the arguments matters. How
+would the answer change if we swapped them?
 
 ```python exec
 id: sets-difference
@@ -424,9 +455,8 @@ difference(first_dig, second_dig)
 ```
 
 ```hint
-An element of a goes in when it is smaller than the current element of b,
-because b has gone past it without finding it. What should happen to the
-rest of a when b ends?
+When `a[i]` is smaller than `b[j]`, every remaining value in `b`
+is too large to match it. What can we keep if `b` runs out first?
 ```
 
 ```solution
@@ -452,11 +482,14 @@ def difference(a, b):
 
 print(difference(first_dig, second_dig))
 ---
-The loop at the end copies again, but only for a. Anything left in b when
-a ends is not in a, so it cannot be in a's difference. The first two
-inputs give different answers, because for difference the order of the
-two sets matters.
+The first team alone found Stegosaurus. Swapping the lists gives
+us Camarasaurus instead. The last loop only copies values left
+in `a`, because every name in the result has to come from `a`.
 ```
+
+Which names appear in exactly one notebook, whichever team found
+them? We call this the *symmetric difference*. How could we build
+`symmetric_difference(a, b)` from the functions we have so far?
 
 ```python exec
 id: sets-symmetric-difference
@@ -475,9 +508,9 @@ symmetric_difference(first_dig, second_dig)
 ```
 
 ```hint
-Two ways work. It is the union's walk, except that the equal case keeps
-nothing. Or it is built from functions you already have: what is in a
-and not b, together with what is in b and not a.
+One option is to find what each team alone recorded, then combine
+the results. Another is to adapt `union`. What would we do
+differently when two names match?
 ```
 
 ```solution
@@ -501,28 +534,35 @@ def symmetric_difference(a, b):
 
 print(symmetric_difference(first_dig, second_dig))
 ---
-It is the union's walk, and the equal case keeps nothing. The last line
-copies what is left of both lists at once. Only one of `a[i:]` and
-`b[j:]` has anything in it. The other way is one line,
-`union(difference(a, b), difference(b, a))`. It is easier to check, and
-it walks the lists three times.
+This version skips matching names. The slices `a[i:]` and `b[j:]`
+give us anything left after the loop. At least one of them will
+be empty.
+
+We can also write `union(difference(a, b), difference(b, a))`.
+Which version would you choose if you wanted someone else to
+see what the function does?
 ```
 
-The four functions are connected, and the connections make good tests.
-For any sets a and b:
+Here are two ways to check our functions against one another.
 
 - `symmetric_difference(a, b)` equals `difference(union(a, b), intersection(a, b))`
 - `len(union(a, b))` equals `len(a) + len(b) - len(intersection(a, b))`
 
-Look at the second one. To count the elements in the union, add the sizes
-of the two sets, then subtract the elements they share, because they
-were counted twice. In maths we write the size of a set $A$ as $|A|$:
+Think of adding the two teams’ counts. Both teams recorded
+Allosaurus and Diplodocus, so we’d count each of those names
+twice. Subtracting the size of the overlap gives us $3 + 3 - 2 = 4$.
+
+We write $|A|$ for the number of elements in $A$, $A \cup B$ for
+the union and $A \cap B$ for the intersection. With those symbols
+we can write the same calculation for any two sets.
 
 $$|A \cup B| = |A| + |B| - |A \cap B|$$
 
-This is the *inclusion-exclusion principle*. It appears again in
-probability, where the chance of "A or B" subtracts the chance of both,
-for the same reason.
+This is the *inclusion-exclusion principle*. We use the same
+idea in probability when two events can happen together.
+
+The next cell calls `make_set` and all four operations. Once
+you’ve run your definitions, what do you expect it to print?
 
 ```python exec
 id: sets-check-the-connections
@@ -547,13 +587,19 @@ $A = \{1, 2, 3\}$ and $B = \{2, 3, 4\}$.
 | $\subseteq$ | "is a subset of" | $\{1, 3\} \subseteq A$ |
 | $\emptyset$ | the empty set, $\{\}$ | $A \cap \{7, 8\} = \emptyset$ |
 
-A set A is a *subset* of a set B when every element of A is also in B.
-Every set is a subset of itself. Some books write $\subset$ for "is a
-subset of", and others keep $\subset$ for a subset smaller than the whole
-set, so check which one your book means. The *empty set* has no elements
-at all.
+A set is a *subset* of another if every element of the first also
+belongs to the second. In the table, $\{1, 3\}$ is a subset of $A$
+because both 1 and 3 are in $A$. Every set is a subset of itself.
+Some books use $\subset$ in place of $\subseteq$, while others
+reserve $\subset$ for a strictly smaller subset.
 
-Can you write `is_subset(a, b)`, using a function you already have?
+The *empty set* has no elements. On paper we can write it as
+$\emptyset$ or $\{\}$. In our sorted lists it’s `[]`. Python’s
+built-in empty set is `set()`, since `{}` is an empty dictionary.
+
+Could we use one of our functions to tell whether every name
+in the first notebook is also in the second? That’s the job of
+`is_subset(a, b)`.
 
 ```python exec
 id: sets-is-subset
@@ -574,7 +620,8 @@ is_subset([1, 2], [1, 2])
 ```
 
 ```hint
-If every element of a is also in b, what is the intersection of a and b?
+If every element of `a` is also in `b`, which elements of `a`
+would we lose by taking the intersection?
 ```
 
 ```solution
@@ -586,28 +633,36 @@ def is_subset(a, b):
 print(is_subset(["Allosaurus"], second_dig))
 print(is_subset(first_dig, second_dig))
 ---
-When a is a subset of b, the intersection is all of a. The empty set is a
-subset of every set, because its intersection with anything is empty,
-which is itself. A merge walk of its own could stop at the first element
-of a that b does not have. The one-line version says what a subset is.
+The first test asks about Allosaurus alone, so it returns `True`.
+The second asks about the whole first notebook. Stegosaurus
+is missing from the second notebook, so it returns `False`.
+
+The empty set is a subset of every set. Whatever `b` contains,
+`intersection([], b)` gives us `[]` again.
 ```
 
-Two sets are *equal* when each is a subset of the other. For our sorted
-sets that is the same as `a == b`. Python's own sets keep no order, and
-`==` on them checks the same thing.
+Two sets are *equal* when each is a subset of the other. We can
+test this with `a == b` because our lists always put the same
+elements in the same order. For Python’s built-in sets, `==`
+compares the elements directly, regardless of order.
 
 ## Sets in the worlds
 
-Now the functions answer questions about real data. Choose a world at
-the top of the page. Each one asks its own question, with the functions
-you have written.
+The world you choose at the top of the page changes the next
+problem. Once you’ve run the functions above, you can use them
+to finish the cell below.
 
 <div class="dl-world" data-world="dinosaurs">
 
-The file `dinosaur-finds.csv` has one row for each dinosaur fossil find
-in the Paleobiology Database, with the country it was found in. The
-Jurassic ran from 201.4 to 145 million years ago, and the Cretaceous from
-145 to 66. Which countries have fossils from both?
+How many countries have recorded dinosaur finds from both the
+Jurassic and the Cretaceous? Which countries appear only in
+the Jurassic list?
+
+In `dinosaur-finds.csv`, each row gives a country code and a range
+of possible ages for the rock containing the fossil. We count a
+find only if the whole range fits within the period. The cell uses
+201.4 to 145 million years ago for the Jurassic and 145 to 66
+million years ago for the Cretaceous.
 
 ```python exec
 id: sets-in-the-worlds--dinosaurs
@@ -637,24 +692,32 @@ both = intersection(jurassic_countries, cretaceous_countries)
 print(len(both), "countries have both")
 print(difference(jurassic_countries, cretaceous_countries))
 ---
-With the copy saved on {{snapshot: dinosaur-finds}}, 23 countries have
-both. Seven have only Jurassic finds: CH, KG, LS, NA, PL, VE and ZW,
-which are Switzerland, Kyrgyzstan, Lesotho, Namibia, Poland, Venezuela
-and Zimbabwe. A find counts for a period only when the whole age of its
-rock is inside it. `keep_default_na=False` is there for Namibia. Its code
-is NA, which pandas otherwise reads as a missing value, and Namibia would
-quietly vanish from the set. These are the countries where people have
-dug and published, which is not the same as where dinosaurs lived.
+In the copy saved on {{snapshot: dinosaur-finds}}, 23 countries
+appear in both sets. Seven appear only in the Jurassic set.
+The codes CH, KG, LS, NA, PL, VE and ZW stand for Switzerland,
+Kyrgyzstan, Lesotho, Namibia, Poland, Venezuela and Zimbabwe.
+
+Why does the cell use `keep_default_na=False`? Namibia’s code is
+`NA`, which pandas would otherwise read as a missing value.
+
+A gap in these records could tell us something about where people
+have looked or which finds they’ve published. How much can we
+infer about where dinosaurs lived?
 ```
 
 </div>
 
 <div class="dl-world" data-world="exoplanets">
 
-The file `exoplanets.csv` has one row for each planet found around
-another star, with the year it was announced and the method that found
-it. Is every method used before 2000 still in use? Which methods are new
-since 2020?
+Do all the methods used to find planets before 2000 turn up
+again in announcements from 2020 onwards?
+
+In `exoplanets.csv`, `discovered` is the year a discovery was
+announced. The cell builds two sets of methods. `early` covers
+announcements before 2000 and `recent` covers 2020 onwards.
+
+How could we check whether `early` is a subset of `recent`?
+Which methods appear in `recent` but are missing from `early`?
 
 ```python exec
 id: sets-in-the-worlds--exoplanets
@@ -678,20 +741,28 @@ recent = make_set(planets[planets.discovered >= 2020]["method"].tolist())
 print(is_subset(early, recent))
 print(difference(recent, early))
 ---
-Before 2000 there were only two methods, Pulsar Timing and Radial
-Velocity, and both are still in use, so `early` is a subset of `recent`.
-Seven are new since then, Transit among them, which has found most of
-the planets known today. A subset question with a yes answer is worth
-checking both ways: `is_subset(recent, early)` is `False`.
+Both early methods, Pulsar Timing and Radial Velocity, also
+appear in `recent`. The test returns `True`. The other way
+round, `is_subset(recent, early)` returns `False`.
+
+Seven methods appear in `recent` and are missing from `early`.
+Does that mean they first appeared in 2020 or later? Neither
+set covers 2000 to 2019. The first entry for Transit in this
+file is from 2002. How could we change the first filter to
+include those missing years?
 ```
 
 </div>
 
 <div class="dl-world" data-world="book-characters">
 
-The file `book-characters.csv` counts how often each main character is
-named in each chapter of six novels. *Pride and Prejudice* has 61
-chapters. Is everyone named in the first chapter named again in the last?
+Does every name mentioned in chapter 1 of *Pride and Prejudice*
+come up again in chapter 61, the last chapter? Which names
+appear in the last chapter but are missing from the first?
+
+The file `book-characters.csv` tracks selected names. It includes
+a row for each of those names in every chapter. Why might the
+code need the test `mentions > 0` before it builds the sets?
 
 ```python exec
 id: sets-in-the-worlds--book-characters
@@ -717,22 +788,26 @@ last = make_set(pride[pride.chapter == 61]["character"].tolist())
 print(is_subset(first, last))
 print(difference(last, first))
 ---
-Yes. All five people named in chapter 1 are named again in chapter 61.
-The last chapter adds Darcy, Lady Catherine, Miss Bingley, Mrs Bennet and
-Wickham. Mrs Bennet is the surprise. She speaks in most of chapter 1, and
-is never named in it, only "his wife" and "his lady". The data counts
-names, not people, and so does any set built from it.
+Yes. All five names counted in chapter 1 come up again in
+chapter 61. The last chapter also mentions Darcy, Lady Catherine,
+Miss Bingley, Mrs Bennet and Wickham.
+
+Mrs Bennet speaks in chapter 1, yet the table records zero
+mentions of her name there. How might the answer change if
+we counted everyone who speaks?
 ```
 
 </div>
 
 <div class="dl-world" data-world="games-of-chance">
 
-Roll two dice. Each outcome is a pair, the first die and the second, so
-`(4, 3)` and `(3, 4)` are different outcomes. An event, such as "a
-double", is a set of outcomes. Python can sort pairs, so `make_set` works
-on them too. Which outcomes are a double *and* add up to 8? How many are
-a double *or* add up to 8?
+Suppose you win a game by rolling a double or a total of 8.
+Each outcome is a pair of numbers, one for each die. The order
+matters, so `(4, 3)` and `(3, 4)` are different outcomes.
+
+An *event* is a set of outcomes. The cell builds two events,
+`doubles` and `eights`. Which outcomes belong to both, and
+how many belong to at least one of them?
 
 ```python exec
 id: sets-in-the-worlds--games-of-chance
@@ -775,24 +850,31 @@ eights = make_set(eights)
 print(intersection(doubles, eights))
 print(len(union(doubles, eights)))
 ---
-Only `(4, 4)` is in both. The union has 10 outcomes, and
-inclusion-exclusion says so without listing them: 6 doubles, plus 5 ways
-to make 8, minus the 1 counted twice. Out of 36 equally likely outcomes,
-that is a chance of 10 in 36.
-[What are the chances?](tutorial:what-are-the-chances) continues from there.
+Only `(4, 4)` belongs to both events. We can check the size of
+the union using inclusion-exclusion. Six doubles plus five ways
+to make 8, minus the one roll counted twice, gives ten ways
+to win.
+
+With two fair, independent dice, each of the 36 outcomes is
+equally likely. The chance of winning is $10/36$.
+[What are the chances?](tutorial:what-are-the-chances) takes
+this idea further.
 ```
 
 </div>
 
 ## Looking back
 
-Every set on this page was kept sorted. Which of the operations would
-still give the right answer on lists that were not sorted, and which
-would quietly give a wrong one?
+What if we give `is_member` the list `[3, 1, 2]` and ask it
+to find 3? Following the first comparison by hand might help
+explain the result. Which other functions rely on the order of
+the input?
 
-A challenge: Python's own `set` does all of this with `|`, `&` and `-`.
-How much faster is it? Time `set()` against your `make_set` on a list of
-100,000 random numbers.
+The challenge below times Python’s `set` on 100,000 random
+numbers. To compare it with `make_set`, you can add your
+function and time it on the same list. Do the two results
+contain the same elements? What work does `make_set` do that
+the built-in version can skip?
 
 ```python challenge
 import random
@@ -809,19 +891,15 @@ print(len(python_set), "different numbers, in", round(time.perf_counter() - star
 # Paste your make_set here, and time it on the same list.
 ```
 
-The next page, [Venn diagrams](tutorial:venn-diagrams), draws these sets
-as circles, and counts what is in each part.
+On the next page, [Venn diagrams](tutorial:venn-diagrams), we’ll
+draw the sets as circles and count the elements in each region.
 
 ## Where to read more
 
-Everything here is covered elsewhere too, often in a form that will suit you
-better than this one.
-
 Khan Academy. *Intersection and Union of Sets.*
-<https://www.youtube.com/watch?v=jAfNg3ylZAI>. The same two operations
-this page builds with a merge walk, introduced from the mathematics side.
+<https://www.youtube.com/watch?v=jAfNg3ylZAI>. A look at union
+and intersection from the maths side.
 
 Python Software Foundation. *The Python Tutorial — Sets.*
-<https://docs.python.org/3/tutorial/datastructures.html#sets>. The
-built-in `set` this page builds its own version of, for comparison once
-you have built yours.
+<https://docs.python.org/3/tutorial/datastructures.html#sets>.
+Examples of Python’s built-in set operations.
