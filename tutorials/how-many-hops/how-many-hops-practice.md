@@ -11,9 +11,13 @@ worlds:
 
 # Counting hops: logarithms, how many times did we multiply? — Practice
 
-Small problems on one idea. hops(10 → ♡) counts how many hops of ×10
-go from 1 to ♡. Try each problem before you open anything under it.
-Choose numbers, shapes or letters in the box under the title.
+How many hops take us from 1 to a target? Sometimes we can count
+them straight from the picture. Sometimes we need part of a hop.
+
+On this page you can switch between numbers, shapes and letters
+under the title. The examples change, but we're always looking for
+the exponent. Each shape or letter used as a base stands for a
+number greater than 1.
 
 <img src="hops-of-ten.svg" alt="A number line with stops at 1, 10, 100 and 1,000. Above the line, three arcs, each labelled ×10, hop from 1 to 10, from 10 to 100 and from 100 to 1,000.">
 
@@ -24,8 +28,8 @@ id: same-or-different-1
 type: multiple-choice
 answer: 2
 
-Here are three counts for 1000: hops(10 → 1000), the number of zeros
-in 1000, and the number of digits in 1000. Which two are the same?
+We can count the zeros in 1,000, the digits in 1,000 or the hops
+of ×10 from 1 to 1,000. Which two counts agree?
 
 - The zeros and the digits
   - 1000 has 3 zeros. It has 4 digits, because the 1 is a digit too.
@@ -51,13 +55,11 @@ So hops(10 → 1,000,000) is
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. Count the zeros in 1,000,000. The commas are not zeros.
-2. Each hop of ×10 puts one zero on the end.
-3. How many hops put that many zeros on the end of 1?
+1. Start at 1. How many zeros does each hop of ×10 add?
+2. Count the zeros in 1,000,000. How many hops would you need?
 
-**Think about:** a million is $10^6$. What does the 6 count?
-
-**Try this next:** hops(10 → a billion). A billion is 1,000,000,000.
+A million is $10^6$. What does the 6 count? Try the same idea
+with a billion (1,000,000,000).
 
 </details>
 
@@ -101,20 +103,20 @@ k⁴ is k × k × k × k. So hops(k → k⁴) is
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. Start at 1.
-2. Multiply by the base, and write down where you land.
-3. Count the multiplying, until you land on the target.
+1. If your example uses a shape or letter, try giving it the value 3.
+2. Start at 1 and multiply by 3. Write down each stop.
+3. When you reach 81, count the hops between the stops.
 
-**Think about:** 81 ÷ 3 is 27. Why is 27 not the number of hops?
-
-**Try this next:** hops(3 → 243).
+What would one more hop give you?
 
 </details>
 
 <details class="dl-answer"><summary>one way through it</summary>
 
-1 × 3 is 3. 3 × 3 is 9. 9 × 3 is 27. 27 × 3 is 81. That is four
-hops, so hops(3 → 81) is 4. It is the same fact as $3^4 = 81$.
+The stops are 1, 3, 9, 27 and 81. There are four hops between
+them. The 4 in $3^4 = 81$ counts those hops. With a shape or a
+letter in place of 3, the exponent tells us the count in just the
+same way.
 
 </details>
 
@@ -164,20 +166,21 @@ The next one is hops(b → 1), which is
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. Every count of hops starts at 1.
-2. If the target is 1, where are we already?
-3. How many hops do we need to take?
+1. Our first stop is 1. If the target is also 1, how far have
+   we moved?
+2. Check your answer against the pattern. What happens to the
+   count each time the target moves back one stop?
 
-**Think about:** the numbers in the pattern go down by one each time.
-
-**Try this next:** what could hops(2 → 1/2) be? This is a stretch.
+On paper, try going one step further back. If a forward hop doubles
+the number, what does a backward hop do? What could hops(2 → 1/2)
+mean?
 
 </details>
 
 ## 5. Any shape
 
-This one is for any number at all. The shape or letter can be any
-number, and the count is the same.
+How much of the calculation do you need to do before you know the
+hop count?
 
 <div class="dl-world" data-world="numbers">
 
@@ -217,16 +220,17 @@ hops(n → n⁵) is
 
 <details class="dl-answer"><summary>one way through it</summary>
 
-$\heartsuit^5$ is five hearts multiplied: five hops of $\times\heartsuit$
-from 1. So hops($\heartsuit \to \heartsuit^5$) is 5, whatever the heart
-is. With numbers, $7^5 = 16807$, so hops(7 → 16,807) is 5 too.
+Starting at 1, we multiply by the base five times. If the base is 7,
+we land on $7^5 = 16807$. If the base is $\heartsuit$, we land on
+$\heartsuit^5$. We can read the count straight from the exponent
+in hops($\heartsuit \to \heartsuit^5$) or hops(n → n⁵).
 
 </details>
 
 ## 6. Counting digits
 
-The number of digits is one more than the hops of ×10, when a number
-lands on a stop. For other numbers, it is close.
+Moving from 999 to 1,000 takes us from three digits to four.
+Where's the next point at which we'll need an extra digit?
 
 ```question
 id: counting-digits-1
@@ -246,23 +250,19 @@ So hops(10 → 999,999) is between
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. Count the digits. The commas are not digits.
-2. 999,999 is one less than 1,000,000. How many hops land on
-   1,000,000?
-3. So 999,999 comes a little before that stop. Which stop is before
-   it?
+1. What's the smallest six-digit number? How many hops of ×10
+   take you there?
+2. The next hop takes you to a million. Which of these
+   two stops is closer to 999,999?
 
-**Think about:** 999,999 is very close to a stop, but it does not
-land on it.
-
-**Try this next:** how many digits does 10 × 999,999 have?
+How many digits would you need for 10 × 999,999?
 
 </details>
 
 ## 7. What is between?
 
-These hops do not land on a stop. Which two whole numbers is each one
-between?
+We can narrow down a hop count by finding the stops on either
+side of the target.
 
 ```question
 id: what-is-between-1
@@ -280,13 +280,11 @@ hops(10 → 5000) is between
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. Write the stops: for ×2, they are 1, 2, 4, 8, 16, 32, …
-2. Find the two stops the target sits between.
-3. Count the hops to each of those two stops.
+1. For hops of ×2, the stops are 1, 2, 4, 8, 16, 32, …
+2. Which two stops are on either side of 20?
+3. How many hops take you from 1 to each of those stops?
 
-**Think about:** 20 is after 16 and before 32.
-
-**Try this next:** hops(2 → 100).
+Where would you place hops(2 → 100)?
 
 </details>
 
@@ -306,7 +304,7 @@ Which of these says the same thing as hops(2 → 32) = 5?
 - $32 \div 2 = 16$
   - That is one hop backwards from 32.
 - $5 \times 2 = 10$
-  - That adds five 2s. Hops multiply.
+  - Five lots of 2 give us 10. Five doublings from 1 take us further.
 ```
 
 </div>
@@ -323,7 +321,8 @@ Which of these says the same thing as hops(♡ → ♡³) = 3?
 - $\heartsuit \times \heartsuit \times \heartsuit = \heartsuit^3$
   - Three hops of ×♡, starting at 1, land on $\heartsuit^3$.
 - $\heartsuit + \heartsuit + \heartsuit = 3 \times \heartsuit$
-  - That adds three hearts. Hops multiply.
+  - The left side adds three hearts. What happens when we multiply
+    them instead?
 - $\heartsuit^3 \div \heartsuit = \heartsuit^2$
   - That is one hop backwards from $\heartsuit^3$.
 ```
@@ -342,51 +341,55 @@ Which of these says the same thing as hops(b → b³) = 3?
 - $b \times b \times b = b^3$
   - Three hops of ×b, starting at 1, land on $b^3$.
 - $b + b + b = 3b$
-  - That adds three bs. Hops multiply.
+  - The left side adds three copies of $b$. What happens when we
+    multiply them instead?
 - $b^3 \div b = b^2$
   - That is one hop backwards from $b^3$.
 ```
 
 </div>
 
-A third way to say it is the folded paper from *Powers: the long way
-and the short way*. folds(32) is 5: five folds make 32 pieces.
+For a third way to describe the count, think of folding paper in
+half. If your example uses a shape or a letter, take its value to
+be 2. How many folds do you need, and how many layers will you
+have?
 
 ## 9. What went differently here?
 
-Here is a worked problem, with one step that went differently.
+Here's one way we might try to find hops(2 → 16).
 
-> hops(2 → 16). 16 ÷ 2 is 8. So hops(2 → 16) is 8.
+> 16 ÷ 2 is 8, so it must have taken eight hops of ×2 to reach 16.
 
-What went differently? Check it by hopping: where do 8 hops of ×2
-land, starting at 1?
+What does the 8 tell us? Check the claim by starting at 1 and
+doubling eight times.
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. Start at 1, and double 8 times. Write each number down.
-2. Where do you land? Is it 16?
-3. Now count the hops that land on 16.
-
-**Think about:** what "16 ÷ 2" finds. Is it a count, or a place on the
-line?
-
-**Try this next:** hops(2 → 64), by hopping.
+1. In one row, we can write the hop counts from 0 to 8.
+2. A second row can show the stops. We start with 1 under the 0
+   and double as we go.
+3. Which hop count sits above 16? Which stop sits below the hop
+   count of 8?
 
 </details>
 
 <details class="dl-answer"><summary>one way through it</summary>
 
-Eight hops of ×2 land on 256, not 16. The worked problem divided once,
-and found the stop before 16. That is 8. But hops counts the hops from
-1: 1, 2, 4, 8, 16. That is 4 hops, so hops(2 → 16) is 4.
+Eight hops take us to 256. The division 16 ÷ 2 gives the stop
+just before 16, which is 8. To count the hops, look at the whole
+journey from 1 through 2, 4 and 8 to 16. That takes four hops.
 
 </details>
 
 ## 10. A counting machine
 
-Here is the counting machine from the page. It starts at 1, multiplies
-by the base, and counts until it reaches the target. Use it to check
-any problem above.
+The Python machine starts at 1 and takes whole hops until it reaches
+or passes the target. Which of the problems above could it answer
+exactly?
+
+This loop needs the position to grow with each hop. For the base
+we'll use a whole number greater than 1, such as 2, 3 or 10. The
+target can be any number from 1 upwards.
 
 ```python exec
 id: a-counting-machine-1
@@ -402,26 +405,35 @@ print(hops(3, 81))
 print(hops(10, 1000000))
 ```
 
-It prints 4 and 6. Remember that it counts whole hops. For a target
-that is not on a stop, it hops past it, and prints the next whole
-number.
+The two counts are 4 and 6. What happens if we add
+`print(hops(10, 5000))`? How does the machine's answer fit with
+the one you gave in question 7?
+
+<details class="dl-answer"><summary>one way through it</summary>
+
+After three hops we're at 1,000. A fourth takes us past 5,000
+and on to 10,000. The machine counts all four hops. Question 7
+asks how many hops take us exactly to 5,000, which is somewhere
+between three and four.
+
+</details>
 
 ## 11. A stretch: a very big number
 
-From *Powers: the long way and the short way*: $2^{100}$ is a very big
-number. How many digits does it have? Here is a first step. $2^{10}$
-is 1024, which is close to 1000.
+How many digits does $2^{100}$ have? See if you can estimate the
+answer before you run the cell. One useful starting point from
+*Powers: the long way and the short way* is that $2^{10}$ is 1,024,
+which is a little more than 1,000.
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. $2^{10}$ is about $10^3$. Ten hops of ×2 are about three hops of
-   ×10.
-2. $2^{100}$ is ten copies of $2^{10}$, multiplied together.
-3. So how many hops of ×10 is it, about? And how many digits?
+1. Ten hops of ×2 take us just past three hops of ×10, since
+   $2^{10}$ is about $10^3$.
+2. Think of $2^{100}$ as ten copies of $2^{10}$ multiplied together.
+3. Roughly how many hops of ×10 would that be? How many digits
+   would you expect at that stop?
 
-**Think about:** each hop of ×10 adds one digit.
-
-**Try this next:** about how many digits does $2^{20}$ have?
+Try the same estimate for $2^{20}$.
 
 </details>
 
@@ -435,46 +447,53 @@ print(len(str(2 ** 100)))
 
 <details class="dl-answer"><summary>one way through it</summary>
 
-$2^{100}$ is $(2^{10})^{10}$, which is about $1000^{10}$. That is about
-$10^{30}$, so hops(10 → $2^{100}$) is about 30. The number of digits
-is one more: 31. The cell prints 31.
+Replacing each 1,024 with 1,000 gives us an estimate.
+$2^{100}$ is $(2^{10})^{10}$, so our estimate is $1000^{10} = 10^{30}$.
+
+That's a 1 followed by 30 zeros, or 31 digits. We've rounded down
+ten times, so it's worth checking whether the actual number has
+crossed the next stop. The cell counts 31 digits. Our estimate
+was close enough.
 
 </details>
 
 ## 12. From earlier: the golden beads
 
-From *Powers: the long way and the short way*. The golden bead cube is
-$10^3 = 1000$ beads. What is hops(10 → 1000)? And what does the
-exponent 3 count on the cube?
+In *Powers: the long way and the short way*, we built a cube with
+$10^3 = 1000$ golden beads. What is hops(10 → 1000)? Where can you
+see the three hops in the cube?
 
 <details class="dl-answer"><summary>answer</summary>
 
-hops(10 → 1000) is 3. On the cube, the 3 counts the directions: 10
-wide, 10 high and 10 deep. Each direction is one hop of ×10.
+Ten beads make a row. Ten rows make a square of 100 beads, and
+ten such squares make a cube of 1,000. Each step multiplies by
+10, so hops(10 → 1000) is 3.
 
 </details>
 
 ## 13. From earlier: halfway hops
 
-From *Halfway powers: fractional exponents, two half steps make one*. halfway(10,000) is
-100, because 100 × 100 is 10,000. What is hops(10 → 10,000)? And what
-is hops(10 → 100)? What do you notice?
+In *Halfway powers*, we found halfway(10,000) by looking for a
+number that gives 10,000 when multiplied by itself. That number
+is 100. How does hops(10 → 100) compare with hops(10 → 10,000)?
 
 <details class="dl-answer"><summary>answer</summary>
 
-hops(10 → 10,000) is 4, and hops(10 → 100) is 2. Taking halfway cut
-the hops in half: 4 hops became 2.
+Two hops of ×10 take us from 1 to 100. Two more take us from
+100 to 10,000. Taking the square root of 10,000 halves the hop
+count from four to two.
 
 </details>
 
 ## 14. Five of your own
 
-Can you make five hops problems of your own? Here are some ideas:
+Here are five starting points for problems of your own.
 
-- hops of ×10 to a very big number
-- folds of a number of pieces
-- a hop that does not land on a stop
-- a shape, like hops(△ → △¹²)
-- hops of a number to itself
+- Choose a large power of 10.
+- Fold a sheet of paper in half a few times and count the layers.
+- Pick a target between two stops.
+- Use a shape, as in hops(△ → △¹²).
+- Choose a number greater than 1 as both the base and the target.
 
-Which one was the hardest to make?
+Which problem would you solve by drawing the hops? Which could
+you answer straight from the way you've written it?
