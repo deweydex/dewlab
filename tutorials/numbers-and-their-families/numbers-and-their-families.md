@@ -1,7 +1,7 @@
 ---
 title: "Number types, powers and logarithms"
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.16.1
 covers:
   the-number-domains:
     covers: [MIT-2.1]

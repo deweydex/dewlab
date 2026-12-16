@@ -2,7 +2,7 @@
 title: "Number types, powers and logarithms — Practice"
 practice_for: numbers-and-their-families
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.16.1
 worlds:
   music: Notes, octaves and the frequencies that make them.
   rockets: Rockets, orbits and the planets they travel between.
