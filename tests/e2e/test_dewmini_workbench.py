@@ -1540,6 +1540,60 @@ def test_a_round_trip_through_the_file_view_loses_nothing(dewmini):
     assert kinds == ["python", "text", "python"]
 
 
+def cells_by_kind(page):
+    """Each cell's kind, from its class, and the text of each of its code
+    editors: one for SQL and JavaScript, two for a web cell (HTML, CSS)."""
+    return page.evaluate("""() => [...document.querySelectorAll('.dm-cell')].map((c) => [
+        ['python', 'text', 'sql', 'javascript', 'web'].find((k) => c.classList.contains('dm-cell-' + k)),
+        [...c.querySelectorAll('.cm-content')].map((e) => e.innerText),
+    ])""")
+
+
+def three_cells_python_cannot_run(page):
+    add_sql_cell(page, "CREATE TABLE pets (name TEXT);\nSELECT * FROM pets;")
+    add_js_cell(page, "console.log(6 * 7);")
+    _web_cell(page, "<h1>Hi</h1>", "h1 { color: teal; }")
+    cells = cells_by_kind(page)
+    assert [kind for kind, _ in cells] == ["sql", "javascript", "web"]
+    return cells
+
+
+def test_sql_javascript_and_web_cells_survive_the_file_view(dewmini):
+    """The File view writes the notebook as Python and reads it back. These
+    three used to go in as code under a bare `# %%`, so each came back as a
+    Python cell, and a web cell's CSS came back inside its HTML."""
+    before = three_cells_python_cannot_run(dewmini)
+    switch_view(dewmini, "file")
+    text = dewmini.locator(".dm-fileview-editor .cm-content").inner_text()
+    assert "# %% [sql]" in text and "# SELECT * FROM pets;" in text
+    switch_view(dewmini, "cells")
+    assert cells_by_kind(dewmini) == before
+
+
+@pytest.mark.parametrize("suffix", [".py", ".ipynb"])
+def test_sql_javascript_and_web_cells_survive_a_download(dewmini, tmp_path, suffix):
+    """The .py used to be a file Python refused, and came back as Python
+    cells; the .ipynb came back as Text cells."""
+    before = three_cells_python_cannot_run(dewmini)
+    _open_panel(dewmini, "#dl-settings-toggle")
+    with dewmini.expect_download() as caught:
+        dewmini.click("#download-python" if suffix == ".py" else "#download-ipynb")
+    written = tmp_path / f"exported{suffix}"
+    caught.value.save_as(written)
+    _open_panel(dewmini, "#dl-settings-toggle")
+
+    if suffix == ".py":
+        compile(written.read_text(), str(written), "exec")
+    else:
+        cells = json.loads(written.read_text())["cells"]
+        assert [cell["metadata"]["dewmini"]["type"] for cell in cells] == ["sql", "javascript", "web"]
+        # Jupyter, Colab and GitHub show these as code that does not run.
+        assert "".join(cells[0]["source"]).startswith("```sql\n")
+
+    import_file(dewmini, written)
+    assert cells_by_kind(dewmini) == before
+
+
 def test_editing_in_the_file_view_reaches_the_cells(dewmini):
     add_python_cell(dewmini, "x = 1")
     switch_view(dewmini, "file")
