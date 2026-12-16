@@ -1,7 +1,7 @@
 ---
 title: "Numbers a computer can hold"
 year: "2026-2027"
-version: 2026.09.27.1
+version: 2026.12.16.1
 covers:
   the-row-and-column-of-a-pixel:
     covers: [PDP-LO4]
@@ -20,28 +20,22 @@ covers:
 
 # Numbers a computer can hold
 
-Look at the clock on a microwave. Each digit is made of seven small bars
-of light. Inside, the computer keeps one number, and every time the
-display changes, it takes that number apart to know which bars to light.
+A microwave timer has 150 seconds left. The display reads 2:30.
+How does the timer get those three digits from a single number?
 
-Here is the first surprise. Ask Python to divide 7 by 2, and it can give
-you three answers: `3.5`, `3` and `1`. Division at school had one
-answer, and here there are three. Each answer belongs to a
-different question, and the last two are the tools a display needs.
+We can work it out with two questions. How many full minutes
+fit into 150 seconds? How many seconds are left over? The same
+two questions will help us find a pixel on a screen and pick
+a digit out of a longer number.
 
-On this page we:
+Along the way we’ll see how Python stores numbers, how it decides
+which part of a calculation to do first and how many patterns a
+display can show. By the end we’ll have a function, `digit_at`,
+that we can use again on the next page.
 
-- meet three kinds of division, and find a pixel on a screen with them
-- meet the families of numbers, and Python's two kinds of number
-- find the order Python does things in, inside one line
-- count the patterns that seven bars of light can make
-- take a number apart, and write `digit_at`, the first tool in your toolkit
-
-> **The space we're in.** Numbers, and the question "which family of
-> numbers are we in?". Python gives us `+`, `-`, `*`, `/` and a few more
-> without being asked. People rarely mention two things about
-> Python's numbers. Its whole numbers never run out, however big they get. Its
-> decimal numbers are rounded, very slightly, almost all the time.
+> **The space we’re in.** On paper we might write 2½ minutes.
+> On a timer showing whole minutes and seconds, we’d write
+> 2:30. Which numbers suit each job?
 
 ## Warm-up
 
@@ -49,7 +43,8 @@ On this page we:
 id: numbers-warm-up-1
 type: fill-in-the-blank
 
-After `cups = 2`, then `water = cups * 250`, then `cups = 3`, the line `print(water)` shows {500}.
+Suppose we run `cups = 2`, then `water = cups * 250`. If we now
+change `cups` to 3 with `cups = 3`, `print(water)` shows {500}.
 ```
 
 ```question
@@ -60,18 +55,19 @@ answer: 2
 What does `print(3 * "7")` show?
 
 - `21`
-  - This treats `"7"` as the number 7; the quotes make it text.
+  - This is the result of `3 * 7`. What do the quotes change?
 - `777`
-  - Multiplying text by a whole number repeats it: three copies of `"7"`.
+  - The quotes make `"7"` a piece of text. Python repeats it three times.
 - An error, because `"7"` is not a number.
-  - Adding a number to text raises an error, but multiplying text by a whole number repeats it.
+  - Python can multiply text by a whole number. It uses that number
+    as the count of how many copies to make.
 ```
 
 ## The row and column of a pixel
 
-A screen is a grid of tiny squares of light. Each square is a *pixel*.
-A computer often numbers the pixels from 0, row after row. Here is a
-very small screen, 2 pixels wide:
+Imagine a screen just two pixels wide. Each tiny square of light is
+a *pixel*. Let’s number them from left to right, starting with 0 in
+the top left corner and continuing on the next row.
 
 ```text
  0  1
@@ -80,10 +76,12 @@ very small screen, 2 pixels wide:
  6  7
 ```
 
-Counting from 0, the way the computer counts, pixel 7 is in row 3 and
-column 1. How could a computer find that from 7 and 2 alone? Before
-you run the *cell*{.term}, guess what each line shows. The third line uses `%`,
-which you may not have met. Guess anyway.
+We’ll number the rows and columns from 0 as well. That puts
+pixel 7 in row 3, column 1.
+
+Suppose all our program knows is the pixel number, 7, and the
+width, 2. Which of the three calculations in the next *cell*{.term}
+might give us the row? Which might give us the column?
 
 ```python exec
 id: numbers-pixel-1
@@ -92,26 +90,31 @@ print(7 // 2)
 print(7 % 2)
 ```
 
-Each answer belongs to a different question.
+Seven pixels come before pixel 7. Six of them fill three rows,
+leaving one pixel to its left in the next row.
 
-- `7 / 2` is ordinary division. 3.5 is a true answer, but there is no
-  row 3.5.
-- `7 // 2` is *floor division*: division that keeps only the whole
-  number part of the answer. It gives 3, the row.
-- `7 % 2` gives the *remainder*, what is left over after floor division.
-  It gives 1, the column. Programmers often call `%` "modulo", or "mod".
+- `7 / 2` gives `3.5`. That’s how many rows the first seven
+  pixels cover, including the half row.
+- `7 // 2` gives `3`, the number of complete rows. We call this
+  *floor division*. We divide, then round down to
+  an integer. An exact integer stays as it is.
+- `7 % 2` gives `1`, the *remainder*. That tells us how far
+  along the next row to go. You may hear `%` called “modulo”
+  or “mod”.
 
-Pixels 0 to 5 fill three rows, and pixel 7 is second in the next. `//` counts the full rows before it, and `%` counts how
-far along its own row it is. So on any screen, a pixel's row is
-`pixel // width`, and its column is `pixel % width`.
+With this numbering system, `pixel // width` gives the row and
+`pixel % width` gives the column. We can check by putting the
+answer back together. Three rows of two pixels, plus one more,
+give $3 \times 2 + 1 = 7$.
 
 ### Your turn
 
 Later in this unit we draw digits on a grid 4 pixels wide and 7 pixels
 tall. Its pixels are numbered from 0 to 27.
 
-1. Before you run anything, find the row and column of pixel 25.
-2. Change the cell below to check, using `//` and `%`.
+Which row and column would you expect for pixel 25? The cell
+below still has the numbers for the first screen. You can change
+both lines to check your prediction on the new grid.
 
 ```python exec
 id: numbers-pixel-your-turn
@@ -121,41 +124,44 @@ print(7 % 2)
 
 ## Families of numbers
 
-Some questions only make sense with whole things. There is no pixel
-3.5. Mathematicians have *names*{.term} for these different spaces of numbers.
-There are four main ones, and each is bigger than the last.
+For a row number we need 0, 1, 2 and so on. To say how much of
+the screen we’ve filled we might need a fraction. In maths we
+have *names*{.term} for the families of numbers we can draw on.
 
-The *natural numbers*, written $\mathbb{N}$, are the counting numbers:
-0, 1, 2, 3 and so on. (Some books start at 1. This course counts 0 as a
-natural number.) In $\mathbb{N}$ you can always add, and always
-multiply. But $3 - 5$ has no answer, as we saw in
-[Four questions for any puzzle](tutorial:four-questions#the-same-move-in-a-different-space).
+The *natural numbers*, written $\mathbb{N}$, are the counting
+numbers. We include 0 here, though some books start at 1.
+Adding or multiplying two natural numbers always gives another
+natural number. What happens when we try $3 - 5$?
 
-The *integers*, written $\mathbb{Z}$, are the whole numbers, with the
-negative ones added: …, −2, −1, 0, 1, 2, …. Now $3 - 5 = -2$. But
-$7 \div 2$ has no answer in $\mathbb{Z}$, because no whole number
-doubles to make 7.
+In [Four questions for any puzzle](tutorial:four-questions#the-same-move-in-a-different-space),
+a lift could go down five floors from floor 3 if the building
+had floors below ground. The *integers*, written $\mathbb{Z}$,
+give us room for those floors. They include the negative whole
+numbers, so $3 - 5 = -2$ has an answer here.
 
-The *rational numbers*, written $\mathbb{Q}$, are all the numbers you
-can write as one integer divided by another: the fractions, like
-$\frac{7}{2}$ or $-\frac{1}{4}$. Now $7 \div 2 = \frac{7}{2} = 3.5$. You
-can divide by anything except 0.
+No integer doubles to make 7. For $7 \div 2$ we need the
+*rational numbers*, written $\mathbb{Q}$. A rational number
+is one we can write as an integer divided by a non-zero integer.
+That includes $\frac{7}{2} = 3.5$ and $-\frac{1}{4}$. It also
+includes every integer, since we can put it over 1.
 
-The *real numbers*, written $\mathbb{R}$, are all the points on the
-number line. Some of them are not fractions at all. The number that
-squares to make 2, written $\sqrt{2}$, is one. So is $\pi$.
+The *real numbers*, written $\mathbb{R}$, include every point
+on the number line. Some of these numbers are *irrational*.
+We can’t write them as a fraction of two integers. Examples
+include $\pi$ and $\sqrt{2}$, the positive number whose square
+is 2.
 
-| Family | What it adds | A move that has no answer here |
+| Family | What it adds | A calculation that takes us outside it |
 |---|---|---|
-| $\mathbb{N}$, natural | counting: 0, 1, 2, … | $3 - 5$ |
+| $\mathbb{N}$, natural numbers | 0, 1, 2, … | $3 - 5$ |
 | $\mathbb{Z}$, integers | negative whole numbers | $7 \div 2$ |
-| $\mathbb{Q}$, rational | fractions | $\sqrt{2}$ |
-| $\mathbb{R}$, real | every point on the line | (a later unit goes bigger) |
+| $\mathbb{Q}$, rational numbers | fractions such as $7/2$ | $\sqrt{2}$ |
+| $\mathbb{R}$, real numbers | all remaining points on the line | $\sqrt{-1}$, which we’ll meet later |
 
-Each family sits inside the next, like boxes inside boxes:
-$\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset \mathbb{R}$.
-So when someone says "you can't take 5 from 3", that is true in
-$\mathbb{N}$. The move needs a bigger space.
+Each family sits inside the next. The symbol $\subset$ means
+“is a subset of”, so we can write the whole pattern in one line.
+
+$$\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset \mathbb{R}$$
 
 ```question
 id: numbers-families-1
@@ -167,25 +173,30 @@ What is the smallest family in which $3 - 5$ has an answer?
 - $\mathbb{N}$, the natural numbers
   - The answer is −2, and no natural number is below 0.
 - $\mathbb{Z}$, the integers
-  - The integers add the numbers below 0, and −2 is one of them.
+  - The integers include −2. The natural numbers stop at 0 as we count down.
 - $\mathbb{Q}$, the rational numbers
-  - −2 is a rational number, but the integers already hold it, and they sit inside the rationals.
+  - We can write −2 as −2/1. It also belongs to the smaller family of integers.
 - $\mathbb{R}$, the real numbers
-  - −2 is a real number, but the integers already hold it, and they sit inside the reals.
+  - We can mark −2 on the number line. Which smaller family already includes it?
 ```
 
 ```question
 id: numbers-families-2
 type: fill-in-the-blank
 
-`7 // 2` gives an answer that stays inside the {integers|rational numbers|real numbers}. `7 / 2` gives an answer from the {rational numbers|integers|natural numbers}.
+For each result, which is the smallest family **among the choices shown**?
+
+The result of `7 // 2` belongs to the {integers|rational numbers|real numbers}.
+
+The result of `7 / 2` belongs to the {rational numbers|integers|natural numbers}.
 ```
 
 ## Two kinds of number in Python
 
-Python has its own number spaces. The *function*{.term} `type()` tells you which
-kind of value something is. Before you run the cell, look at the last
-line. Will Python show `2` or `2.0`?
+On paper, $2$ and $2.0$ name the same number. In Python the
+*function*{.term} `type()` tells us how a value is stored. The
+first four lines below show the types of two numbers and two
+results. Will the last line display `2` or `2.0`?
 
 ```python exec
 id: numbers-two-kinds-1
@@ -196,17 +207,16 @@ print(type(7 // 2))
 print(6 / 3)
 ```
 
-An *int*, short for integer, is a whole number in Python: Python's
-version of $\mathbb{Z}$. A *float* is a number with a decimal point,
-like `3.5`: Python's stand-in for $\mathbb{R}$. The name comes from the
-"floating" decimal point, which can sit anywhere in the number.
+An *int* is an integer, like `7` or `-2`. A *float* is a
+floating-point number, like `3.5` or `2.0`. We can use a float
+for a measurement that might include a fraction, even when the
+particular value we have is a whole number.
 
-Now look at the last line. `6 / 3` gives `2.0`, not `2`. The `/` sign
-always gives a float, even when the division is exact. `//`
-stays with ints, when it is given ints.
+Dividing two integers with `/` gives a float. That’s why the
+last line shows `2.0`. Using `//` with two integers gives an int.
 
-What do you think will happen here? The first line multiplies three
-nine-digit numbers.
+Which result would you trust to be exact, a product of three
+nine-digit numbers or the sum of one tenth and two tenths?
 
 ```python exec
 id: numbers-two-kinds-2
@@ -214,20 +224,21 @@ print(123456789 * 987654321 * 123456789)
 print(0.1 + 0.2)
 ```
 
-The first answer has 26 digits, and every one of them is exact. Python's
-ints never run out of room. Many other languages have a largest whole
-number, but Python does not.
+The product has 26 digits and every one is exact. Python can
+use more memory as an integer grows. The computer’s available
+memory still sets a limit.
 
-The second answer is `0.30000000000000004`. Your line did not cause
-it. A float keeps about 16 digits, and some
-decimals, like 0.1, cannot be stored exactly. A later page in this unit
-shows why. For now, remember that ints are exact, and floats are very close.
+The second result is `0.30000000000000004`. A float has limited
+space for digits. Some values, such as `3.5`, fit exactly. For
+others, including `0.1` and `0.2`, Python stores a nearby value.
+Here the difference shows up in the sum. The next page looks at
+why one tenth is so awkward to store.
 
 ## Which comes first
 
-The pixel sum also runs the other way. On the grid 4 pixels wide, which
-pixel is in row 6, column 1? Six full rows of 4 come before it, then 1
-more. Which of these find that pixel? Predict all three, then run.
+Let’s work backwards from row 6, column 1 on our four-pixel-wide
+grid. Six full rows come before this row, then one more pixel
+before ours. Which lines below will give us its pixel number?
 
 ```python exec
 id: numbers-order-1
@@ -236,36 +247,36 @@ print(1 + 6 * 4)
 print((1 + 6) * 4)
 ```
 
-The first two show `25`, the pixel from the last Your turn. The third
-shows `28`, which is not on the grid at all.
+The first two lines give `25`. The third gives `28`, just
+outside a grid numbered 0 to 27.
 
-Even inside one line, there is a "what happens when?". Python does not
-always work from left to right. It follows the *order of operations*:
+One of our four questions was “What happens when?” It applies
+even within a single line. In `1 + 6 * 4`, Python multiplies
+6 by 4 first. In `(1 + 6) * 4`, the brackets group 1 and 6
+so that Python adds them first.
 
-1. anything in brackets, first;
-2. then powers (we meet these in the next section);
-3. then multiplying and dividing, from left to right;
-4. then adding and subtracting, from left to right.
+You may know the *order of operations* as BIMDAS or BODMAS.
+For the calculations on this page, we can read it in four stages.
 
-You may have met this at school as BIMDAS or BODMAS. In `1 + 6 * 4`, the
-multiply happens first. In `(1 + 6) * 4`, the brackets go first.
-Python counts `//` and `%` as dividing, so they take their turn with `*`
-and `/`.
+1. Work out what’s inside the brackets.
+2. Work out powers, which we’ll meet in the next section.
+3. Multiply and divide, from left to right. This includes `//` and `%`.
+4. Add and subtract, from left to right.
 
-Here are a few words for what we have been writing. An *expression* is a
-piece of code that Python turns into one value, like `6 * 4 + 1`. An *operator*
-is a symbol that does one job in an expression, like `+`, `*`, `//` or
-`%`. A *statement* is one complete instruction, usually one line, like
-`pixel = 6 * 4 + 1` or `print(pixel)`.
+In `pixel = 6 * 4 + 1` the calculation `6 * 4 + 1` is an
+*expression*. Python works it out to get one value. The symbols
+`*` and `+` are *operators* that tell Python what to do. The
+whole line is a *statement*, a complete instruction that gives
+the result the name `pixel`.
 
 ### Your turn
 
-Each pixel has a brightness from 0 to 255. We want the brightness
-halfway between 255 and 136.
+A pixel’s brightness ranges from 0 to 255. We want the value
+halfway between 255 and 136. Is the result of the next cell
+even in that range?
 
-1. Predict what `255 + 136 / 2` gives. Which part happens first?
-2. Run it in the cell below and check.
-3. Add brackets so that the line gives the halfway value, 195.5.
+Once you’ve checked, where could you put brackets to get the
+midpoint of 195.5?
 
 ```python exec
 id: numbers-order-your-turn
@@ -274,24 +285,26 @@ print(255 + 136 / 2)
 
 ## Powers, and how many times
 
-Back to the microwave clock. Each bar of light is a *segment*, and a
-digit made of seven is a *seven-segment display*. The segments have
-standard names, a to g:
+Back to the microwave. On a *seven-segment display*, each
+digit is made from seven bars of light. We call each bar a
+*segment*. In the diagram they’re labelled a to g.
 
 <img src="seven-segments.svg" alt="Three seven-segment digits. The first has its seven bars named: a at the top, b at the top right, c at the bottom right, d at the bottom, e at the bottom left, f at the top left, and g in the middle. The second shows the digit 1, with only b and c lit. The third shows the digit 8, with all seven bars lit.">
 
-The digit 1 lights b and c, and 8 lights all seven. How many different
-patterns can seven segments make, each on or off? Pause here and make
-a guess before you read on.
+To show 1 we light b and c. For 8 we light all seven. How many
+patterns could we make if we were free to switch any combination
+of segments on or off, including leaving them all off?
 
-One segment has 2 patterns: off and on. Two have 4: off-off, off-on,
-on-off and on-on. Each new segment doubles the count, because every old
-pattern can come with the new one off or on. So seven segments give
-$2 \times 2 \times 2 \times 2 \times 2 \times 2 \times 2$ patterns.
+One segment gives two possibilities. With a second segment
+we get four patterns, since each of the first two can appear
+with the new segment either off or on. Every extra segment
+doubles the count.
 
-That is a *power*, written $2^7$ and said "2 to the power 7". The 2 is
-the *base*, the number being multiplied, and the 7 is the *exponent*,
-how many times. In Python, the power sign is `**`.
+For seven segments that gives
+$2 \times 2 \times 2 \times 2 \times 2 \times 2 \times 2$.
+We write this *power* as $2^7$, read as “two to the power of
+seven”. The *base* is 2. The *exponent*, 7, tells us how many
+copies of 2 we’ve multiplied together. In Python we write `2 ** 7`.
 
 ```python exec
 id: numbers-powers-1
@@ -300,29 +313,31 @@ print(2 * 2 * 2 * 2 * 2 * 2 * 2)
 print(2 ** 7 - 10)
 ```
 
-There are 128 patterns, and only 10 of them are digits. The other 118
-are shapes no clock ever shows.
+The first two lines give 128. If we choose one pattern for
+each digit from 0 to 9, that leaves 118 other patterns. What
+else might you use one of them for?
 
 <aside class="dl-note" id="numbers-note-hello">
 
-**Words on a calculator.** A calculator's digits are seven segments too,
-and upside down some of them look like letters. Type 0.7734, turn the
-calculator over, and it says "hELLO".
+**Words on a calculator.** On some seven-segment calculators,
+the digits look like letters upside down. What can you read
+if you turn `0.7734` upside down?
 
 </aside>
 
-Now turn the question round. How many on-or-off lights would give
-1,000 different patterns? That asks how many times we double 1 to reach
-1,000. A *logarithm* is the number of times you multiply a base to reach
-a number. For example:
+What if we know how many patterns we need, and we’re choosing
+how many lights to fit? For 128 patterns we can read the power
+backwards. The *logarithm* gives the missing exponent.
 
 $$\log_2 128 = 7 \quad \text{because} \quad 2^7 = 128$$
 
-A logarithm is a power, read backwards. Python keeps it in a *module*:
-a collection of extra tools that Python loads only when you ask for
-them with `import`. Guess the last line before you run it.
-About 8 billion people live on Earth. How many on-or-off lights would
-give every one of them a pattern of their own?
+We read this as “log base 2 of 128 is 7”. How many lights
+would give us at least 1,000 patterns? How about enough for
+8 billion people to have a pattern each?
+
+Python’s `math` *module* is a collection of mathematical tools.
+The first line, `import math`, lets us use them. The cell then
+uses `math.log2` to find the exponents for all three targets.
 
 ```python exec
 id: numbers-powers-2
@@ -333,20 +348,22 @@ print(math.log2(1000))
 print(math.log2(8000000000))
 ```
 
-The second is about 9.97. Nine doublings reach 512, and a little less
-than one more reaches 1,000. So a logarithm need not be a whole number,
-and 10 lights are enough.
+The first result is `7.0`. The second is about 9.97. Nine
+lights give $2^9 = 512$ patterns and ten give $2^{10} = 1024$.
+Our target falls between those two powers. We need ten lights
+because nine leave us short.
 
-The last is about 32.9. So 33 lights are enough for every person on
-Earth. I think this is the most surprising number on the page. Powers of
-2 grow very fast, so the logarithm grows very slowly.
+The last result is about 32.9, so 33 lights would be enough.
+What if we wanted twice as many patterns again?
 
 ### Your turn
 
-1. A display with 4 digits shows numbers from 0000 to 9999. How many
-   different numbers is that? Write it as a power of 10 with `**`.
-2. `math.log10` asks "how many times do I multiply by 10?". Before you
-   run it, what do you think `math.log10(10000)` gives?
+A four-digit display can show everything from 0000 to 9999.
+How many different patterns of digits is that, including 0000?
+
+You could write your answer as a power of 10 using `**` in
+the cell below. How does your exponent compare with the
+result of `math.log10(10000)`?
 
 ```python exec
 id: numbers-powers-your-turn
@@ -357,13 +374,13 @@ print(math.log10(10000))
 
 ## Taking a number apart
 
-Now let's do the display's real job. The computer holds the number 2026, and the
-display has four digits to light. Which digit goes where?
+Suppose the number to display is 2026. Which digit belongs
+in each position?
 
-The last digit is what is left over when we divide by 10, so it is
-`2026 % 10`. Floor division by 10 drops the last digit: `2026 // 10` is
-202. So the digit before it is `202 % 10`. Before you run this cell,
-say what each line shows.
+`2026 % 10` gives the last digit, 6. To reach the next digit,
+`2026 // 10` removes the 6, leaving 202. Now `202 % 10` gives us
+the 2 in the tens place. In what order will the four digits
+appear when we run the cell?
 
 ```python exec
 id: numbers-digits-1
@@ -373,13 +390,18 @@ print(2026 // 100 % 10)
 print(2026 // 1000 % 10)
 ```
 
-Read from the bottom up, the lines show 2, 0, 2, 6. Each line divides
-by 1, 10, 100 or 1000, which are $10^0$ to $10^3$, then keeps the last
-digit. So the digit in place 3, counting from 0 on the right, is
-`2026 // 10 ** 3 % 10`: first the power, then `//`, then `%`.
+The output runs from right to left through the number, giving
+6, 2, 0, 2. Let’s call the rightmost place 0. To reach place 3,
+we need to remove three digits, so we divide by $10^3 = 1000$
+using `//`. That leaves us with `2`.
 
-On the last page, a function printed steps. A tool for the display
-should return a number that other code can use.
+In `2026 // 10 ** 3 % 10`, Python works out the power first,
+then the floor division, then the remainder. For place 0 we’d
+divide by $10^0 = 1$, which leaves all the digits in place.
+
+On the last page we used a function to print steps. This time
+we want a function to pass a digit back so the rest of the
+program can use it. We’ll work with whole numbers from 0 upwards.
 
 ```python exec
 id: numbers-digits-2
@@ -391,15 +413,18 @@ print(last_digit(2026))
 print(last_digit(7))
 ```
 
-The *return* line gives a value to whoever called the function.
-Here, `last_digit(2026)` is replaced by 6. Words like `def` and `return` are
-*keywords*: words Python keeps for its own use, so they cannot be
-names. The text in three quote marks is a *docstring*, which says what
-the function promises. Python does not check it. It is for people.
+When Python reaches `return`, it passes the result back to
+the code that called the function. Here `last_digit(2026)`
+returns 6. The outer `print` then displays that value.
 
-So how do we check a promise? An *assert* statement checks that
-something is true. If it is true, nothing happens. If it is false,
-Python stops with an error.
+`def` and `return` are *keywords*. Python reserves them for
+these jobs, so we can’t use them as names. The text between
+triple quotes is a *docstring*. It sets out the function’s
+promise for anyone reading the code.
+
+How could we check that promise? In the next cell, `==` asks
+whether two values are equal. Each `assert` checks one example.
+If the two values agree, Python moves on to the next line.
 
 ```python exec
 id: numbers-digits-3
@@ -408,27 +433,32 @@ assert last_digit(7) == 7
 print("last_digit keeps its promise.")
 ```
 
-The `==` sign asks "are these equal?". It is different from `=`, which
-makes a name point at a value.
+The message appears only when both checks pass. Notice the
+two equals signs in each check. A single `=` gives a value a
+name, as in `pixel = 25`.
 
-The next cell tests for a wrong answer on purpose, so that you can see
-a failed test. It is meant to stop with an error.
+The next test deliberately expects the wrong digit. Which part
+of the line would you change to make it pass?
 
 ```python exec
 id: numbers-digits-4
 assert last_digit(2026) == 2
 ```
 
-The last line says `AssertionError`, and the line above it shows which
-test failed. The error tells you that this promise, on this line, was
-not kept.
+Python stops with an `AssertionError`. The result and the
+expected value disagree. Here the function returned the correct
+digit, 6. It’s the test that needs changing.
 
 ### Your turn: your first toolkit tool
 
-A microwave timer shows minutes and seconds. 1234 seconds is 20
-minutes and 34 seconds, because `1234 // 60` is 20 and `1234 % 60` is
-34. Minutes and seconds are digits in *base 60*. Their columns are
-worth 1, 60, 3600 and so on, the powers of 60.
+We can now return to the timer. With 1,234 seconds left,
+`1234 // 60` gives 20 full minutes and `1234 % 60` gives
+34 seconds left over.
+
+In *base 60*, each place is worth 60 times the one to its
+right. Counting from the right, the first three places stand
+for seconds, minutes and hours. For a time under an hour we
+only need the first two.
 
 <aside class="dl-note" id="numbers-note-sixty">
 
@@ -439,15 +469,18 @@ tradition.
 
 </aside>
 
-The cell below is the start of `digit_at`, the first tool in your
-*toolkit*: the set of functions you build across this course. Later
-pages load them for you. Replace the `...` with one line that starts
-with `return`. The digits cell above has the pattern, with 10 in place
-of `base`.
+Let’s write `digit_at`, the first function in your *toolkit*.
+Later pages can use the functions you build here.
 
-`base=10` gives the *parameter*{.term} a *default value*. If a call does not say
-what the base is, it is 10. So `digit_at(2026, 3)` counts in tens, and
-`digit_at(1234, 1, 60)` counts in sixties.
+The *parameter*{.term} `base` has a *default value* of 10.
+That lets us use the same function for two different jobs.
+
+- `digit_at(2026, 3)` asks for the thousands digit of 2026.
+- `digit_at(1234, 1, 60)` asks for the minutes in 1,234 seconds.
+
+In the next cell, replace `...` with a line beginning with
+`return`. How could you adapt `2026 // 10 ** 3 % 10` so the
+caller can choose the number, the place and the base?
 
 ```python exec
 id: numbers-toolkit
@@ -476,9 +509,10 @@ def digit_at(number, place, base=10):
     return number // base ** place % base
 ```
 
-How does your `digit_at` compare with one way to write it? The table
-below runs the same calls on your function and on a solution, side by
-side. Where a row is different, try that call on its own.
+The comparison table runs the same calls on your function and
+on a reference version. If a row differs, you can try that call
+on its own. What would you expect for place 4 of a number with
+only four digits?
 
 ```inputs
 for: numbers-toolkit
@@ -505,9 +539,8 @@ def digit_at(number, place, base=10):
 ```hint
 for: numbers-toolkit
 after: 3 runs
-Which row is different, and what did you expect `digit_at(2026, 0)` to
-give? Try `print(digit_at(2026, 0))` on its own to see what your version
-gives now.
+You could add `print(digit_at(2026, 0))` below the function,
+starting at the left margin. Does it give you the final digit?
 ```
 
 ```hint
@@ -519,16 +552,16 @@ title: some steps
    10 is `base`.
 3. Put those names where the numbers were, after `return`.
 
-**Think about:** why does `digit_at(2026, 4)` give 0, when 2026 has only
-four digits?
+What happens if you divide 2026 by 10,000 using `//`?
 ```
 
-A real microwave reads its buttons. Python's `input()` waits for
-someone to type. A value the program asks for is *input*, and a result it
-shows is *output*.
+We can now give our timer a number of seconds as *input* and
+read the minutes and seconds as *output*. The cell uses your
+`digit_at`, so you’ll need to run your function first.
 
-Run this cell, and type a number of seconds, such as 150. It uses your
-`digit_at`, so it works once yours does.
+When `input()` asks for a time, try `150` from the opening
+example. For this two-place timer we’ll use whole numbers
+from 0 to 3,599.
 
 ```python exec
 id: numbers-toolkit-input
@@ -536,23 +569,23 @@ seconds = int(input("How many seconds? "))
 print(digit_at(seconds, 1, 60), "minutes and", digit_at(seconds, 0, 60), "seconds")
 ```
 
-`int()` turns the typed text into a whole number, because whatever
-someone types arrives as a *string*{.term}.
+`input()` returns the text you typed as a *string*{.term}.
+`int()` turns the text `"150"` into the number 150.
+
+At 3,600 seconds a full hour has passed. Both the minutes
+and seconds are back at zero. What extra call to `digit_at`
+would let the timer show the hour as well?
 
 <details class="dl-why"><summary>Why this way?</summary>
 
-This page met logarithms as a question, "how many times do I multiply?",
-and asked it about lights that are on or off. A textbook usually meets
-them much later, as rules: the logarithm of a product is the sum of the
-logarithms, and so on.
+I wanted a reason to ask for a logarithm. When we can choose
+how many lights go on a display, the question comes from
+the design itself. How many lights will give us enough patterns?
 
-The rules are useful. They let you work with logarithms on paper, and
-exams often ask for them.
-
-We started with the question because a rule means little until you know
-what it is a rule about. Here a logarithm is a power, read backwards,
-and the next page uses the same question to count bits. The rules can
-come when a page needs them.
+The answer Python gives is an exponent. Deciding what to do
+with 9.97 when we have to buy whole lights is our part of the
+problem. On the next page the lights become bits, and we’ll
+have a reason to ask the same question again.
 
 </details>
 
@@ -560,24 +593,24 @@ come when a page needs them.
 
 | The question | On this page |
 |---|---|
-| What is named here? | the number families $\mathbb{N}$, $\mathbb{Z}$, $\mathbb{Q}$, $\mathbb{R}$; `int` and `float`; each segment, a to g; the toolkit tool `digit_at` |
-| What is promised? | `//` promises a whole number, `/` a float; `digit_at` promises the digit in one place; `assert` checks a promise |
-| What happens when? | brackets, then powers, then × and ÷, then + and −; a test runs after the function it tests |
-| What does this space let us do? | $3 - 5$ needs $\mathbb{Z}$; $7 \div 2$ needs $\mathbb{Q}$; ints are exact and never run out; floats are very close; `math` needs `import` |
+| What is named here? | A pixel has a row and a column. Each segment has a letter. |
+| What is promised? | `digit_at` returns the digit in the place we ask for. An `assert` checks one case. |
+| What happens when? | In `number // base ** place % base` the power comes first, then `//`, then `%`. |
+| What does this space let us do? | A fraction can describe how much of a row is full. A row number needs to be a whole number. |
 
 ## What we have now
 
 | Term | What it means |
 |---|---|
-| `/`, `//`, `%` | divide; divide and keep the whole part; the remainder |
+| `/`, `//`, `%` | division, floor division (rounding down) and remainder |
 | $\mathbb{N}$, $\mathbb{Z}$, $\mathbb{Q}$, $\mathbb{R}$ | natural numbers, integers, rational numbers, real numbers |
-| `int`, `float` | Python's whole numbers (exact), and its decimals (very close) |
-| order of operations | brackets, powers, × and ÷, + and − |
-| expression, operator, statement | a piece of code with a value; a symbol that does one job; one complete instruction |
-| power, `**` | $2^7$: 2 multiplied by itself 7 times |
-| logarithm | how many times you multiply the base to reach a number: $\log_2 128 = 7$ |
-| `return`, docstring, `assert` | give a value to the caller; the promise in words; a check that the promise is kept |
-| `digit_at(number, place, base=10)` | your first toolkit tool: `number // base ** place % base` |
+| `int`, `float` | an exact integer and a floating-point number with limited precision |
+| order of operations | brackets, powers, multiplication and division, addition and subtraction |
+| expression, operator, statement | a calculation with a value, a symbol such as `+`, a complete instruction |
+| power, `**` | $2^7$ is a product of seven copies of 2 |
+| logarithm | the missing exponent, as in $\log_2 128 = 7$ because $2^7 = 128$ |
+| `return`, docstring, `assert` | pass back a value, describe a promise, check a claim |
+| `digit_at(number, place, base=10)` | picks out one digit, counting places from 0 on the right |
 
 ## Where to read more
 
