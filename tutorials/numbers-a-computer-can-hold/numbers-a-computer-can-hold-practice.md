@@ -2,7 +2,7 @@
 title: "Numbers a computer can hold — Practice"
 practice_for: numbers-a-computer-can-hold
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.16.1
 ---
 
 # Numbers a computer can hold — Practice

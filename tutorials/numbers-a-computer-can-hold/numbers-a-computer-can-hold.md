@@ -1,7 +1,7 @@
 ---
 title: "Numbers a computer can hold"
 year: "2026-2027"
-version: 2026.09.27.1
+version: 2026.12.16.1
 covers:
   the-row-and-column-of-a-pixel:
     covers: [PDP-LO4]
