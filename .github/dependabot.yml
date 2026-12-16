@@ -18,6 +18,11 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # Pinned to what the pages' Pyodide ships (SHIPPED in builder/pyodide.py),
+    # not to the newest release: they move when Pyodide does, by hand.
+    ignore:
+      - dependency-name: numpy
+      - dependency-name: pandas
     groups:
       python-requirements:
         patterns: ["*"]

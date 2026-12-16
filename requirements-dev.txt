@@ -13,11 +13,11 @@ ruff~=0.17.4
 # A page that imports another library Pyodide ships (scipy, say) adds it
 # here, so CI checks its solutions.
 #
-# numpy and pandas are the versions Pyodide 0.29.5 ships (its
-# pyodide-lock.json), so the solutions are checked against the pandas a
-# student's browser runs, not the newest one. A new release in
-# assets/pyodide-setup.js fails tests/test_pyodide_source.py until they are
-# read again and this line names it. matplotlib stays unpinned: Pyodide's
+# numpy and pandas are the versions the pages' Pyodide ships (SHIPPED in
+# builder/pyodide.py), so the solutions are checked against the pandas a
+# student's browser runs, not the newest one. They move only with the
+# Pyodide release: tests/test_pyodide_source.py fails while the two differ,
+# and dependabot leaves them alone. matplotlib stays unpinned: Pyodide's
 # 3.8.4 has no wheels for Python 3.13, and a figure's pixels are not checked.
 numpy==2.2.5
 pandas==2.3.3

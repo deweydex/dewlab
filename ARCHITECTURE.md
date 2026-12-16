@@ -27,6 +27,7 @@ dewlab has no server and no database.
 | Give every test file a name no other folder in `tests/` uses | `python3 -m pytest` stops before the first test | Nothing: CI runs the folders apart |
 | Name a new Pyodide release in `assets/pyodide-setup.js`, and change the Python version in CI's `glossary-python` job to the one it ships | The glossary check runs a different Python from the pages | `tests/test_pyodide_source.py`, for a release named anywhere else; nothing for CI's Python |
 | Keep `assets/dewlab_tools.py` from importing `tutorial_tools`: what only a tutorial page asks for goes in `tutorial_tools.py` | The general tools cannot leave dewlab with the engine | `TestTheTwoModules` in `tests/test_tutorial_tools.py` |
+| Move numpy and pandas in `requirements-dev.txt` only with the Pyodide release, to what it ships (`SHIPPED` in `builder/pyodide.py`) | CI checks the solutions against a pandas no student runs | `tests/test_pyodide_source.py` |
 | Name a new Python file every page needs in `TOOLS_FILES` in `assets/pyodide-setup.js` | Pages write only the files named there, so `import tutorial_tools` fails | `tests/test_pyodide_source.py` |
 | Match the options in `.github/ISSUE_TEMPLATE/report.yml` to `_REPORT_KIND_ERROR` and `_REPORT_KIND_WRONG` in `builder/main.py` | A report opens with no kind chosen | `tests/build/test_site.py` |
 | Keep `join_parts()` in `builder/downloads.py` and `assets/downloads.js` the same | Downloads come out broken | `tests/e2e/test_downloads.py` |

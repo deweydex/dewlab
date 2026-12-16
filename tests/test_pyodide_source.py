@@ -15,7 +15,9 @@ import pytest
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 from builder.downloads import PYODIDE_CLASSIC  # noqa: E402
-from builder.pyodide import SETUP_JS, pyodide_cdn, pyodide_version, tools_files  # noqa: E402
+from builder.pyodide import (  # noqa: E402
+    SETUP_JS, SHIPPED, SHIPPED_FOR, pyodide_cdn, pyodide_version, tools_files,
+)
 
 # The source files that start or describe a Pyodide: the pages' own scripts,
 # the build and the tools beside it. assets/vendor/ is left out because its
@@ -96,30 +98,30 @@ def test_the_ci_cache_of_pyodide_changes_with_the_release():
 
 
 
-def _pins() -> tuple[str | None, dict[str, str]]:
-    """The release requirements-dev.txt says its pins came from, and the
-    pins themselves."""
+
+def _pins() -> dict[str, str]:
+    """numpy's and pandas's pins in requirements-dev.txt."""
     text = (REPO / "requirements-dev.txt").read_text()
-    named = re.search(r"the versions Pyodide (\d+\.\d+\.\d+) ships", text)
-    pins = dict(re.findall(r"^(numpy|pandas)==(\S+)$", text, re.MULTILINE))
-    return (named.group(1) if named else None), pins
+    return dict(re.findall(r"^(numpy|pandas)==(\S+)$", text, re.MULTILINE))
 
 
-def test_the_pinned_libraries_name_the_release_pages_load():
-    """numpy and pandas are pinned to what the browser's Pyodide ships, so
-    CI checks solutions against the pandas a student runs. A new release in
-    pyodide-setup.js fails here until the pins are read again from its
-    pyodide-lock.json and requirements-dev.txt names it."""
-    release, pins = _pins()
-    assert release == pyodide_version(), (
-        f"requirements-dev.txt pins numpy and pandas for Pyodide {release}, but "
-        f"pages load {pyodide_version()}: read their versions from that "
-        "release's pyodide-lock.json and update both"
+def test_the_pinned_libraries_are_what_pages_load():
+    """CI checks the solutions against the numpy and pandas the browser's
+    Pyodide ships. A new release fails here until SHIPPED is read again from
+    its pyodide-lock.json; a pin bumped on its own fails until it is put
+    back."""
+    assert SHIPPED_FOR == pyodide_version(), (
+        f"pages load Pyodide {pyodide_version()}, but SHIPPED in builder/pyodide.py "
+        f"is for {SHIPPED_FOR}: read numpy and pandas from the new release's "
+        "pyodide-lock.json into SHIPPED, then pin them in requirements-dev.txt"
     )
-    assert set(pins) == {"numpy", "pandas"}
+    assert _pins() == SHIPPED, (
+        "requirements-dev.txt must pin numpy and pandas to what Pyodide "
+        f"{SHIPPED_FOR} ships: {SHIPPED}"
+    )
 
 
-def test_the_pins_match_the_staged_pyodide():
+def test_the_record_matches_the_staged_pyodide():
     """Where the browser tests' Pyodide is staged (dev/fetch_pyodide.py),
     its own list says what it ships."""
     lock = REPO / "dev" / "pyodide" / "pyodide-lock.json"
@@ -128,5 +130,5 @@ def test_the_pins_match_the_staged_pyodide():
     import json  # noqa: PLC0415
 
     shipped = json.loads(lock.read_text())["packages"]
-    for name, version in _pins()[1].items():
+    for name, version in SHIPPED.items():
         assert shipped[name]["version"] == version, name
