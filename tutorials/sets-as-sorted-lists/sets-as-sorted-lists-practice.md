@@ -2,7 +2,7 @@
 title: "Sets: building them from sorted lists — Practice"
 practice_for: sets-as-sorted-lists
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.16.1
 worlds:
   dinosaurs: Dinosaurs and their fossils, what has been found, where, and how old it is.
   exoplanets: Planets around other stars, and the ways they were found.
@@ -13,19 +13,21 @@ datasets: [dinosaur-genera, exoplanets, book-characters]
 
 # Sets: building them from sorted lists — Practice
 
-Here are problems on sets, some on paper, some in code, and three from
-earlier pages. Try each problem before you open anything under it.
-Start with the paper ones. The code is much easier to write once you
-know what it should produce.
+What changes when we swap the two sets in a calculation?
+The first few problems let us explore that on paper and check
+with Python. Later you can adapt the merge walk, investigate
+your chosen world or use sets to compare two timetables.
 
 ## On paper
 
-This cell uses Python's own `set` type, which the tutorial built its own
-version of. Python writes a set in curly brackets, and has an operator
-for each operation: `|` for union, `&` for intersection, `-` for
-difference and `^` for symmetric difference. The cell sorts each result
-with `sorted()`, because Python's `set` keeps no order (problem 14 says
-why). Use it to check your paper answers.
+The cell below uses Python’s built-in sets. The symbols `|`, `&`,
+`-` and `^` stand for union, intersection, difference and
+symmetric difference. We use `sorted()` so we can read each
+result in order.
+
+The first three lines of output check parts (a) to (c) of
+problem 1. The last line checks problem 2. What line could you
+add to check part (d)?
 
 ```python exec
 id: set-arithmetic-1
@@ -50,8 +52,10 @@ each of these?
 
 (a) $\{1, 2, 3, 4, 5, 6, 7\}$. (b) $\{4, 5\}$. (c) $\{1, 2, 3\}$. (d) $\{6, 7\}$.
 
-(c) and (d) are different. For union and intersection, the order of the
-two sets makes no difference. For difference, it does.
+In (c) we start with $A$ and remove the shared elements 4 and 5.
+In (d) we start with $B$ and remove those same elements. To check
+(d) in the cell, we can add `print(sorted(B - A))`. Would switching
+$A$ and $B$ change the union or the intersection?
 
 </details>
 
@@ -60,20 +64,28 @@ It holds everything in exactly one of the two sets. What is it here?
 
 <details class="dl-answer"><summary>answer</summary>
 
-$\{1, 2, 3, 6, 7\}$. It is $(A \setminus B) \cup (B \setminus A)$, and it
-is also $(A \cup B) \setminus (A \cap B)$.
-Can you check both on the numbers above?
+$\{1, 2, 3, 6, 7\}$. One way to get there is to combine the two
+differences from parts (c) and (d), giving
+$(A \setminus B) \cup (B \setminus A)$.
+
+Another is to start with every element in the union and remove
+the ones the sets share. That gives $(A \cup B) \setminus (A \cap B)$.
+Where can you see 4 and 5 dropping out in each method?
 
 </details>
 
-**3.** How many elements are in $A \cup B$? Why is it not $|A| + |B|$?
+**3.** How many elements are in $A \cup B$? What would we count
+twice if we added $|A|$ and $|B|$?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Seven, not nine. $|A \cup B| = |A| + |B| - |A \cap B|$, which is
-$5 + 4 - 2 = 7$. The two shared elements, 4 and 5, were counted twice,
-so we subtract them once. This is the inclusion-exclusion principle.
-[Venn diagrams](tutorial:venn-diagrams) turns it into a picture.
+There are seven elements. Adding the two sizes counts 4 and 5
+twice each, so we subtract the size of the overlap once.
+
+$$|A \cup B| = |A| + |B| - |A \cap B| = 5 + 4 - 2 = 7$$
+
+This is the inclusion-exclusion principle. We’ll draw the same
+idea in [Venn diagrams](tutorial:venn-diagrams).
 
 </details>
 
@@ -91,15 +103,17 @@ type: fill-in-the-blank
 
 <details class="dl-answer"><summary>why</summary>
 
-The first three are true. Every set is a subset of itself, and the
-empty set is a subset of every set. For it to fail, one of its elements
-would have to be missing, and it has none.
+The first three are true. Both 1 and 2 appear in the larger set,
+and every set is a subset of itself. To disprove
+$\emptyset \subseteq \{1, 2\}$, we’d need an element of
+$\emptyset$ that’s missing from $\{1, 2\}$. There aren’t any.
 
-The last one is false, and it is the one to think about. $\in$ asks
-about membership: is this thing one of the elements? $\subseteq$ asks
-about containment: are all of these things among the elements?
-$\{1, 2\}$ is made of two elements of $\{1, 2, 3\}$. It is not itself
-one of the three elements 1, 2 and 3.
+The last statement is false. Changing $\subseteq$ to $\in$
+changes the question.
+
+- Are 1 and 2 both elements of $\{1, 2, 3\}$? Yes.
+- Is the set $\{1, 2\}$ itself one of those three elements? No.
+  The three elements are all numbers.
 
 </details>
 
@@ -108,37 +122,43 @@ set of $n$ elements have?
 
 <details class="dl-answer"><summary>answer</summary>
 
-16, and $2^n$. For each element there are two choices: in the subset, or
-out. The choices do not depend on each other, so there are
-$2 \times 2 \times \dots \times 2 = 2^n$ ways to choose. The count
-includes the empty set and the whole set. A set of 20 elements has over
-a million subsets, so a plan to "check all the subsets" stops working
-very quickly.
+For each element we can include it or leave it out. Four such
+choices give $2 \times 2 \times 2 \times 2 = 16$ subsets, including
+the empty set and the whole set.
+
+Each extra element doubles the count. A set of $n$ elements has
+$2^n$ subsets. By the time we reach 20 elements, that’s over a
+million subsets.
 
 </details>
 
-**6.** Can you check $A \cap (B \cup C) = (A \cap B) \cup (A \cap C)$ with
-an example? Which rule of ordinary algebra does it match?
+**6.** What happens when we work out both sides of
+$A \cap (B \cup C) = (A \cap B) \cup (A \cap C)$ for three sets
+of your choice? Which rule of ordinary algebra does it resemble?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Take $A = \{1,2,3\}$, $B = \{2,4\}$ and $C = \{3,5\}$. The left side is
-$\{1,2,3\} \cap \{2,3,4,5\} = \{2,3\}$. The right side is
-$\{2\} \cup \{3\} = \{2,3\}$. One example does not prove the rule, and
-the rule is true for all sets.
+For $A = \{1,2,3\}$, $B = \{2,4\}$ and $C = \{3,5\}$, the left
+side is $\{1,2,3\} \cap \{2,3,4,5\} = \{2,3\}$. The right side
+is $\{2\} \cup \{3\} = \{2,3\}$.
 
-It matches the distributive law, $a(b + c) = ab + ac$, with $\cap$ as
-multiplication and $\cup$ as addition. The match is not perfect. For
-sets, union also distributes over intersection,
-$A \cup (B \cap C) = (A \cup B) \cap (A \cup C)$, and in arithmetic
-$a + bc$ is not $(a+b)(a+c)$.
+Why does this work beyond our example? To belong to the left
+side, an element must be in $A$ and also in $B$ or $C$ or both.
+That puts it in $A \cap B$, in $A \cap C$, or in both. The
+right side collects exactly those elements.
+
+This resembles the distributive law $a(b + c) = ab + ac$.
+For sets we can swap $\cup$ and $\cap$ throughout the rule
+and it still works. Would the same swap work for addition
+and multiplication? Try comparing $a + bc$ with $(a+b)(a+c)$.
 
 </details>
 
 ## In code
 
-This cell holds the tutorial's functions, so the problems below can use
-them. Run it first.
+For problems 7 to 9, we’re back to sorted lists with no repeats.
+Run the next cell once to make the functions available, including
+`make_set`, `intersection` and `is_subset`.
 
 ```python exec
 id: sets-practice-functions
@@ -147,9 +167,9 @@ id: sets-practice-functions
 print(union([1, 3, 4, 5], [1, 2, 5, 7, 8]))
 ```
 
-**7.** Sometimes only the count matters. Can you write `count_shared(a,
-b)`, which gives the number of elements in both sets, with a merge walk
-that never builds a list?
+**7.** If we only want to know how many elements two sets share,
+could we count the matches as we go? Let’s write `count_shared(a, b)`
+using a merge walk, without building a list of the matches.
 
 ```python exec
 id: sets-count-shared
@@ -169,7 +189,8 @@ count_shared([1, 2, 3], [1, 2, 3])
 ```
 
 ```hint
-Use the walk from `intersection()`, with a counter where it appended.
+Where does `intersection` add an item to the result? What could we
+do with a counter at that point?
 ```
 
 ```solution
@@ -192,15 +213,21 @@ def count_shared(a, b):
 
 print(count_shared([1, 3, 4, 5], [1, 2, 5, 7, 8]))
 ---
-The walk takes the same steps as `intersection()`. It only saves the
-memory the list would have used, which matters once the sets are large.
-With it, inclusion-exclusion needs no union at all:
-`len(a) + len(b) - count_shared(a, b)` is the size of the union.
+The pointers move just as they do in `intersection`. In the
+example, we count one match for 1 and another for 5. Even for a
+large overlap we only store the count.
+
+We can also find the size of the union without building it.
+In Python, inclusion-exclusion becomes
+`len(a) + len(b) - count_shared(a, b)`.
 ```
 
-**8.** The tutorial's `is_subset` builds the whole intersection before it
-answers. Can you write one that stops at the first element of `a` it
-cannot find in `b`?
+**8.** Could `[0, 2, 5]` be a subset of `[1, 2, 3, 4, 5]`?
+How much of each list did you need to read to decide?
+
+Our earlier `is_subset` builds the whole intersection. How could
+`is_subset_fast(a, b)` stop as soon as it finds an element of `a`
+that’s missing from `b`?
 
 ```python exec
 id: sets-subset-early-stop
@@ -222,9 +249,9 @@ is_subset_fast([5, 6], [1, 2, 3, 4, 5])
 ```
 
 ```hint
-Walk both lists. If `a[i]` is smaller than `b[j]`, then b has already gone
-past where `a[i]` would be, so `a[i]` is not in b. What does it mean when
-b ends while a still has elements left?
+If `a[i]` is smaller than `b[j]`, could any of the remaining
+values in `b` match it? What if `b` runs out while `a` still
+has elements left?
 ```
 
 ```solution
@@ -246,19 +273,30 @@ def is_subset_fast(a, b):
 print(is_subset_fast([2, 5], [1, 2, 3, 4, 5]))
 print(is_subset_fast([0, 2, 5], [1, 2, 3, 4, 5]))
 ---
-`[0, 2, 5]` stops at the very first step. 0 is smaller than 1, so b has
-no 0. Look at the last line. When b ends, a is a subset only if every one
-of its elements was found, that is, if `i` reached the end of a.
+In the second call the first comparison settles it. The smallest
+element in `b` is 1, so there’s nowhere for 0 to be.
+
+If the loop finishes without returning `False`, we check
+`i == len(a)`. Every match moved `i` on one place. Reaching
+the end of `a` means every element found a match. This also
+works when `a` was empty from the start.
 ```
 
-**9.** A world question, with the tutorial's functions.
+**9.** The next cell prepares two sets for the world you chose.
+Which operation will answer the question? You can add your
+calculation at the end of the cell.
 
 <div class="dl-world" data-world="dinosaurs">
 
-In the 1870s, Othniel Marsh and Edward Drinker Cope raced each other to
-name new dinosaurs, in what became known as the Bone Wars.
-`dinosaur-genera.csv` records who named each genus, and the geological
-age of its oldest fossils. In which ages did both men name dinosaurs?
+Two palaeontologists, Othniel Marsh and Edward Drinker Cope,
+competed to name dinosaurs. The rivalry became known as the
+Bone Wars.
+
+In `dinosaur-genera.csv`, `named_by` tells us who named a genus
+and when. A genus is a group of closely related species.
+`first_stage` gives us the geological age of its oldest known
+fossils. Which of those ages appear in both `marsh_ages` and
+`cope_ages`?
 
 ```python exec
 id: sets-bone-wars--dinosaurs
@@ -280,22 +318,27 @@ marsh_ages = make_set(marsh["first_stage"].dropna().tolist())
 cope_ages = make_set(cope["first_stage"].dropna().tolist())
 print(intersection(marsh_ages, cope_ages))
 ---
-With the copy saved on {{snapshot: dinosaur-genera}}, the answer is
-Albian, Campanian, Kimmeridgian and Oxfordian. The Kimmeridgian and
-Oxfordian are the ages of the Morrison Formation in the American West,
-where both men's teams dug, sometimes within sight of each other.
-`str.match` with `\d{4}$` keeps only genera named by one man alone, in
-one year. A genus named "Marsh and Cope 1880" would need a different
-question.
+The copy saved on {{snapshot: dinosaur-genera}} gives four
+ages for the intersection. They are Albian, Campanian,
+Kimmeridgian and Oxfordian.
+
+The pattern `Marsh \d{4}$` in `str.match` looks for Marsh’s
+name followed by a space and a four-digit year at the end of
+the entry. The second pattern does the same for Cope. A row
+naming two authors would fall outside this comparison.
+`dropna()` leaves out entries where the age is missing.
 ```
 
 </div>
 
 <div class="dl-world" data-world="exoplanets">
 
-Some ways of finding planets only work on stars close to us, and some
-only on stars far away. Which methods have found planets within 50
-light-years but none beyond 1,000, and which the other way round?
+Do we see the same methods of finding planets at different
+distances from Earth? In this file, `near` includes methods used
+at distances under 50 light years and `far` includes those used
+at distances over 1,000 light years.
+
+Which methods appear in `near` alone and which in `far` alone?
 
 ```python exec
 id: sets-near-and-far--exoplanets
@@ -313,21 +356,26 @@ far = make_set(planets[planets.distance_ly > 1000]["method"].tolist())
 print(difference(near, far))
 print(difference(far, near))
 ---
-Astrometry and Imaging appear only in `near`. Both need to see the
-star, or the planet, clearly. A photograph of a planet is only possible
-for a nearby one. Five methods appear only in `far`, Microlensing among
-them. It needs a distant star to sit exactly behind a nearer one, so it works best a long way off.
-The two differences are different sets, because order matters for
-difference.
+`difference(near, far)` gives Astrometry and Imaging. The reverse
+comparison gives five methods, including Microlensing.
+
+What does “only in `near`” mean here? The file includes a planet
+found by Imaging at 750.2 light years, between our two groups.
+We’d need more evidence to say how far away a planet could be
+and still be detected by Imaging.
 ```
 
 </div>
 
 <div class="dl-world" data-world="book-characters">
 
-*Frankenstein* opens with four letters from Robert Walton, an explorer,
-before Victor Frankenstein tells his story in chapters. Who is named in
-the letters, and is everyone named there named again later?
+*Frankenstein* opens with four letters from the explorer Robert
+Walton. The file counts these as chapters 1 to 4. Which names
+from the table occur in those letters, and do all of them turn
+up again later?
+
+The cell prints `later`. How could we display `in_letters` and
+test whether it’s a subset of `later`?
 
 ```python exec
 id: sets-the-letters--book-characters
@@ -346,19 +394,25 @@ later = make_set(named[named.chapter > 4]["character"].tolist())
 print(in_letters)
 print(is_subset(in_letters, later))
 ---
-Only Walton is named in the letters, and he is named again later, so the
-answer is `True`. Victor is in the letters, and is never named there.
-Walton calls him "the stranger", eight times. So he is not in the set of
-names.
+Of the names this table tracks, only Walton’s appears in the
+letters. His name appears again later, so the test returns `True`.
+
+Victor is already part of the story. Walton refers to him as
+“the stranger”. What would we miss if we used the list of names
+to decide who was there?
 ```
 
 </div>
 
 <div class="dl-world" data-world="games-of-chance">
 
-A deck has 52 cards: 13 ranks in each of four suits. With each card as a
-pair, `(rank, suit)`, the hearts are one set and the picture cards (jack,
-queen, king) another. How many cards are hearts or picture cards?
+A deck has 52 cards, with 13 ranks in each of four suits. The cell
+represents each card as a pair, `(rank, suit)`. It makes one set
+of hearts and another of picture cards (jacks, queens and kings).
+
+How many cards are hearts or picture cards, including those
+that are both? We could count the union directly. How could
+the size of the intersection help us check our answer?
 
 ```python exec
 id: sets-hearts-and-pictures--games-of-chance
@@ -400,21 +454,24 @@ pictures = make_set(pictures)
 print(len(union(hearts, pictures)))
 print(len(hearts) + len(pictures) - len(intersection(hearts, pictures)))
 ---
-22 both ways: 13 hearts and 12 picture cards, minus the 3 that are both.
-The sorted order of the pairs looks odd, with "10" before "2", because
-the ranks are text, compared letter by letter. The set operations do not
-mind, as long as both sets are sorted the same way.
+There are 22 cards. Adding 13 hearts and 12 picture cards counts
+the jack, queen and king of hearts twice, so we subtract 3.
+
+If you print `hearts` you’ll see `"10"` before `"2"`. The ranks are
+strings, so Python compares their first characters, `"1"` and `"2"`.
+The merge walk works as long as both lists use the same ordering.
 ```
 
 </div>
 
 ## Sets in practice
 
-These use Python's own `set`, with the same operators as the first cell.
+For the next two problems, we’ll use Python’s built-in sets and
+the operators from the first cell.
 
-**10.** Two students each take a list of modules. Which modules do both
-take, which only the first, and how many different modules are there in
-all?
+**10.** Two timetables list the modules each student takes.
+Which modules do they share, which appear only on the first
+timetable, and how many different modules are there altogether?
 
 ```python exec
 id: sets-two-timetables
@@ -429,12 +486,15 @@ print(sorted(ann & ben))
 print(sorted(ann - ben))
 print(len(ann | ben))
 ---
-`['databases', 'programming']`, then `['maths', 'networks']`, then 6.
+The intersection gives `['databases', 'programming']`. Taking
+the second timetable away from the first leaves
+`['maths', 'networks']`. The union contains six modules.
 ```
 
-**11.** Two mailing lists share some people, written with capitals in
-different places. Can you find the addresses on both, ignoring upper and
-lower case?
+**11.** For these two mailing lists, let’s count `Ada@example.org`
+and `ada@example.org` as the same address. Which addresses appear
+on both lists when we ignore capital letters? The cell expects
+`common` to hold the shared addresses in lower case.
 
 ```python exec
 id: sets-two-mailing-lists
@@ -449,8 +509,9 @@ sorted(common)
 ```
 
 ```hint
-Make every address lower case before it goes into a set. `.lower()` does
-that for one string. A loop, or a set comprehension, does it for a list.
+`.lower()` gives us a lower-case version of one address. We could
+use a loop or a set comprehension to do that for each list
+before finding the intersection.
 ```
 
 ```solution
@@ -459,21 +520,26 @@ second = ["ada@example.org", "linus@example.org", "alan@example.org"]
 common = {e.lower() for e in first} & {e.lower() for e in second}
 print(sorted(common))
 ---
-`['ada@example.org', 'alan@example.org']`. The main job is to make the
-addresses match before comparing them. The part after the @ is never
-case-sensitive. The standard lets the part before it be case-sensitive,
-and almost no email provider treats it that way. So lower case works in
-practice.
+The result is `['ada@example.org', 'alan@example.org']`. Each set
+comprehension converts the addresses to lower case before `&`
+compares the two sets. We’ve chosen that matching rule for this
+exercise. For a real mailing list, we’d need to check which
+addresses the service treats as equivalent.
 ```
 
-**12.** A set has 3 elements. Can you list all its subsets, and check that
-there are 8?
+**12.** How could you list the subsets of $\{a, b, c\}$ in a way
+that makes it easy to check whether you’ve found all eight?
 
 <details class="dl-answer"><summary>answer</summary>
 
-For $\{a, b, c\}$: $\emptyset$, $\{a\}$, $\{b\}$, $\{c\}$, $\{a,b\}$,
-$\{a,c\}$, $\{b,c\}$ and $\{a,b,c\}$. In code, count in binary from 0 to
-7. Bit `i` of the number says whether item `i` is in the subset.
+One option is to group them by size. We have $\emptyset$,
+then $\{a\}$, $\{b\}$ and $\{c\}$, then the pairs $\{a,b\}$,
+$\{a,c\}$ and $\{b,c\}$, and finally $\{a,b,c\}$.
+
+Another option is to count from 0 to 7 in binary. Each bit
+represents one item. Reading from the right, a 1 includes the
+item and a 0 leaves it out. For example, `101` gives us `a` and
+`c`. The following code uses this idea.
 
 ```python
 items = ["a", "b", "c"]
@@ -481,16 +547,16 @@ for pattern in range(2 ** len(items)):
     print([items[i] for i in range(len(items)) if pattern >> i & 1])
 ```
 
-Each subset matches one binary number, which is why there are exactly
-$2^n$.
+The expression `pattern >> i` moves bit `i` to the rightmost
+position. The `& 1` picks out that bit. Each pattern of $n$ bits
+selects a different subset, giving $2^n$ subsets in all.
 
 </details>
 
 ## From earlier
 
-**13.** From *Searching a list*. `binary_search` looks for 7 in
-`[1, 3, 7, 7, 7, 9]`. The list has three 7s. Which position does it
-find?
+**13.** From *Searching a list*. There are three copies of 7 in
+`[1, 3, 7, 7, 7, 9]`. This search stops as soon as it finds one.
 
 ```python exec
 id: sets-from-earlier-repeats
@@ -514,44 +580,57 @@ print(binary_search([1, 3, 7, 7, 7, 9], 7))
 ```predict
 type: number
 
-Which position will it print?
+Which index will the cell print, counting from 0?
 ```
 
 <details class="dl-answer"><summary>why</summary>
 
-2. The first middle, `(0 + 5) // 2`, is already a 7, so the search stops
-there. With repeats, binary search finds *a* match, not the first one.
-That is one more reason a set keeps no repeats. "Is it there?" has one
-answer, and "where is it?" would have three.
+The first index checked is `(0 + 5) // 2`, which gives 2.
+There’s a 7 at that index, so the search returns `2`.
+
+This happens to be the first 7. What if the list were `[1, 7, 7, 7, 9]`?
+The search would still start at index 2, even though there’s
+another 7 at index 1. When we only want a yes or no, either
+match is enough.
 
 </details>
 
-**14.** From *Looking things up by name*. Why does Python's own `set` not
-keep its elements in order, when a dictionary's keys do stay in the order
-they were added?
+**14.** From *Looking things up by name*. Suppose we add the
+numbers 3, 1 and 2 to an empty set, in that order. We also use
+them as keys in a dictionary. In which order could we expect
+to read them back?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Both are *hash tables*. A hash table calculates a number, a hash, from each
-element, and uses it to decide where the element is stored. The hash has
-nothing to do with order. A dictionary also keeps a separate record of the
-order keys arrived in, since Python 3.7, and a set does not. Neither
-keeps *sorted* order. A hash table answers "is it there?" in about the
-same time however large it is, and a sorted list takes about $\log n$
-steps. But only the sorted list can give you its smallest element
-without looking at all of it.
+The dictionary keeps the keys in the order we added them, so
+we’ll get 3, 1, 2. A set makes no promise about the order.
+To be sure of getting 1, 2, 3, we can use `sorted()`.
+
+Python uses a *hash table* for both structures. A number called
+a *hash* helps it decide where to look for an item. A dictionary
+also keeps track of the order in which we added its keys.
+
+Looking up an item in a hash table takes roughly constant time
+on average. A binary search in a sorted list takes at most about
+$\log_2 n$ steps for a list of $n$ items. The sorted list has
+an advantage if we want its smallest item. Where would you look?
 
 </details>
 
-**15.** From *Sorting a list*. `make_set` sorts first. On a list of
-10,000 items, about how many comparisons would a slow sort, such as
-selection sort, make, against Python's `sorted()`?
+**15.** From *Sorting a list*. Our `make_set` function sorts the
+items before it looks for repeats. For 10,000 items, how many
+comparisons would selection sort make? How does that compare
+with an estimate of $n \log_2 n$ for Python’s `sorted()`?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Selection sort makes $\frac{n(n-1)}{2}$, which is about 50 million for
-10,000 items. `sorted()` makes roughly $n \log_2 n$, about 130,000. The
-set operations after the sort are cheap. The sort decides how fast
-`make_set` is.
+Selection sort makes $\frac{n(n-1)}{2}$ comparisons. With
+10,000 items that’s 49,995,000. The estimate for `sorted()`
+is about 133,000. Its actual count depends on how much order
+there is in the input.
+
+Once the items are sorted, `make_set` only needs one pass to
+remove repeats. Which stage would you expect to take most of
+the time on a long list in random order?
 
 </details>
