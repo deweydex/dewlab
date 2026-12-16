@@ -1,39 +1,37 @@
 # Generated per .claude/skills/tutorial-glossary/SKILL.md.
 #
-# "power" is italicised on this page, but the page only names it in
-# passing. the-long-way introduces it properly, so it is left for that
-# page. "surd" is left for sides-that-never-end for the same reason.
+# Powers and surds are introduced in more detail in the-long-way and
+# sides-that-never-end. Their glossary entries belong on those pages.
 entries:
   - term: slash
     kind: concept
     definition: >
-      A slash is the line in a fraction, like the line in 1/2. It is half
-      of the name of this module.
+      The slash is the line between the two numbers in a fraction
+      written like 1/2. It shows that we divide 1 by 2.
   - term: zen
     kind: concept
     definition: >
-      Zen is a word for a calm mind. In this module, calm is a goal, as
-      well as the maths.
+      In the title of this module, Zen is a reminder that you can
+      set the pace as you work through the maths.
   - term: fluency
     kind: concept
     definition: >
-      Fluency is what you have when an idea feels normal. It comes from
-      practice with many small problems. It does not come from memorising
-      rules.
+      Fluency in maths means being able to use an idea with ease
+      and adapt it to a new problem. It grows with practice.
   - term: calm check
     kind: concept
     definition: >
-      A calm check is a box that you see twice on every page. It asks how
-      you feel. If you feel frustrated, it gives you three things you can
-      do.
+      A calm check is a chance to pause and decide whether to carry
+      on, revisit an example or take a break.
   - term: "♡, △"
     kind: concept
     definition: >
-      A shape like ♡ or △ means that any number can be here. It can be 3,
-      or 12, or a million. A letter in algebra means the same thing.
+      A shape can stand for a number. In one calculation, each copy
+      of the same shape stands for the same number. If ♡ is 5, then
+      ♡ × ♡ is 5 × 5.
   - term: algebra
     kind: concept
     definition: >
-      Algebra is the part of maths that uses letters for numbers. A
-      letter in algebra works in the same way as a shape like ♡: any
-      number can be here.
+      In algebra we can use letters to describe patterns in numbers.
+      For example, if a sheet has n layers, folding it in half gives
+      us 2 × n layers.
