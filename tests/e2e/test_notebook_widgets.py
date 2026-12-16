@@ -1,5 +1,6 @@
 """Widgets in the Notebook: a text box's value reaches Python in
-the Worker, and a slider runs its own cell and survives a redraw. The
+the Worker, for its own cell and another, and a slider runs its own cell
+and survives a redraw. The
 same page-side code as a tutorial page (assets/cell-widgets.js), driven
 here through the Notebook's own engine."""
 
@@ -29,6 +30,20 @@ def test_what_a_reader_types_reaches_the_next_run(dewmini):  # noqa: F811 (a pyt
 
     dewmini.locator(f"{OUTPUT} input[type=text]").fill("Grace")
     run_first_cell(dewmini)
+    wait_for_output(dewmini, "hello Grace")
+
+
+def test_another_cell_reads_what_a_reader_typed(dewmini):  # noqa: F811
+    """Each change is posted to the Worker as it is typed
+    (wireWorkerWidget() in assets/pyodide-engine.js), as on a tutorial
+    page, so a second cell reads the box without the first running again."""
+    add_python_cell(dewmini, 'name = text_input("Name", value="Ada", id="name")')
+    add_python_cell(dewmini, 'print("hello", name.value)')
+    run_first_cell(dewmini)
+    dewmini.wait_for_selector(f"{OUTPUT} input[type=text]", timeout=120_000)
+
+    dewmini.locator(f"{OUTPUT} input[type=text]").fill("Grace")
+    dewmini.locator(".dm-cell .dm-icon-run").nth(1).click()
     wait_for_output(dewmini, "hello Grace")
 
 

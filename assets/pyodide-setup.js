@@ -2,10 +2,11 @@
  * that comes from, the Python an interpreter runs as it starts, and how a
  * cell's imports are loaded before it runs.
  *
- * Imported by the tutorial runtime (tutorial-runtime.js), the Notebook's
- * engine (pyodide-engine.js), the Worker both of them start
- * (pyodide-worker.js), and the Notebook itself (compose/dewmini.js), whose
- * HTML download starts its own Pyodide. build.py and dev/fetch_pyodide.py
+ * Imported by the engine every page starts Python through
+ * (pyodide-engine.js), the Worker it starts (pyodide-worker.js), the
+ * tutorial runtime (tutorial-runtime.js), for the release it names, and
+ * the Notebook itself (compose/dewmini.js), whose HTML download starts its
+ * own Pyodide. build.py and dev/fetch_pyodide.py
  * read PYODIDE_VERSION out of this file (builder/pyodide.py), so a new
  * release is one change here. The Python version in CI's glossary-python
  * job still follows it by hand: ARCHITECTURE.md's rules table says so. */
