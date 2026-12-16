@@ -1,7 +1,7 @@
 ---
 title: "A program of your own"
 year: "2026-2027"
-version: 2026.11.30.1
+version: 2026.12.16.1
 worlds:
   secret-messages: Codes and hidden messages, the kind spies and puzzle-setters make.
   pixel-art: Pictures made of small squares, the way a screen draws them.
@@ -186,8 +186,8 @@ We can add the other pieces as we learn what the program needs.
 A plan helps us express a problem in terms of things we can investigate.
 We first met this idea in
 [Algorithms, pseudocode and your first Python](tutorial:first-steps).
-For a larger program, it can also help us decide where one function's
-responsibility ends and another's begins.
+For a larger program, planning also gives us an opportunity to decide
+where one function's responsibility ends and another's begins.
 
 <div class="dl-world" data-world="secret-messages">
 
@@ -261,10 +261,10 @@ you are investigating.
 
 A *release* is a version of a program that somebody else can use.
 Our first release gives us something we can share, investigate and
-develop further. We can use the following checklist when preparing it.
+develop further. The following checklist can help us prepare that release.
 
 - [ ] The program runs from the beginning in a fresh session.
-- [ ] It performs the useful operation described in our plan.
+- [ ] The program performs the useful operation described in our plan.
 - [ ] A *comment*{.term} at the top identifies the program, its version
   and date.
 - [ ] The names and explanations of the functions communicate their
@@ -273,8 +273,14 @@ develop further. We can use the following checklist when preparing it.
   including a boundary case.
 - [ ] Somebody else has tried the program and we have gathered feedback
   about their experience.
-- [ ] We have kept a copy of the release. On this page, **Export a copy**
-  in the Notes panel offers one way to do that.
+- [ ] We’ve saved a copy of the program and checked that we can open it
+  again.
+
+If we wrote the program in the Notebook, we can open **Settings** and
+choose **.py** under **Keep a copy**. To try the saved file, we can use
+**Load a .ipynb or .py** in the Notebook. **Export a copy** in this
+page’s Notes panel saves our tutorial work. It leaves out the program
+we wrote in the Notebook.
 
 A copy of this version and its tests provides a reference point for
 Release 2. When we add something, we can investigate both the new
