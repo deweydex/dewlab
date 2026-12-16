@@ -2,7 +2,7 @@
 title: "Recipes are algorithms — Practice"
 practice_for: recipes-are-algorithms
 year: "2026-2027"
-version: 2026.09.25.1
+version: 2026.12.16.1
 ---
 
 # Recipes are algorithms — Practice

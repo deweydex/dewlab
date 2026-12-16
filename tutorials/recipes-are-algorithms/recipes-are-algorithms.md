@@ -1,7 +1,7 @@
 ---
 title: "Recipes are algorithms"
 year: "2026-2027"
-version: 2026.09.25.1
+version: 2026.12.16.1
 covers:
   teaching-a-robot-to-make-tea:
     covers: [MIT-6.1, PDP-LO5]
