@@ -22,7 +22,7 @@ dewlab has no server and no database.
 |---|---|---|
 | **Never rename a tutorial's id, a cell's id, or a key under [Saved in the Browser](#saved-in-the-browser)** | **Readers lose their saved work** | Nothing |
 | [Rebuild `assets/vendor/`](#vendored-files) after changing the runtime, a file it imports, or `vendor-src/` | Downloaded pages run the old code | CI: `standalone-bundle-is-current` |
-| Add every file the Notebook imports to `DEWMINI_ASSET_FILES` in `builder/downloads.py` | The downloaded Notebook opens blank | Nothing |
+| Add every file in `assets/` that the Notebook or the Workspace uses to `DEWMINI_ASSET_FILES` in `builder/downloads.py` | None of the downloaded Notebook's buttons work | `tests/build/test_downloads.py` |
 | Give each new call into Python [both paths](#a-page-in-the-browser) | The feature fails in a downloaded page | The browser tests that run both |
 | Give every test file a name no other folder in `tests/` uses | `python3 -m pytest` stops before the first test | Nothing: CI runs the folders apart |
 | Change Pyodide's version everywhere: `tutorial-runtime.js`, `pyodide-engine.js`, `compose/dewmini.js`, `builder/downloads.py`, `dev/fetch_pyodide.py`, and the Python version in CI's `glossary-python` job | Pages and downloads run different Pythons | Nothing |

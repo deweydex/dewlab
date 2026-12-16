@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -320,3 +321,47 @@ class TestDownloadsDoNotCollide:
         # The pieces every copy repeats are on the site once, not once a copy.
         runtimes = [p for p in (download / "shared").iterdir() if p.name.startswith("runtime-")]
         assert len(runtimes) == 1
+
+
+class TestTheNotebookToKeep:
+    """download/notebook/: the Notebook and the Workspace, copied so they
+    open without the site. The build copies compose/ whole, but takes the
+    files it needs from assets/ off a list kept by hand
+    (DEWMINI_ASSET_FILES), so a file the pages start to use and the list
+    leaves out is missing only from the download. A missing script stops
+    the page's own script from starting: the Notebook draws, and none of
+    its buttons does anything."""
+
+    # A quoted address that starts ./ or ../: an import, a <script> or
+    # <link>, a fetch, a worker, or a link.
+    ADDRESS = re.compile(r"""["'`](\.{1,2}/[^"'`?#\s]+)["'`]""")
+
+    def test_every_address_in_it_has_a_file_behind_it(self, repo_with_assets):
+        write(repo_with_assets, "Prose.\n")
+        b.build(standalone=True)
+        bundle = repo_with_assets / "site" / "download" / "notebook"
+        compose = bundle / "compose"
+        pending = sorted(compose.glob("*.html")) + sorted(compose.glob("*.js"))
+        read, missing = set(), []
+        while pending:
+            source = pending.pop().resolve()
+            if source in read:
+                continue
+            read.add(source)
+            for address in self.ADDRESS.findall(source.read_text()):
+                target = (source.parent / address).resolve()
+                if not target.exists():
+                    missing.append(f"{source.relative_to(bundle.resolve())} names {address}")
+                # dewlab's own scripts import others in turn. The vendored
+                # bundles are built to need nothing beside them.
+                elif target.suffix == ".js" and "vendor" not in target.parts:
+                    pending.append(target)
+        assert read > {p.resolve() for p in compose.glob("*.js")}, "the scan read no scripts"
+        assert not missing, "\n".join(missing)
+
+    def test_its_page_offers_no_copy_of_itself(self, repo_with_assets):
+        write(repo_with_assets, "Prose.\n")
+        b.build(standalone=True)
+        site = repo_with_assets / "site"
+        assert "notebook.zip" in (site / "compose" / "notebook.html").read_text()
+        assert "notebook.zip" not in (site / "download" / "notebook" / "compose" / "notebook.html").read_text()

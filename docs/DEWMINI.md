@@ -184,6 +184,27 @@ reload the page.
 
 ---
 
+## A Copy on Your Own Computer
+
+The Notebook page has a link to *notebook.zip*: the Notebook and the Workspace,
+in one folder you can keep. They open from your computer, so you can use them
+when the dewlab website is not there.
+
+1. Download *notebook.zip* and unzip it.
+2. Open a terminal in the unzipped folder. A terminal is the window where you
+   type commands: *Terminal* on a Mac, *PowerShell* on Windows.
+3. Type `python3 serve.py` and press Enter. On Windows, type `py serve.py`.
+
+The Notebook opens in your browser. Leave the terminal open while you use it,
+and press Ctrl+C in the terminal to stop.
+
+The copy needs Python on your computer, because a browser will not open the
+Notebook's files straight from a folder. It needs the internet the first time
+Python starts. Your work in the copy is saved in your browser, apart from your
+work on the website: neither one can see the other.
+
+---
+
 ## The Workspace
 
 Each site in the Workspace has three boxes of code, and a preview beside them.

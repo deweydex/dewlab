@@ -612,8 +612,13 @@ DEWMINI_ASSET_FILES = (
     # Imported by dewmini.js for its Library search — the one idea of
     # word matching every search box shares.
     "search-words.js",
+    # Imported by dewmini.js and dewminiweb.js for a web cell's preview and
+    # console. Without it neither page's script starts: the pages draw, and
+    # none of their buttons does anything.
+    "site-relay.js",
     "tutorial_tools.py",
     "tutorial-style.css",
+    "favicon.svg",
     "vendor/codemirror.bundle.js",
     "vendor/katex.min.css",
     "vendor/katex.bundle.js",
@@ -685,13 +690,17 @@ def write_dewmini_bundle() -> Path | None:
     shutil.copytree(cfg.COMPOSE, target / "compose",
                     ignore=shutil.ignore_patterns(*COMPOSE_REDIRECTS))
     html = (target / "compose" / "notebook.html").read_text()
+    # The note offering this download links to download/notebook.zip, which
+    # the download does not contain, and its reader already has the copy.
+    html = re.sub(r'\s*<p class="dm-subtitle-note" id="dm-offline-note">.*?</p>',
+                  "", html, count=1, flags=re.DOTALL)
     if pyodide_vendored:
         html = html.replace(
             "<head>",
             '<head>\n<script>window.DEWLAB_PYODIDE_BASE = "../assets/vendor/pyodide/";</script>',
             1,
         )
-        (target / "compose" / "notebook.html").write_text(html)
+    (target / "compose" / "notebook.html").write_text(html)
 
     for rel in DEWMINI_ASSET_FILES:
         src = cfg.ASSETS / rel
