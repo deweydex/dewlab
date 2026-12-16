@@ -35,7 +35,8 @@ first. All the tabs share one Python, so a variable you make in one notebook is
 in the others too.
 
 In **File** view, **Run the file** runs everything from the top, and shows one
-result at the end.
+result at the end. SQL, JavaScript and web cells are comments in the file, so
+Python skips them, and they are cells again when you go back to **Cells**.
 
 **Settings** has more notebooks for you to open, under *Keep a copy*. Four are longer
 examples with real data, and four are practice briefs, where you plan, write and
@@ -168,12 +169,13 @@ download your notebook:
 
 | Download | What it keeps | What it loses |
 |---|---|---|
-| **.ipynb** | Your code, your notes and your results. It opens in Jupyter and Colab too. | SQL, JavaScript and web cells become text |
-| **.py** | Your code, as one file that other editors can open | Your results. SQL, JavaScript and web cells do not work in it. |
+| **.ipynb** | Your code, your notes and your results. It opens in Jupyter and Colab too. | SQL, JavaScript and web cells show as code that does not run, without their results |
+| **.py** | Your code, as one file that other editors can open | Your results. SQL, JavaScript and web cells are comments in it. |
 | **.html** | A page that runs your Python when it opens. It needs the internet the first time. | Nobody can change the code in it. Other cells show as text. |
 | **Print / Save as PDF** | Your code and your results, on paper | |
 
 **Load a .ipynb or .py** opens a file in a new tab, so your other work is safe.
+A file the Notebook downloaded comes back with each cell the kind it was.
 A file from another program may use something that does not work in a browser,
 such as `tkinter` or `!pip install`. The Notebook tells you which cell it is in.
 

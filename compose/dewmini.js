@@ -2519,6 +2519,23 @@ function cellExportContent(cell) {
 
 const PY_CELL_MARKER = "# %%";
 const PY_TEXT_MARKER = "# %% [markdown]";
+// A cell Python cannot run travels as comments under a marker naming its
+// kind, so the file still runs as a script and parsePyCells() brings the
+// cell back as the kind it was. Written as code, an SQL cell made the whole
+// file a SyntaxError, and the File view turned it into a Python cell.
+const PY_KIND_MARKERS = {
+  [CELL_TYPES.SQL]: "# %% [sql]",
+  [CELL_TYPES.JAVASCRIPT]: "# %% [javascript]",
+  [CELL_TYPES.WEB]: "# %% [web]",
+};
+
+// The inverse of cellExportContent() for a web cell: its own <style> block,
+// the last in the text, goes back to being the cell's CSS.
+function splitWebExport(text) {
+  const match = text.match(/^([\s\S]*)\n\n<style>\n([\s\S]*?)\n<\/style>$/);
+  return match ? { content: match[1], style: match[2] } : { content: text, style: "" };
+}
+
 // The first line of the header block below. parsePyCells() matches this
 // exact opening to tell dewmini's own header from a leading comment a
 // file written elsewhere came with — a licence notice, say, which must
@@ -2549,6 +2566,10 @@ function cellsToPercentText(cellList, { bare = false } = {}) {
     if (cell.type === CELL_TYPES.TEXT) {
       parts.push(PY_TEXT_MARKER);
       cell.content.split("\n").forEach((line) => parts.push(`# ${line}`.trimEnd()));
+    } else if (PY_KIND_MARKERS[cell.type]) {
+      // Not trimmed, unlike a note: a line's trailing spaces are code.
+      parts.push(PY_KIND_MARKERS[cell.type]);
+      cellExportContent(cell).split("\n").forEach((line) => parts.push(line ? `# ${line}` : "#"));
     } else {
       parts.push(PY_CELL_MARKER, cellExportContent(cell));
     }
@@ -2737,6 +2758,37 @@ function htmlForIpynbOutputs(outputs) {
   return parts.join("");
 }
 
+// SQL, JavaScript and web cells go into a notebook as Markdown holding a
+// fenced block, which Jupyter, Colab, VS Code and GitHub all show as code
+// that does not run. Their kind goes in the cell's metadata, and
+// parseIpynbCells() reads it to bring each back as it was.
+const IPYNB_FENCED_KINDS = {
+  [CELL_TYPES.SQL]: "sql",
+  [CELL_TYPES.JAVASCRIPT]: "javascript",
+  [CELL_TYPES.WEB]: "html",
+};
+
+function fencedForIpynb(cell) {
+  const text = cellExportContent(cell);
+  // One backtick longer than any run inside, so the code cannot close it.
+  const longest = Math.max(0, ...(text.match(/`+/g) || []).map((run) => run.length));
+  const fence = "`".repeat(Math.max(3, longest + 1));
+  return `${fence}${IPYNB_FENCED_KINDS[cell.type]}\n${text}\n${fence}`;
+}
+
+function unfenceFromIpynb(source) {
+  const match = source.match(/^(`{3,})[^\n`]*\n([\s\S]*?)\n?\1\s*$/);
+  return match ? match[2] : source;
+}
+
+function ipynbCellMetadata(cell) {
+  const dewmini = {
+    ...(IPYNB_FENCED_KINDS[cell.type] ? { type: cell.type } : {}),
+    ...(typeof cell.lastRunMs === "number" ? { lastRunMs: cell.lastRunMs } : {}),
+  };
+  return Object.keys(dewmini).length ? { dewmini } : {};
+}
+
 function cellsToIpynb(cellList) {
   return {
     nbformat: 4,
@@ -2754,8 +2806,8 @@ function cellsToIpynb(cellList) {
       // normally — which is why dewlab needs no notebook format of its
       // own. Only what is read back on import is written: a name nothing
       // reads would be a claim in the file that nothing keeps true.
-      metadata: typeof cell.lastRunMs === "number" ? { dewmini: { lastRunMs: cell.lastRunMs } } : {},
-      source: splitLines(cellExportContent(cell)),
+      metadata: ipynbCellMetadata(cell),
+      source: splitLines(IPYNB_FENCED_KINDS[cell.type] ? fencedForIpynb(cell) : cellExportContent(cell)),
       ...(cell.type === CELL_TYPES.PYTHON
         // No execution_count: dewmini does not number runs, and writing a
         // number it did not measure would be a claim about the order this
@@ -3503,6 +3555,13 @@ function parseIpynbCells(text) {
     const output = c.cell_type === "code" ? htmlForIpynbOutputs(c.outputs) : "";
     const dewmini = (c.metadata && c.metadata.dewmini) || {};
     const source = Array.isArray(c.source) ? c.source.join("") : c.source || "";
+    const kind = c.cell_type === "markdown" && IPYNB_FENCED_KINDS[dewmini.type] ? dewmini.type : null;
+    if (kind) {
+      const code = unfenceFromIpynb(source);
+      const parts = kind === CELL_TYPES.WEB ? splitWebExport(code) : { content: code };
+      return { id: generateId(), type: kind, style: "", ...parts, output: "", error: false,
+               ...(typeof dewmini.lastRunMs === "number" ? { lastRunMs: dewmini.lastRunMs } : {}) };
+    }
     return {
       id: generateId(),
       type: c.cell_type === "code" ? CELL_TYPES.PYTHON : CELL_TYPES.TEXT,
@@ -3524,6 +3583,10 @@ function parsePyCells(text) {
   // marker's own title and options.
   const markerRe = /^\s*#\s*%%(.*)$/;
   const isTextMarker = (rest) => /\[(markdown|md|raw)\]/i.test(rest);
+  // Only the exact markers cellsToPercentText() writes, so a title that
+  // merely mentions [sql] in a file from elsewhere stays a Python cell.
+  const kindOfMarker = (rest) => Object.keys(PY_KIND_MARKERS)
+    .find((kind) => `${PY_CELL_MARKER}${rest}`.trim() === PY_KIND_MARKERS[kind]);
   const lines = text.split("\n");
   if (!lines.some((line) => markerRe.test(line))) {
     const trimmed = text.trim();
@@ -3531,10 +3594,10 @@ function parsePyCells(text) {
   }
 
   // downloadAsPython() prefixes every note line with "# " (or a bare "#"
-  // for a line that was empty) — this reverses exactly that, not a
-  // general "#" comment stripper, so a genuine Python comment inside a
-  // *code* cell is left alone (this only ever runs on a text block's
-  // own lines).
+  // for a line that was empty), and every line of an SQL, JavaScript or
+  // web cell the same way — this reverses exactly that, not a general "#"
+  // comment stripper, so a genuine Python comment inside a *code* cell is
+  // left alone (this never runs on a Python cell's lines).
   const unescapeNoteLine = (line) => {
     if (line === "#") return "";
     if (line.startsWith("# ")) return line.slice(2);
@@ -3558,22 +3621,25 @@ function parsePyCells(text) {
   const flush = () => {
     if (currentType === null && isOwnHeader(buffer)) { buffer = []; return; }
     const type = currentType === null ? CELL_TYPES.PYTHON : currentType;
-    const raw = type === CELL_TYPES.TEXT ? buffer.map(unescapeNoteLine).join("\n") : buffer.join("\n");
+    const raw = type === CELL_TYPES.PYTHON ? buffer.join("\n") : buffer.map(unescapeNoteLine).join("\n");
     const content = raw.replace(/\n+$/, "");
+    const web = type === CELL_TYPES.WEB ? splitWebExport(content) : null;
     // A blank stretch with its own `# %%` marker (currentType set) is a
     // real cell the reader left empty, or just inserted — keep it, the
     // same as a cell with content. Only the implicit segment before the
     // first marker is dropped when blank, since nothing asked for a cell
     // to exist there; dropping every blank cell here is what silently
     // deleted an empty one on a Cells-to-File-and-back round trip.
-    if (content.trim() || currentType !== null) cells.push({ id: generateId(), type, content, output: "", error: false });
+    if (content.trim() || currentType !== null) {
+      cells.push({ id: generateId(), type, content, ...web, output: "", error: false });
+    }
     buffer = [];
   };
   for (const line of lines) {
     const marker = line.match(markerRe);
     if (marker) {
       flush();
-      currentType = isTextMarker(marker[1]) ? CELL_TYPES.TEXT : CELL_TYPES.PYTHON;
+      currentType = isTextMarker(marker[1]) ? CELL_TYPES.TEXT : kindOfMarker(marker[1]) || CELL_TYPES.PYTHON;
       continue;
     }
     buffer.push(line);
