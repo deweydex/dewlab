@@ -58,7 +58,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: dev/pyodide
-          key: pyodide-${{ hashFiles('dev/fetch_pyodide.py') }}
+          # The release is named in assets/pyodide-setup.js, so a new one there
+          # has to miss this cache too.
+          key: pyodide-${{ hashFiles('dev/fetch_pyodide.py', 'assets/pyodide-setup.js') }}
 
       - name: Fetch the self-hosted Pyodide
         if: steps.pyodide.outputs.cache-hit != 'true'

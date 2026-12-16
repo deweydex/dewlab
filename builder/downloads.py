@@ -34,11 +34,10 @@ from builder.main import (
     versioned,
     write_data_index,
 )
+from builder.pyodide import pyodide_cdn
 
 
-PYODIDE_CLASSIC = (
-    '<script src="https://cdn.jsdelivr.net/pyodide/v0.29.5/full/pyodide.js"></script>'
-)
+PYODIDE_CLASSIC = f'<script src="{pyodide_cdn()}pyodide.js"></script>'
 
 
 FONT_URL_RE = re.compile(r"url\((?P<quote>['\"]?)fonts/(?P<name>[\w.-]+\.woff2)(?P=quote)\)")
@@ -604,6 +603,9 @@ DEWMINI_ASSET_FILES = (
     # Imported by both of the two above, so a bundle without it has an
     # engine that cannot start.
     "module-watch.js",
+    # Imported by both as well: which Pyodide, and the Python each runs as
+    # it starts.
+    "pyodide-setup.js",
     # Imported by pyodide-engine.js: what a cell's widgets hold, and its
     # sliders.
     "cell-widgets.js",

@@ -5,8 +5,8 @@ import * as engine from "../assets/pyodide-engine.js";
 import * as jsEngine from "./js-cell-engine.js";
 import { mountSitePreview } from "../assets/site-relay.js";
 import { textMatches } from "../assets/search-words.js";
+import { PYODIDE_CDN, NETWORK_PATCH_SOURCE, RESEED_GLOBALS_SOURCE } from "../assets/pyodide-setup.js";
 
-const PYODIDE_VERSION = "0.29.5";
 // The pre-tabs key: one notebook, stored as a bare array of cells. Still read
 // once, by migrateLegacyCells() below, so a reader who left work here before
 // tabs existed finds it again afterwards.
@@ -21,14 +21,6 @@ const NOTES_KEY = "dewmini:notes";
 // page stays on the narrower curriculum baseline; dewmini is a general
 // notebook, not curriculum content, so it can afford the wider default.
 const DM_PACKAGES = ["numpy", "pandas", "matplotlib", "sqlite3", "Pillow"];
-
-// The browser-backed networking patch, for the exported standalone HTML —
-// dewmini itself gets this from assets/pyodide-engine.js's own copy at boot,
-// but an exported notebook boots its own Pyodide with none of that code, so
-// it carries the patch inline. Without it, a notebook that read a URL
-// perfectly well in dewmini would fail with "unknown url type: https" in the
-// file the reader actually saved and sent to someone.
-const DM_NETWORK_PATCH = "try:\n    import pyodide_http\n    pyodide_http.patch_all()\nexcept Exception:\n    pass\n";
 
 const CELL_TYPES = { PYTHON: "python", TEXT: "text", WEB: "web", SQL: "sql", JAVASCRIPT: "javascript" };
 
@@ -49,15 +41,6 @@ const IMPORTS_SNIPPET = "import numpy as np\nimport pandas as pd\nimport matplot
 const READ_NOT_RUN_TYPES = new Set([CELL_TYPES.TEXT]);
 
 const RUNS_AGAINST_SESSION = new Set([CELL_TYPES.PYTHON, CELL_TYPES.SQL, CELL_TYPES.JAVASCRIPT]);
-
-const SEED_GLOBALS_CODE = `
-import tutorial_tools
-tutorial_tools._page_globals.update({
-    name: getattr(tutorial_tools, name)
-    for name in tutorial_tools.__all__
-})
-tutorial_tools._page_globals["__name__"] = "__dewlab__"
-`;
 
 // Every open notebook: [{ id, name, cells }]. `cells` below is not a copy of
 // the active one's array — it *is* that array, the same object — so every
@@ -2871,6 +2854,11 @@ async function downloadAsHtml() {
   }
 }
 
+/* The downloaded file starts its own Pyodide, with none of this page's code,
+ * so it carries inline what it needs from assets/pyodide-setup.js: the
+ * release, the reset that puts tutorial_tools' names in place, and the
+ * network patch. Without the patch, a notebook that read a URL here fails
+ * with "unknown url type: https" in the copy the reader sent to someone. */
 function buildStandaloneHtml(toolsSource, cellsData, dark, title) {
   const safeTitle = escapeHtml(title || "dewlab Notebook");
   return `<!doctype html>
@@ -2879,7 +2867,7 @@ function buildStandaloneHtml(toolsSource, cellsData, dark, title) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${safeTitle}</title>
-<script src="https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/pyodide.js"><\/script>
+<script src="${PYODIDE_CDN}pyodide.js"><\/script>
 <style>${standaloneCss(dark)}</style>
 </head>
 <body>
@@ -2889,9 +2877,9 @@ function buildStandaloneHtml(toolsSource, cellsData, dark, title) {
 <script>
 const CELLS = ${JSON.stringify(cellsData)};
 const TOOLS_SRC = ${JSON.stringify(toolsSource)};
-const SEED = ${JSON.stringify(SEED_GLOBALS_CODE)};
+const SEED = ${JSON.stringify(RESEED_GLOBALS_SOURCE)};
 const PACKAGES = ${JSON.stringify(DM_PACKAGES)};
-const NETWORK_PATCH = ${JSON.stringify(DM_NETWORK_PATCH)};
+const NETWORK_PATCH = ${JSON.stringify(NETWORK_PATCH_SOURCE)};
 
 async function main() {
   const statusEl = document.getElementById("status");
