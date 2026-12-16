@@ -7,19 +7,20 @@
 entries:
   - term: "/"
     kind: operator
-    definition: "Divides. The answer is always a float: 7 / 2 is 3.5, and 6 / 3 is 2.0."
+    definition: Dividing two integers with / gives a float. For example, 7 / 2 gives 3.5 and 6 / 3 gives 2.0.
     example: "7 / 2"
   - term: "//"
     kind: operator
     definition: >
-      Divides, and keeps only the whole number part, rounding down. This is
-      floor division: 7 // 2 is 3, and -7 // 2 is -4.
+      Floor division rounds the result of division down to an integer.
+      For example, 7 // 2 gives 3 and -7 // 2 gives -4. An exact whole
+      result stays as it is. With a float input, 7.0 // 2 gives 3.0.
     example: "7 // 2"
   - term: "%"
     kind: operator
     definition: >
-      Gives the remainder after floor division: 7 % 2 is 1. Programmers
-      often call it modulo, or mod.
+      Gives the remainder after floor division. We get 1 for 7 % 2
+      because 7 = 3 × 2 + 1. You may hear % called modulo or mod.
     example: "25 % 4"
   - term: pixel
     kind: concept
@@ -31,19 +32,19 @@ entries:
   - term: natural numbers
     kind: concept
     definition: >
-      The natural numbers, written N, are the counting numbers 0, 1, 2, 3
-      and so on. In N you cannot always subtract: 3 - 5 has no answer.
+      Here the natural numbers, written N, start at 0 and continue
+      1, 2, 3 and so on. Subtracting can take us outside this family.
   - term: integers
     kind: concept
     definition: >
-      The integers, written Z, are the whole numbers, with the negative
-      ones added. In Z you can always subtract, but 7 ÷ 2 has no answer.
+      The integers, written Z, include 0 and the positive and negative
+      whole numbers. Subtracting two integers always gives an integer.
   - term: rational numbers
     kind: concept
     definition: >
-      The rational numbers, written Q, are the numbers you can write as one
-      integer divided by another, like 7/2. You can divide by anything
-      except 0.
+      A rational number is one we can write as an integer divided
+      by a non-zero integer. The family of rational numbers is written
+      Q. It includes 7/2 and 7 itself, since 7 = 7/1.
   - term: real numbers
     kind: concept
     definition: >
@@ -54,15 +55,16 @@ entries:
     python: int
     kind: concept
     definition: >
-      An int is a whole number in Python, like 7 or -2. Ints are exact, and
-      they never run out of room, however big they get.
+      An int stores an integer such as 7 or -2 exactly. Python can
+      use more memory as the integer grows, up to the limits of the
+      computer.
   - term: float
     python: float
     kind: concept
     definition: >
-      A float is a number with a decimal point in Python, like 3.5. Floats
-      are very close to the true value, but often not exactly equal:
-      0.1 + 0.2 gives 0.30000000000000004.
+      A float is a floating-point number. It can store some values
+      exactly, including 3.5. Others, such as 0.1, have to be rounded.
+      That’s why 0.1 + 0.2 can give 0.30000000000000004.
   - term: "type()"
     python: type
     kind: function
@@ -71,9 +73,9 @@ entries:
   - term: order of operations
     kind: concept
     definition: >
-      The order of operations is the order Python works through one line:
-      brackets first, then powers, then multiplying and dividing, then
-      adding and subtracting. At school it may have been BIMDAS or BODMAS.
+      These rules tell us which parts of an expression to work out
+      first. For example, 1 + 6 * 4 gives 25 because Python multiplies
+      first. The brackets in (1 + 6) * 4 put the addition first.
   - term: expression
     kind: concept
     definition: >
@@ -98,9 +100,10 @@ entries:
   - term: power, base, exponent
     kind: concept
     definition: >
-      A power is a number multiplied by itself a number of times. In 2^10,
-      the base is 2, the number being multiplied, and the exponent is 10,
-      how many times.
+      In the power 2^10, the base is 2 and the exponent is 10.
+      For positive integer exponents, the exponent tells us how many
+      copies of the base to multiply together. Here we use ten copies
+      of 2.
     example: "2 ** 10  # 1024"
   - term: segment, seven-segment display
     kind: concept
@@ -111,19 +114,19 @@ entries:
       digits.
   - term: "**"
     kind: operator
-    definition: "Raises a number to a power: 2 ** 10 is 1024."
+    definition: "Raises a number to a power. For example, 2 ** 10 gives 1024."
     example: "2 ** 10"
   - term: logarithm
     kind: formula
     definition: >
-      A logarithm is the number of times you multiply a base to reach a
-      number. log2(128) = 7, because 2^7 = 128. It is a power, read
-      backwards.
+      A logarithm gives a missing exponent. We write log2(128) = 7
+      because 2^7 = 128. The exponent can also fall between integers.
+      For example, log2(1000) lies between 9 and 10.
   - term: module
     kind: concept
     definition: >
-      A module is a collection of extra tools that Python keeps on the
-      shelf until you ask for them with import.
+      A module is a collection of related code. Python’s math module
+      includes functions for logarithms and square roots.
     example: "import math"
   - term: "import"
     python: import
@@ -134,15 +137,16 @@ entries:
     python: [math.log2, math.log10]
     kind: function
     definition: >
-      Give the logarithm base 2 and base 10: how many times you multiply by
-      2, or by 10, to reach a number.
+      For a positive number x, math.log2(x) gives the exponent n
+      for which 2^n = x. The function math.log10(x) answers the
+      same question for base 10.
     example: "math.log2(1024)  # 10.0"
   - term: "round()"
     python: round
     kind: function
     definition: >
-      Rounds a number to the nearest whole number, or to a number of
-      decimal places given second.
+      Rounds a number to the nearest integer. A second argument lets
+      you choose a number of decimal places instead.
     example: "round(23.456, 2)  # 23.46"
   - term: "return"
     python: return
@@ -153,21 +157,22 @@ entries:
   - term: docstring
     kind: concept
     definition: >
-      A docstring is the text in three quote marks under a def line. It says
-      in words what the function promises. Python does not check it.
+      A docstring at the start of a function describes what the function
+      promises to do. We usually put it between triple quotes. Python
+      doesn’t check that the code keeps the promise.
   - term: "assert"
     python: assert
     kind: keyword
     definition: >
-      Checks that something is true. If it is, nothing happens; if it is
-      not, Python stops with an AssertionError.
+      Checks a claim. If the check passes, Python continues. If the
+      check fails, Python raises an AssertionError.
     example: "assert last_digit(2026) == 6"
   - term: AssertionError
     python: AssertionError
     kind: keyword
     definition: >
-      The error Python raises when an assert finds something false. It
-      means a promise was not kept, on the line it names.
+      The error Python raises when an assert check fails. The next
+      step is to check both the calculation and the expected result.
   - term: "=="
     kind: operator
     definition: >
@@ -183,16 +188,15 @@ entries:
   - term: input, output
     kind: concept
     definition: >
-      Input is a value that goes in: to a program, often typed by a person,
-      or to a function or a rule. Output is what comes out: what a program
-      shows, or what a function or a rule gives back.
+      Input is what we give a program or function to work with.
+      Output is what it produces. On the timer, the input is a number
+      of seconds and the output shows minutes and seconds.
   - term: "input()"
     python: input
     kind: function
     definition: >
-      Waits for someone to type, and returns what they typed, as a
-      string. On these pages, a box appears in the cell's output for the
-      typing.
+      Waits for you to type a response and returns it as a string.
+      On these pages the box for typing appears in the cell’s output.
     example: 'input("How many seconds? ")'
   - term: toolkit
     kind: concept
@@ -202,12 +206,12 @@ entries:
   - term: base 60
     kind: concept
     definition: >
-      Counting in base 60 means each column is worth 60 times the column to
-      its right: 1, 60, 3600 and so on. Minutes and seconds count this way.
+      Each place is worth 60 times the one to its right. In a timer,
+      1 hour is 60 minutes and 1 minute is 60 seconds.
   - term: "digit_at(number, place, base=10)"
     kind: function
     definition: >
-      Returns the digit of a whole number in one place, counting from 0 on
-      the right, in base 10 unless another base is given. It is the first
-      tool in your toolkit.
+      Returns one digit of a non-negative integer. Place 0 is on the
+      right. The default base is 10. With a base of 60, place 1 gives
+      the minutes left after counting any full hours.
     example: "digit_at(2026, 3)  # 2"

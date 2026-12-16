@@ -7,21 +7,24 @@ version: 2026.09.26.1
 
 # Numbers a computer can hold — Practice
 
-Each problem says what kind it is: **Predict**, **Make**, **Fix**,
-**Explain** or **Another way**. With numbers, it is tempting to run the
-*cell*{.term} first and guess afterwards. Try it the other way round. Write your
-guess down, then run. You learn most from the surprises, and a guess
-that misses gives you one.
+What does a result like `3.4` tell us when we’re counting folders?
+How can a video player count the same fifteen minutes twice?
+These problems ask you to match a calculation to the job it
+needs to do.
 
-Your `digit_at` from the tutorial page is loaded here. If you have not
-written it yet, the page uses a reference version, so every problem
-works.
+For a **Predict** problem, it helps to have a result in mind
+before running the *cell*{.term}. You can open **answer** under
+each problem to compare methods.
+
+The page can load your saved `digit_at` from the tutorial. If
+you haven’t written it yet, there’s a reference version in the
+toolkit.
 
 ## Warm-up
 
-**1. Predict.** A folder on a computer holds 17 files, and you move
-them into smaller folders of 5. What does each line show, and what does
-each answer mean for the files?
+**1. Predict.** We’re putting 17 files into folders, with room
+for five files in each. What will each line show? How many folders
+will we need altogether?
 
 ```python exec
 id: numbers-practice-predict-1
@@ -38,10 +41,13 @@ print(17 / 5)
 3.4
 ```
 
-`17 // 5` is 3, so there are enough files for 3 full folders. `17 % 5`
-is 2, so two files are left over. `17 / 5` is 3.4, which is a true answer in
-the *rational numbers*{.term}, but nobody can fill 0.4 of a folder. For this
-question, `//` and `%` live in the right space, and `/` does not.
+Three full folders take 15 files. The two remaining files need
+a fourth folder. That’s what `17 // 5` and `17 % 5` tell us
+together.
+
+The *rational number*{.term} 3.4 makes sense too. The files take
+up three full folders and two fifths of the space in the fourth,
+if we measure space in slots for files.
 
 </details>
 
@@ -51,7 +57,7 @@ $\mathbb{Z}$, $\mathbb{Q}$ or $\mathbb{R}$, that each of these belongs to?
 - (a) 12 *pixels*{.term} in a row
 - (b) a temperature of −4 °C in Mullingar in January
 - (c) a phone battery three quarters full, 0.75
-- (d) $\pi$, the number that turns a circle's width into its distance round
+- (d) $\pi$, the distance around a circle divided by its diameter
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -63,12 +69,13 @@ $\mathbb{Z}$, $\mathbb{Q}$ or $\mathbb{R}$, that each of these belongs to?
 
 (d) $\mathbb{R}$, because $\pi$ is not a fraction of two whole numbers.
 
-The families sit inside each other, so 12 is also in $\mathbb{Z}$,
-$\mathbb{Q}$ and $\mathbb{R}$. The question asked for the smallest.
+The families overlap. For instance, 12 also belongs to
+$\mathbb{Z}$, $\mathbb{Q}$ and $\mathbb{R}$.
 
 </details>
 
-**3. Predict.** What does each line show?
+**3. Predict.** Which part of the calculation will Python do
+first in each line? What results will that give us?
 
 ```python exec
 id: numbers-practice-predict-2
@@ -80,15 +87,16 @@ print((2 + 3) * 4)
 
 `14`, then `20`.
 
-In the first line, the multiply happens before the add: $3 \times 4 =
-12$, then $2 + 12 = 14$. In the second, the brackets go first:
-$2 + 3 = 5$, then $5 \times 4 = 20$.
+In the first line Python multiplies 3 by 4, then adds 2.
+In the second, the brackets group 2 and 3. Python adds them
+and multiplies the result by 4.
 
 </details>
 
-**4. Make.** A phone sends a 50 KB (kilobyte) photo over a network in
-packets of 6 KB each. Write two lines that show how many full packets it sends,
-and how many KB are left over for one last, smaller packet.
+**4. Make.** Suppose a phone sends a 50 KB photo in packets,
+each carrying up to 6 KB (kilobytes) of the photo. How could
+we show the number of full packets on one line and the number
+of kilobytes in the last, smaller packet on the next?
 
 ```python exec
 id: numbers-practice-make-1
@@ -102,15 +110,19 @@ print(50 // 6)
 print(50 % 6)
 ```
 
-8 full packets, with 2 KB left over. Check: $8 \times 6 + 2 = 50$. That
-check always works. The whole part times the divisor, plus the
-remainder, gives the number you started with.
+Eight full packets carry 48 KB, leaving 2 KB for the last one.
+Putting the quantities back together checks our result.
+
+$$8 \times 6 + 2 = 50$$
+
+We’ll use this check again in problem 15.
 
 </details>
 
 ## Core
 
-**5. Predict.** What does each line show? Look carefully at the third.
+**5. Predict.** The last two lines both use `//`. What difference
+will the decimal point in `10.0` make to the output?
 
 ```python exec
 id: numbers-practice-predict-3
@@ -127,18 +139,18 @@ print(10.0 // 4)
 2.0
 ```
 
-`/` always gives a *float*{.term}, even when the division is exact, so `10 / 5` is
-`2.0`, a float. `10 // 4` keeps the whole part, 2, and since both
-numbers were *ints*{.term}, the answer is an int. In the third line, `10.0` is a
-float, so the answer is a float too: `2.0`. Floor division keeps the
-kind of number it was given.
+`10 / 5` gives `2.0`, so `type` reports a *float*{.term}.
+
+The next two calculations both round 2.5 down to 2. With two
+*ints*{.term}, `10 // 4` gives the integer `2`. In `10.0 // 4`
+one input is a float, so Python gives us a float as well, `2.0`.
 
 </details>
 
-**6. Fix.** Schlomo, who is learning Python too, has a temperature
-sensor that read 12, 15 and 18 °C. He wants the average, which is 15.
-His cell shows 33.0 instead. Find the part that does not do what he
-meant, and change it.
+**6. Fix.** A sensor recorded 12, 15 and 18 °C. Their average
+should lie somewhere between 12 and 18, yet the cell gives
+`33.0`. Which part of the calculation is being divided by 3?
+How could we change it to find the average?
 
 ```python exec
 id: numbers-practice-fix-1
@@ -147,12 +159,9 @@ print(12 + 15 + 18 / 3)
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. Which happens first in this line, the adding or the dividing?
-2. So which number is being divided by 3?
-3. How can you make the adding happen first?
-
-**Think about:** how would you write this average on paper, with a line
-for the division?
+On paper we could write the average as $\frac{12 + 15 + 18}{3}$.
+Which numbers sit above the line? What could we use in Python
+to group them together?
 
 </details>
 
@@ -162,20 +171,16 @@ for the division?
 print((12 + 15 + 18) / 3)
 ```
 
-Division comes before addition, so Schlomo's line calculated
-$18 \div 3 = 6$ first, then $12 + 15 + 6 = 33$. Brackets make the adding
-happen first: $45 \div 3 = 15.0$.
-
-On paper, he would have written $\frac{12 + 15 + 18}{3}$, and the long
-line does the job of the brackets. Python has no long line, so we write
-the brackets ourselves. His way of writing it came from paper, where it
-works.
+In the original line Python worked out $18 \div 3 = 6$ first,
+then $12 + 15 + 6 = 33$. The brackets let us add all three
+temperatures first. Dividing the total, 45, by 3 gives `15.0`.
 
 </details>
 
-**7. Fix.** A video lasts 135 minutes. This cell should show it in
-hours and minutes: 2 hours and 15 minutes. Run it and see what it shows
-instead, then fix it.
+**7. Fix.** A video lasts 135 minutes. We’d like the player
+to show `2 hours and 15 minutes`. Which part of the time does
+the cell count twice? What change would give us the display
+we want?
 
 ```python exec
 id: numbers-practice-fix-2
@@ -193,38 +198,38 @@ minutes = 135
 print(minutes // 60, "hours and", minutes % 60, "minutes")
 ```
 
-This shows `2 hours and 15 minutes`. `//` gives the whole hours, and `%`
-gives the minutes left over. `digit_at(135, 1, 60)` and
-`digit_at(135, 0, 60)` give the same two numbers, because hours and
-minutes are *base 60*{.term} too.
+`//` gives us the two full hours and `%` gives us the
+15 minutes left over. We can also read these two values as
+*base 60*{.term} digits using `digit_at(135, 1, 60)` and
+`digit_at(135, 0, 60)`.
 
 </details>
 
-**8. Another way.** Schlomi, who is also learning Python, says: "You
-can't take 5 away from 3." Schlomo says you can, and the answer is −2.
-Find a space where Schlomi's idea works, and a space where Schlomo's
-does.
-Give a real situation for each.
+**8. Another way.** Can we take 5 away from 3? Think of one
+situation where we’d have to stop because we only have three,
+and another where −2 would tell us something useful. Which
+number family would fit each situation?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Schlomi's idea works in $\mathbb{N}$. If a phone has 3 GB (gigabytes) of free space, it
-cannot store a 5 GB video. There is no such thing as −2 GB of free
-space.
+With three free seats on a bus we can’t seat a group of five.
+We’re counting seats in $\mathbb{N}$. If we changed the
+question to “How many seats are we short?”, we could answer
+it with 2.
 
-Schlomo's works in $\mathbb{Z}$. If it is 3 °C and the temperature
-drops by 5 degrees, it is −2 °C.
-
-They are answering in two different spaces. Here is one pair of
-situations. Yours may be different and work too.
+A temperature of 3 °C can fall by five degrees. In that case
+−2 °C is a possible reading, and the integers $\mathbb{Z}$
+give us room for it.
 
 </details>
 
-**9. Make.** A message on a phone app is shared in rounds. In the
-first round, one person sends it to 2 people. In each round after that,
-the number who get it doubles. In the 2022 census, Ireland's population
-was 5,149,139. Use `math.log2` to find about how many rounds of
-doubling it takes for one round to reach that many people.
+**9. Make.** A phone app sends two copies of a message in
+round 1, four in round 2 and twice as many again in each
+new round. Ireland’s 2022 census counted 5,149,139 people.
+
+In which round would the app first send at least that many
+copies **in a single round**? How could `math.log2` help us
+decide?
 
 ```python exec
 id: numbers-practice-make-2
@@ -241,12 +246,15 @@ import math
 print(math.log2(5149139))
 ```
 
-It shows about 22.3. So 22 doublings are not quite enough, and 23 are
-more than enough. Check with powers: $2^{22} = 4{,}194{,}304$, which is
-less than the population, and $2^{23} = 8{,}388{,}608$, which is more.
+`math.log2(5149139)` gives about 22.3. We can check the two
+rounds on either side.
 
-A very big number needs surprisingly few doublings. That is why a
-message can reach a whole country in a day.
+- Round 22 sends $2^{22} = 4{,}194{,}304$ copies.
+- Round 23 sends $2^{23} = 8{,}388{,}608$ copies.
+
+Round 23 is the first to clear the target. Could we conclude
+that everyone in Ireland had received the message? What would
+we need to know about who got each copy?
 
 </details>
 
@@ -259,9 +267,9 @@ lowest in 1961, at 2,818,341.
 
 </aside>
 
-**10. Explain.** Predict what this cell shows, then run it. Why is the
-answer what it is, and why might it matter in a program that handles
-money?
+**10. Explain.** Suppose we add €0.10 to €0.20 and compare
+the total with €0.30. What do you expect Python to show?
+How would you explain the result?
 
 ```python exec
 id: numbers-practice-explain-1
@@ -272,21 +280,20 @@ print(0.1 + 0.2 == 0.3)
 
 It shows `False`.
 
-`0.1 + 0.2` is `0.30000000000000004` as a float. Python cannot store 0.1
-or 0.2 exactly, only very close to them, and the tiny differences appear
-in the sum. `==` asks whether two values are exactly equal, and these
-two are not quite equal.
+The floats for `0.1`, `0.2` and `0.3` are all approximations.
+The sum appears as `0.30000000000000004`. The two sides of
+`==` differ by a tiny amount, so the equality check fails.
 
-So a program should not test floats with `==` before rounding them.
-Try `print(round(0.1 + 0.2, 2) == 0.3)`. It shows `True`. Programs that
-handle money often count in whole cents instead, since ints are exact.
-A later page in this unit explains why 0.1 cannot be stored exactly.
+For this example, `round(0.1 + 0.2, 2) == 0.3` gives `True`.
+We can also count in cents from the start. In `10 + 20 == 30`
+all three numbers are exact integers. The next tutorial looks
+at why Python can’t store one tenth exactly as a float.
 
 </details>
 
-**11. Make.** A microwave timer has 754 seconds left. Use `digit_at`
-to find the minutes and the seconds it shows. Then find the four digits
-its display lights, from left to right.
+**11. Make.** A microwave timer has 754 seconds left. How
+could `digit_at` give us the minutes and seconds, then the
+four individual digits on the display in order from left to right?
 
 ```python exec
 id: numbers-practice-make-3
@@ -300,7 +307,7 @@ id: numbers-practice-make-3
 3. Each of those is a number from 0 to 59. Its tens digit is place 1,
    and its ones digit is place 0, in base 10.
 
-**Think about:** why the base-10 calls need no third number.
+Why can we leave out the third argument in the base-10 calls?
 
 </details>
 
@@ -313,16 +320,18 @@ print(minutes, seconds)
 print(digit_at(minutes, 1), digit_at(minutes, 0), digit_at(seconds, 1), digit_at(seconds, 0))
 ```
 
-This shows `12 34`, then `1 2 3 4`, so the timer reads 12:34. Check:
-$12 \times 60 + 34 = 754$. The base-10 calls have no third number,
-so `base` takes its *default value*{.term}, 10.
+The output is `12 34`, then `1 2 3 4`, so the timer reads 12:34.
+That accounts for all $12 \times 60 + 34 = 754$ seconds. The
+last four calls use the *default value*{.term} of 10 for `base`.
 
 </details>
 
-**12. Make.** On a piano, one A is 110 Hz and a higher A is 1760 Hz.
-(Hz, hertz, counts how many times a sound wave shakes the air each
-second.) Each octave up doubles the frequency. Use `math.log2` to find
-how many octaves apart the two notes are.
+**12. Make.** On a piano, one A has a frequency of 110 Hz
+and a higher A has a frequency of 1,760 Hz. A hertz (Hz) is
+one vibration per second. Each octave up doubles the frequency.
+
+How many octaves apart are the two notes? Which number could
+you give `math.log2` to find out?
 
 ```python exec
 id: numbers-practice-make-4
@@ -339,55 +348,46 @@ import math
 print(math.log2(1760 / 110))
 ```
 
-It shows `4.0`, so they are 4 octaves apart. First, $1760 \div 110 = 16$,
-so the higher note shakes the air 16 times as fast. Then
-$\log_2 16 = 4$, because $2^4 = 16$. Check by doubling: 110, 220, 440,
-880, 1760. That is four doublings.
+The higher A vibrates $1760 \div 110 = 16$ times as fast.
+The result is `4.0` because $2^4 = 16$. We can follow the four
+octaves by doubling the frequency each time, from 110 to 220,
+440, 880 and finally 1,760 Hz.
 
 </details>
 
 ## Stretch
 
-**13. Another way.** The tutorial found $\log_2 128$ with `math.log2`.
-Find $\log_2 1024$ another way, without any logarithm and without a
-computer. Start from 1024 and keep halving.
+**13. Another way.** How could we work out $\log_2 1024$
+on paper? You might start at 1 and double. What if we started
+at 1,024 and went the other way?
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. Halve 1024. Write the answer down.
-2. Halve that. Keep going.
-3. Stop when you reach 1.
-4. Count how many halvings you did.
+The first halving takes us from 1,024 to 512. How many more
+would take us to 1? It might help to mark each halving with
+an arrow and count the arrows.
 
-**Think about:** why does counting halvings down to 1 give the same
-answer as counting doublings up from 1?
-
-**Try this next:** how many halvings from 1,000,000 to get below 1? What
-does `math.log2(1000000)` say?
+What if we started at a million? How many halvings would it take
+to get **below** 1? How does that compare with `math.log2(1000000)`?
 
 </details>
 
 <details class="dl-answer"><summary>answer</summary>
 
-Here is one answer. Yours may be different and work too.
+The sequence is 1,024, 512, 256, 128, 64, 32, 16, 8, 4, 2, 1.
+There are eleven numbers and ten steps between them. Reading
+the sequence backwards gives ten doublings, so $\log_2 1024 = 10$.
 
-1024, 512, 256, 128, 64, 32, 16, 8, 4, 2, 1. That is 10 halvings, so
-$\log_2 1024 = 10$.
-
-Halving down to 1 undoes doubling up from 1, one step at a time. So the
-number of halvings is the number of doublings, which is the logarithm.
-This idea also explains why halving a sorted list is such a fast way
-to search it. A later unit uses it.
-
-For the "try this next", `math.log2(1000000)` is about 19.9, so 20
-halvings take a million below 1.
+Starting from a million, the nineteenth halving leaves us
+just above 1 and the twentieth takes us below it. That fits
+with `math.log2(1000000)`, about 19.93.
 
 </details>
 
-**14. Fix.** Schlomi wants the tens digit of a number. Her idea is to
-take the last digit, then divide it by 10. For 2026 her *function*{.term} gives
-0, but the tens digit is 2. Can you find the mistake in the idea, and fix
-it?
+**14. Fix.** The *function*{.term} below returns 0 for 2026,
+even though the tens digit is 2. At what point do we lose
+the digit we wanted? How would you change the calculation
+so it works for 57 as well?
 
 ```python exec
 id: numbers-practice-fix-3
@@ -406,32 +406,26 @@ def tens_digit(number):
     """Give the tens digit of a whole number."""
     return number // 10 % 10
 ---
-`2026 % 10` is 6, and `6 // 10` is 0. Any last digit is less than 10,
-so her function gives 0 every time. The first step loses the tens
-digit.
+`2026 % 10` leaves 6. Now the tens digit is gone. Dividing
+any digit from 0 to 9 by 10 using `//` gives 0, which explains
+why the original function always returned the same answer.
 
-The steps need the other order. First drop the last digit, then keep
-the new last digit.
+Changing the order lets us keep the digit we want. `2026 // 10`
+gives 202, then `202 % 10` picks out 2.
 
-This is about *what happens when*. Here is another way that
-works: `number % 100 // 10` keeps the last two digits first, 26, then
-drops the ones, leaving 2. Schlomi had the two moves she needed. Only
-their order had to change.
+There’s another way to keep the tens digit. `number % 100`
+gives us the last two digits, 26. Then `26 // 10` leaves 2.
 ```
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. Find `tens_digit(2026)` by hand. What is `2026 % 10`?
-2. What is that number `// 10`?
-3. Which of `%` and `//` should happen first, to remove the ones
-   digit?
-
-**Think about:** which of the four questions is this about?
+What does `57 % 10` keep? What does `57 // 10` keep? Which
+one leaves you with the digit you need for the next step?
 
 </details>
 
-**15. Predict.** You know `7 // 2` is 3. What do you think `-7 // 2` is?
-Make a guess, then run the cell.
+**15. Predict.** For `7 // 2` and `7 % 2` we got 3 and 1.
+If we start with −7, which of those results will change?
 
 ```python exec
 id: numbers-practice-predict-4
@@ -441,13 +435,10 @@ print(-7 % 2)
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. Calculate $-7 \div 2$ exactly. You get −3.5.
-2. Draw a number line, and mark −3.5 on it.
-3. `//` is floor division. Floor means "the next whole number down".
-   Which whole number comes next below −3.5 on your line?
-
-**Think about:** is "down" the same as "towards zero" for a negative
-number?
+1. Where would you mark $-7 \div 2 = -3.5$ on a number line?
+2. Which integer is immediately below it?
+3. If you multiply that integer by 2, how much would you need
+   to add to get back to −7?
 
 </details>
 
@@ -455,24 +446,29 @@ number?
 
 `-4`, then `1`.
 
-$-7 \div 2 = -3.5$. Floor division rounds down, to the whole number
-below, and on the number line the whole number below −3.5 is −4, not
-−3. For positive numbers, rounding down and removing the decimal
-part give the same answer. For negative numbers they do not.
+On a number line, −3.5 falls between −4 and −3. Floor division
+rounds **down**, towards the smaller number. That gives −4.
+Dropping the decimal part would take us towards zero, to −3.
 
-The remainder follows from that. Python keeps the rule from problem 4:
-$-4 \times 2 + 1 = -7$. So the remainder is 1.
+The remainder makes the check from problem 4 work.
 
-The answer −3 is what some other programming
-languages give, because they round towards zero. Python
-chose "down" instead.
+$$(-4) \times 2 + 1 = -7$$
+
+What if the division came out exactly? We can check that case
+with `-8 // 2` and `-8 % 2`.
 
 </details>
 
-**16. Make.** A photo 1920 pixels wide is shrunk to fit a screen 1280
-pixels wide. Write a function `scale(position, from_width, to_width)`
-that returns where a pixel's column moves to. Give it a *docstring*{.term}, and
-test it with at least two `assert` lines.
+**16. Make.** We’re shrinking a photo from 1,920 pixels wide to
+1,280. Let’s measure a position from the left edge, in pixels.
+The left edge is at 0 and the right edge is at the full width.
+
+How could `scale(position, from_width, to_width)` return the
+same fraction of the way across the new image? A position can
+fall between whole pixels. We’ll keep that fraction for now.
+
+A *docstring*{.term} can describe what the function promises.
+Which two examples would you use to test it with `assert`?
 
 ```python exec
 id: numbers-practice-make-5
@@ -483,23 +479,18 @@ def scale(position, from_width, to_width):
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. What fraction of the way across the photo is `position`?
-2. Where is that same fraction of the way across the new width?
-3. Write that as one *expression*{.term} after `return`.
-4. Test it with numbers you can check in your head: halfway across 1920
-   is 960, and halfway across 1280 is 640.
+1. Where would a mark halfway across the original image end up?
+2. How could we express the fraction of the width that lies to
+   the left of any mark?
+3. Once we have that fraction, what *expression*{.term} would
+   give the new position in pixels?
 
-**Think about:** does your function work for any two widths, or only
-these?
-
-**Try this next:** what does your function give for column 1, from a
-width of 3 to a width of 2? Is that a column a screen can have?
+What happens to a mark one pixel from the left edge if we
+shrink a three-pixel image to two pixels?
 
 </details>
 
 <details class="dl-answer"><summary>answer</summary>
-
-Here is one answer. Yours may be different and work too.
 
 ```python
 def scale(position, from_width, to_width):
@@ -511,37 +502,35 @@ assert scale(960, 1920, 1280) == 640
 assert scale(100, 400, 200) == 50
 ```
 
-First we divide by the old width, to find how far across the pixel is.
-960 is half of 1920. Then we multiply by the new width: half of 1280 is
-640. The promise is about any two widths, so it works for any image.
+Dividing the position by the old width gives a fraction.
+Multiplying by the new width turns it back into a distance.
+For example, 960 is halfway across 1,920, so it moves to
+640, halfway across 1,280.
 
-For the "try this next", `scale(1, 3, 2)` gives 0.6666666666666666.
-There is no column 0.67. A real program would round it, or use `//`,
-to land on a whole pixel.
+For the smaller example, `scale(1, 3, 2)` gives about 0.67.
+That’s a position between 0 and 1. Choosing which column to
+light on a screen would be a separate decision.
 
 </details>
 
-**17. Explain.** The tutorial page met logarithms as a question, "how
-many times do I multiply?". Another course might teach the rules first,
-such as $\log_2(a \times b) = \log_2 a + \log_2 b$. For someone meeting
-logarithms for the first time, which would you start with, the question
-or the rules? Say why, and say what a learner who met only your choice
-would be missing.
+**17. Explain.** How would you introduce logarithms to someone
+for the first time? You could start with the question about
+lights, or with a rule such as
+$\log_2(a \times b) = \log_2 a + \log_2 b$ for positive $a$ and $b$.
+
+What might each starting point help someone notice? How would
+you bring the other idea into the conversation?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Here is one answer. It looks at a few things.
+I’d start with a display that has three lights and add another
+two. The original lights give 8 patterns and the new pair
+give 4. We can combine each of the 8 patterns with each of
+the 4, giving $8 \times 4 = 32$.
 
-- **The question first** gives the idea something to be about. A learner
-  knows what a logarithm is for before they learn its rules. For now,
-  they miss a way to work with logarithms on paper, which exams often
-  ask for.
-- **The rules first** are quick to use, and they are what a calculator
-  and many exam questions need. A learner can miss what the rules mean,
-  and then the rules are hard to rebuild if they are forgotten.
-
-The question can even explain a rule. Multiplying 8 by 4 means doubling 3
-times and then 2 more times, 5 doublings in all:
+Now we have two ways to count the lights. We could ask how many
+lights give 32 patterns, or count the lights in each group and
+add. The two lines below try those approaches.
 
 ```python
 import math
@@ -550,8 +539,9 @@ print(math.log2(8 * 4))
 print(math.log2(8) + math.log2(4))
 ```
 
-Both lines show `5.0`. So one answer might start with the question,
-and let the rules arrive as facts about it. Someone who chose the rules
-first, with reasons about exams, has another.
+Both lines give `5.0`. That’s one example of the rule. Starting
+with the rule might help someone spot a shortcut for working
+with large products. The lights give us a way to explain why
+a multiplication on one side becomes an addition on the other.
 
 </details>
