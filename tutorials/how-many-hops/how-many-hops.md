@@ -1,7 +1,7 @@
 ---
 title: "Counting hops: logarithms, how many times did we multiply?"
 year: "2026-2027"
-version: 2026.09.27.1
+version: 2026.12.16.1
 worlds:
   numbers: Normal numbers, like 3 and 10.
   squiggles: Shapes like ♡ and △, which can stand for any number.
@@ -10,9 +10,8 @@ worlds:
 
 # Counting hops: logarithms, how many times did we multiply?
 
-Here is a line with the numbers 1, 10, 100 and 1,000 on it. Each curve
-is a *hop*{.term}. A hop multiplies by 10. Look at the picture before you
-answer.
+We start at 1. Each curve in the picture marks a *hop*{.term}.
+On this line, one hop multiplies the number we're at by 10.
 
 <img src="hops-of-ten.svg" alt="A number line with stops at 1, 10, 100 and 1,000. Above the line, three arcs, each labelled ×10, hop from 1 to 10, from 10 to 100 and from 100 to 1,000.">
 
@@ -24,21 +23,22 @@ answer: 1
 How many hops of ×10 go from 1 to 1,000?
 
 - 3
-  - There are three curves: 1 to 10, 10 to 100, and 100 to 1,000.
+  - We go from 1 to 10, then to 100 and finally to 1,000.
 - 4
   - There are four stops on the line. The hops are the curves between
     the stops.
 - 1,000
-  - 1,000 is where the hops land. The question asks how many hops.
+  - 1,000 is the last stop. How many curves lead up to it?
 ```
 
 ## Counting the zeros
 
-Each hop of ×10 puts one more zero on the end of the number:
+What changes each time we multiply by 10?
 
 $$1 \xrightarrow{\times 10} 10 \xrightarrow{\times 10} 100 \xrightarrow{\times 10} 1000$$
 
-So 1,000 has three zeros, and it takes three hops.
+Starting from 1, each hop adds a zero at the end. That gives us a
+way to count the hops without drawing any curves.
 
 ```question
 id: counting-the-zeros-1
@@ -55,28 +55,23 @@ hops of ×10 to go from 1 to 100,000.
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. Count the zeros in 100,000 with your finger. The comma is not a
-   zero.
-2. Start at 1. Hop ×10, and write down where you land.
-3. Hop again and again, and count the hops, until you land on 100,000.
+1. One hop takes us to 10. How many zeros does it have?
+2. After two hops we're at 100. How many zeros are there now?
+3. How does the pattern continue up to 100,000?
 
-**Think about:** what one hop of ×10 does to the end of a number.
-
-**Try this next:** how many hops go from 1 to 10?
+What if our target were 1 itself?
 
 </details>
 
 ## A name for counting hops
 
-Counting hops needs a name. We will write it like this:
+Let's give this count a name.
 
 $$\text{hops}(10 \to 1000) = 3$$
 
-We read it as "hops of 10 to 1000 is 3". Start at 1, hop ×10 each
-time, and count the hops until you land on 1000. That count is
-hops(10 → 1000). The first number
-says what each hop multiplies by. The arrow points at where we want to
-land.
+We read this as "three hops of ×10 to reach 1,000". We start at 1.
+The 10 tells us what to multiply by each time. The arrow points to
+the number we want to reach.
 
 ```question
 id: a-name-for-counting-hops-1
@@ -92,9 +87,10 @@ hops(10 → 10) is
 {1|0|10}.
 ```
 
-A power and hops are the same fact, seen from two sides. $10^3 = 1000$
-says: three hops of ×10, where do we land? hops(10 → 1000) = 3 says: we
-landed on 1000, so how many hops did we take?
+We can read the same fact in two directions.
+
+- $10^3 = 1000$ tells us where three hops of ×10 land.
+- hops(10 → 1000) = 3 tells us how many hops of ×10 it takes to get there.
 
 ## Hops of two
 
@@ -110,19 +106,21 @@ answer: 1
 What is hops(2 → 16)?
 
 - 4
-  - Four curves: 1 to 2, 2 to 4, 4 to 8, and 8 to 16.
+  - Four doublings take us from 1 through 2, 4 and 8 to 16.
 - 8
-  - 16 ÷ 2 is 8. That is one hop backwards from 16, not a count of
-    the hops.
+  - Dividing 16 by 2 gives 8. That tells us where we were one hop
+    earlier. How many hops took us from 1 to 8?
 - 5
   - There are five stops on the line. The hops are the curves between
     them.
 ```
 
-You have seen this line before, in
-[Powers: the long way and the short way](tutorial:the-long-way). Each
-fold of a sheet of paper doubles the pieces: 1, 2, 4, 8, 16. So the
-number of folds is the number of hops of ×2. We will call it *folds*:
+Each time we fold a sheet of paper in half, we double the number
+of layers. The numbers follow the same pattern as the stops on
+this line. We used this idea in
+[Powers: the long way and the short way](tutorial:the-long-way).
+
+We'll use *folds* as a short name for counting hops of ×2.
 
 $$\text{folds}(16) = \text{hops}(2 \to 16) = 4$$
 
@@ -139,13 +137,12 @@ folds(64) is
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. Start at 1, and double: 2, 4, 8, 16, …
-2. Count each doubling as one fold.
-3. Stop when you land on 32.
+1. Start with the four folds that give you 16 layers.
+2. How many layers would one more fold give you?
+3. What would happen if you folded once more?
 
-**Think about:** folds(32) is one more than folds(16). Why?
-
-**Try this next:** folds(1024).
+How many folds would give 1,024 layers? You could carry on the
+pattern on paper.
 
 </details>
 
@@ -153,8 +150,12 @@ folds(64) is
 
 ## Hops of any size
 
-A hop can multiply by any number. Choose numbers, shapes or letters in
-the box under the title.
+We've tried hops of ×10 and hops of ×2. What changes if we choose
+a different number?
+
+The choice of world under the title lets you try this with numbers,
+shapes or letters. Each shape or letter stands for a fixed number
+greater than 1. You might try 3 first.
 
 <div class="dl-world" data-world="numbers">
 
@@ -201,16 +202,23 @@ hops(n → n⁷) is
 
 </div>
 
-The heart could be any number at all, and the pattern stays the same.
-That is all a letter in algebra means. hops counts the multiplying.
-The exponent counts it too. So hops of a power is its exponent.
+In a power like $5^3$, the 3 tells us how many times to multiply
+by 5, starting at 1. We know the hop count before we've even
+worked out where we'll land.
 
 ## A counting machine
 
-Python can count hops for us. Python is a language for computers. This
-program starts at 1. Then it multiplies by the base and counts, until
-it reaches the target. The *base*{.term} is the number each hop multiplies
-by, and the *target* is where we want to land.
+Let's try counting whole hops in Python. The *base*{.term} is the
+number we multiply by each time. The *target* is where we want to
+land.
+
+The machine starts at `position = 1` with `count = 0`. While the
+position is below the target, it takes another hop and adds one
+to the count.
+
+To keep moving towards a larger target, the base has to be greater
+than 1. For these experiments we'll use whole numbers such as 2, 3
+or 10 for the base and a target of at least 1.
 
 ```python exec
 id: a-counting-machine-1
@@ -230,22 +238,26 @@ print(hops(2, 1024))
 ```predict
 type: number
 
-Before you run it: what will the last line print? How many hops of ×2
-go from 1 to 1024?
+What will the last line print for the number of doublings from
+1 to 1,024?
 ```
 
-The first two lines print 3 and 4, as the pictures showed. The last
-line prints 10, because $2^{10}$ is 1024. Ten hops of ×2 land on
-1024. Change the numbers and run it again. Try
-hops(3, 81).
+The first two results, 3 and 4, match the pictures. The last is 10,
+because $2^{10}$ is 1,024. To try hops of ×3, change the last line to
+`print(hops(3, 81))`.
+
+Here's one to think through on paper only. If every hop multiplied
+by 1, where would we be after ten hops? Would the loop ever stop
+if the target were 10?
 
 ## A hop that does not land
 
-Where does 5000 sit on the line of ×10 hops?
+Can we land on 5,000 by taking whole hops of ×10 from 1?
 
 $$1000 \xrightarrow{\times 10} 10000$$
 
-5000 is after 1000, and before 10,000. No hop of ×10 lands on it.
+We can imagine taking part of the hop from 1,000 to 10,000.
+Where would that put our count?
 
 ```question
 id: a-hop-that-does-not-land-1
@@ -255,12 +267,12 @@ answer: 1
 What can we say about hops(10 → 5000)?
 
 - It is between 3 and 4
-  - Three hops land on 1000. Four hops land on 10,000. 5000 is in
-    between.
+  - Three hops land on 1,000. Four hops land on 10,000. We pass
+    5,000 on the way.
 - It is 500
-  - 5000 ÷ 10 is 500. That is one hop backwards, not a count of hops.
+  - Dividing 5,000 by 10 takes us one hop backwards to 500.
 - It is exactly 4
-  - Four hops land on 10,000. That is past 5000.
+  - Four hops land on 10,000. That takes us past 5,000.
 ```
 
 ```python exec
@@ -271,45 +283,52 @@ print(hops(10, 5000))
 ```predict
 type: choice
 
-Before you run it: what will the counting machine print for
-hops(10, 5000)?
+What will the Python counting machine print for `hops(10, 5000)`?
 
 - 4
 - 3
-  - Three hops land on 1000. The machine is still below 5000 there.
+  - After three hops the machine is at 1,000. What does the loop
+    do when the position is still below 5,000?
 - Something between 3 and 4
-  - hops(10 → 5000) is between 3 and 4, so the machine could say so.
+  - We need part of the fourth hop to land on 5,000. How much does
+    the code add to `count` each time?
 ```
 
-The machine prints 4. It counts whole hops, and it stops after it
-passes 5000. It cannot land on 5000, so it hops past it to 10,000.
+The machine prints 4. At 1,000, `position < target` is still true.
+It takes another whole hop, lands on 10,000 and stops.
 
-A stretch, if you want one: is hops(10 → 5000) nearer to 3, or nearer
-to 4?
+The machine tells us when we first **reach or pass** 5,000. We want
+to know how many hops would take us **exactly to** 5,000. That's
+three whole hops and part of a fourth.
+
+Is the count closer to three or to four? Where would three and a
+half hops take us?
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. From [Halfway powers: fractional exponents, two half steps make one](tutorial:halfway-steps),
-   halfway(10) is about 3.16. So a half hop multiplies by about 3.16.
-2. Three and a half hops land on 1000 × 3.16, which is about 3162.
-3. Is 5000 before or after 3162?
+1. Two half hops together must multiply by 10. What number
+   multiplied by itself gives 10? You may remember it from
+   [Halfway powers: fractional exponents, two half steps make one](tutorial:halfway-steps).
+2. A half hop multiplies by $\sqrt{10}$. Starting from 1,000, that
+   takes us to about 3,162.
+3. Is 5,000 before or after that point?
 
-**Think about:** what a half hop means, if two of them make one hop of
-×10.
-
-**Try this next:** is hops(10 → 2000) more or less than three and a
-half?
+Where would 2,000 sit in relation to the halfway point?
 
 </details>
 
 ## Counting digits
 
-1000 has 4 digits, and hops(10 → 1000) is 3. The number of digits is
-one more than the number of hops. Each hop adds a digit, and the 1 at
-the start is a digit too.
+The first stop, 1, already has one digit. Each whole hop of ×10
+adds another. Three hops take us to 1,000, the first number with
+four digits.
 
-For a number that does not land on a stop, it works almost the same.
-5000 has 4 digits, and hops(10 → 5000) is between 3 and 4.
+Every whole number from 1,000 to 9,999 has four digits. It's only
+at the next stop, 10,000, that we need a fifth.
+
+That gives us a way to count the digits in any positive whole
+number. We count the whole hops of ×10 we can take from 1 without
+going past our number, then add 1 for the digit we started with.
 
 ```question
 id: counting-digits-1
@@ -325,30 +344,31 @@ So hops(10 → 12,345) is between
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. Count the digits of 12,345. The comma is not a digit.
-2. Which stops is it between: 1000, 10,000 or 100,000?
-3. How many hops land on each of those stops?
+1. Which two powers of 10 lie on either side of 12,345?
+2. Count the hops from 1 to each of those stops.
+3. How many digits do you need to write the smaller stop?
 
-**Think about:** every number from 10,000 to 99,999 has 5 digits.
-
-**Try this next:** how many digits does a number have if its hops
-are between 8 and 9?
+How many digits does a whole number have if we reach it in more
+than eight hops of ×10, but fewer than nine?
 
 </details>
 
 ## The usual way to write it
 
-The usual way to write hops(10 → 1000) is
+Here's how you might see our first result written in a maths book.
 
 $$\log_{10} 1000 = 3$$
 
-We read it as "log to base 10 of 1000". *Log* is short for
-*logarithm*. A logarithm counts hops. The small 10 is the base, the
-number each hop multiplies by. It means exactly the same as
-hops(10 → 1000). In the same way, folds(16) is $\log_2 16 = 4$.
+Read this as "the log to base 10 of 1,000 is 3". *Log* is short for
+*logarithm*. The small 10 is the base. The logarithm gives us the
+missing exponent in $10^{?} = 1000$.
 
-Python has these too. The first line, `import math`, gets Python's
-box of maths tools ready.
+Here, $10^3 = 1000$, so $\log_{10} 1000 = 3$. For the paper folds,
+$2^4 = 16$, so $\log_2 16 = 4$.
+
+What about a target between two stops? The first line below,
+`import math`, lets us use Python's `math.log10` and `math.log2`.
+Compare the last result with the one from our counting machine.
 
 ```python exec
 id: the-usual-way-to-write-it-1
@@ -359,43 +379,54 @@ print(math.log2(16))
 print(math.log10(5000))
 ```
 
-It prints `3.0` and `4.0`. The `.0` means Python found them as
-decimals. For 5000 it prints `3.6989700043360187`. That is between 3
-and 4, and nearer to 4, as the hop line showed.
+Python displays the first two results as `3.0` and `4.0`. They're
+the same counts we found earlier. The last result, about `3.699`,
+puts 5,000 closer to four hops than to three.
 
-You can keep writing hops when it feels calmer. hops(10 → 1000) and
-$\log_{10} 1000$ are two names for one number, 3.
+Our counting machine can only take whole hops. The logarithm tells
+us how much of that last hop we need as well. You can use either
+hops(10 → 5000) or $\log_{10} 5000$ to write that number.
+
+What about a base between 0 and 1? On paper, two hops of ×0.5
+take us from 1 to 0.5 and then to 0.25. That's a logarithm too,
+$\log_{0.5}(0.25) = 2$. Our Python loop is designed to count
+upwards, so we'll leave this example on paper.
 
 {{include: setup/zen-calm-check.md}}
 
 ## Your rule, in your words
 
-Before you read our version, say what hops(10 → ♡) means in your own
-words. Write it in the Notes panel or on paper, or say it aloud.
+Choose a number at least 1 for ♡. How would you explain hops(10 → ♡)
+to someone who's seen the picture but hasn't met the notation?
+You could try saying it aloud or writing it in the Notes panel.
 
 <details class="dl-answer"><summary>one way to say it</summary>
 
-hops(10 → ♡) counts how many times we multiply by 10, starting at 1,
-to land on ♡. It is the exponent in $10^{?} = \heartsuit$. When ♡ is a
-whole number, the number of digits in ♡ is close to
-hops(10 → ♡) + 1. Your way of saying it may be clearer than ours.
+Starting at 1, how many hops of ×10 take us to ♡? That's the
+exponent in $10^{?} = \heartsuit$. If ♡ is 5,000, we need three
+whole hops and part of a fourth.
 
 </details>
 
 ## Make your own
 
-Can you make five hops problems of your own? Try one with hops of ×10,
-one with folds, and one with a shape, like hops(△ → △⁹). Try one that
-does not land on a stop. Which one surprises you most?
+Try making five hop problems of your own. You might include one
+with folds, one with a shape such as hops(△ → △⁹), and one where
+the target falls between two stops. Which would you give to someone
+else to try first?
 
 ## Looking back
 
-Why does counting the zeros of 1000 give the same answer as counting
-hops?
+Why does counting the zeros work for 1,000? Would it work for
+5,000 too?
 
-A challenge: the counting machine below always prints a whole number.
-For 5000 it prints 4, because it hops past 5000. Can you change it, so
-that it prints "between 3 and 4" when the last hop passes the target?
+With a base of 10, the counting machine below gives 4 for both
+5,000 and 10,000. How could we change it to print "between 3 and 4"
+for 5,000 and still print 4 for 10,000? One place to look is the
+value of `position` after the last hop.
+
+As before, we'll use whole numbers greater than 1 for the base
+and targets of at least 1.
 
 ```python challenge
 # Count hops of the base, starting at 1, until we reach the target.
@@ -412,9 +443,7 @@ print(hops(10, 5000))
 
 ## Read more
 
-The Simple English Wikipedia has a short page on
-[logarithms](https://simple.wikipedia.org/wiki/Logarithm). It uses the
-usual signs, and the ideas are the ones on this page. The longer
-English page on the
-[common logarithm](https://en.wikipedia.org/wiki/Common_logarithm)
-says more about hops of 10, and their history.
+The [short introduction to logarithms](https://simple.wikipedia.org/wiki/Logarithm)
+on Simple English Wikipedia uses the usual notation. For more on
+hops of ×10 and their history, see the article on the
+[common logarithm](https://en.wikipedia.org/wiki/Common_logarithm).
