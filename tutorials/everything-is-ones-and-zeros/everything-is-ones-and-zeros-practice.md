@@ -7,17 +7,20 @@ version: 2026.09.25.1
 
 # Everything is ones and zeros — Practice
 
-Each problem says what kind it is: **Predict** (say what a cell will
-print, then run it), **Make** (build something small), **Fix** (find
-why code that looks fine does something else, and change it), **Explain** (answer in words) or **Another way** (reach the
-same answer by a second route). Answers are in the folds. You learn more
-if you work by hand first, then check in Python. It is slower. *Binary*{.term}
-is a new way of seeing numbers you have known all your life.
+What changes when we read the same digits as a number, a picture
+or a colour? You can start with a problem that interests you.
+For the *binary*{.term} sums, a few columns on paper can help
+you follow the carries.
 
-Your *toolkit*{.term} is loaded here: `digit_at`, `to_binary`, `to_hex` and
-`pixel_row`. If you have not finished one of them, the page uses a
-reference version. Use this cell for any problem that has no cell of
-its own.
+The cell below is for any problem without a cell of its own.
+You can copy a code example into it, or use it to test an idea
+of your own. The **answer** under each problem opens separately.
+
+Your *toolkit*{.term} includes `digit_at`, `to_binary`, `to_hex` and
+`pixel_row`. The page can use a reference version for a missing
+function. If `to_hex` gives a `ValueError` mentioning `?`, the
+format letter in the previous lesson’s toolkit cell still needs
+to be filled in.
 
 ```python exec
 id: everything-is-practice-tools
@@ -26,8 +29,8 @@ print(to_binary(13), to_hex(255), pixel_row(9))
 
 ## Warm-up
 
-**1. Predict.** What does each line print? Say your answers, then run
-them in the tools cell.
+**1. Predict.** Which number will Python display for each line?
+You can check all three in the cell above.
 
 ```python
 print(0b101)
@@ -39,16 +42,19 @@ print(0xA)
 
 `5`, `8` and `10`.
 
-- `101` in binary is one 4, no 2 and one 1: $4 + 0 + 1 = 5$.
-- `1000` in binary is one 8 and nothing else: $8$.
-- `A` is the hex digit for ten, so `0xA` is $10$.
+- `101` in binary uses the fours and ones columns, giving $4 + 1 = 5$.
+- `1000` in binary has a single 1 in the eights column.
+- `A` stands for ten in hex, so `0xA` gives `10`.
 
 </details>
 
-**2. Make.** On a *seven-segment display*{.term}, the digit 7 lights segments a,
-b and c. Segment a is the ones column, b the twos and c the fours. Write
-the digit 7's pattern as 7 *bits*{.term} by hand. Then turn it into a number with
-`0b`, and into hex with `to_hex`.
+**2. Make.** On a *seven-segment display*{.term}, the digit 7
+lights a, b and c. In our code, a is worth 1, b is worth 2 and
+c is worth 4. What pattern of seven *bits*{.term} lights just
+those segments?
+
+You can check its value with `0b` and see its hex digits with
+`to_hex`.
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -60,38 +66,37 @@ print(0b0000111)
 print(to_hex(0b0000111))
 ```
 
-This prints `7`, then `7`. The pattern for the digit 7 is the number 7:
-$4 + 2 + 1$. That is a coincidence, and a nice one. No other digit's
-pattern is its own number. The digit 1, for example, is `0000110`,
-which is 6.
+Both lines print `7`. The pattern that draws a 7 also has
+the value $4 + 2 + 1 = 7$. Is that a rule we could rely on
+for other digits? The pattern for 1 gives us a test case.
+Its bits are `0000110`, which gives the value 6.
 
 </details>
 
-**3. Explain.** Why is there never a digit 2 in a binary number?
+**3. Explain.** How can we count to two in binary if there’s
+no digit 2?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Binary has only two digits, 0 and 1. A column is full as soon as it
-reaches 2, so the 2 is carried into the next column, the same way ten is
-carried in our own counting. We write 2 as `10`: one 2 and no 1s. In
-base 10 there is no single digit for ten, for the same reason.
+The digits available in binary are 0 and 1. When we reach two,
+we put a 1 in the twos column and a 0 in the ones column.
+That gives $10_2$. In base 10 we make the same move when
+we reach ten. We have digits 0 through 9, so we need two
+columns to write 10.
 
 </details>
 
-**4. Another way.** Schlomo, who is learning Python too, writes
-$10 + 10 = 100$ and says it is true. In ordinary counting it is not.
-In which space does his sum hold? Check it in Python.
+**4. Another way.** In which base would $10 + 10 = 100$ be
+true? How could we check that in Python?
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. On the tutorial page, which kind of number is written only with 0s
-   and 1s?
-2. In that space, what is `10` worth?
-3. Add two of those, and write the answer in the same space.
+1. What does `10` mean when the second column from the right
+   is worth two?
+2. If we add two copies of that number, which column do we
+   need for the result?
 
-**Think about:** is `10` a number, or a way of writing one?
-
-**Try this next:** in which space is $7 + 1 = 10$?
+What would the second column have to be worth for $7 + 1 = 10$?
 
 </details>
 
@@ -104,17 +109,20 @@ print(0b10 + 0b10)
 print(to_binary(0b10 + 0b10))
 ```
 
-This prints `4`, then `100`. Schlomo's sum comes from a different
-space. (The "try this next" one is base 8, where
-the columns are worth 1, 8, 64, and so on.)
+The first line prints `4` in decimal. The second prints `100`
+in binary. The sum has the same value either way.
+
+For the extra question in the hint, $7 + 1$ gives eight, so
+we need base 8. The columns are worth 1, 8, 64 and so on.
 
 </details>
 
 ## Core
 
-**5. Make.** An electronic keyboard sends each note as a number from 0
-to 127. What is 127 in binary? How many bits does that take, and does
-it fit in one *byte*{.term}?
+**5. Make.** A keyboard can use MIDI to tell another instrument
+which note to play. The notes are numbered from 0 to 127.
+What’s the shortest binary pattern that represents 127? Would
+it fit in a single *byte*{.term}?
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -122,11 +130,9 @@ it fit in one *byte*{.term}?
 print(to_binary(127))
 ```
 
-This prints `1111111`, which is seven 1s. So 127 needs 7 bits, and it
-fits in one byte with a bit to spare. That is not an accident. $2^7 =
-128$, so seven bits give exactly the 128 values from 0 to 127. The
-system that sends these notes between music machines, MIDI, was
-designed that way in the early 1980s.
+The result is `1111111`. Seven bits give us $2^7 = 128$
+patterns, exactly enough for all the note numbers from 0 to
+127. That leaves one bit to spare in a byte.
 
 </details>
 
@@ -141,7 +147,8 @@ given a Technical Grammy award for MIDI.
 
 </aside>
 
-**6. Predict.** What does each of these give? Watch the last two.
+**6. Predict.** Which hex digits will appear in the output?
+Where does Python need to start a new column?
 
 ```python
 print(to_hex(10), to_hex(15), to_hex(16), to_hex(255), to_hex(256))
@@ -152,30 +159,28 @@ print(to_hex(10), to_hex(15), to_hex(16), to_hex(255), to_hex(256))
 `A F 10 FF 100`.
 
 - 10 and 15 are single hex digits, A and F.
-- 16 is one sixteen and no ones, so `10`. It is the hex version of how
-  ten is `10` for us.
-- 255 is the biggest number two hex digits can hold, `FF`.
-- 256 is one step past it, so a new column starts, as when 99 becomes
-  100. That gives `100`.
+- 16 is one sixteen and no ones, so in hex we write `10`.
+- 255 fills both columns with the largest hex digit, giving `FF`.
+- One more takes us to $16^2$, the first number that needs
+  three hex digits. In hex that’s `100`.
 
 </details>
 
-**7. Make.** A green often used for the Irish flag is written
-`#169B62`. What are its red, green and blue brightnesses, from 0 to 255?
-Calculate one of them by hand, then use Python for all three.
+**7. Make.** One green used for the Irish flag is `#169B62`.
+What are its red, green and blue values on a scale from 0 to
+255? You might work out one pair of digits by hand and use
+Python to check all three.
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. Split the colour into three pairs of hex digits: `16`, `9B`, `62`.
-2. For a pair like `9B`, the left digit counts sixteens and the right
-   digit counts ones. B is 11.
-3. In Python, `0x` in front of a pair turns it into a number.
+1. The three pairs are `16`, `9B` and `62`. Which one gives
+   the green value?
+2. In `9B`, the 9 counts sixteens and the B counts ones.
+   B stands for 11.
+3. In Python, `0x` tells us to read the pair as hex.
 
-**Think about:** which of the three numbers is the biggest, and does
-that match the colour being green?
-
-**Try this next:** what are the three brightnesses of `#FF883E`, an
-orange often used on the same flag?
+Which value would you expect to be highest for the orange
+`#FF883E` on the same flag?
 
 </details>
 
@@ -187,14 +192,16 @@ By hand, `9B` is $9 \times 16 + 11 = 144 + 11 = 155$.
 print(0x16, 0x9B, 0x62)
 ```
 
-This prints `22 155 98`. That is red 22, green 155 and blue 98. Green is by far the
-brightest, with a little blue, which gives a slightly cool green.
+The output `22 155 98` gives red 22, green 155 and blue 98.
+The green value is the largest of the three. For the orange
+in the hint, the red value is largest at 255.
 
 </details>
 
-**8. Fix.** This cell should build the colour code for red 255, green
-136 and blue 0, which is `#FF8800`. Run it. What comes out, and how is
-it different from `#FF8800`?
+**8. Fix.** The cell below should give us `#FF8800` for red 255,
+green 136 and blue 0. Where does its output start to differ
+from the code we wanted? How could we fix it for any of the
+three values?
 
 ```python exec
 id: everything-is-practice-fix-colour
@@ -207,26 +214,24 @@ print(colour)
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. Count the hex digits in what it printed. A colour needs six.
-2. Print `to_hex(0)` on its own. How many digits does it give?
-3. Each light needs exactly two digits, even when the first one is 0.
+1. How many hex digits follow the `#` in the output?
+2. What does `print(to_hex(0))` give on its own?
+3. `to_hex` promises *hexadecimal*{.term} digits. What else
+   do we need to make each value occupy exactly two places?
 
-**Think about:** `to_hex` promised a number in *hexadecimal*{.term}. Did it
-promise two digits?
-
-**Try this next:** would the same problem happen with a brightness of
-10?
+Would the same problem come up with a blue value of 10?
 
 </details>
 
 <details class="dl-answer"><summary>answer</summary>
 
-It prints `#FF880`, with only five digits. `to_hex(0)` is `"0"`, one
-digit, because `to_hex` writes a number the short way, with no zeros in
-front. A colour code needs two digits for each light.
+The cell prints `#FF880`. The red and green pairs are complete,
+but `to_hex(0)` gives `"0"`. We need `"00"` in a six-digit
+colour code.
 
-`format` can pad a number to two digits with zeros in front. `"02X"`
-means "hexadecimal, at least 2 digits, fill with 0":
+Python’s `format` can supply that extra zero. In `"02X"`,
+the `X` asks for uppercase hex, the `2` sets a minimum width
+of two digits and the `0` fills any empty place on the left.
 
 ```python
 red = 255
@@ -236,13 +241,14 @@ colour = "#" + format(red, "02X") + format(green, "02X") + format(blue, "02X")
 print(colour)
 ```
 
-This prints `#FF8800`. The same trouble happens with any brightness
-under 16. For example, 10 would give `A` instead of `0A`.
+The result is `#FF8800`. All values from 0 to 15 need a leading
+zero. For example, 10 becomes `0A`.
 
 </details>
 
-**9. Predict.** Add $1011_2 + 0110_2$ by hand, with carries. Then say what
-this prints, and run it.
+**9. Predict.** In $1011_2 + 0110_2$, how far will the first
+carry travel? You can check your columns against the output
+of this line.
 
 ```python
 print(to_binary(0b1011 + 0b0110))
@@ -259,16 +265,19 @@ print(to_binary(0b1011 + 0b0110))
 | + | | 0 | 1 | 1 | 0 |
 | = | 1 | 0 | 0 | 0 | 1 |
 
-From the right: 1 + 0 is 1. Then 1 + 1 is 10: write 0, carry 1. Then
-0 + 1 + 1 is 10: write 0, carry 1. Then 1 + 0 + 1 is 10: write 0, carry
-1. The last carry starts a new column. We can check in base 10: $11 + 6 =
-17 = 16 + 1$.
+The ones column gives 1. In the twos column, $1 + 1 = 10_2$,
+so we write 0 and carry 1. Both the fours and eights columns
+already have a 1, so that extra 1 sets off another carry in
+each. The final carry starts the sixteens column.
+
+In decimal the same calculation is $11 + 6 = 17 = 16 + 1$.
 
 </details>
 
-**10. Predict.** Which digit does this number draw? Guess from the hex
-digits, then run it in the tools cell. Each hex digit is one row, from
-the top.
+**10. Predict.** The 8 in the lesson was `0x6996996`. Below,
+one hex digit has changed. Which row of the picture will be
+different, and what digit will the new picture show? You can
+check by running this code in the first cell on the page.
 
 ```python
 glyph = 0x6999996
@@ -283,7 +292,7 @@ print(pixel_row(digit_at(glyph, 0, 16)))
 
 <details class="dl-answer"><summary>answer</summary>
 
-It draws a 0:
+It draws a 0.
 
 ```text
 .##.
@@ -295,58 +304,56 @@ It draws a 0:
 .##.
 ```
 
-6 is `0110`, `.##.`, the top and bottom of a round shape. 9 is `1001`,
-`#..#`, the two sides. So `0x6999996` is a top, five rows of sides and a
-bottom. Compare the 8, `0x6996996`. Only the middle row changes, from
-9 to 6, and that row is the bar across the middle of an 8.
+The top and bottom rows are still `.##.` because 6 gives
+`0110`. Changing the middle row from 6 to 9 replaces its
+two lit pixels with `#..#`. That joins up the sides and leaves
+the centre clear.
 
 </details>
 
-**11. Explain.** Schlomi, who is also learning Python, wants a wider
-font, 5 pixels wide and 7 tall, like many real small screens. She says
-each digit will still be 7 hex digits, one per row. Does that work?
-What would each row need?
+**11. Explain.** What if we made the grid five pixels wide
+and kept it seven rows tall? Could one hex digit still describe
+every possible row? How much space would we need if each row
+had to start on a fresh hex digit?
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. How many bits is one row, 5 pixels wide?
-2. How many bits is one hex digit?
-3. Does one hex digit hold the widest row, `#####`?
-
-**Think about:** why the tutorial chose 4 columns.
+1. How many bits does a row of five pixels need?
+2. How many bits can we store in one hex digit?
+3. What’s the value of the row with all five pixels lit?
 
 </details>
 
 <details class="dl-answer"><summary>answer</summary>
 
-Her idea has one problem. A row 5 pixels wide is 5
-bits, and one hex digit holds only 4. The widest row, `#####`, is
-`11111`, which is 31, or `1F` in hex, which is two hex digits. So each row needs
-two hex digits, and a digit needs 14 of them, with 3 bits in each row
-left unused.
+A row of five pixels needs five bits. With all five lit, we
+get `11111` in binary, or 31, which is `1F` in hex. A single
+hex digit can only take us up to 15.
 
-The tutorial's font is 4 wide so that one row is exactly one hex
-digit. A real 5-wide font still works well. It only makes the rows
-harder to read in hex.
+Giving each row two hex digits lets us store any pattern.
+Seven rows use 14 hex digits, with three unused bits per row.
+That’s the trade-off for keeping each row easy to pick out.
+How many bits would the picture itself need if we put the
+rows straight after each other without those gaps?
 
 </details>
 
-**12. Another way.** On the tutorial page we turned numbers into binary
-by halving. Here is a second recipe: subtract the biggest *power*{.term} of 2
-that fits, and repeat. Use it to write 200 in binary, then check with
-`to_binary(200)`.
+**12. Another way.** Dividing by 2 finds the rightmost bit
+first. Could we start at the left instead?
+
+For 200, we can subtract the largest *power*{.term} of 2 that
+fits, then do the same with what’s left. What binary digits
+do you get? `print(to_binary(200))` gives you a check.
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. List the powers of 2: 1, 2, 4, 8, 16, 32, 64, 128, 256.
-2. The biggest one that fits in 200 is 128. Subtract it. What is left?
-3. Repeat with what is left, until you reach 0.
-4. Write a 1 under each power you used and a 0 under each one you did not.
+1. The columns we need are worth 128, 64, 32, 16, 8, 4, 2 and 1.
+2. The largest one that fits in 200 is 128. How much is left?
+3. In each remaining column we write 1 if we can subtract its
+   value, or 0 if we can’t.
 
-**Think about:** why can each power be used at most once?
-
-**Try this next:** use the same recipe for 100, and compare with the
-halving recipe's answer on the tutorial page.
+Why does each power fit at most once when we work from left
+to right?
 
 </details>
 
@@ -359,15 +366,18 @@ $200 - 128 = 72$, then $72 - 64 = 8$, then $8 - 8 = 0$. So we used 128,
 |---|---|---|---|---|---|---|---|
 | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
 
-That is `11001000`, and `to_binary(200)` agrees. Both recipes always
-give the same answer. Halving finds the bits from the right. Subtracting
-powers finds them from the left.
+That gives us `11001000`. If two copies of a power had fitted,
+the power in the column to its left would have fitted too.
+We would already have used it.
+
+How would the digits change if we started with 100?
 
 </details>
 
-**13. Fix.** A rain gauge records 0.1 mm in the morning and 0.2 mm in
-the afternoon. The cell should print `True`, and it prints `False`.
-Change one line so it checks the total in a way that works with floats.
+**13. Fix.** A rain gauge records 0.1 mm in the morning and
+0.2 mm in the afternoon. The total should come to 0.30 mm
+when rounded to two decimal places. The cell reports `False`.
+How could you change the last line to check the rounded total?
 
 ```python exec
 id: everything-is-practice-fix-rain
@@ -386,38 +396,38 @@ total_rain = morning + afternoon
 print("Is it 0.3 mm?", round(total_rain, 2) == 0.3)
 ```
 
-This prints `Is it 0.3 mm? True`. The total is kept as
-`0.30000000000000004`, because 0.1 and 0.2 have no exact binary form.
-Rounding to 2 places, which is more precise than a rain gauge reads,
-asks "is it close enough?" instead of "is it exactly equal?".
+The result is `Is it 0.3 mm? True`. The sum of the two floats
+is `0.30000000000000004`. Rounding to two decimal places before
+comparing gives us the same value Python stores for `0.3`.
+We chose two places because that’s what the question asks for.
 
 </details>
 
 ## Stretch
 
-**14. Another way.** One app costs €1.10 and another costs €2.20. Run
-`print(1.10 + 2.20)`. Then find a way to add them that gives an exact
-answer, and print the result as euro and cents, using `//` and `%` from
-[Numbers a computer can hold](tutorial:numbers-a-computer-can-hold).
+**14. Another way.** One app costs €1.10 and another costs
+€2.20. What does `print(1.10 + 2.20)` show?
+
+How could we add the two prices exactly, then display the total
+in euro and cents? The operators `//` and `%` from
+[Numbers a computer can hold](tutorial:numbers-a-computer-can-hold)
+can help separate the two parts.
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. Which kind of number does binary keep exactly: whole numbers, or
-   decimals?
-2. Write each price in cents instead of euro.
-3. How many whole euro are in 330 cents? What is left over?
+1. What would each price be in cents?
+2. How many whole euro are in the total?
+3. Which operator gives you the cents left over?
 
-**Think about:** why would a bank keep your balance in cents?
-
-**Try this next:** add 5 prices of €0.10 in cents, and in euro. Which
-one gives exactly 50 cents?
+What would Python display for `0.1 + 0.1 + 0.1`? What if
+we added another two lots of `0.1`?
 
 </details>
 
 <details class="dl-answer"><summary>answer</summary>
 
-`print(1.10 + 2.20)` shows `3.3000000000000003`. Counting in whole cents
-avoids that. Here is one answer. Yours may be different and work too.
+The first sum prints `3.3000000000000003`. We can keep the
+calculation exact by working in cents.
 
 ```python
 first_cents = 110
@@ -426,28 +436,31 @@ total_cents = first_cents + second_cents
 print(total_cents // 100, "euro and", total_cents % 100, "cent")
 ```
 
-This prints `3 euro and 30 cent`. Whole numbers are kept exactly in
-binary, so a sum of cents is always exact. `// 100` gives the whole euro and
-`% 100` gives what is left over.
+This prints `3 euro and 30 cent`. We’ve added two integers.
+`// 100` gives the whole euro and `% 100` the remaining cents.
+
+In the extra example, three lots of `0.1` give
+`0.30000000000000004`, yet five give `0.5`. A half fits
+exactly in binary. In this calculation the rounding happens
+to bring us back to that exact value.
 
 </details>
 
-**15. Make.** A phone's step counter may need to count up to 100,000
-steps in a day. How many bits does it need? Use `math.log2`, then check
-your answer with powers of 2.
+**15. Make.** A phone’s step counter starts at zero and needs
+to record up to 100,000 steps. What’s the smallest number of
+bits that would do the job? You could estimate it with
+`math.log2` and check using powers of 2.
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. `import math` first, then print `math.log2(100000)`.
-2. The answer is not a whole number. Should you round it up or down?
-3. Print $2$ to the power of your answer, and $2$ to one less. Which
-   one reaches 100,000?
+1. How many different readings are there from 0 to 100,000,
+   including both ends?
+2. After `import math`, `print(math.log2(100000))` will help
+   you pick two neighbouring powers of 2 to test.
+3. Which power gives enough patterns for all the readings?
 
-**Think about:** what would happen on the day somebody walks further
-than the counter can hold?
-
-**Try this next:** how many bits would a counter for every person in
-Ireland need, about 5.5 million?
+How would the answer change if the highest reading were
+65,536?
 
 </details>
 
@@ -460,58 +473,62 @@ print(math.log2(100000))
 print(2 ** 16, 2 ** 17)
 ```
 
-This prints `16.609640474436812`, then `65536 131072`. So 16 bits reach
-only 65,536, which is too few, and 17 bits reach 131,072, which is
-enough. Always round up. A machine cannot have part of a bit.
+The first line gives about 16.61. The second prints
+`65536 131072`. There are 100,001 readings to store, including
+zero, so we need 17 bits.
+
+With 16 bits we have 65,536 patterns. Numbered from zero, they
+end at 65,535. That means even a counter with a maximum reading
+of 65,536 still needs 17 bits.
 
 </details>
 
-**16. Explain.** In 2014 a music video passed 2,147,483,647 views.
-YouTube had already moved its view counter to 64 bits, because 32 bits
-stop at 2,147,483,647. That number is $2^{31} - 1$. A 32-bit counter
-keeps each number in 32 bits, and one of those bits says whether the
-number is positive or negative. Why does a 32-bit counter stop there?
-Would Python's own whole numbers have had the same problem?
+**16. Explain.** Imagine a video has 2,147,483,647 views.
+One more view would take the count to $2^{31}$.
+
+Suppose our counter uses a *signed* 32-bit integer. It can
+represent negative and positive numbers as well as zero. In
+this system half the patterns are used for negative numbers.
+Why might that next view cause a problem? What would happen
+if we used a Python integer for the count?
 
 <details class="dl-answer"><summary>answer</summary>
 
-With one bit used for the sign, 31 bits were left for the count. The
-biggest number 31 bits can hold is 31 ones, which is $2^{31} - 1 =
-2{,}147{,}483{,}647$, in the same way the biggest 8-bit number is
-$2^8 - 1 = 255$. One more view needs a bit the 32-bit counter does not
-have.
+There are $2^{32}$ patterns altogether, leaving $2^{31}$ for
+zero and the positive numbers. The largest count is therefore
+$2^{31} - 1 = 2{,}147{,}483{,}647$. One more view takes us
+outside that range.
 
-Python's whole numbers would have been fine. Python grows a whole
-number to as many bits as it needs, so `print(2 ** 31)` and even
-`print(2 ** 100)` work. That is part of the space Python gives us, and
-it is not true of every language. A counter with a fixed size needs
-room planned ahead, so YouTube gave its counter 64 bits before the video
-reached that number.
+An *unsigned* counter uses all its patterns for zero and the
+positive numbers. With the same 32 bits it could reach
+$2^{32} - 1$.
+
+Python’s integers can grow as needed, within the available
+memory. You could check both boundaries with `print(2 ** 31)`
+and `print(2 ** 32)`.
 
 </details>
 
-**17. Make.** A designer wants a darker version of `#FF8800`, with every
-light at half its brightness. Use `//` to halve each one, and build the
-new colour code with two digits for each light. Draw both colours to
-compare them, the way the tutorial page did.
+**17. Make.** How would you make a darker version of `#FF8800`
+by halving each of its red, green and blue values? Let’s round
+down with `//` and keep two hex digits per value. You can draw
+the two colours side by side to compare them.
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
+1. The starting values are 255, 136 and 0.
+2. What kind of number does `255 // 2` give? What about `255 / 2`?
+3. The format `"02X"` from problem 8 gives us two digits for
+   each value.
+4. For two bars of equal height, `plt.bar` needs two colour
+   codes and two heights.
 
-1. Start from the three brightnesses: 255, 136 and 0.
-2. Halve each one with `// 2`, so the answers stay whole numbers.
-3. Build the code with `format(..., "02X")`, as in problem 8.
-4. Put both codes in a list and draw them with `plt.bar`.
-
-**Think about:** why `//` and not `/` here?
-
-**Try this next:** can you make a lighter version, halfway between
-`#FF8800` and white, `#FFFFFF`?
+What if we moved each value halfway towards 255 instead?
 
 </details>
 
 <details class="dl-answer"><summary>answer</summary>
 
-Here is one answer. Yours may be different and work too.
+Here’s one way to put the two colours on the same chart.
 
 ```python
 import matplotlib.pyplot as plt
@@ -528,9 +545,8 @@ plt.yticks([])
 plt.bar(colours, [1, 1], color=colours)
 ```
 
-This prints `#7F4400` and draws the orange beside a brown. The halves
-are 127, 68 and 0. We need `//` because a brightness must be a whole
-number from 0 to 255. `255 / 2` is `127.5`, and `format` cannot write
-that in hexadecimal.
+The new code is `#7F4400`. The red value drops to 127, green
+to 68 and blue stays at 0. Using `255 / 2` would give us
+`127.5`, a float. The `X` format expects an integer.
 
 </details>
