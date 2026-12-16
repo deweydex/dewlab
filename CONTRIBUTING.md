@@ -3,6 +3,9 @@
 How to set up, test and send a change to dewlab's code.
 [`ARCHITECTURE.md`](ARCHITECTURE.md) says which file does what, and
 [`docs/README.md`](docs/README.md) lists the guides for writing pages.
+A change is accepted under the licence of the part it changes: MPL-2.0 for
+the software, CC BY-NC-SA 4.0 for teaching material and MIT-0 for the code in
+it ([`LICENSE.md`](LICENSE.md)).
 
 ## Set Up
 

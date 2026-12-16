@@ -46,6 +46,9 @@ contribution.
 
 ## Licence
 
-Personal learning is free. Adapting the material requires attribution; teachers
-are asked to get in touch before using it with a class. Commercial use requires
-written permission. See [Licence](LICENSE.md) for the full terms.
+The tutorials and the rest of the teaching material are under CC BY-NC-SA 4.0:
+share and adapt them, with credit, not for money. The code in them, every
+example and solution, is under MIT-0, free to copy into anything. The software
+is under MPL-2.0. Teachers are welcome to use dewlab with a class, and are
+asked to get in touch when they do. [Licence](LICENSE.md) says which licence
+covers what.

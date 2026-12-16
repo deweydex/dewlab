@@ -16,8 +16,8 @@ order.
 
 ## Teaching
 
-- [Classroom use and contact details](../LICENSE.md): please get in touch before
-  using dewlab with a class.
+- [Licence and classroom use](../LICENSE.md): free to use and adapt with a class;
+  please get in touch when you do.
 - [About dewlab](https://deweydex.github.io/dewlab/about.html): the project,
   its contributors and suggested assessments available on request.
 - [Curriculum map](../planning/CURRICULUM_MAP.md): how tutorials relate to QQI

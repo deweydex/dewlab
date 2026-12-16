@@ -1,39 +1,70 @@
 # Licence
 
-Copyright © 2024–present J. S. Aaron ([@deweydex](https://github.com/deweydex)).
-All rights reserved.
+Copyright © 2024–present J. S. Aaron ([@deweydex](https://github.com/deweydex))
+and dewlab's contributors.
 
-## What you may do
+dewlab is free to learn from, to teach with and to build on. Its parts carry
+three licences, each chosen for what that part is. The full texts are in
+[`LICENSES/`](LICENSES/).
 
-- **Read and use** any tutorial on this site for your own personal learning, free of charge.
-- **Adapt or build upon** this material in your own work, provided you give clear credit to the
-  original — for example: *"Adapted from dewlab by J. S. Aaron, https://github.com/deweydex/dewlab"* — and link back to this repository.
-- **Use in a classroom** — if you are a teacher and would like to use these materials with your
-  students, that is wonderful! Please get in touch first (see below), so I know who is using them
-  and can keep you up to date with changes.
+| Part | Licence | In short |
+|---|---|---|
+| **The teaching material**: tutorials and practice pages with their pictures and glossaries, the text pages share (`setup/`), the example notebooks, the courses, the topic map, the site's own pages and the documentation. That is `tutorials/`, `setup/`, `assets/examples/`, `courses/`, `map/`, `pages/`, `docs/`, `planning/` and the Markdown files at the top of the repository | [CC BY-NC-SA 4.0](LICENSES/CC-BY-NC-SA-4.0.txt) | Share and adapt it, with credit, not for money, under the same licence |
+| **The code in the teaching material**: every code cell, example and solution in a tutorial, a practice page or an example notebook, and the code in `setup/` | [MIT-0](LICENSES/MIT-0.txt) | Copy it into anything, with no credit owed |
+| **The software**: everything else written for dewlab, including the builder, the page runtime, the Notebook, the tests and the tools (`builder/`, `assets/`, `compose/`, `dev/`, `tests/`, `vendor-src/`, `topic_editor/`, `topic_tree_game/` and the scripts at the top) | [MPL-2.0](LICENSES/MPL-2.0.txt) | Use, change and build on it, commercially too; share your changes to these files |
 
-## What you may not do
+## What This Means
 
-- **Use this material for financial gain.** You may not sell, license, bundle, or otherwise
-  commercialise any part of these tutorials or the software that powers them without explicit
-  written permission from the author.
-- **Remove or obscure attribution.** If you adapt this work, you must retain a clear,
-  visible credit to the original.
+**Learning.** Reading and working through dewlab is free, and needs no account.
 
-## Get in touch
+**Teaching.** You may use dewlab with a class, free of charge, and adapt its
+tutorials for your students. Please [get in touch](#get-in-touch) when you do.
+It is a request, not a condition: it lets me tell you about changes and hear
+what your students need.
 
-If you would like to use this material in a classroom, if you would like to discuss a commercial
-arrangement, or if you have any questions about these terms, please contact me:
+**Adapting the tutorials.** Credit the original, for example *"Adapted from
+dewlab by J. S. Aaron, https://github.com/deweydex/dewlab"*, and say what you
+changed. Publish your version under CC BY-NC-SA 4.0, and do not sell it or use
+it mainly for commercial advantage. For a commercial arrangement, get in touch.
+
+**Reusing the code in a tutorial.** Anyone may copy an example or a solution
+into their own work, for any purpose, without credit. A student's program
+should not owe a licence to the page that taught it.
+
+**Building on the software.** MPL-2.0 lets anyone use dewlab's software in any
+project, commercial or not. If you distribute a changed copy of one of its
+files, that file stays under MPL-2.0 and its source must be available. Your
+own files beside it can carry any licence.
+
+## Other People's Work
+
+Some of what dewlab ships belongs to others and keeps its own terms.
+
+- **Datasets** in `data/`: the `.yaml` file beside each dataset names its
+  source and licence. Most are public domain, CC0 or CC BY 4.0. The Project
+  Gutenberg texts carry Project Gutenberg's own licence, kept at their end.
+- **Libraries** in `assets/vendor/`, built from the packages named in
+  `vendor-src/package.json`: CodeMirror, KaTeX, Milkdown and coi-serviceworker
+  are under the MIT licence. The Lexend and OpenDyslexic fonts are under the
+  SIL Open Font License 1.1.
+- **Pyodide**, which pages load to run Python, is under MPL-2.0, and each
+  Python package it loads is under its own licence.
+
+## Contributing
+
+A contribution is accepted under the licence of the part it changes: a change
+to a tutorial under CC BY-NC-SA 4.0, with its code under MIT-0, and a change
+to the software under MPL-2.0.
+
+## Get in Touch
+
+If you are using dewlab with a class, would like to discuss a commercial
+arrangement, or have a question about these terms:
 
 - **GitHub:** open an issue or send a message at <https://github.com/deweydex>
 - **Email:** [deweydex@jsaaron.com](mailto:deweydex@jsaaron.com)
 
-## No warranty
+## No Warranty
 
-This material is provided "as is", without warranty of any kind.  The author accepts no liability
-for any errors, omissions, or outcomes arising from its use.
-
----
-
-*These licence terms apply to all content in this repository and on the associated website,
-including all tutorials, exercises, source code, and related materials.*
+dewlab is provided "as is", without warranty of any kind. The full text of
+each licence says so in detail.

@@ -35,9 +35,10 @@ feedback.
 
 ## For teachers
 
-You are welcome to use dewlab with a class. Please
-[get in touch first](https://github.com/deweydex/dewlab/blob/main/LICENSE.md),
-so that we know who is using it. Suggested assessments and exams for any module
+You are welcome to use dewlab with a class, free of charge, and to adapt its
+tutorials under [its licence](https://github.com/deweydex/dewlab/blob/main/LICENSE.md).
+Please [get in touch](https://github.com/deweydex/dewlab/blob/main/LICENSE.md#get-in-touch)
+when you do, so that we know who is using it. Suggested assessments and exams for any module
 are available on request.
 
 ## Helping us
