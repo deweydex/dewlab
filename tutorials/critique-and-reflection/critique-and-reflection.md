@@ -15,16 +15,17 @@ Imagine opening your program three months from now. You remember what
 you wanted to make, but you have forgotten how the code works. What
 would you want to find in the file?
 
-In [A program of your own](tutorial:a-program-of-your-own), we worked
-towards a first release. Now we have something we can return to: the
-program itself, perhaps an early plan, a few tests and the decisions we
-made along the way. We can use these to consider both what we have
-learned and what we might do differently in another project.
+We might return to [A program of your own](tutorial:a-program-of-your-own)
+or to a game from [From cells to a program](tutorial:from-cells-to-a-program#three-releases-of-a-small-game).
+If your program is still taking shape, a single function and an
+example you’re trying to get working are enough to begin.
 
-That is part of what we mean by *reflection*. There is room for your
-observations in **Your notes**, in the **Notes** panel, which saves them
-in this browser. The questions on this page are useful whenever you have
-a piece of work you want to revisit.
+Part of *reflection* is looking back at a decision and asking what
+we learned from it. What did we expect at the time? What can we see
+now in the code, a test or an earlier plan?
+
+There’s space to keep your observations in **Your notes** in the
+**Notes** panel. They’re saved in this browser on this device.
 
 ## Part 1: reading your own code
 
@@ -65,8 +66,10 @@ reading it closely. With a partner, we can exchange our programs and
 a short description of what each is intended to do. We may discover
 an entirely different way of approaching a problem similar to our own.
 
-For the first few minutes, each person has the opportunity to explore
-the other program independently. There are several ways into it.
+Before we explain our choices to one another, it can help to see what
+each of us can work out from the other person’s code. If you’re working
+on your own today, you could try the same questions on a game from the
+previous page, then bring one observation to a later conversation.
 
 **Follow an example.** How does the program begin, and how does the data
 move between its functions? We can choose a small input and trace what
@@ -83,11 +86,10 @@ in a particular line gives us something to talk about. For example:
 the elements of the list represent?" We can also point to a name or
 docstring that helped us understand the program and explain why.
 
-Once we have both explored the code, we can compare our observations.
-One possibility is to design a test together for an input neither of
-us has considered. If the result differs from our prediction, we can
-investigate the reason, including whether our prediction reflected the
-purpose of the program in the first place.
+When we compare our observations, we might design a test neither of
+us has tried. Suppose a game shows a score of `1` after two rounds.
+Does that mean the player won once, or that the program forgot a round?
+Which sequence of guesses could help us tell the difference?
 
 A review need not end in a change to the code. Sometimes the conversation
 reveals a reason for keeping a particular design; sometimes it opens up

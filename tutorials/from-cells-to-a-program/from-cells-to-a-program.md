@@ -22,13 +22,12 @@ covers:
 
 # From cells to a program
 
-Imagine playing a game in which you can decide when to play
-another round. The program needs to repeat an operation, but
-we cannot know how many times it will repeat before somebody
-starts using it.
+How many rounds will someone play before they choose to quit?
+We can write a game without knowing the answer. We need a way
+to start another round and a way for the player to leave.
 
-In our first example, the condition of a loop is always true.
-What allows the final line to run?
+In the next cell, `while True` looks as though it will keep going
+forever. Which line could let us reach `print(count)`?
 
 ```python exec
 id: a-loop-that-stops-itself-1
@@ -55,10 +54,9 @@ it, rather than only the one at its beginning. What would
 happen if the condition were changed to `count == 0`? We can
 work out why that loop would not finish without running it.
 
-This page develops an interactive program from the tools we
-have explored in individual cells. Along the way, we'll
-consider how somebody else can use our program, how we can test
-it, and how its pieces might be developed by different people.
+We’ll use that idea to make a menu, try a game and decide what
+to change after someone plays it. Along the way, we’ll see how
+two people can work on different parts of the same program.
 
 ## A loop that waits for quit
 
@@ -110,10 +108,10 @@ Suppose we want a new operation in the menu: choice 3 should
 display a message backwards. A person using our program needs
 to be able to discover that choice as well as use it.
 
-We have met several ways of reversing a string. The starter
-below gives us an opportunity to add one of them to the
-interaction. The provided sequence of responses lets us check
-a word that changes on reversal and one that remains the same.
+The starter below keeps choices 1 and 9 from the first menu.
+Where would we need to add choice 3? We can try `NOON` and
+`OTTER` as messages. Why might a test with just `NOON` let a
+mistake slip through?
 
 ```python exec
 id: your-turn-1
@@ -183,9 +181,12 @@ with the permitted range.
 
 <div class="dl-world" data-world="secret-messages">
 
-Our cipher tool needs a shift from 1 to 25. The function in
-this cell asks for that value. We can investigate its response
-to three different inputs: `seven`, `30` and `7`.
+A Caesar cipher moves each letter a fixed number of places along
+the alphabet. A shift of 3 takes A to D and wraps X round to A.
+With 26 letters, why might the menu offer shifts from 1 to 25?
+
+What do you expect the next cell to do if we try `seven`, then
+`30`, then `7` at successive prompts?
 
 ```python exec
 id: asking-until-the-answer-makes-sense-1--secret-messages
@@ -204,10 +205,11 @@ print("Shift:", ask_shift())
 
 <div class="dl-world" data-world="pixel-art">
 
-Our picture tool needs a number of rows from 1 to 5. The
-function in this cell asks for that value. We can investigate
-its response to three different inputs: `seven`, `6` and
-`3`.
+Our picture is five rows high. We’ll let the player see the first
+few rows, from just one row to the whole picture.
+
+What do you expect the next cell to do if we try `seven`, then
+`6`, then `3` at successive prompts?
 
 ```python exec
 id: asking-until-the-answer-makes-sense-1--pixel-art
@@ -244,15 +246,18 @@ different kind of input needs a different rule.
 How could we test our decision about a response without
 asking somebody to type it every time?
 
-We can represent a succession of responses as a list and
-build a function, `first_valid(answers, low, high)`, that
-returns the first response consisting of decimal digits whose
-integer value lies within the inclusive range. If no response
-qualifies, its result is `None`.
+We can give `first_valid(answers, low, high)` a list of short
+strings in the order someone typed them. We’re looking for the
+first string made entirely of decimal digits whose value is
+between `low` and `high`, including both ends.
 
-The examples and separate test cell are a place to investigate
-that behaviour. What should happen at each endpoint of the
-range, or when several acceptable responses appear in the list?
+The function returns that value as an **integer**. For example,
+`first_valid(["", "03", "4"], 1, 5)` should give us `3`.
+If none of the responses qualifies, the function returns `None`.
+
+The starter always returns `None`. Which examples will it already
+pass? The separate test cell checks the upper end of the range.
+What test could we add to check that we stop at the first valid answer?
 
 <div class="dl-world" data-world="secret-messages">
 
@@ -284,10 +289,10 @@ def first_valid(answers, low, high):
             return int(text)
     return None
 ---
-`"-3"` and `"7.5"` are not all digits, so neither counts: `.isdecimal()`
-says no to a minus sign and to a point. That suits a shift. For a
-temperature, a minus sign would have to count. Keeping the deciding in its own
-function is what lets a test check it with no person typing.
+The minus sign in `"-3"` and the decimal point in `"7.5"` both
+make `.isdecimal()` return `False`. That suits our menu. What if
+we wanted to allow a shift of −3 to move letters backwards? Would
+changing `low` be enough?
 ```
 
 </div>
@@ -322,18 +327,16 @@ def first_valid(answers, low, high):
             return int(text)
     return None
 ---
-`"-3"` and `"2.5"` are not all digits, so neither counts: `.isdecimal()`
-says no to a minus sign and to a point. That suits a number of rows. For a
-temperature, a minus sign would have to count. Keeping the deciding in its own
-function is what lets a test check it with no person typing.
+Neither `"-3"` nor `"2.5"` consists entirely of digits. What about
+`"0"` and `"6"`? Both pass the digit check. Which part of the
+condition rules them out for this picture?
 ```
 
 </div>
 
-We have separated a decision about data from the code that
-interacts with a person. That separation gives us a function
-we can investigate independently, and makes it easier to
-reuse the decision in another program.
+We can now test a whole list of responses without typing at a
+prompt. Which part of the menu would we still need to try with
+someone using the program?
 
 ## One place to start: main()
 
@@ -349,15 +352,14 @@ fit together.
 
 <div class="dl-world" data-world="secret-messages">
 
-The following program combines our menu with a Caesar encoder.
-The function `encode(message, shift)` performs the
-transformation, shifting letters A through Z and preserving
-other characters. The function `ask_shift()` handles the
-conversation that obtains the number.
+In the next cell, `main()` runs the menu. It turns the message
+into capitals and calls `ask_shift()` to get a number. The
+function `encode()` shifts the letters A–Z along the alphabet,
+leaving spaces and punctuation in place.
 
-We can follow the path of a message through `main()`: a
-person selects an operation, enters a message, supplies a
-shift, and receives the encoded text.
+Suppose we choose 1, type `otter!` and ask for a shift of 3.
+What do you expect to see? Which function decides what happens
+to the exclamation mark?
 
 ```python exec
 id: one-place-to-start-main-1--secret-messages
@@ -395,10 +397,9 @@ def main():
 main()
 ```
 
-For choice 1, the message `otter` and shift 3 should
-produce RWWHU. The menu converts the message to uppercase
-before encoding it. What would we want to happen if somebody
-chose an option other than 1 or 9?
+The result is `RWWHU!`. We can check the first letter by
+counting three places on from O. What happens if we choose
+a menu option other than 1 or 9?
 
 </div>
 
@@ -410,8 +411,9 @@ with its rows. The function `top_part(rows, count)` joins
 the first few rows into one string, using a line break
 between them.
 
-In `main()`, the name supplied by the person using the
-program becomes a key for looking up a picture.
+Suppose we choose 1, type `heart` and ask for three rows. Can
+we sketch the output from the list in `SPRITES` before we run
+the cell? Where does `heart` become the key `HEART`?
 
 ```python exec
 id: one-place-to-start-main-1--pixel-art
@@ -450,9 +452,8 @@ def main():
 main()
 ```
 
-One possible interaction uses choice 1, the name `heart`
-and a count of 3. What should the program display?
-An unknown sprite name offers a different case to investigate.
+What if we type `star` instead? Will we still get a chance to
+choose the number of rows? Which line decides?
 
 </div>
 
@@ -494,10 +495,16 @@ that file.
   provides a place to keep and run Python files without
   installing another program.
 
-In each environment, a call to `input()` waits for a
-response. We can try sharing a small working file with
-somebody and see whether they can run it using one of these
-approaches.
+If we wrote the program in the Notebook, **Settings** has a
+**Keep a copy** section. The **.py** button saves a Python file.
+**Load a .ipynb or .py** lets us open a copy in the Notebook.
+The **Export a copy** button in this tutorial’s Notes panel saves
+work on this page. A program written in the Notebook needs its
+own copy.
+
+Could someone else open the file, play a round and quit? Trying
+the saved version gives us a chance to catch a missing function
+or a menu that never starts.
 
 Git provides a way of recording versions of our files.
 Pushing the commits to GitHub can make them available to
@@ -769,9 +776,11 @@ Prints:       the top rows of the sprite, and whether the answer was right
 
 </div>
 
-We might also agree on a few test cases. The person developing
-the menu could then use a temporary implementation of
-`play_round()` while the other develops the full version.
+What if the menu is ready before the round is playable? We can
+try a temporary version of `play_round` that always returns
+`True`, then one that always returns `False`. What score should
+we see after each round? Which part of the game have we tested,
+and what will we still need to check when we join the two pieces?
 
 **A team charter** provides a place to record how we intend
 to work together.
@@ -802,7 +811,7 @@ an example for our game.
 ```
 Release 2, 14 November
 - Added a menu, several rounds and a score.
-- Guesses in small letters now count.
+- Kept the option to guess in lowercase.
 - Known problem: the same three words, in the same order.
 ```
 
@@ -813,7 +822,7 @@ Release 2, 14 November
 ```
 Release 2, 14 November
 - Added a menu, several rounds and a score.
-- Guesses in small letters now count.
+- Kept the option to guess in lowercase.
 - Known problem: the same three sprites, in the same order.
 ```
 
@@ -829,15 +838,14 @@ What difference did it make to separate the calculation
 from the interaction? Which of the functions in our examples
 could somebody reuse in a different program?
 
-The final challenge gives us a starting point for a game
-of our own. There is a menu with a way to quit. What would
-make one round interesting enough that somebody might choose
-to play another?
+The final challenge has a menu with a way to quit. At the moment,
+every other choice leads back to the menu. How could we make
+choice `"1"` play a round while keeping other responses from
+starting the game?
 
-We can begin with the rules of the round, develop a playable
-version and decide how to investigate its behaviour.
-Somebody else could try the release and help us identify
-a direction for the next one.
+We might begin with one round that somebody else can try.
+What would make them want another go? Their answer could help
+us choose what to develop next.
 
 ```python challenge
 def main():

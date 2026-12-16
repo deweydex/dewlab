@@ -15,11 +15,11 @@ covers:
 
 # The Team Project
 
-Over the next several weeks, a group of three to five of us will design,
-develop, release and review a program together. We have already built
-programs of our own. This time, part of the challenge is to develop
-something whose individual pieces may have been written by different
-people, and to understand how those pieces work together.
+What happens when the menu you wrote calls a function someone else
+is still working on? Over the next several weeks, we’ll work in teams
+of three to five to design, build, release and review a program.
+Part of the challenge is agreeing how our pieces will work together
+while each of us is still making decisions about our own code.
 
 The dates, submission arrangements and assessment details come from your
 teacher. This brief describes the project itself and offers a way of
@@ -114,27 +114,31 @@ directions is worth pursuing.
 
 ## Working on one thing at once
 
-Suppose three of us choose the text adventure. Ciara is creating rooms,
-Dev is developing the menu and Maeve is working on the player's
-inventory. If the menu needs to call a function that moves the player,
-how could Dev begin before Ciara has finished writing that function?
+Suppose one of us is building the menu for the text adventure
+while someone else is writing the code that moves the player.
+Can we start testing the menu before the movement code is ready?
 
-We can agree on an *interface*: the information one part of the program
-supplies to another and the result it expects in return. Here is one
-possible agreement for movement.
+An *interface* is the agreement between those two parts of the
+program. For example, we could agree on what the menu supplies
+and what it gets back.
 
-| | |
+| What we agree on | Our example |
 |---|---|
-| Function | `move_player(room, direction, exits)` |
+| Function call | `move_player(room, direction, exits)` |
 | Inputs | A room name, a direction and the dictionary of exits |
 | Return value | The destination room, or the current room if there is no exit in that direction |
-| Side effects | The exits dictionary remains unchanged |
+| What stays the same | The function leaves the dictionary of exits unchanged |
 
-The first two rooms already give us examples of each kind of result.
-Dev could use a temporary function while building the menu; Ciara could
-develop and test the movement rules separately. When their pieces are
-combined, the same examples can help both of them check that the
-agreement holds.
+With the two rooms above, what should we get back for each call?
+
+- `move_player("hall", "north", exits)`
+- `move_player("library", "east", exits)`
+
+For now, the person building the menu could use a temporary function
+that always returns the current room. Which of our two examples would
+that pass? Once we connect the movement code, we can try both again.
+What would we look for on the screen to check that the menu actually
+uses the room the function returns?
 
 Each project will have its own interfaces. The templates in
 [From cells to a program](tutorial:from-cells-to-a-program#templates-for-a-team)
@@ -182,10 +186,10 @@ ways of investigating unexpected behaviour. The review checklist in
 [From cells to a program](tutorial:from-cells-to-a-program#templates-for-a-team)
 can serve as a starting point for the team's conversations.
 
-A short record of the decision and its reason is useful. For example,
-"We are keeping the two scoring functions separate because the two
-games may develop different rules." That record helps us understand
-the design when we return to the program for its next release.
+A short note can capture a decision and the reason for it. For
+example, “We kept the player in the library after an invalid move,
+but added a list of exits because our tester thought the game had
+stopped.” Would that change help the next person who plays?
 
 ### After the last release
 
