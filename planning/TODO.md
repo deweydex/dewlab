@@ -94,5 +94,5 @@ when it is no longer wanted.
       Python, not a package to load, so the package lists in
       `assets/pyodide-engine.js`, `assets/tutorial-runtime.js` and
       `compose/dewmini.js` change. The glossary check's pins and its Python
-      version move with it, and so do the numpy and pandas pins in
-      `requirements-dev.txt` (pandas 3), which a test holds to the release.
+      version move with it, and so do `SHIPPED` in `builder/pyodide.py` and
+      the numpy and pandas pins in `requirements-dev.txt` (pandas 3).

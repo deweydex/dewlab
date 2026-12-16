@@ -48,3 +48,14 @@ def tools_files(path: Path = SETUP_JS) -> list[str]:
 def pyodide_cdn(version: str | None = None) -> str:
     """The CDN folder of a release, ending in a slash, as PYODIDE_CDN is."""
     return f"https://cdn.jsdelivr.net/pyodide/v{version or pyodide_version()}/full/"
+
+
+# What the release in PYODIDE_VERSION ships of the libraries that
+# requirements-dev.txt pins, read from that release's pyodide-lock.json
+# (dev/fetch_pyodide.py downloads it into dev/pyodide/). CI checks every
+# tutorial's solutions against the pinned versions, so they must be the ones
+# a student's browser runs. tests/test_pyodide_source.py holds the release,
+# this record and the pins to each other, so a new release, or a bump of one
+# pin on its own (dependabot's, say), fails there rather than passing quietly.
+SHIPPED_FOR = "0.29.5"
+SHIPPED = {"numpy": "2.2.5", "pandas": "2.3.3"}
