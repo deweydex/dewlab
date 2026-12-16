@@ -132,7 +132,7 @@ A block of JSON in each page, `#dewlab-manifest`. `write()` writes it and
 | `legacy` | The page's older saved-work key, if it had one |
 | `cells` | Each cell's `id`, `code` and `hint`, and any `expect`, `name`, `type`, `solution`, `inputs`, `guess`, `typed`, `tests` or `predict` |
 | `siteEditors`, `appCells` | Their panes |
-| `packages` | Python packages to load. Default: numpy, pandas, matplotlib |
+| `packages` | Python packages to load as the page starts. Default: numpy, pandas, matplotlib. Any other a cell imports loads before it runs |
 | `needsSqlite`, `math` | Whether to load SQLite, and KaTeX |
 | `toolkit` | The toolkit cells of earlier pages, from the first course that has any |
 | `glossary`, `notes`, `mathBasics`, `pythonBasics` | The Reference panel. `glossary` follows the first course that lists the page |
@@ -238,7 +238,7 @@ saved work is stored under them.**
 | `compose/notebook.html`, `dewmini.js` | The Notebook: tabs, cells, the Workbench, the Library and Settings |
 | `compose/dewmini-fs.js` | Its files, in a folder on the computer or in browser storage |
 | `assets/pyodide-engine.js` | Its Python and SQL, in the same Worker as a tutorial's, or on the page where there is no Worker |
-| `assets/pyodide-setup.js` | Which Pyodide every page loads, and the Python it runs as it starts: shared with tutorial pages, the Worker and the Notebook's HTML download |
+| `assets/pyodide-setup.js` | Which Pyodide every page loads, the Python it runs as it starts, and the loading of what a cell imports before it runs: shared with tutorial pages, the Worker and the Notebook's HTML download |
 | `compose/js-cell-engine.js` | Its JavaScript cells, in a sandboxed frame. They cannot be stopped |
 | `compose/data-catalogue.json`, `practice-bank.json` | What **Data** and **Practice** offer |
 | `compose/workspace.html`, `dewminiweb.js` | The Workspace: several sites, each with HTML, CSS and JavaScript |

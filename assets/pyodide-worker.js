@@ -10,6 +10,7 @@ import { importPathSource, importedModuleTimesSource, reloadModulesSource, worki
 import { waitForLine } from "./input-wait.js";
 import {
   NETWORK_PATCH_SOURCE, JEDI_HELPER_SOURCE, RESEED_GLOBALS_SOURCE, SEED_SQL_DB_SOURCE,
+  loadImportedPackages,
 } from "./pyodide-setup.js";
 
 let pyodide = null; // the Pyodide interpreter, once boot() finishes
@@ -202,7 +203,14 @@ async function boot(msg) {
   loadJedi();
 }
 
+/* The page shows this in its status line: "Loading scipy…" while a cell's
+ * imports download (loadImportedPackages() in pyodide-setup.js). */
+function showStatus(text) {
+  post({ type: "status", text });
+}
+
 async function runCell(cellId, code, expect, label) {
+  await loadImportedPackages(pyodide, code, showStatus);
   const emit = (kind, cssClass, text, markup) => {
     post({ type: "output", cellId, kind, cssClass, text, markup });
   };
@@ -215,6 +223,7 @@ async function runCell(cellId, code, expect, label) {
  * is changed by asking. `typed` is the cell's ```typed lines as JSON, for
  * input() to read. A JSON string back, like run_cell_report(). */
 async function compare(solution, inputs, tests, typed) {
+  await loadImportedPackages(pyodide, [solution, tests], showStatus);
   return JSON.parse(await tools.compare(solution ?? null, inputs, tests ?? null, typed ?? null));
 }
 

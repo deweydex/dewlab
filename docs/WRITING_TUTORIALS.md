@@ -61,7 +61,7 @@ version: 2026.08.24.1
 | `worlds` | none | The settings a reader can choose: [Worlds](#worlds) |
 | `projects` | none | The projects a reader can choose: [Projects](#choose-your-project) |
 | `datasets` | none | The files in `data/` the page loads: [Datasets](#datasets) |
-| `packages` | `[numpy, pandas, matplotlib]` | Replaces the default, so list every package the page needs |
+| `packages` | `[numpy, pandas, matplotlib]` | What loads as the page starts, in place of the default. Other libraries load when a cell imports them: [What a Cell Can Call](#what-your-cells-can-call) |
 | `covers` | none | The [learning outcomes](#learning-outcomes) each section teaches |
 | `practice_for`, `practice_across`, `context_for` | none | The tutorials this page belongs to: [Page Kinds](#page-kinds) |
 
@@ -762,6 +762,18 @@ A story or a piece of history, kept out of the page and shown in the panel.
 
 Every cell can use these, and `numpy`, `pandas` and `matplotlib`, without an
 import.
+
+A cell can also import any other library Pyodide ships, such as `scipy`,
+`sympy`, `statsmodels`, `sklearn` (scikit-learn) or `networkx`: Pyodide's
+[list](https://pyodide.org/en/stable/usage/packages-in-pyodide.html) has them
+all. The library loads the first time a cell imports it, and the page says
+"Loading scipy…" while it does. That first import is a download (scipy is
+16 MB, sympy 4.5 MB), so a page that needs one in its first cell can list it
+under `packages`, with numpy, pandas and matplotlib, to load it as the page
+starts. A library Pyodide does not
+ship, such as seaborn or plotly, cannot be imported here. The build runs your
+solutions in its own Python and skips any whose imports it lacks, so add a
+library a page uses to `requirements-dev.txt` for CI to check them.
 
 | Function | What it does |
 |---|---|

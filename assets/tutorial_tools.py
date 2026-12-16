@@ -743,21 +743,33 @@ _ERROR_HINTS = (
         "Either way, the site you are reading from has to allow other pages "
         "to read it. Many do; some don't, and the error will say so.",
     ),
-    (
-        ("No module named 'requests'", "No module named 'httpx'",
-         "No module named 'urllib3'", "No module named 'aiohttp'"),
-        "That library exists here but isn't loaded yet — this Python starts "
-        "with a small set of packages and fetches the rest on request:\n\n"
-        "    import micropip\n"
-        "    await micropip.install(\"requests\")\n\n"
-        "It also needs to borrow the browser's own network connection, since "
-        "a page has no other:\n\n"
-        "    import pyodide_http\n"
-        "    pyodide_http.patch_all()\n\n"
-        "After that, `requests.get(...)` works as it does anywhere else. For "
-        "a CSV, `await load_csv(url)` needs none of this.",
-    ),
 )
+
+
+# For "No module named ..." when the module is a library Pyodide ships. A
+# cell's imports load before it runs (loadImportedPackages() in
+# assets/pyodide-setup.js), so this error means that download failed.
+_NOT_DOWNLOADED_HINT = (
+    "That library comes with Python here and loads the first time a cell "
+    "imports it, so this message means it could not be downloaded. If your "
+    "connection dropped, run the cell again once you are back online. If you "
+    "are online, this copy of Python was set up without that library.\n\n"
+    "For a CSV from the web, `await load_csv(url)` needs no library at all."
+)
+
+
+def _pyodide_ships(module: str) -> bool:
+    """Whether `module` is a library on Pyodide's own list. Read from
+    Pyodide's import hook, which keeps the list for its own note on this
+    error; that note is added only when an error reaches JavaScript, and a
+    cell's never does. The name is private, so a release that moves it
+    loses the hint and nothing else. Outside Pyodide (the CPython that
+    checks solutions) there is no list, and the answer is no."""
+    try:
+        from _pyodide._importhook import REPODATA_PACKAGES_IMPORT_TO_PACKAGE_NAME as shipped
+    except ImportError:
+        return False
+    return module.split(".")[0] in shipped
 
 
 def _hint_for(message: str) -> str | None:
@@ -767,6 +779,9 @@ def _hint_for(message: str) -> str | None:
     for needles, hint in _ERROR_HINTS:
         if any(needle in message for needle in needles):
             return hint
+    missing = re.search(r"ModuleNotFoundError: No module named '([\w.]+)'", message)
+    if missing and _pyodide_ships(missing.group(1)):
+        return _NOT_DOWNLOADED_HINT
     return None
 
 
@@ -774,7 +789,7 @@ def render_error(message: str) -> None:
     """Show an error block in the current cell. Also called from the runtime.
 
     A recognised failure gets a second block underneath explaining it — see
-    `_ERROR_HINTS`. Under the traceback rather than instead of it: the real
+    `_hint_for()`. Under the traceback rather than instead of it: the real
     error is still what happened, and a student who goes looking for the
     exact message (in these notes, in a search) should find it.
     """

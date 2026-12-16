@@ -10,6 +10,8 @@ pytest-xdist
 ruff~=0.17.4
 # The tutorials' own cells import these. The build runs every page's
 # solutions, and skips (with a note) any that need a package it cannot find.
+# A page that imports another library Pyodide ships (scipy, say) adds it
+# here, so CI checks its solutions.
 numpy
 pandas
 matplotlib

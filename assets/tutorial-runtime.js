@@ -32,6 +32,7 @@ import {
 import {
   PYODIDE_VERSION, pyodideBase,
   NETWORK_PATCH_SOURCE, JEDI_HELPER_SOURCE, RESEED_GLOBALS_SOURCE, SEED_SQL_DB_SOURCE,
+  loadImportedPackages,
 } from "./pyodide-setup.js";
 
 const PYODIDE_BASE = pyodideBase(document.baseURI);
@@ -3828,8 +3829,10 @@ function codeToRun(cell) {
 }
 
 async function runCellMainThread(cell) {
+  const code = codeToRun(cell);
+  await loadImportedPackages(pyodideMT, code, setStatus);
   return JSON.parse(
-    await toolsMT.run_cell_report(cell.id, cell.outputEl, codeToRun(cell), cell.expect, cell.name),
+    await toolsMT.run_cell_report(cell.id, cell.outputEl, code, cell.expect, cell.name),
   );
 }
 
@@ -4360,6 +4363,7 @@ function restoreGuesses(cell, guesses) {
 }
 
 async function compareMainThread(solution, inputs, tests, typed) {
+  await loadImportedPackages(pyodideMT, [solution, tests], setStatus);
   return JSON.parse(await toolsMT.compare(solution, inputs, tests, typed));
 }
 
