@@ -3193,7 +3193,7 @@ def cell_numbers(cells: list[Cell]) -> list[int]:
     return numbers
 
 
-def render_world_chooser(worlds: dict[str, str]) -> str:
+def render_world_chooser(worlds: dict[str, str], before: str, *, separate_code: bool) -> str:
     """The worlds a page offers, as a choice near its top (#315). Hidden
     until the runtime wires it, so a page without JavaScript shows every
     variant, each under its world's name, and no control that does
@@ -3205,19 +3205,28 @@ def render_world_chooser(worlds: dict[str, str]) -> str:
         f'<span class="dl-world-line">{_inline(line)}</span></label>'
         for key, line in worlds.items()
     )
+    # On a long practice page the first alternative can be many questions
+    # away. Link to the shared heading, never to a variant that may be hidden.
+    headings = list(re.finditer(r'<h[2-6] id="([^"]+)">(.*?)</h[2-6]>', before, re.S))
+    note = "You can switch worlds here. Only the parts marked with a world name change."
+    if headings:
+        anchor, title = headings[-1].groups()
+        title = html.escape(html.unescape(TAG_RE.sub("", title).strip()))
+        if title:
+            note += f' The first is in <a href="#{anchor}">{title}</a>.'
+    if separate_code:
+        note += " Each version of a code cell keeps its own edits. Edits to shared cells appear in every world."
     return (
         '<fieldset class="dl-world-chooser" hidden>'
         "<legend>Choose a world for this page</legend>"
         f'<div class="dl-world-choices">{choices}</div>'
-        '<p class="dl-world-note">A world is the setting for the examples and the '
-        "tasks. The lesson is the same in each one. You can change your choice "
-        "at any time, and your work in each world is saved separately.</p>"
+        f'<p class="dl-world-note">{note}</p>'
         "</fieldset>"
     )
 
 
 def place_worlds(body_html: str, spans: list[WorldSpan], worlds: dict[str, str],
-                 path: Path) -> str:
+                 path: Path, cells: list[Cell]) -> str:
     """Give each variant its group and its world's name, and put the chooser
     under the page's title (#315). Variants reach here in source order, the
     order world_spans() found them, since code examples were placeholders
@@ -3227,16 +3236,29 @@ def place_worlds(body_html: str, spans: list[WorldSpan], worlds: dict[str, str],
     if body_html.count('<div class="dl-world"') != len(spans):
         fail(path, "a `<div class=\"dl-world\">` tag shares its line with other text — "
                    "put each opening tag on a line of its own")
+    # A task with just one variant appears for everyone, whichever world
+    # they choose. Keep its label for print and pages without JavaScript.
+    alternatives = {a.group for a, b in zip(spans, spans[1:]) if a.group == b.group}
     found = iter(spans)
+    first_choice = None
 
     def label(match: re.Match) -> str:
+        nonlocal first_choice
         span = next(found)
+        shared = span.group not in alternatives
+        if not shared and first_choice is None:
+            first_choice = match.start()
+        label_class = "dl-world-label dl-world-shared" if shared else "dl-world-label"
         return (f'<div class="dl-world" data-world="{span.world}" '
                 f'data-world-group="{span.group}">'
-                f'<p class="dl-world-label">{html.escape(world_name(span.world))}</p>')
+                f'<p class="{label_class}">{html.escape(world_name(span.world))}</p>')
 
-    body_html = WORLD_DIV_RE.sub(label, body_html)
-    chooser = render_world_chooser(worlds)
+    labelled = WORLD_DIV_RE.sub(label, body_html)
+    if first_choice is None:
+        return labelled
+    chooser = render_world_chooser(worlds, body_html[:first_choice], separate_code=any(
+        cell.world_group in alternatives for cell in cells))
+    body_html = labelled
     if "</h1>" in body_html:
         return body_html.replace("</h1>", "</h1>\n" + chooser, 1)
     return chooser + "\n" + body_html
@@ -5362,7 +5384,7 @@ def load_page(path: Path, mapped: bool) -> Tutorial:
     body_html = place_blocks(converted, cells, blocks, maths, site_editors, questions, app_cells,
                               page=id_of(path), version=str(meta.get("version", "")))
     body_html = place_challenges(body_html, challenges, id_of(path), str(meta.get("title", "")))
-    body_html = place_worlds(body_html, spans, worlds, path)
+    body_html = place_worlds(body_html, spans, worlds, path, cells)
     body_html = place_projects(body_html, projects, path)
     body_html, notes = extract_notes(body_html, path)
     if mapped:

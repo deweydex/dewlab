@@ -55,6 +55,29 @@ class TestRendering:
         html = built(repo)
         assert "<em>giants</em>" in html and "<strong>dive</strong>" in html
 
+    def test_choice_points_to_the_first_shared_heading_with_alternatives(self, repo):
+        body = "# A page\n\n## A common start\n\n" + SHARED + variant("planets", "Shared.\n")
+        page(repo, body + "## 13. A *different* example\n\n" + TASK)
+        b.build()
+        html = built(repo)
+        assert '<a href="#13-a-different-example">13. A different example</a>' in html
+        assert '<p class="dl-world-label dl-world-shared">Planets</p>' in html
+        assert '<p class="dl-world-label">Sea floor</p>' in html
+
+    def test_a_prose_choice_does_not_promise_separate_edits_to_shared_code(self, repo):
+        page(repo, "# A page\n\n" + SHARED + variant("planets", "A.\n") + variant("sea-floor", "B.\n"))
+        b.build()
+        html = built(repo)
+        assert 'class="dl-world-chooser"' in html
+        assert "code cell" not in re.search(r'<p class="dl-world-note">(.*?)</p>', html)[1]
+
+    def test_a_page_with_only_a_fallback_has_no_ineffective_chooser(self, repo):
+        page(repo, "# A page\n\n" + variant("planets", "One shared problem.\n"))
+        b.build()
+        html = built(repo)
+        assert "dl-world-chooser" not in html
+        assert "One shared problem." in html
+
     def test_each_variant_has_its_group_and_its_worlds_name(self, repo):
         page(repo, "# A page\n\n" + TASK + SHARED + variant(
             "planets", "```python exec\nid: later--planets\nx = 1\n```\n"))
