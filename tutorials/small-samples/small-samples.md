@@ -1,35 +1,54 @@
 ---
 title: "Chance: a closer look at small samples"
 year: "2026-2027"
-version: 2026.11.04.3
+version: 2026.12.16.1
 ---
 
 # Chance: a closer look at small samples
 
+We roll two dice 54 times and get a total of 7 on eight of those
+rolls. Would that give you a reason to question the dice?
+
 In [Probability: simple, compound and conditional](tutorial:what-are-the-chances#counting-the-cases),
-6 of the 36 ways two dice can land make a total of 7. So a total of 7 happens one
-time in six. Roll the two dice 54 times, and one sixth of 54 is 9. You
-count the sevens, and there are 8. Here are two ideas about what that
-means. Both are reasonable, and they cannot both be true.
-
-**Idea A.** The chance says 9, and we got 8. Something is not quite fair:
-the dice, or the way they were thrown.
-
-**Idea B.** One sixth of 54 is the middle of what can happen, not what
-will happen. With fair dice, 8 is an ordinary result, and so are 7 and 11.
+we found six ways to make 7 among the 36 equally likely outcomes
+with two fair dice. One sixth of 54 is 9. What does that 9 tell us
+about a single batch of 54 rolls?
 
 ## An experiment
 
-We can find out what fair dice do. This cell rolls two fair dice 54 times,
-counts the sevens, and does all of that 1,000 times. Then it counts how
-many of the 1,000 batches gave exactly 9 sevens, and how many gave 8 or
-fewer.
+If we repeated the experiment, would most batches give us exactly
+nine sevens? Before we try it, let’s look at five possible batches.
+
+| Batch | A | B | C | D | E |
+|---|---|---|---|---|---|
+| Number of sevens in 54 rolls | 8 | 10 | 6 | 9 | 8 |
+
+```question
+id: counting-batches
+type: multiple-choice
+answer: 2
+
+How many of these five batches gave us **8 or fewer** sevens?
+
+- 2
+  - A and E each have exactly 8. What about C, with 6?
+- 3
+  - A, C and E all qualify. The words “or fewer” bring C into the count.
+- 4
+  - That includes D, with 9. The largest count we can include is 8.
+```
+
+The next cell simulates 1,000 batches using fair dice. Each time
+the inner loop finishes, `sevens` holds one count like the ones
+in the table. Which of the three totals below would you expect to
+be largest? Could a single batch add to more than one total?
 
 ```python exec
 id: an-experiment-1
 import random
 
 exactly_nine = 0
+exactly_eight = 0
 eight_or_fewer = 0
 for batch in range(1000):
     sevens = 0
@@ -38,67 +57,57 @@ for batch in range(1000):
             sevens = sevens + 1
     if sevens == 9:
         exactly_nine = exactly_nine + 1
+    if sevens == 8:
+        exactly_eight = exactly_eight + 1
     if sevens <= 8:
         eight_or_fewer = eight_or_fewer + 1
 
 print("exactly 9 sevens:", exactly_nine)
+print("exactly 8 sevens:", exactly_eight)
 print("8 or fewer:", eight_or_fewer)
 ```
 
-Idea A says fair dice should give 9 most of the time, so 8 or fewer should
-be rare. Idea B says 9 is only the most common count, and many batches
-miss it.
+What changes when we run the cell again? Could the first two
+totals swap places? Could the third ever be smaller than the second?
 
-```predict
-type: choice
+<details class="dl-answer"><summary>how the three counts fit together</summary>
 
-Out of 1,000 batches of fair rolls, about how many give exactly 9 sevens?
+Over many repetitions we’d expect about 144 batches in 1,000 with
+exactly 9 sevens, about 141 with exactly 8, and about 443 with 8
+or fewer. The first two totals are close enough that either can
+come out ahead in a run.
 
-- Most of them, 700 or more
-  - This is close to what idea A predicts.
-- About half, around 500
-- About one in seven, around 150
-  - 9 is the most likely count, but many counts are nearly as likely.
-```
-
-Run it, and run it again. About 140 to 150 batches give exactly 9 sevens,
-and about 440 give 8 or fewer. The dice in the cell are as fair as a
-computer can make them. So 8 sevens in 54 rolls happens almost half the
-time with fair dice. It says nothing about the dice. Idea B matches what
-happens.
-
-How many rolls would make a small difference mean something? Can you
-change 54 to 5,400, so that one sixth is 900, and count the batches that
-land within 10 of 900? The test `if sevens >= 890 and sevens <= 910:`
-finds them. With 5,400 rolls the cell takes longer, so try 100 batches.
-
-<details class="dl-answer"><summary>what changes</summary>
-
-With 5,400 rolls, only about 3 batches in 10 land within 10 of 900, and
-about 7 in 10 land within 30. So 30 below 900 is still ordinary. But as
-a share, 30 in 900 is only about 3%, where 1 in 9 was 11%. The more rolls, the closer the share of
-sevens comes to one sixth, even though the count itself can be further
-from 900.
+Every batch with exactly 8 also counts towards 8 or fewer. That’s
+why we used two separate `if` statements. What would happen if we
+changed the last `if` to `elif`?
 
 </details>
 
 ## What each idea counts
 
-Idea A compares the result with one number, 9, and counts the gap: 8 is 1
-away. It treats one sixth of 54 as the count the dice should give. Idea B
-compares the result with every count the dice can give. It asks how often
-fair dice give 8 or fewer, and the experiment found about 440 batches in
-1,000.
+The **expected count** of 9 tells us the average we’d approach
+over many batches. Even the most likely single count, 9, appears
+in only about 14% of batches. Seeing 8 once gives us little reason
+to doubt the dice. It also leaves open the question of whether
+they’re fair.
 
-The two ideas also look at different things as the number of rolls grows.
-The count of sevens can move further from one sixth of the rolls, and the
-share of sevens still comes closer to one sixth. That is why the
-probability page rolled 10,000 times before it drew any conclusions.
+What if we rolled the dice 5,400 times? We’d expect 900 sevens.
+Being 30 short might sound like a much bigger gap than being one
+short. As a share of what we expected, though, 30 out of 900 is
+about 3%, while 1 out of 9 is about 11%.
 
-The slider below sets the number of rolls in a batch. The cell does not
-simulate. It calculates how likely each count of sevens is, for fair dice.
-It shows the chance of exactly one sixth of the rolls, and the chance of
-landing within 20% of that count.
+The slider below lets us compare two questions as the number of
+rolls grows.
+
+- How often do we get **exactly** the expected count?
+- How often do we get **within 20%** of it? For 54 rolls that
+  includes 8, 9 and 10 sevens. For 5,400 rolls the range is
+  720 to 1,080, including both ends.
+
+This cell calculates the chances for fair dice directly. We can
+use the slider without having to follow every line of the formula.
+What do you think will happen to the two percentages as we move
+from 54 to 5,400 rolls?
 
 ```python exec
 id: what-each-idea-counts-1
@@ -119,39 +128,73 @@ print("chance of exactly", expected, "sevens:", round(100 * chance_of(expected),
 print("chance within 20% of", expected, ":", round(100 * near, 1), "%")
 ```
 
-Move the slider from 6 up to 5,400. What happens to the chance of exactly
-one sixth? What happens to the chance of landing within 20% of it?
+The chance of hitting the expected count exactly falls, while
+the chance of landing within 20% rises over that comparison.
+What happens on the way? At 24 rolls we expect four sevens.
+At 30 rolls we expect five. Which whole numbers fall within
+20% in each case? That change helps explain the jumps.
+
+If you’d like to try a narrower range, what would we need to
+change in the line containing `0.8` and `1.2` to ask about 10%?
 
 ## Where else it happens
 
-Roll one fair die 12 times. Each face should appear about twice. How
-often is at least one face missing altogether?
+Suppose we roll one fair die 12 times. Each face has an expected
+count of two. Would you expect to see all six faces?
+
+Here are two ways to ask about a missing face.
+
+- We choose **3** before we roll. Does 3 fail to appear?
+- We look at the results. Is **any** face missing?
+
+```question
+id: which-faces
+type: multiple-choice
+answer: 2
+
+Suppose we see 1, 2, 3, 5 and 6 among our 12 rolls. Which count should increase?
+
+- Both counts
+  - One face is missing, but 3 did appear. Which face is missing?
+- Only the count for any face missing
+  - The missing face is 4. We would also have counted this batch in the first group if 3 had been missing.
+- Neither count
+  - We saw 3, but there are only five different faces here.
+```
+
+How far apart do you think the two counts will be after 1,000 batches?
+The set in the next cell lets us count the different faces we saw,
+even if a face came up several times.
 
 ```python exec
 id: where-else-it-happens-1
 import random
 
+three_missing = 0
 a_face_missing = 0
 for batch in range(1000):
     rolls = [random.randint(1, 6) for roll in range(12)]
+    if 3 not in rolls:
+        three_missing = three_missing + 1
     if len(set(rolls)) < 6:
         a_face_missing = a_face_missing + 1
 
-print("at least one face missing:", a_face_missing, "out of 1,000")
+print("3 missing:", three_missing)
+print("at least one face missing:", a_face_missing)
 ```
 
-```predict
-type: choice
+<details class="dl-answer"><summary>why the counts differ</summary>
 
-In about how many of 1,000 batches is a face missing?
+On average, about 112 batches in 1,000 have no 3. About 562 have
+at least one face missing. Every batch in the first group belongs
+to the second, just as every batch with exactly 8 sevens belonged
+to the group with 8 or fewer.
 
-- Hardly any
-- About one in ten
-- More than half
-```
+What if we multiplied the first estimate by six? A batch missing
+both 3 and 4 would be counted twice. The second `if` counts that
+batch just once.
 
-It is more than half, about 560 in 1,000. A fair die that never shows a
-3 in 12 rolls is not a strange die.
+</details>
 
 ## Where to read more
 
