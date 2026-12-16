@@ -7,7 +7,7 @@ pytest
 pytest-xdist
 # The linter, held to the short list of rules in ruff.toml: `ruff check`.
 # A minor version can add findings, so the range is the minor version.
-ruff~=0.17.4
+ruff~=0.17.7
 # The tutorials' own cells import these. The build runs every page's
 # solutions, and skips (with a note) any that need a package it cannot find.
 # A page that imports another library Pyodide ships (scipy, say) adds it
@@ -19,8 +19,8 @@ ruff~=0.17.4
 # assets/pyodide-setup.js fails tests/test_pyodide_source.py until they are
 # read again and this line names it. matplotlib stays unpinned: Pyodide's
 # 3.8.4 has no wheels for Python 3.13, and a figure's pixels are not checked.
-numpy==2.2.5
-pandas==2.3.3
+numpy==2.5.5
+pandas==3.1.2
 matplotlib
 # The pictures under dev/graphics/.
 svgwrite
