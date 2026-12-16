@@ -2,24 +2,29 @@ title: Programming and Design Principles
 code: 5N2927 · QQI Level 5
 status: beta
 card: >-
-  For a class taking Programming and Design Principles on its own. You go
-  from a first cell to tools of your own, then build a project with a team.
-  Choose the world your tasks are set in, like secret messages or pixel art.
+  We start with a few lines of Python, build a program of our own and
+  work with a team to make a game or tool someone else can use.
 description: >-
-  This is Programming and Design Principles (5N2927) on its own, without the
-  maths. The pages are the ones the integrated course uses, in the same
-  order, so a class taking only this module can start here.
+  If your class is taking Programming and Design Principles on its own,
+  you can start here. We use the same programming lessons as the
+  integrated course, in the same order.
 
 
-  Two series carry it. Programming Foundations goes from a first cell to
-  tools of your own: numbers and names, decisions, loops, functions, lists,
-  searching and sorting, and reading an error message. Working in a Team is
-  how the module is assessed: a project you plan, build and look back on with
-  others.
+  In Programming Foundations, we can change a few lines of code and run
+  them again. How could we get a program to make a decision, repeat a step
+  or find something in a list? When the result surprises us, we can follow
+  an example through the code to see what happened.
 
 
-  The tasks come in worlds you choose, page by page, such as secret messages
-  and pixel art. Pick the one that makes you curious.
+  Some pages offer a choice of worlds. You might use a loop to change
+  the letters in a secret message or to draw a pattern in pixel art.
+  The choice is yours on each page. You can explore either version or
+  compare the two.
+
+
+  Working in a Team introduces the project for assessment. We plan
+  together, try one another’s code and share three working versions.
+  What might we change after watching someone use the first one?
 contents:
 - title: Programming Foundations
   tutorials:

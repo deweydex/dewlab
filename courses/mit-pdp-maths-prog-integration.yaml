@@ -2,31 +2,32 @@ title: Programming and Maths, Integrated
 code: 5N2927 + 5N18396 · QQI Level 5
 status: beta
 card: >-
-  For anyone new to programming or maths, or coming back to them. You write
-  Python from the first page, use it to explore data, chance, graphs and
-  change, and build a project with a team. Choose the world your tasks are set
-  in, from dinosaurs to rockets. Not sure where to begin? Begin here.
+  How often will two dice add up to seven? How quickly does the length of
+  a day change? We can explore questions like these with Python, starting
+  with our first few lines of code.
 description: >-
-  This course teaches Programming and Design Principles (5N2927) and
-  Mathematics for Information Technology (5N18396) together, moving between
-  the two in the order a class needs them. It is for anyone new to either
-  subject, or coming back to them after a break. You do not need any Python
-  or maths to start.
+  This course brings Programming and Design Principles (5N2927) and
+  Mathematics for Information Technology (5N18396) together. You can start
+  here if you’re new to programming or coming back to maths after a break.
 
 
-  Four series carry it. Programming Foundations goes from a first cell to
-  tools of your own. Data, Chance and Logic works with real data, counting
-  and probability. Algebra and Functions draws graphs and solves equations in
-  code. Trigonometry and Calculus measures angles, waves and change. After
-  them comes a capstone project: you choose 1 of 7 briefs, from pictures
-  and sound to codes, electronics and the sea, and make it alone or in a
-  group. Last come a look back at your programs and a project you build
-  with a team.
+  Programming Foundations gives us a way to try out an idea. Once we can
+  repeat a calculation, we can simulate thousands of dice rolls in Data,
+  Chance and Logic. In Algebra and Functions we draw graphs and solve
+  equations. In Trigonometry and Calculus we can use a wave to describe
+  how daylight changes through the year and ask how well our model fits.
 
 
-  The tasks come in worlds you choose, page by page: secret messages and
-  pixel art, dinosaurs and exoplanets, sound, electronics and rockets, the sea
-  and the sky. Pick the one that makes you curious.
+  Some pages offer different versions of a problem, called worlds.
+  You might explore powers through music, rockets or the scale of a map.
+  You can switch worlds on the page to compare what changes and what
+  stays the same.
+
+
+  For the capstone project you can choose from seven briefs, including
+  pictures, sound and tides. Each has a version for one person and a
+  version for a group. Afterwards we look back at our programs and
+  develop a separate project as a team.
 
 
   The Dewey Track teaches the same two modules in a different way. If you are

@@ -57,9 +57,7 @@ class TestChoosing:
         assert chooser.locator("input[value='planets']").is_checked()
         assert cell(tab, "world-task--planets").is_visible()
         assert cell(tab, "world-task--pixels").is_hidden()
-        # The label naming each variant's world is for a page without
-        # JavaScript; with the chooser on show it would only repeat it.
-        assert tab.locator(".dl-world-label").first.is_hidden()
+        assert tab.locator(".dl-world-label:visible").all_inner_texts() == ["Planets"]
 
     def test_choosing_swaps_the_variants_and_is_remembered_for_the_page(self, tab):
         choose(tab, "pixels")
@@ -67,6 +65,8 @@ class TestChoosing:
         assert cell(tab, "world-task--planets").is_hidden()
         # A task with no pixels variant shows the page's own world's.
         assert cell(tab, "one-world--planets").is_visible()
+        # A shared fallback should not look like the choice has switched back.
+        assert tab.locator(".dl-world-label:visible").all_inner_texts() == ["Pixels"]
         # Cells every world shares stay.
         assert cell(tab, "world-start").is_visible() and cell(tab, "world-end").is_visible()
         tab.reload()

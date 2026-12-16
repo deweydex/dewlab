@@ -3694,7 +3694,12 @@ html[data-dl-embedded] .dl-page img { max-width: 100%; height: auto; }
   font-family: var(--dl-mono);
   font-size: 0.72rem;
 }
-.dl-worlds-on .dl-world-label { display: none; }
+.dl-worlds-on .dl-world-label {
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+}
+.dl-worlds-on .dl-world-shared { display: none; }
 @media print {
   /* A printed page has the chosen world, and says which. */
   .dl-world-chooser { display: none !important; }
