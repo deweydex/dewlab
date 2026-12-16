@@ -1207,12 +1207,12 @@ def tutorial_facets(
 
 def write_reference_index(tutorials: list[Tutorial]) -> Path:
     """One JSON file, `assets/reference-index.json`: every term every
-    tutorial introduces, in one list, for dewmini's Library rail.
+    tutorial introduces, in one list, for the Notebook's Library rail.
 
     Deliberately drops the rule a tutorial page's own Reference panel is
     built around — never show a reader a term they haven't been taught yet
     (`cumulative_glossary()`, assembled per page and series position).
-    dewmini has no position in a series; it's the workspace a reader opens
+    The Notebook has no position in a series; it's the workspace a reader opens
     outside the curriculum, so this index is the plain union instead.
 
     Built from `own_glossary()` so each entry names the tutorial that
@@ -1221,7 +1221,7 @@ def write_reference_index(tutorials: list[Tutorial]) -> Path:
     winning, the same key `cumulative_glossary()` dedupes on.
 
     Names the tutorial's *title*, not a link: this file ships inside
-    dewmini's offline bundle, which carries no tutorials, so a link would
+    the Notebook's offline bundle, which carries no tutorials, so a link would
     404 for every offline reader.
     """
     facets = tutorial_facets(tutorials)

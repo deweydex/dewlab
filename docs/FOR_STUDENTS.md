@@ -205,7 +205,7 @@ The data that a page uses is already in the file.
 
 The **Notebook** is an empty page for your own Python, and the **Workspace** is
 for your own web pages. Both are on the home page.
-[The Notebook and the Workspace](DEWMINI.md) explains them.
+[The Notebook and the Workspace](NOTEBOOK_AND_WORKSPACE.md) explains them.
 
 ---
 

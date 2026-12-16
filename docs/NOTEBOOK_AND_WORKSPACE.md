@@ -8,9 +8,6 @@ need to install anything.
 | The [Notebook](https://deweydex.github.io/dewlab/compose/notebook.html) | Python, to try an idea, solve a problem or keep a small project |
 | The [Workspace](https://deweydex.github.io/dewlab/compose/workspace.html) | Web pages in HTML, CSS and JavaScript |
 
-You may see their older names, *dewmini* and *dewmini web*, in a link or a file
-name.
-
 ---
 
 ## Starting a Notebook

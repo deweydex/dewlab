@@ -30,7 +30,7 @@ when it is no longer wanted.
       `deploy.yml` does not fetch Pyodide, so the published `notebook.zip`
       starts Python from the internet. Fetch it in `deploy.yml` (about 30 MB
       more, in the folder and again in the zip), or change the sentence in
-      `compose/notebook.html` and the paragraph in `docs/DEWMINI.md`.
+      `compose/notebook.html` and the paragraph in `docs/NOTEBOOK_AND_WORKSPACE.md`.
 
 - [ ] `WA-LO12` (code generators): mark it out of scope, or write a page. The
       map already leaves it out.
@@ -93,6 +93,6 @@ when it is no longer wanted.
       is named once, in `assets/pyodide-setup.js`. In 314 `sqlite3` is part of
       Python, not a package to load, so the package lists in
       `assets/pyodide-engine.js`, `assets/tutorial-runtime.js` and
-      `compose/dewmini.js` change. The glossary check's pins and its Python
+      `compose/notebook.js` change. The glossary check's pins and its Python
       version move with it, and so do `SHIPPED` in `builder/pyodide.py` and
       the numpy and pandas pins in `requirements-dev.txt` (pandas 3).

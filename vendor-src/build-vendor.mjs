@@ -109,7 +109,7 @@ for (const file of fonts.filter((f) => f.endsWith(".woff2"))) {
  * reading difficulty) and OpenDyslexic, both SIL OFL 1.1. Self-hosted
  * from the @fontsource packages — matching every other vendored asset
  * here rather than a Google Fonts CDN `<link>`, which this repository's
- * own offline bundle (write_dewmini_bundle())
+ * own offline bundle (write_notebook_bundle())
  * could never reach anyway. Regular and bold, roman and italic — four
  * faces per font, the minimum for a page's own bold/italic markdown to
  * render as a real face rather than a synthetic one — except Lexend,

@@ -15,7 +15,7 @@ import urllib.parse
 import pytest
 
 from test_compare import _open, _serve
-from test_dewmini_workbench import dewmini_url  # noqa: F401  (points the Notebook at local Pyodide)
+from test_notebook import notebook_url  # noqa: F401  (points the Notebook at local Pyodide)
 
 PAGE = "tutorials/a-challenge.html"
 CODE = "# A running total that never goes below zero.\nchanges = [5, -3, -4, 6]\ntotal = 0"
@@ -76,12 +76,12 @@ def link_to(browser, base_url, site_dir, target):
     return urllib.parse.urljoin(f"{base_url}/{PAGE}", href)
 
 
-def test_the_notebook_opens_it_beside_what_is_there(browser, base_url, site_dir, dewmini_url):  # noqa: F811
+def test_the_notebook_opens_it_beside_what_is_there(browser, base_url, site_dir, notebook_url):  # noqa: F811
     url = link_to(browser, base_url, site_dir, "notebook")
     context = browser.new_context()
     tab = context.new_page()
     try:
-        tab.goto(dewmini_url)
+        tab.goto(notebook_url)
         # A tab of the reader's own, already named after the page.
         tab.evaluate("""() => localStorage.setItem('dewmini:notebooks:v1', JSON.stringify({
             active: 'nb-mine', notebooks: [{id: 'nb-mine', name: 'a-challenge', view: 'cells',

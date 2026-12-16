@@ -36,7 +36,7 @@ import ci_scope  # noqa: E402
     (["builder/finding.py", "builder/config.py"], True, True, False),
     (["build.py"], True, True, False),
     (["site.yaml"], True, True, False),
-    (["compose/dewmini.js"], True, True, False),
+    (["compose/notebook.js"], True, True, False),
     (["pages/about.md"], True, True, False),
     (["data/co2-emissions.csv"], True, True, False),
     (["setup/cube.py"], True, True, False),

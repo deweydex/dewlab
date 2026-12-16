@@ -505,7 +505,7 @@ function makeEdgeResizable(panel, side = "right", min = 256, max = 640, onResize
 // One right-hand panel per corner tab (RIGHT_DOCK_PANELS above), each
 // opened by its own tab and closed by that tab again, its close button, or
 // Escape — a docked panel does not close on a click outside it (the rule
-// dewmini's own rails follow: "a docked rail must not
+// the Notebook's own rails follow: "a docked rail must not
 // close on an outside click, unlike a popover"), so the left dock's own
 // panel can stay open at the same time without either one stealing focus
 // from the other. Give Feedback, handled here too, is the popover that
@@ -3214,8 +3214,8 @@ function createCustomCellElement(id, type) {
   );
   // Duplicate and Delete read the same on a reader's own cell as on an
   // authored one (icon, glyph, and title alike — the delete "×" matches
-  // compose/dewmini.js's own delBtn) so the same muscle memory carries
-  // over; Share and the note's view/edit toggle have no dewmini
+  // compose/notebook.js's own delBtn) so the same muscle memory carries
+  // over; Share and the note's view/edit toggle have no Notebook
   // counterpart to match, since neither exists there.
   const duplicateBtn = iconButtonHtml(
     "dl-btn-duplicate", "&#10697;", "Duplicate",
@@ -4523,7 +4523,7 @@ function setCellRunning(cell) {
   const canStop = engine.canStop();
   if (canStop) {
     cell.runBtn.disabled = false;
-    if (runIcon) runIcon.innerHTML = "&#9632;"; // ■, matches compose/dewmini.js's own Stop affordance
+    if (runIcon) runIcon.innerHTML = "&#9632;"; // ■, matches compose/notebook.js's own Stop affordance
     setBtnLabel(cell.runBtn, "Stop");
     cell.runBtn.classList.add("dl-btn-stop");
   } else {
@@ -5031,7 +5031,7 @@ function saveNow() {
     // caches what the preview showed, only what would rebuild it: each
     // pane's current text, and whether Run had been pressed (so a reload
     // shows the script's effect again rather than a blank one, matching
-    // the same fix already made to dewmini's own Site tab).
+    // the same fix already made to the Notebook's own Site tab).
     siteEditors: siteEditors.map((editor) => ({
       name: editor.name,
       panes: Object.fromEntries(

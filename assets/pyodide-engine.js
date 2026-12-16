@@ -1,5 +1,5 @@
 /* The connection to Python for every page that runs it: the Notebook
- * (compose/dewmini.js) and a tutorial page (tutorial-runtime.js). It draws
+ * (compose/notebook.js) and a tutorial page (tutorial-runtime.js). It draws
  * nothing and stores nothing; it answers "start Python", "run this code"
  * and "what does this name mean" for the page that calls configure(),
  * which hands over its own output elements and status display so nothing
@@ -41,7 +41,7 @@ let onStatus = null; // (text, kind?) => show a status message on the page
 let packages = DEFAULT_PACKAGES; // which Pyodide packages to load at boot
 // The base URL dewlab_tools.py's own load_csv() resolves a dataset name
 // against — empty by default (right for a page at the site root),
-// overridable per page since dewmini lives one directory deeper
+// overridable per page since the Notebook lives one directory deeper
 // (compose/) and needs "../data/" to reach the same repo-root data/
 // folder the tutorial pages already share.
 let dataBase = "";

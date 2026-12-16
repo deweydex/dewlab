@@ -1,6 +1,6 @@
 
 import { createCodeEditor, setEditorTheme } from "../assets/vendor/codemirror.bundle.js";
-import * as dfs from "./dewmini-fs.js";
+import * as dfs from "./notebook-fs.js";
 import * as engine from "../assets/pyodide-engine.js";
 import * as jsEngine from "./js-cell-engine.js";
 import { mountSitePreview } from "../assets/site-relay.js";
@@ -17,10 +17,10 @@ const NOTEBOOKS_KEY = "dewmini:notebooks:v1";
 const NOTES_KEY = "dewmini:notes";
 
 // Beyond the curriculum's numpy/pandas/matplotlib baseline (DECISIONS.md
-// "Core libraries"), dewmini also loads sqlite3 (an unvendored stdlib
+// "Core libraries"), the Notebook also loads sqlite3 (an unvendored stdlib
 // module in Pyodide, one extra loadPackage() entry)
 // and Pillow (what image_input() decodes a picked file into). A tutorial
-// page stays on the narrower curriculum baseline; dewmini is a general
+// page stays on the narrower curriculum baseline; the Notebook is a general
 // notebook, not curriculum content, so it can afford the wider default.
 const DM_PACKAGES = ["numpy", "pandas", "matplotlib", "sqlite3", "Pillow"];
 
@@ -842,7 +842,7 @@ function renderDocMarkdown(text) {
 // after the first successful load. The same trade tutorial pages make in
 // assets/tutorial-runtime.js's own renderMaths(),
 // just gated differently: a tutorial page knows at build time, from its
-// manifest, whether it has maths; dewmini doesn't know until a reader
+// manifest, whether it has maths; the Notebook doesn't know until a reader
 // writes some, since a cell's content isn't decided until then. Kept as a
 // promise, not a boolean, so two text cells rendering maths for the first
 // time at once still share one fetch rather than racing two.
@@ -852,7 +852,7 @@ function loadKatexRenderMath() {
     katexRenderMathPromise = import("../assets/vendor/katex.bundle.js")
       .then((mod) => mod.renderMath)
       .catch((err) => {
-        console.error("dewmini: KaTeX failed to load; maths stays as source TeX", err);
+        console.error("Notebook: KaTeX failed to load; maths stays as source TeX", err);
         katexRenderMathPromise = null; // let the next attempt (a later cell, a retry) try again
         throw err;
       });
@@ -1103,8 +1103,8 @@ async function runWholeFile() {
     updateStatus(ok ? "Ran the file." : "The file stopped on an error.", ok ? "ok" : "error");
   } finally {
     running = false;
-    dfs.sync().catch((err) => console.warn("dewmini: filesystem sync after a file run failed", err));
-    refreshVariables().catch((err) => console.warn("dewmini: refreshing variables failed", err));
+    dfs.sync().catch((err) => console.warn("Notebook: filesystem sync after a file run failed", err));
+    refreshVariables().catch((err) => console.warn("Notebook: refreshing variables failed", err));
   }
 }
 
@@ -1443,7 +1443,7 @@ function createRunMoreMenu(cell) {
 // A Python cell's run-line — one line, below the code, folding together
 // whether it has run this session, in what order, how long it took,
 // and whether it's stale, rather than the three separate signals (a
-// stale badge, a duration line, no order at all) dewmini shipped
+// stale badge, a duration line, no order at all) the Notebook shipped
 // first. A cell that never runs against the shared
 // session — text — never gets one; `cell.runLineEl` is simply never set
 // for it, and every function below already guards on that.
@@ -1573,7 +1573,7 @@ function createCellElement(cell) {
   // it still reads as text sitting on the header, not as a form field.
   // Shares dl-cell-name with a tutorial page's own (there, static) name
   // span, so tutorial-style.css's colour/size/ellipsis rule needs no
-  // dewmini copy.
+  // Notebook copy.
   const nameEl = document.createElement("input");
   nameEl.type = "text";
   nameEl.className = "dm-cell-name dl-cell-name";
@@ -1730,7 +1730,7 @@ function createCellElement(cell) {
     //
     // Shift+Enter runs and moves to the next cell; Ctrl/Cmd+Enter runs and
     // stays put. That is the split every notebook tool a student will meet
-    // later uses, and dewmini previously had only the first key doing the
+    // later uses, and the Notebook previously had only the first key doing the
     // second key's job — a small thing to relearn twice.
     editorEl.addEventListener("keydown", (e) => {
       if (e.key !== "Enter") return;
@@ -2103,7 +2103,7 @@ async function ensurePyodide() {
   try {
     await dfs.init();
   } catch (err) {
-    console.warn("dewmini: filesystem mount failed", err);
+    console.warn("Notebook: filesystem mount failed", err);
   }
 }
 
@@ -2185,12 +2185,12 @@ async function executeCell(cell) {
       // shapes.py, open Files, and not see it until some unrelated
       // thing refreshed the panel.
       .then(() => renderFileList())
-      .catch((err) => console.warn("dewmini: filesystem sync after cell run failed", err));
+      .catch((err) => console.warn("Notebook: filesystem sync after cell run failed", err));
     // Same treatment for the Workbench's variable list: a run is
     // exactly when the namespace changed, so this is when it needs
     // redrawing — but it is a panel a reader may not even have open,
     // and never worth making a cell feel slower for.
-    refreshVariables().catch((err) => console.warn("dewmini: refreshing variables failed", err));
+    refreshVariables().catch((err) => console.warn("Notebook: refreshing variables failed", err));
   }
   return ok;
 }
@@ -2523,9 +2523,11 @@ function splitWebExport(text) {
 }
 
 // The first line of the header block below. parsePyCells() matches this
-// exact opening to tell dewmini's own header from a leading comment a
+// exact opening to tell the Notebook's own header from a leading comment a
 // file written elsewhere came with — a licence notice, say, which must
-// be kept. Change one and change the other.
+// be kept. Change one and change the other. It names the Notebook by its
+// old name, and keeps it: a .py a reader saved before the rename must still
+// lose its header when it comes back in.
 const PY_HEADER_OPENING = "# dewmini export";
 
 function cellsToPercentText(cellList, { bare = false } = {}) {
@@ -2535,7 +2537,7 @@ function cellsToPercentText(cellList, { bare = false } = {}) {
   // found" fallback already reads a markerless block back as one Python
   // cell, so nothing is lost by leaving it off. Leaving it *on* was the
   // actual bug this guards against: a plain .py a reader's own
-  // open(name, "w") wrote, or one they brought in from outside dewmini,
+  // open(name, "w") wrote, or one they brought in from outside the Notebook,
   // has no marker in it — the moment it was so much as opened in the file
   // view, let alone edited and saved, it silently grew one, turning an
   // ordinary script into something that looks like a notebook export the
@@ -2767,12 +2769,17 @@ function unfenceFromIpynb(source) {
   return match ? match[2] : source;
 }
 
+// The key a cell's own information sits under in a .ipynb. It is the
+// Notebook's old name, and it stays: the .ipynb files readers have already
+// saved carry it, and a file saved last year must still open.
+const IPYNB_METADATA_KEY = "dewmini";
+
 function ipynbCellMetadata(cell) {
-  const dewmini = {
+  const ours = {
     ...(IPYNB_FENCED_KINDS[cell.type] ? { type: cell.type } : {}),
     ...(typeof cell.lastRunMs === "number" ? { lastRunMs: cell.lastRunMs } : {}),
   };
-  return Object.keys(dewmini).length ? { dewmini } : {};
+  return Object.keys(ours).length ? { [IPYNB_METADATA_KEY]: ours } : {};
 }
 
 function cellsToIpynb(cellList) {
@@ -2787,7 +2794,7 @@ function cellsToIpynb(cellList) {
       cell_type: cell.type === CELL_TYPES.PYTHON ? "code" : "markdown",
       // nbformat requires a tool to preserve metadata keys it does not
       // recognise rather than discard them, so a cell's metadata is where
-      // dewmini's own information belongs. The file stays a valid Jupyter
+      // the Notebook's own information belongs. The file stays a valid Jupyter
       // notebook that Jupyter, JupyterLab, Colab and VS Code all open
       // normally — which is why dewlab needs no notebook format of its
       // own. Only what is read back on import is written: a name nothing
@@ -2795,7 +2802,7 @@ function cellsToIpynb(cellList) {
       metadata: ipynbCellMetadata(cell),
       source: splitLines(IPYNB_FENCED_KINDS[cell.type] ? fencedForIpynb(cell) : cellExportContent(cell)),
       ...(cell.type === CELL_TYPES.PYTHON
-        // No execution_count: dewmini does not number runs, and writing a
+        // No execution_count: the Notebook does not number runs, and writing a
         // number it did not measure would be a claim about the order this
         // notebook was run in that nothing here can support.
         ? { execution_count: null, outputs: cellOutputsForIpynb(cell) }
@@ -2922,7 +2929,7 @@ async function main() {
   try {
     const pyodide = await loadPyodide();
     await pyodide.loadPackage(PACKAGES);
-    // Browser-backed urllib, so a cell that read a URL in dewmini still
+    // Browser-backed urllib, so a cell that read a URL in the Notebook still
     // reads it here. Forgiving, like every other boot: a Pyodide without
     // the package must still start.
     try {
@@ -3552,14 +3559,14 @@ function parseIpynbCells(text) {
   if (!Array.isArray(notebook.cells)) throw new Error("that file has no cells array");
   return notebook.cells.map((c) => {
     const output = c.cell_type === "code" ? htmlForIpynbOutputs(c.outputs) : "";
-    const dewmini = (c.metadata && c.metadata.dewmini) || {};
+    const ours = (c.metadata && c.metadata[IPYNB_METADATA_KEY]) || {};
     const source = Array.isArray(c.source) ? c.source.join("") : c.source || "";
-    const kind = c.cell_type === "markdown" && IPYNB_FENCED_KINDS[dewmini.type] ? dewmini.type : null;
+    const kind = c.cell_type === "markdown" && IPYNB_FENCED_KINDS[ours.type] ? ours.type : null;
     if (kind) {
       const code = unfenceFromIpynb(source);
       const parts = kind === CELL_TYPES.WEB ? splitWebExport(code) : { content: code };
       return { id: generateId(), type: kind, style: "", ...parts, output: "", error: false,
-               ...(typeof dewmini.lastRunMs === "number" ? { lastRunMs: dewmini.lastRunMs } : {}) };
+               ...(typeof ours.lastRunMs === "number" ? { lastRunMs: ours.lastRunMs } : {}) };
     }
     return {
       id: generateId(),
@@ -3571,7 +3578,7 @@ function parseIpynbCells(text) {
       // stale badge stays quiet until this cell is actually run.
       error: Array.isArray(c.outputs)
         && c.outputs.some((o) => o && (o.output_type === "error" || o.name === "stderr")),
-      ...(typeof dewmini.lastRunMs === "number" ? { lastRunMs: dewmini.lastRunMs } : {}),
+      ...(typeof ours.lastRunMs === "number" ? { lastRunMs: ours.lastRunMs } : {}),
     };
   });
 }
@@ -3608,7 +3615,7 @@ function parsePyCells(text) {
   // Null until the first marker is seen. Anything buffered before then is
   // code the file opened with — a shebang, a block of imports — so it is
   // flushed as a Python cell rather than dropped. The one exception is
-  // dewmini's own header, recognised by its first line and discarded, so
+  // the Notebook's own header, recognised by its first line and discarded, so
   // that exporting and reopening a notebook returns the same cells
   // rather than one more note each time.
   let currentType = null;

@@ -1,6 +1,10 @@
 
 import * as engine from "../assets/pyodide-engine.js";
 
+// The folder Python works in, the browser database that remembers a
+// reader's chosen folder, and the folder in browser storage (OPFS_SUBDIR,
+// below) all carry the Notebook's old name, and keep it. A reader's files
+// are stored under them, and their code may name /mnt/dewmini in a path.
 const MOUNT_POINT = "/mnt/dewmini";
 const SYNC_DEBOUNCE_MS = 1500;
 
@@ -13,7 +17,7 @@ const HANDLE_KEY = "native-dir-handle";
 // engine.mountNative() — mapping Pyodide's mounted view directly onto
 // the origin's one shared OPFS root. Two tools doing that on the same
 // origin would see and could overwrite each other's files, invisibly,
-// the moment both existed. dewmini mounts its own named subdirectory of
+// the moment both existed. The Notebook mounts its own named subdirectory of
 // that shared root instead (see mountOpfsIfSupported() below) before handing
 // *that* handle to the same engine.mountNative() real-folder mounting
 // already uses — OPFS mounting and real-folder mounting are the same
@@ -89,12 +93,12 @@ async function mountOpfsIfSupported() {
   if (!("storage" in navigator) || typeof navigator.storage.getDirectory !== "function") return false;
   try {
     const opfsRoot = await navigator.storage.getDirectory();
-    const dewminiDir = await opfsRoot.getDirectoryHandle(OPFS_SUBDIR, { create: true });
-    await engine.mountNative(MOUNT_POINT, dewminiDir);
+    const ownFolder = await opfsRoot.getDirectoryHandle(OPFS_SUBDIR, { create: true });
+    await engine.mountNative(MOUNT_POINT, ownFolder);
     setBackend("opfs");
     return true;
   } catch (err) {
-    console.warn("dewmini: OPFS mount failed, falling back to IndexedDB storage", err);
+    console.warn("Notebook: OPFS mount failed, falling back to IndexedDB storage", err);
     return false;
   }
 }
@@ -138,7 +142,7 @@ async function mountBestBackend() {
         return;
       }
     } catch (err) {
-      console.warn("dewmini: a previously chosen folder is no longer usable", err);
+      console.warn("Notebook: a previously chosen folder is no longer usable", err);
       await idbDelete(HANDLE_KEY).catch(() => {});
     }
   }
@@ -229,7 +233,7 @@ let syncTimer = null;
 function scheduleSync() {
   clearTimeout(syncTimer);
   syncTimer = setTimeout(() => {
-    engine.syncFs().catch((err) => console.warn("dewmini: filesystem sync failed", err));
+    engine.syncFs().catch((err) => console.warn("Notebook: filesystem sync failed", err));
   }, SYNC_DEBOUNCE_MS);
 }
 

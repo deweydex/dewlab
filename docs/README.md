@@ -11,7 +11,7 @@ order.
   your work.
 - [Reading helpers](https://deweydex.github.io/dewlab/reading-helpers.html):
   accessibility, translation and listening to a page.
-- [Notebook and Workspace](DEWMINI.md): working on your own code and projects.
+- [Notebook and Workspace](NOTEBOOK_AND_WORKSPACE.md): working on your own code and projects.
 - [Frequently asked questions](FAQ.md) and [reporting a problem](REPORTING_A_PROBLEM.md).
 
 ## Teaching

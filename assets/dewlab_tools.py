@@ -648,7 +648,7 @@ def cell_filename(cell_id: str, label: str | None = None) -> str:
     surfacing the wrong line. `label`, when given, replaces `cell_id`
     entirely, in `linecache`'s own key as well as what a reader sees —
     unlike an id, a label is not guaranteed unique (a reader can name two
-    dewmini cells the same thing), so two same-named cells do share one
+    Notebook cells the same thing), so two same-named cells do share one
     `linecache` entry. That's harmless for either cell's own run: this
     module always re-registers a cell's source immediately before running
     it and formats its traceback immediately after, before any other cell
@@ -859,7 +859,7 @@ async def run_cell(
     Returns True if the code completed without raising, and leaves what the
     run amounted to in `_last_run` (`_summary()`). `label`, when given, is
     what a traceback's file line calls this cell instead of its own id —
-    a tutorial's author-given `name:`, or dewmini's "Cell 3" for a cell
+    a tutorial's author-given `name:`, or the Notebook's "Cell 3" for a cell
     nobody has named, rather than either's own internal id showing up in
     front of a reader. The whole lifecycle
     lives here, in Python, rather than being split across the JS runtime, so
@@ -1410,7 +1410,7 @@ async def load_csv(name: str, **read_csv_kwargs):
     refuses, the fetch fails with nothing useful attached, and a student
     reasonably concludes their own code is wrong. So a remote failure
     raises a message that says what happened and what to do instead:
-    downloading the file and adding it through dewmini's Files section
+    downloading the file and adding it through the Notebook's Files section
     always works, because a file already on the machine has no other
     website's permission to ask for.
     """
@@ -1843,7 +1843,7 @@ def _empty_result_notes(conn, statement: str) -> list[str]:
 
 
 def _run_sql_cell(conn, script: str, max_rows: int = 20):
-    """dewmini's own SQL cell type — internal plumbing a generated cell
+    """The Notebook's own SQL cell type — internal plumbing a generated cell
     call reaches, not something a reader is expected to call by name
     themselves; `run_query()` above is the public, one-statement version
     of the same idea.
@@ -1998,7 +1998,7 @@ def _summarise(value: object) -> str:
 def describe_globals() -> list[dict]:
     """What is currently defined in the shared namespace, as plain data.
 
-    Powers dewmini's variable inspector: a student can see what their code
+    Powers the Notebook's variable inspector: a student can see what their code
     actually made, which turns "I ran a cell and something happened" into
     something inspectable. Returns a list of `{name, type, summary, kind,
     builtin}` dictionaries — plain strings and one plain bool, nothing a
@@ -2023,7 +2023,7 @@ def describe_globals() -> list[dict]:
     `__all__` on a page with a SQL cell. The Python panel's own
     Variables/Functions/Packages lists (tutorial-runtime.js) filter this
     out, so "what's defined right now" means what a reader actually put
-    there, not the toolbox every page starts with; dewmini's own Variables
+    there, not the toolbox every page starts with; the Notebook's own Variables
     panel ignores the field and keeps showing everything, since compose
     has no such pre-seeded toolbox to distinguish from.
 

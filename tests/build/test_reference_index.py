@@ -332,7 +332,7 @@ groups:
 class TestTheCrossTutorialReference:
     """`write_reference_index()` deliberately breaks the rule TestTheReference
     protects — a reader is never shown a term not yet reached — because
-    dewmini has no position in a series to protect.
+    the Notebook has no position in a series to protect.
 
     The scenarios: two tutorials sharing a term, one of which also has a
     term of two kinds and an entry with an example (what each entry
@@ -369,7 +369,7 @@ class TestTheCrossTutorialReference:
         assert entry["origin"] == "A Title"
 
         # It carries no link to that tutorial: this file ships inside
-        # dewmini's offline bundle, which has no tutorials in it, so a link
+        # the Notebook's offline bundle, which has no tutorials in it, so a link
         # would 404 for every offline reader.
         assert "href" not in json.dumps(self.index(repo))
 
@@ -401,7 +401,7 @@ class TestTheCrossTutorialReference:
 
     def test_the_offline_bundle_carries_the_index(self, repo_with_assets):
         # Generated rather than checked in, so it needs its own copy step
-        # (_reference_index_for_bundle), or dewmini's Library is empty offline.
+        # (_reference_index_for_bundle), or the Notebook's Library is empty offline.
         write(repo_with_assets, "One.\n", slug="one")
         glossary(repo_with_assets, "one", [
             {"term": "x", "kind": "concept", "definition": "A thing."},

@@ -224,7 +224,7 @@ newButton.addEventListener("click", () => {
   nameEl.select();
 });
 
-/* Two clicks to delete, the way dewmini settled on: the first arms the
+/* Two clicks to delete, the way the Notebook settled on: the first arms the
  * button and says so, the second within a few seconds does it. */
 let armedUntil = 0;
 const DELETE_LABEL = "Delete this site";
@@ -269,7 +269,7 @@ fileInput.addEventListener("change", async () => {
 });
 
 /* One file per pane, named after the site — the same naming
- * triggerDownload() (compose/dewmini.js) uses for its own exports. */
+ * triggerDownload() (compose/notebook.js) uses for its own exports. */
 function triggerDownload(filename, content) {
   const blob = new Blob([content], { type: "text/plain" });
   const url = URL.createObjectURL(blob);

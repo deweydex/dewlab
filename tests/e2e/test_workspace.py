@@ -1,4 +1,4 @@
-"""The Workspace (dewmini web) runs no Python, so these serve the repo's source tree directly rather than a build.py output — compose/workspace.html's links already resolve against the real assets/ folder."""
+"""The Workspace runs no Python, so these serve the repo's source tree directly rather than a build.py output — compose/workspace.html's links already resolve against the real assets/ folder."""
 from __future__ import annotations
 
 import functools
@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 @pytest.fixture(scope="session")
-def dewminiweb_url():
+def workspace_url():
     class QuietHandler(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a):
             pass
@@ -31,7 +31,7 @@ def dewminiweb_url():
 
 
 @pytest.fixture()
-def page(browser, dewminiweb_url):
+def page(browser, workspace_url):
     """Exposes ``page.problems`` like conftest.py's fixture does: one test here deliberately breaks a pane's script, so "no problems" is a per-test assertion, not a teardown check."""
     context = browser.new_context()
     tab = context.new_page()
@@ -46,7 +46,7 @@ def page(browser, dewminiweb_url):
     )
     tab.problems = problems
 
-    tab.goto(dewminiweb_url)
+    tab.goto(workspace_url)
     tab.wait_for_selector(".dl-site-editor", timeout=15_000)
 
     yield tab
@@ -229,7 +229,7 @@ def test_an_emptied_name_box_shows_the_name_the_site_kept(page):
 
 
 def test_delete_removes_the_site_on_screen_even_if_the_saved_open_id_is_stale(
-    page, dewminiweb_url
+    page, workspace_url
 ):
     page.wait_for_timeout(400)  # let the first visit's own save land first
     page.evaluate(
@@ -241,7 +241,7 @@ def test_delete_removes_the_site_on_screen_even_if_the_saved_open_id_is_stale(
             ],
         }))"""
     )
-    page.goto(dewminiweb_url)
+    page.goto(workspace_url)
     page.wait_for_selector(".dl-ws-current", timeout=5_000)
     assert page.input_value("#dl-ws-name") == "Shown"
     page.click(".dl-ws-delete")
