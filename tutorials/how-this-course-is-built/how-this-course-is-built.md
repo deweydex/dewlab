@@ -1,7 +1,7 @@
 ---
 title: "How this course is built"
 year: "2026-2027"
-version: 2026.09.25.1
+version: 2026.12.16.1
 ---
 
 # How this course is built

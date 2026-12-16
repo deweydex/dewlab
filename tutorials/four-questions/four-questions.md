@@ -1,7 +1,7 @@
 ---
 title: "Four questions for any puzzle"
 year: "2026-2027"
-version: 2026.09.25.1
+version: 2026.12.16.1
 covers:
   a-game-of-snakes-and-ladders:
     covers: [PDP-LO5]
