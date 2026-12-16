@@ -773,7 +773,8 @@ under `packages`, with numpy, pandas and matplotlib, to load it as the page
 starts. A library Pyodide does not
 ship, such as seaborn or plotly, cannot be imported here. The build runs your
 solutions in its own Python and skips any whose imports it lacks, so add a
-library a page uses to `requirements-dev.txt` for CI to check them.
+library a page uses to `requirements-dev.txt` for CI to check them, at the
+version Pyodide ships where that installs.
 
 | Function | What it does |
 |---|---|
