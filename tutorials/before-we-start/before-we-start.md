@@ -1,179 +1,148 @@
 ---
 title: "Before we start: how this module works"
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.16.1
 ---
 
 # Before we start: how this module works
 
-Take a normal sheet of paper. Fold it in half. Fold it in half again,
-and again. How many times can you do this before the paper will not
-bend any more? Make a guess before you look at the choices.
+How many times could you fold a sheet of paper in half? If you
+have a sheet of A4 handy, you could try the first couple of folds.
+As the paper gets thicker, how many more do you think you’ll manage?
 
 ```question
 id: paper-folds-1
 type: multiple-choice
 answer: 2
 
-How many times can one normal sheet of paper be folded in half?
+Roughly how many times can you fold a sheet of A4 printer paper in
+half by hand?
 
 - About 3 times
-  - The paper gets thick quickly. But you can fold it a few more times
-    than this.
+  - The paper is already getting thicker, but there’s usually room
+    for a few more folds.
 - About 7 times
-  - After 7 folds, the paper is 128 layers thick, like a small
-    notebook. It is too stiff to bend.
+  - Seven folds leave a small, stiff stack of 128 layers. How far
+    you get depends on the paper and how you fold it.
 - About 12 times
-  - A student in California folded paper 12 times, in 2002. The paper
-    was a very long strip, more than a kilometre long.
+  - Britney Gallivan managed 12 folds in 2002. She used a strip of
+    paper more than a kilometre long.
 - About 50 times
-  - Each fold doubles the thickness. After 50 folds, a thin sheet of
-    paper would reach three quarters of the way to the Sun.
+  - The paper soon gets too stiff to fold by hand. We can still
+    work out how thick it would be after 50 folds.
 ```
 
-You have already done the most useful thing on this page. You made a
-guess before you knew the answer. Every page in this module starts like
-this.
+With every fold, the paper covers half as much of the table and the
+number of layers doubles. We can keep doubling on paper long after
+the sheet itself gets too stiff to fold.
 
-There is a surprise in the paper question. Each fold only doubles the
-paper. But after 50 folds, the paper would reach most of the way to the
-Sun. Doubling again and again is called a *power*. Later pages in this
-module are about powers. For now, notice the surprise.
+Suppose we start with paper a tenth of a millimetre thick. After 50
+doublings, the stack would reach about three quarters of the way to
+the Sun. There’s a way to check that at the end of this page.
 
 ## What this module is for
 
-This module is about the maths that schools teach everyone: fractions,
-powers, roots and logarithms. If you have ever thought "I am not a maths
-person", this module is for you.
+We’ll use pictures and everyday objects to explore fractions, powers,
+roots and logarithms. A fold gives us a fraction, 1/2. Keep track of
+the layers and you get the *powers* of 2. A logarithm lets us ask the
+question the other way round. If we know how many layers there are,
+how many times did we fold the paper?
 
-The name, *The Zen of Slashes and Surds*, comes from two things you will
-meet. A slash is the line in a fraction, like the line in 1/2. A surd is
-a number like the square root of 2. Its digits never end. Both words
-are new, and each names a small idea. At the end of the module, we hope they
-feel normal. (*Zen* is a word for a calm mind.)
+The slash in *The Zen of Slashes and Surds* is the line in 1/2. The
+surds turn up when we look at squares. A square with an area of 2
+square metres has sides exactly $\sqrt{2}$ metres long. The square
+root of 2 is an example of a *surd*. No whole number divided by
+another gives us that value exactly.
 
-## Nothing to memorise
+## Finding a rule again {#nothing-to-memorise}
 
-We will not memorise anything here. We practise an idea until it feels
-normal. That is called *fluency*.
+Think of a route you know well. You may have looked up the directions
+the first few times you went that way. Now you can probably find your
+way even if a street is closed.
 
-Think of the way to a shop you visit every week. You did not learn the
-way from a list. You walked it many times, and now you do not need to
-think about it. Fluency in maths is like that. It comes from doing many
-small problems, not from remembering rules.
+That’s the kind of *fluency* we’re aiming for in maths. We’ll practise
+using an idea in different situations. If a rule slips your mind,
+you’ll have a picture or an example to help you work it out again.
 
-Every rule in this module comes from a picture: a pizza cut into
-slices, a sheet of folded paper, a square of beads. If you forget a
-rule, you can make it again from its picture. The picture is always
-there.
+## What a guess can tell us {#a-guess-comes-first}
 
-## A guess comes first
+A guess gives you something to compare with what happens. Perhaps you
+managed a different number of folds from the one in the answer. Was
+your paper thinner, or did you fold it a different way?
 
-Each step asks a question first, and explains after. Make a guess, even
-when you are not sure. Sometimes your guess and the answer are
-different. That is the most useful kind of guess, because it shows you
-exactly where to look.
+Some questions about a program ask how sure you are. If you choose
+**I’m not sure yet**, you can make a guess or choose **Run it and see**.
 
-Some questions ask how sure you are. One choice is always "I'm not sure
-yet". Choose it, and a hint opens. Nothing on these pages keeps a score,
-and nothing is sent anywhere.
+## Choosing your pace {#calm-is-the-goal}
 
-## Calm is the goal
-
-When learning goes well, you feel curious. You want to know what
-happens next. Sometimes that feeling slowly changes. You start to feel
-frustrated: annoyed, tired or stuck. It is useful to notice this change.
-It usually means that a step was too big. A smaller step helps more
-than trying harder.
-
-So calm is a goal of this module, as well as the maths. You will see
-this box twice on every page. It says the same thing every time.
+The *Zen* in the title is a reminder that you can set the pace.
+From time to time you’ll see a box like this one.
 
 {{include: setup/zen-calm-check.md}}
 
-You can try it now, while nothing here is hard. How do you feel at
-the moment? You do not need to write anything. Noticing is enough.
+## How the hints work {#small-steps-up-a-mountain}
 
-## Small steps up a mountain
+Some problems have a hint and a worked answer. You can open either
+one when you want it.
 
-Think of understanding as the top of a mountain. Nobody has to jump to
-the top. Each page is a path of small steps. Most steps are one picture
-and one question.
-
-When a step feels too big, look under its question for a line that says
-"stuck? here are some steps". Click it, and it opens. Inside, the step
-is cut into smaller steps. Here is one to try.
-
-A sheet of paper is folded in half 3 times. How many layers thick is it
-now?
+How many layers will you have after folding a sheet of paper in half
+3 times?
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. Before any folds, there is 1 layer.
-2. One fold puts the paper on top of itself, so 1 layer becomes 2.
-3. The next fold does the same to those 2 layers.
-
-**Think about:** what one fold does to any number of layers.
-
-**Try this next:** how many layers after 4 folds?
+1. Start with 1 layer. The first fold gives you 2.
+2. Fold again. You now have 2 layers on top of another 2.
+3. How many layers are there now? Double that number once more.
 
 </details>
 
 <details class="dl-answer"><summary>answer</summary>
 
-8 layers. Each fold doubles the layers: 1, then 2, then 4, then 8.
+8 layers. Each fold doubles the number of layers, so we go from
+1 to 2, then to 4, then to 8.
 
 </details>
 
-The steps come first. The answer waits in its own fold, after the
-steps. Open the steps at any time. Open the answer when you have
-tried.
-
 ## Hearts, letters or numbers
 
-On many pages you can choose how the maths is written. We can write
-the same pattern with shapes, with letters, or with numbers:
+Here are three ways to write the same pattern.
 
 $$\heartsuit \times \heartsuit \times \heartsuit \qquad a \times a \times a \qquad 5 \times 5 \times 5$$
 
-A shape means: *any number can be here. Look at the pattern.* A letter
-in algebra means the same thing. Numbers let you check a pattern with a
-calculator.
+Each heart stands for the same number. The letter *a* does the same
+job in algebra. If you choose 5 for the heart or for *a*, you get
+the calculation on the right. Choose 2 instead and you get
+2 × 2 × 2, the number of layers after 3 folds.
 
-On these pages, a box under the title shows the three ways. Choose the
-one that feels calmest. You can change it at any step, and the page
-remembers your choice.
+On some pages you’ll see **Choose a world for this page**. You can
+switch between **Numbers**, **Squiggles** (the shapes) and **Letters**
+to explore the same idea through different examples.
 
 ## Pictures, questions and a little Python
 
-Most steps in this module are a picture and a question. Some pages also
-have a box of Python. Python is a language for computers. The box holds
-a small program that draws a picture or checks a sum. You do not need
-to know any programming. Press **Run** under the box to see what it
-does. Then change a number and run it again.
+Some pages include short programs written in Python. Even if you’ve
+never written any code, you can press **Run** to draw a picture or
+check a calculation. Try changing one number and running the program
+again to see what difference it makes.
 
 <details class="dl-why"><summary>Why this way?</summary>
 
-At school, maths is often taught as rules to memorise and use
-quickly, which puts speed and memory first.
-
-This module does the opposite. A rule comes last, after a picture that
-shows why it works. You write the rule in your own words before you see
-ours. Nothing is timed. This way is slower. But you get a rule you can
-make again when you forget it. And you get a way of working that stays
-calm when the maths gets harder.
+One reason to use a program is that we can carry on where our hands
+have to stop. Once we’ve seen what a fold does to the paper, we can
+tell the computer to double the thickness as many times as we like.
+The rule comes from the paper.
 
 </details>
 
 ## Looking back
 
-A step will feel too big one day. Which idea from this page would help
-you then?
+How many layers would you expect after 4 folds? You might picture
+the paper, double the last number or write out the multiplication.
 
-A challenge, if you want one. The paper question said that 50 folds
-would reach most of the way to the Sun. Can you check it? The program
-below doubles the paper 7 times. How can you make it fold 50 times? The
-Sun is about 150,000,000 km away.
+How could we check the claim about reaching three quarters of the
+way to the Sun? The program below starts with paper 0.1 mm thick
+and prints the thickness after each of the first seven folds.
+You can try it by choosing **Open it in the Notebook**.
 
 ```python challenge
 # How thick is a sheet of paper, folded again and again?
@@ -183,15 +152,20 @@ for fold in range(1, 8):
     print(fold, "folds:", thickness_mm, "mm")
 ```
 
+In Python, `range(1, 8)` starts at 1 and stops just before 8. What
+would you change to include fold 50?
+
+There are 1,000,000 millimetres in a kilometre. Divide the last
+thickness by 1,000,000 to compare it with the distance to the Sun,
+about 150,000,000 km.
+
 ## Read more
 
-The pictures in this module come from the classrooms of Maria
-Montessori. In a Montessori classroom, children hold fraction pieces and
-beads in their hands before they write any maths down. Montessori's
-first book in English,
-[*The Montessori Method*](https://www.gutenberg.org/ebooks/39863)
+The pictures in this module draw on Maria Montessori’s use of beads
+and fraction pieces to explore maths by hand. Her first book in
+English, [*The Montessori Method*](https://www.gutenberg.org/ebooks/39863)
 (1912), is free to read.
 
-The student who folded paper 12 times was Britney Gallivan. The story,
-with the formula Gallivan found for how much paper each fold needs, is
-on [Wikipedia](https://en.wikipedia.org/wiki/Britney_Gallivan).
+[Britney Gallivan’s story](https://en.wikipedia.org/wiki/Britney_Gallivan)
+includes the formula she worked out for the length of paper she’d
+need to make those 12 folds.

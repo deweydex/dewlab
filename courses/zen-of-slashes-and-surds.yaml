@@ -1,36 +1,25 @@
 title: The Zen of Slashes and Surds
 status: beta
 card: >-
-  For anyone who was told they are not a maths person. Fractions, powers,
-  roots and logarithms, in small calm steps with pictures, and nothing to
-  memorise.
+  How much thicker does a sheet of paper get each time you fold it in
+  half? Explore fractions, powers, roots and logarithms through pictures
+  and everyday questions.
 description: >-
-  This module is for you if maths has ever made you feel stuck, slow or
-  lost. It covers what school was supposed to: fractions (the slashes),
-  powers, roots (the surds) and logarithms, and how to see numbers as
-  pictures.
+  Fold a sheet of paper in half and it covers half as much of the
+  table. It also has twice as many layers. The same fold gives us a
+  way into two ideas in maths, fractions and powers.
 
 
-  Nothing here is to be memorised. We practise each idea until it feels
-  normal, and a rule always comes after the picture that makes it
-  sensible. Every step starts with a guess, and a guess that differs
-  from what happens is the most useful kind.
+  We’ll follow those ideas into roots and logarithms, draw graphs and
+  try our hand at balancing equations. Along the way, you can switch
+  between numbers, shapes and letters in some of the examples.
 
 
-  Calm is the goal. Twice on every page there is a calm check, a moment
-  to notice whether the work still feels interesting or has started to
-  feel like a fight, with three ways on if it has.
-
-
-  You can do most of this module with pictures and questions, and no
-  programming at all. When a page offers Python, it is there to draw a
-  picture you can change, or to check your own work.
-
-
-  Every part of the module is written now: fractions, powers, roots and
-  logarithms, numbers as pictures and graphs, and a first look at
-  equations. The pages will change as people use them. Tell us what
-  works for you and what does not.
+  There’s time to make a guess, check it against a picture and put
+  what you notice into your own words. If you’d like to explore a
+  pattern further, some pages have short Python programs you can
+  change and run. You can also work through the maths without any
+  programming.
 contents:
 - title: Before we start
   tutorials:
