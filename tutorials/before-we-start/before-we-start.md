@@ -1,7 +1,7 @@
 ---
 title: "Before we start: how this module works"
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.16.1
 ---
 
 # Before we start: how this module works
