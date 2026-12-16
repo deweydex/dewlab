@@ -16,21 +16,20 @@ practice_across:
   - when-it-goes-wrong
   - how-we-got-here
 year: "2026-2027"
-version: 2026.11.30.1
+version: 2026.12.16.1
 ---
 
 # Mixed problems: programming
 
-How do we recognise the kind of computation a problem needs?
-The examples in this collection bring together ideas that we
-have explored separately. Some have several possible solutions,
-and some involve making a decision about what the result should
-mean.
+If two scores tie for first place, what counts as second? If a shop
+offers two discounts, does the order matter? Working through a small
+example by hand can help us decide what our program should do.
 
-The example calls offer a place to record predictions and
-compare them with your program's results. As you develop an
-approach, you may also discover cases you want to test or
-questions you want to investigate further.
+Several cells below contain the beginning of a function. The first
+version might give the same answer for every input. We can use the
+examples beneath it to work out what we want the function to return,
+then change the code and compare the results. Which other input would
+help you decide whether your idea works?
 
 ## 1. Even, odd and zero
 
@@ -106,9 +105,10 @@ def above_average(marks):
     average = sum(marks) / len(marks)
     return [mark for mark in marks if mark > average]
 ---
-This approach makes two passes: one to calculate the mean and another
-to filter the marks. An empty input returns `[]` by our chosen contract;
-we avoid attempting to calculate its undefined mean.
+We visit the marks twice. The first pass gives us the mean, so we
+know which marks to keep on the second pass. With no marks, we return
+`[]` before we get to the division. What would the divisor be if we
+left out that check?
 ```
 
 ## 3. The second largest
@@ -255,14 +255,20 @@ union of two sets.
 
 ## 6. Two discounts
 
-A shop takes 10% off orders over €50 and, after that discount,
-takes a further €5 off for customers with a loyalty card.
-The final price cannot be negative.
+A shop offers two discounts. A customer with a loyalty card brings
+a €50 order to the till. Which discounts apply?
 
-Our function `to_pay(total, loyalty)` accepts a non-negative
-order total and a Boolean indicating whether the customer
-has a loyalty card. Its result is the price rounded to
-two decimal places.
+Here are the shop’s rules, in the order it uses them.
+
+1. An order over €50 gets 10% off.
+2. A loyalty card takes €5 off **any** order, even one that didn’t
+   qualify for the first discount. The price can’t fall below zero.
+
+In `to_pay(total, loyalty)`, `total` is the original price in euros,
+zero or more. We use `True` for `loyalty` if the customer has a card
+and `False` otherwise. The function returns
+the final price rounded to two decimal places. What does the €3 example
+below let us check that the €50 example doesn’t?
 
 ```python exec
 id: two-discounts-1
@@ -290,11 +296,13 @@ def to_pay(total, loyalty):
         total = max(0, total - 5)
     return round(total, 2)
 ---
-The docstring records the strict threshold, the order of the discounts
-and the minimum price. These decisions affect the calculation. The
-float-based implementation is useful for this exercise; software that
-handles money may need decimal arithmetic or integer cents and an
-explicit rounding policy.
+At exactly €50, only the card discount applies, so a cardholder pays
+€45. For a €3 order, `max(0, total - 5)` keeps the price at zero.
+On a €60 order we first take off €6, then €5. Where would we get a
+different answer if the second `if` were an `elif`?
+
+This exercise uses Python floats. A shop could instead keep prices
+in cents and decide how to round a discount worth part of a cent.
 ```
 
 How much difference would it make to reverse the order of the
@@ -303,14 +311,17 @@ and another for which it does not?
 
 ## 7. The longest word, however it is written
 
-A program that examines text needs to decide what counts
-as a word. We will use the whitespace-separated pieces of
-a string, convert each to uppercase and retain just the
-characters for which `.isupper()` is true.
+Is the exclamation mark part of the word `bridge!`? What about
+the hyphen in `co-operate`?
 
-The function `longest_word(sentence)` returns the longest
-resulting word, keeping the first in the event of a tie.
-A sentence with no such letters gives an empty string.
+For this version of `longest_word(sentence)`, we split the text at
+spaces, tabs and line breaks. Within each piece we convert the text
+to uppercase and keep only characters for which `.isupper()` is true.
+That makes `bridge!` into `BRIDGE` and `co-operate` into `COOPERATE`.
+
+The function returns the longest word left after those changes.
+If two words tie, we keep the first. If nothing is left, we return
+the empty string `""`.
 
 ```python exec
 id: the-longest-word-however-it-is-written-1
@@ -344,11 +355,9 @@ def longest_word(sentence):
             best = letters
     return best
 ---
-The first case gives `"BRIDGE"`. The function combines nested iteration,
-filtering characters and tracking the best result so far. A token of
-only punctuation contributes no letters. The approach joins letters on
-either side of punctuation within a token; splitting on punctuation
-instead would be a different definition of a word.
+The first case gives `"BRIDGE"`. In the second, `"BB"` and `"CC"` are
+equally long. The test `len(letters) > len(best)` keeps `"BB"`.
+What would change if we used `>=`?
 ```
 
 Consider the word "co-operate". Would you want to count it
@@ -449,8 +458,8 @@ title: another way
 def same_letters(a, b):
     return sorted(a) == sorted(b)
 ---
-Sorting both puts the same letters in the same order, if they are the same
-letters.
+Sorting keeps every copy of each letter. `LOOP` and `POLO` both give
+`['L', 'O', 'O', 'P']`. Which letter would appear twice for `PLOP`?
 ```
 
 We could use this function to build a game that finds
@@ -487,11 +496,13 @@ would also need to account for the work of sorting it.
 Suppose a puzzle asks us to choose two entries from a list of
 numbers so that their sum is a particular target.
 
-The function `pair_summing_to(numbers, target)` returns any
-two values from distinct positions whose sum equals the
-target, or `None` if no pair exists. The same value may
-appear twice in a result, provided that two occurrences
-exist in the input.
+Our function `pair_summing_to(numbers, target)` returns a list of two
+values that add up to the target, or `None` if no pair exists.
+Any pair that works will do, but the values must come from different
+positions. The examples below list the values in their original order.
+
+What should happen with a target of 10 if we have `[5]`? What if
+we have `[5, 5]`?
 
 ```python exec
 id: a-pair-that-adds-up-1
@@ -570,10 +581,10 @@ def surname(name):
 by_surname = sorted(names, key=surname)
 print(by_surname)
 ---
-Hopper, Jones, Lovelace, Turing. Taking the last word is a guess about
-names: it does not suit Sparck Jones, whose surname is two words, for names
-written family name first, and for anybody with one name. It works for
-most of this list. "Surname" is not something every name in the world has.
+The keys are Hopper, Jones, Lovelace and Turing, in that order.
+The program follows our rule, but the last word alone misses part
+of the surname Sparck Jones. How would the same rule handle a list
+where some people write their family name first?
 ```
 
 The choice of representation matters here. What information
@@ -606,9 +617,9 @@ merge([2, 2], [2])
 ```
 
 ```hint
-Keep an index into each list. On each pass of the loop, take the smaller
-of the two front elements, and add 1 to that list's index. When one list
-has no elements left, add the rest of the other list at the end.
+Suppose the first cards are 1 and 2. Once we take the 1, the next
+comparison is between 4 and 2. Which list’s index moved? When one
+hand runs out, what do we already know about the remaining cards?
 ```
 
 ```solution
@@ -687,9 +698,9 @@ print(row)
 What will it print?
 
 - []
-  - The function emptied the list.
+  - That would happen with `items.clear()`. Does assigning a new list change the one that `row` refers to?
 - [1, 2, 3]
-  - `items = []` gave the name `items` a new list, inside the function.
+  - Inside the function, `items` now refers to a new list. The name `row` still refers to the original.
 ```
 
 <details class="dl-answer"><summary>why</summary>
@@ -713,7 +724,7 @@ and hexadecimal. What if the base were another input to
 the calculation?
 
 The function `to_base(n, base)` accepts a non-negative
-integer and a base from 2 through 16. Its result represents
+integer and a base from 2 through 16. It returns a string representing
 that integer using the digits `0123456789ABCDEF`, with no
 leading zeros except for the representation of zero itself.
 
@@ -733,9 +744,10 @@ to_base(0, 2)
 ```
 
 ```hint
-It is the `to_binary` function from *How programming languages came to
-be*, with `base` in place of 2. `n % base` is the last digit,
-and `digits[n % base]` writes it.
+In [How programming languages came to be](tutorial:how-we-got-here#the-only-language-the-machine-understands),
+`to_binary` uses the remainder after division by 2 to find the last
+digit. What does `n % base` tell us instead? If the remainder is 15,
+which character does `digits[15]` give us?
 ```
 
 ```solution
@@ -749,8 +761,9 @@ def to_base(n, base):
         n = n // base
     return text
 ---
-`101010`, `FF` and `52`. One function covers binary, hex and every base
-between: the base is a parameter, not a new program.
+The four calls return `"101010"`, `"FF"`, `"52"` and `"0"`.
+The last case never enters the loop. Without the separate check for
+zero, what would be in `text` when we returned it?
 ```
 
 Python's `int(text, base)` provides an independent way to
@@ -758,19 +771,22 @@ check the values that our function produces.
 
 ## 17. A week of steps
 
-A person records their daily step counts and wants to learn
-something about their activity over several days. Our
-function `report(steps)` accepts a non-empty list of counts
-and produces a dictionary with four entries:
+How many days were above average, and how many of those days came
+one after another? The two answers might be quite different.
 
-- `"most"`: the first day with the highest count;
-- `"fewest"`: the first day with the lowest count;
-- `"above average"`: the number of days strictly above the mean;
-- `"longest run"`: the longest sequence of consecutive days
-  strictly above the mean.
+The list called `week` in the next cell includes an eighth day.
+We’ll use all eight counts to work out one mean. For any non-empty
+list of daily counts, `report(steps)` returns a dictionary with
+four entries.
 
-The day numbers start at 1. Although the example variable
-is called `week`, there are eight daily counts in it.
+| Key | What the number tells us |
+|---|---|
+| `"most"` | The first day with the highest count |
+| `"fewest"` | The first day with the lowest count |
+| `"above average"` | How many days were strictly above the mean |
+| `"longest run"` | The length of the longest unbroken run of days above the mean, or 0 if there were none |
+
+We count days from 1. What would all four entries be for just one day?
 
 ```python exec
 id: a-week-of-steps-1
@@ -816,15 +832,18 @@ def report(steps):
 week = [4200, 8100, 9000, 3000, 7600, 8800, 9100, 2000]
 print(report(week))
 ---
-Day 7 has the most and day 8 the fewest; five days are above the average
-of 6,475; the longest run is three. The current run and the best so far is
-the pattern worth taking away: the same lines find the longest run of
-anything.
+Day 7 has the most steps and day 8 the fewest. The mean is 6,475.
+Days 2 and 3 form one run, and days 5, 6 and 7 form another. That
+gives us five days above the mean and a longest run of three.
+
+Day 8 brings `run` back to zero. If we returned that value instead
+of `longest`, what would we lose? With `[5000]`, the only count is
+equal to the mean, so both lengths finish at zero.
 ```
 
-Could a person maintain their longest run by adding just one
-new count each day? Consider what happens to the mean and
-the definition of a run when a new measurement arrives.
+What if we added a ninth day with 30,000 steps? Before running the
+function again, which of the earlier days do you think would still
+be above the new mean?
 
 ## 18. Sorted, and the same things
 
@@ -910,23 +929,25 @@ missing([], 1)
 ```
 
 ```hint
-You know what the list *should* add up to: 1 + 2 + … + n is n(n + 1)/2,
-from [Repeating steps with loops](tutorial:repeating-yourself). What is
-the difference between that and what it does add up to?
+What would the list add up to with every number still in it?
+In [One to a hundred](tutorial:repeating-yourself-practice#4-one-to-a-hundred)
+we paired the first number with the last. For the numbers from 1 to
+`n`, the total is `n * (n + 1) // 2`. How does that compare with
+the sum of the numbers we have?
 ```
 
 ```solution
 def missing(numbers, n):
     return n * (n + 1) // 2 - sum(numbers)
 ---
-One pass, no sorting. Sorting and looking for the gap works too, and so
-does checking each number from 1 to n. The sum uses something you *know*
-about the data, not only what you can see in it, and that is usually where
-the good answer is.
+For the first example, the numbers from 1 to 5 add up to 15.
+The four numbers we have add up to 12. The gap of 3 tells us which
+number is missing because we know that exactly one was removed and
+none were repeated.
 ```
 
-If two numbers were missing instead of one, would the same
-information identify them both?
+What if two numbers went missing from 1 through 5 and the gap
+between the sums was 5? How many different pairs could explain it?
 
 ## 20. Somebody else's function
 
