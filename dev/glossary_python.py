@@ -69,7 +69,9 @@ PYTHON_BASICS = ROOT / "planning" / "curriculum" / "python-basics.yaml"
 sys.path.insert(0, str(ROOT / "assets"))    # so `tutorial_tools.check` imports
 
 # Modules whose functions get a signature: Python's own, and the course's.
-OWN_MODULES = {"tutorial_tools"}
+# tutorial_tools re-exports dewlab_tools' functions, and a function's
+# __module__ names the file it is written in, so both count as the course's.
+OWN_MODULES = {"tutorial_tools", "dewlab_tools"}
 
 KEYWORD = object()   # what resolve() returns for `lambda`, `elif` and the rest
 

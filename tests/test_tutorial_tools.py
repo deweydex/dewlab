@@ -5,6 +5,7 @@ cell, `load_csv`, widget event handlers) is covered by the e2e test instead."""
 from __future__ import annotations
 
 import sqlite3
+import subprocess
 import sys
 from contextlib import contextmanager
 from pathlib import Path
@@ -13,7 +14,13 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "assets"))
 
+import dewlab_tools as dt  # noqa: E402
 import tutorial_tools as tt  # noqa: E402
+
+# Most tests go through tutorial_tools, the module a cell imports, which
+# re-exports dewlab_tools and reads its state live. A test that sets
+# dewlab_tools' state sets it on `dt`: set on `tt`, it would only hide the
+# real value (see tutorial_tools' own docstring).
 
 
 @contextmanager
@@ -141,7 +148,7 @@ class TestInput:
 
     def test_a_stdin_that_may_not_wait_never_asks_the_reader(self, cell):
         tt._set_live_reader(lambda prompt, cell_id: pytest.fail("asked the reader"))
-        with self.reading(tt._Stdin(live=False)), pytest.raises(EOFError, match="cannot wait"):
+        with self.reading(tt._Stdin(cannot_wait=tt._NO_TYPING)), pytest.raises(EOFError, match="cannot wait"):
             input()
 
     def test_begin_replaces_stdin_and_end_puts_it_back(self):
@@ -213,9 +220,54 @@ class TestSuppressedReprs:
         assert "dl-repr" in cell.html
 
 
+class TestTheTwoModules:
+    """tutorial_tools is dewlab_tools plus what only a tutorial page asks
+    for. Every name a cell, a saved notebook or a page has used from
+    tutorial_tools still answers, and dewlab_tools stands on its own."""
+
+    def test_every_name_a_cell_has_comes_through(self):
+        assert tt.__all__ == dt.__all__
+        for name in dt.__all__:
+            assert getattr(tt, name) is getattr(dt, name), name
+
+    def test_a_name_outside_all_still_imports_from_tutorial_tools(self):
+        from tutorial_tools import data_note, run_cell, shape_live  # noqa: PLC0415
+
+        assert (data_note, run_cell, shape_live) == (dt.data_note, dt.run_cell, dt.shape_live)
+
+    def test_state_is_read_from_dewlab_tools_as_it_stands(self, cell):
+        assert dt._current is not None
+        assert tt._current is dt._current
+        assert tt._page_globals is dt._page_globals
+
+    def test_setting_dewlab_tools_state_here_is_refused(self):
+        """It would only hide the real value: see tutorial_tools._Facade."""
+        before = dt._data_index
+        for name in ("_data_index", "_current", "show"):
+            with pytest.raises(AttributeError, match=f"set dewlab_tools.{name}"):
+                setattr(tt, name, None)
+        assert dt._data_index is before
+        assert "_data_index" not in vars(tt)
+
+    def test_its_own_names_can_still_be_patched(self, monkeypatch):
+        monkeypatch.setattr(tt, "holds", lambda expression: True)
+        assert tt.holds("no_such_name")
+
+    def test_dewlab_tools_imports_nothing_of_tutorial_tools(self):
+        assets = Path(__file__).resolve().parent.parent / "assets"
+        program = (
+            f"import sys; sys.path.insert(0, {str(assets)!r}); import dewlab_tools; "
+            "print('tutorial_tools' in sys.modules)"
+        )
+        result = subprocess.run(
+            [sys.executable, "-I", "-c", program], capture_output=True, text=True, check=True,
+        )
+        assert result.stdout.strip() == "False"
+
+
 class TestOutsideACell:
     def test_output_functions_refuse_to_run_outside_a_cell(self):
-        tt._current = None
+        dt._current = None
         with pytest.raises(RuntimeError, match="running cell"):
             tt.show(1)
         with pytest.raises(RuntimeError, match="running cell"):
@@ -597,7 +649,7 @@ class TestQueryRows:
         assert tt._query_rows("select name from t where name = ?", ["Ada"]) == [{"name": "Ada"}]
 
     def test_no_active_cell_is_not_required(self):
-        tt._current = None
+        dt._current = None
         conn = sqlite3.connect(":memory:")
         tt._page_globals["db"] = conn
         assert tt._query_rows("select 1 as n") == [{"n": 1}]
@@ -980,10 +1032,11 @@ class TestDescribeGlobalsWithPandas:
 
 class TestRunReport:
     """What `run_cell_report()` tells the page about one run — the plain
-    values `tutorial-runtime.js` counts attempts from."""
+    values `tutorial-runtime.js` counts attempts from: the run's own summary
+    (dewlab_tools' `_summary()`), and whether `expect:` holds."""
 
     def test_a_clean_run_with_no_expect(self, cell):
-        report = tt._report(True, tt._current, None)
+        report = tt._report(dt._summary(True, dt._current), None)
         assert report == {"ok": True, "error": None, "empty": None, "reached": None}
 
     def test_an_error_is_its_type_and_first_line(self, cell):
@@ -991,7 +1044,7 @@ class TestRunReport:
             raise ValueError("first line\nsecond line")
         except ValueError as exc:
             tt._current.last_error = tt._describe_error(exc)
-        report = tt._report(False, tt._current, None)
+        report = tt._report(dt._summary(False, dt._current), None)
         assert report["ok"] is False
         assert report["error"] == {"type": "ValueError", "message": "first line"}
 
@@ -999,11 +1052,11 @@ class TestRunReport:
         tt._page_globals["total"] = 6
         assert tt.holds("total == 6") is True
         assert tt.holds("total == 7") is False
-        assert tt._report(True, tt._current, "total == 6")["reached"] is True
+        assert tt._report(dt._summary(True, dt._current), "total == 6")["reached"] is True
 
     def test_a_sql_cells_empty_result_is_reported_and_holds_treats_errors_as_false(self, cell):
         tt._current.last_result_empty = True
-        assert tt._report(True, tt._current, None)["empty"] is True
+        assert tt._report(dt._summary(True, dt._current), None)["empty"] is True
         # holds() must treat any runtime or syntax error as simply "not
         # true", never let it escape as a crash.
         assert tt.holds("undefined_name == 1") is False
@@ -1385,9 +1438,9 @@ class TestDatasets:
         async def snapshot(name):
             return state["saved"][name]
 
-        monkeypatch.setattr(tt, "_data_index", dict(self.INDEX))
-        monkeypatch.setattr(tt, "_fetch_bytes", fetch)
-        monkeypatch.setattr(tt, "_snapshot_bytes", snapshot)
+        monkeypatch.setattr(dt, "_data_index", dict(self.INDEX))
+        monkeypatch.setattr(dt, "_fetch_bytes", fetch)
+        monkeypatch.setattr(dt, "_snapshot_bytes", snapshot)
         return state
 
     @staticmethod
@@ -1427,7 +1480,7 @@ class TestDatasets:
     def test_any_other_address_still_explains_its_failure(self, world, monkeypatch):
         async def remote(name):
             raise ConnectionError(f"Couldn't fetch {name}.")
-        monkeypatch.setattr(tt, "_fetch_remote", remote)
+        monkeypatch.setattr(dt, "_fetch_remote", remote)
         with pytest.raises(ConnectionError, match="Couldn't fetch"):
             self.run(tt.load_csv("https://example.org/other.csv"))
 

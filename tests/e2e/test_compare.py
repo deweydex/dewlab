@@ -15,6 +15,7 @@ import re
 
 import pytest
 
+from builder.pyodide import tools_files
 from conftest import DEWLAB
 
 PAGE = "tutorials/comparing.html"
@@ -56,7 +57,9 @@ def _serve(site_dir, standalone: bool, path: str = PAGE):
         end = page.index("</script>", start)
         manifest = json.loads(page[start:end])
         manifest["standalone"] = True
-        manifest["toolsSource"] = (DEWLAB / "assets" / "tutorial_tools.py").read_text()
+        manifest["toolsSources"] = {
+            name: (DEWLAB / "assets" / name).read_text() for name in tools_files()
+        }
         page = page[:start] + json.dumps(manifest).replace("<", "\\u003c") + page[end:]
     page = page.replace(runtime, before + runtime, 1)
     # The isolation shim registers a service worker, which this context

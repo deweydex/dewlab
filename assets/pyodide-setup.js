@@ -6,7 +6,8 @@
  * (pyodide-engine.js), the Worker it starts (pyodide-worker.js), the
  * tutorial runtime (tutorial-runtime.js), for the release it names, and
  * the Notebook itself (compose/dewmini.js), whose HTML download starts its
- * own Pyodide. build.py and dev/fetch_pyodide.py
+ * own Pyodide. It also names the Python files every one of them writes
+ * beside a page's cells (TOOLS_FILES). build.py and dev/fetch_pyodide.py
  * read PYODIDE_VERSION out of this file (builder/pyodide.py), so a new
  * release is one change here. The Python version in CI's glossary-python
  * job still follows it by hand: ARCHITECTURE.md's rules table says so. */
@@ -24,6 +25,32 @@ export const PYODIDE_CDN = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}
  * a Worker cannot see the page, so the page works this out and sends it. */
 export function pyodideBase(baseURI) {
   return new URL(globalThis.DEWLAB_PYODIDE_BASE || PYODIDE_CDN, baseURI).href;
+}
+
+/* The Python a page writes beside its cells before it imports
+ * tutorial_tools: dewlab_tools.py, the general tools, and tutorial_tools.py,
+ * which adds what only a tutorial page asks for and is the module a cell
+ * imports. build.py reads this list too (builder/pyodide.py), for a
+ * downloaded page, which carries both files inside it. */
+export const TOOLS_FILES = ["dewlab_tools.py", "tutorial_tools.py"];
+
+/* Fetches each of TOOLS_FILES from urlFor(name), all at once, as
+ * {name: text}: what writeTools() takes. */
+export async function fetchTools(urlFor) {
+  const texts = await Promise.all(TOOLS_FILES.map(async (name) => {
+    const response = await fetch(urlFor(name));
+    if (!response.ok) throw new Error(`${name}: HTTP ${response.status}`);
+    return response.text();
+  }));
+  return Object.fromEntries(TOOLS_FILES.map((name, i) => [name, texts[i]]));
+}
+
+/* Writes the tools where `import tutorial_tools` finds them: Pyodide's
+ * home folder, which is on its import path. */
+export function writeTools(pyodide, sources) {
+  for (const name of TOOLS_FILES) {
+    pyodide.FS.writeFile(`/home/pyodide/${name}`, sources[name], { encoding: "utf8" });
+  }
 }
 
 /* Lets urllib, requests and pandas' read_csv() fetch an https:// address.

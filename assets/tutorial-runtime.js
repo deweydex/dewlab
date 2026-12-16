@@ -3651,7 +3651,7 @@ function configurePython(manifest) {
     onStatus: setStatus,
     packages: manifest.packages,
     /* A downloaded page's own: write_standalone() leaves it as the hosted
-     * page had it, and tutorial_tools.configure() reads "" as "../data/".
+     * page had it, and dewlab_tools.configure() reads "" as "../data/".
      * A hosted page's is made absolute, because a relative fetch from
      * inside the Worker resolves against the Worker script's own location,
      * not this page's. */
@@ -3663,9 +3663,10 @@ function configurePython(manifest) {
      * manifest. A hosted page has neither, and fetches them. */
     dataIndex: manifest.dataIndex || null,
     dataFiles: manifest.dataFiles || null,
-    /* The standalone export carries this source inside the page, because
-     * fetch cannot read a neighbouring file from disk either. */
-    toolsSource: manifest.toolsSource,
+    /* The standalone export carries the Python tools inside the page, as
+     * {name: text}, because fetch cannot read a neighbouring file from disk
+     * either. */
+    toolsSources: manifest.toolsSources,
     seedDb: !!manifest.needsSqlite,
     /* A downloaded page is one classic script (vendor-src/build-vendor.mjs)
      * with no Worker file beside it. */
@@ -3929,7 +3930,7 @@ async function queryRows(sql, params) {
 /* What's currently in the shared namespace — the Python panel's own
  * Variables/Functions/Packages (refreshPythonState() below), each a
  * {name, type, summary, kind} entry from describe_globals()
- * (tutorial_tools.py). Not gated on ensureBooted(): called before Python
+ * (dewlab_tools.py). Not gated on ensureBooted(): called before Python
  * has ever run, when there is nothing to describe yet, and booting it
  * just to say so would be the wrong side effect for opening a panel. */
 async function describeGlobalsForPanel() {
@@ -4240,7 +4241,7 @@ function guessMatches(p, guess, output) {
 /* What the cell itself put in its output, for comparing with a guess.
  * The note load_csv() adds about which copy of a dataset was used carries
  * a date, and a date's numbers are not the reader's output, so it is left
- * out (tutorial_tools.data_note()). */
+ * out (dewlab_tools.data_note()). */
 function printedText(outputEl) {
   return Array.from(outputEl.children)
     .filter((el) => !el.classList.contains("dl-data-note"))
@@ -4723,7 +4724,7 @@ function updateExecutionStatus() {
     : "Not started yet — run a cell to start Python.";
 }
 
-/* One row of a describe_globals() entry (tutorial_tools.py) — name, type,
+/* One row of a describe_globals() entry (dewlab_tools.py) — name, type,
  * and a value summary already length-limited on the Python side, so
  * nothing here needs its own truncation beyond the CSS ellipsis. */
 function renderVariableRow(entry) {

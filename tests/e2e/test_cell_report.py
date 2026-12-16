@@ -108,6 +108,7 @@ class TestCellReportPanel:
         assert "total += value" in params["output"][0]
         # The runtime's own plumbing has no business in a student's report.
         assert "tutorial_tools" not in params["output"][0]
+        assert "dewlab_tools" not in params["output"][0]
         assert "total = 0" in params["code"][0]
 
     def test_reopening_after_a_run_refreshes_the_output(self, page):

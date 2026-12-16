@@ -6,9 +6,13 @@ does not work at all, which is why this suite exists."""
 from __future__ import annotations
 
 import json
+import mimetypes
+import re
+from pathlib import Path
 
 import pytest
 
+from builder.pyodide import pyodide_cdn
 from conftest import _open_panel
 from playwright.sync_api import expect
 
@@ -1373,6 +1377,51 @@ def test_a_printed_output_reaches_the_exported_ipynb(dewmini, tmp_path):
     assert outputs[0]["output_type"] == "stream"
     assert outputs[0]["name"] == "stdout"
     assert "forty two" in "".join(outputs[0]["text"])
+
+
+def test_the_html_download_runs_on_its_own(dewmini, tmp_path, site_dir, base_url):
+    """`downloadAsHtml()` writes a file that starts its own Pyodide and
+    writes the Python tools itself (`TOOLS_SRC`, every file in TOOLS_FILES),
+    apart from everything else that loads them. The file asks the CDN for
+    Pyodide, so its requests are answered here from the copy staged beside
+    the site, and it runs from the site's own server."""
+    add_python_cell(dewmini, (
+        "import pandas as pd\n"
+        "import dewlab_tools, tutorial_tools\n"
+        "show_table(pd.DataFrame({'planet': ['Mars'], 'moons': [2]}))\n"
+        "print('one show:', tutorial_tools.show is dewlab_tools.show)\n"
+        "print('compare:', callable(tutorial_tools.compare))"
+    ))
+    _open_panel(dewmini, "#dl-settings-toggle")
+    with dewmini.expect_download() as caught:
+        dewmini.click("#download-html")
+    (site_dir / "downloaded-notebook.html").write_text(Path(caught.value.path()).read_text())
+
+    staged = site_dir / "pyodide"
+
+    def from_staged(route):
+        name = route.request.url.removeprefix(pyodide_cdn()).split("?")[0]
+        if not (staged / name).is_file():
+            route.fulfill(status=404, body=f"not staged: {name}")
+            return
+        kind = "application/wasm" if name.endswith(".wasm") else (
+            mimetypes.guess_type(name)[0] or "application/octet-stream")
+        route.fulfill(path=str(staged / name), headers={
+            "Access-Control-Allow-Origin": "*", "Content-Type": kind,
+        })
+
+    reader = dewmini.context.new_page()
+    reader.route(pyodide_cdn() + "**", from_staged)
+    reader.goto(f"{base_url}/downloaded-notebook.html")
+    status = reader.locator("body")
+    expect(status).to_contain_text(re.compile("Ready|failed to load"), timeout=180_000)
+    assert "failed to load" not in status.inner_text(), status.inner_text()[:600]
+
+    output = reader.locator(".output").first
+    expect(output.locator("table")).to_contain_text("Mars")
+    expect(output).to_contain_text("one show: True")
+    expect(output).to_contain_text("compare: True")
+    reader.close()
 
 
 def test_an_imported_notebooks_outputs_are_shown(dewmini, tmp_path):

@@ -54,7 +54,7 @@ Run the tests for what you changed. A browser file is in `tests/e2e/`.
 |---|---|
 | A tutorial or a course | `python3 check.py tutorials/<id>` or `courses/<course>.yaml` |
 | `builder/`, `source_map.py`, `check.py`, `new.py` | `python3 -m pytest tests/build -n auto` |
-| `assets/tutorial_tools.py` | `python3 -m pytest tests/test_tutorial_tools.py` |
+| `assets/dewlab_tools.py`, `assets/tutorial_tools.py` | `python3 -m pytest tests/test_tutorial_tools.py` |
 | A script in `dev/` | The file in `tests/` named after it |
 | Running a cell | `test_phase0_golden_path.py`, `test_cell_*.py`, `test_stop_button.py`, `test_autocomplete.py` |
 | One kind of block | The file named after it: `test_predict.py`, `test_worlds.py`, `test_toolkit.py` |

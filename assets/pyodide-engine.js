@@ -20,12 +20,12 @@ import {
 } from "./input-wait.js";
 import {
   pyodideBase, NETWORK_PATCH_SOURCE, JEDI_HELPER_SOURCE, RESEED_GLOBALS_SOURCE, SEED_SQL_DB_SOURCE,
-  loadImportedPackages,
+  loadImportedPackages, TOOLS_FILES, fetchTools, writeTools,
 } from "./pyodide-setup.js";
 
 const DEFAULT_PACKAGES = ["numpy", "pandas", "matplotlib", "sqlite3"];
 
-/* Where a file beside this one is: the Worker, and tutorial_tools.py. A
+/* Where a file beside this one is: the Worker, and the Python tools. A
  * page can say otherwise (configure()'s `assetUrl`): a tutorial page asks
  * for each with its build's version on the end, so a new build is never
  * served an old copy from a cache. */
@@ -39,7 +39,7 @@ function assetUrl(relativePath) {
 let getOutputEl = null; // (cellId) => that cell's output <div>, or null
 let onStatus = null; // (text, kind?) => show a status message on the page
 let packages = DEFAULT_PACKAGES; // which Pyodide packages to load at boot
-// The base URL tutorial_tools.py's own load_csv() resolves a dataset name
+// The base URL dewlab_tools.py's own load_csv() resolves a dataset name
 // against — empty by default (right for a page at the site root),
 // overridable per page since dewmini lives one directory deeper
 // (compose/) and needs "../data/" to reach the same repo-root data/
@@ -47,13 +47,14 @@ let packages = DEFAULT_PACKAGES; // which Pyodide packages to load at boot
 let dataBase = "";
 // A downloaded page cannot fetch data/index.json or a dataset from disk,
 // so builder/downloads.py puts the ones it declares in the page: the
-// index's entries for them, and their snapshots. tutorial_tools.configure()
+// index's entries for them, and their snapshots. dewlab_tools.configure()
 // takes both as JSON; null everywhere else.
 let dataIndex = null;
 let dataFiles = null;
-// tutorial_tools.py's source, for a page that cannot fetch it either.
-// Null means fetch it from beside this file.
-let toolsSource = null;
+// The Python tools' source, {name: text} for each of TOOLS_FILES
+// (pyodide-setup.js), for a page that cannot fetch them either. Null means
+// fetch them from beside this file.
+let toolsSources = null;
 // Whether the page has a SQLite `db` (SEED_SQL_DB_SOURCE): the Notebook
 // always does, and a tutorial page only when it has a sql cell.
 let seedDb = true;
@@ -73,7 +74,7 @@ export function configure(options) {
   if (typeof options.dataBase === "string") dataBase = options.dataBase;
   if (options.dataIndex) dataIndex = JSON.stringify(options.dataIndex);
   if (options.dataFiles) dataFiles = JSON.stringify(options.dataFiles);
-  if (typeof options.toolsSource === "string") toolsSource = options.toolsSource;
+  if (options.toolsSources) toolsSources = options.toolsSources;
   if (typeof options.seedDb === "boolean") seedDb = options.seedDb;
   if (options.mainThread) forceMainThread = true;
   if (options.assetUrl) assetUrlFor = options.assetUrl;
@@ -124,7 +125,7 @@ export function clearOutput(cellId) {
  * instead, and posts one message per change into the same dict `.value`
  * reads, so another cell that reads it sees what the reader left there. On
  * the main thread Python holds the element and listens itself
- * (tutorial_tools.py's _DomSink), and nothing here is called. */
+ * (dewlab_tools.py's _DomSink), and nothing here is called. */
 function wireWorkerWidget(cellId, widget) {
   const control = widget.querySelector("input, select");
   /* A slider is wired by reconcileSliders() (cell-widgets.js) instead,
@@ -206,7 +207,7 @@ async function bootWorker() {
   await workerRequest("boot", {
     pyodideBase: pyodideBase(document.baseURI),
     packages,
-    toolsSourceUrl: assetUrl("tutorial_tools.py"),
+    toolsUrls: Object.fromEntries(TOOLS_FILES.map((name) => [name, assetUrl(name)])),
     dataBase,
     dataIndex,
     dataFiles,
@@ -238,7 +239,7 @@ async function resetPageStateWorker() {
 }
 
 let pyodideMT = null; // the Pyodide interpreter itself
-let toolsMT = null; // the imported tutorial_tools Python module
+let toolsMT = null; // the imported tutorial_tools Python module, which re-exports dewlab_tools
 let inspectModuleMT = null; // Python's own `inspect` module, for hover docs
 let builtinsModuleMT = null; // Python's `builtins` module, for looking up e.g. `len`
 let jediHoverFnMT = null; // the _dewlab_hover_doc Python function defined below
@@ -348,15 +349,11 @@ async function bootMainThread() {
     await pyodideMT.loadPackage(["pyodide-http"]);
     await pyodideMT.runPythonAsync(NETWORK_PATCH_SOURCE);
   } catch {
-    /* no browser-backed urllib; tutorial_tools.py's hints cover it */
+    /* no browser-backed urllib; dewlab_tools.py's hints cover it */
   }
 
   setStatus("Preparing the notebook tools…");
-  const source = toolsSource ?? await fetch(assetUrl("tutorial_tools.py")).then((r) => {
-    if (!r.ok) throw new Error(`tutorial_tools.py: HTTP ${r.status}`);
-    return r.text();
-  });
-  pyodideMT.FS.writeFile("/home/pyodide/tutorial_tools.py", source, { encoding: "utf8" });
+  writeTools(pyodideMT, toolsSources ?? await fetchTools(assetUrl));
   toolsMT = pyodideMT.pyimport("tutorial_tools");
   inspectModuleMT = pyodideMT.pyimport("inspect");
   builtinsModuleMT = pyodideMT.pyimport("builtins");

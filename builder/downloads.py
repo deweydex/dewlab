@@ -34,7 +34,7 @@ from builder.main import (
     versioned,
     write_data_index,
 )
-from builder.pyodide import pyodide_cdn
+from builder.pyodide import pyodide_cdn, tools_files
 
 
 PYODIDE_CLASSIC = f'<script src="{pyodide_cdn()}pyodide.js"></script>'
@@ -126,17 +126,23 @@ def _compressed_size(text: str) -> int:
     return len(zlib.compress(text.encode("utf-8"), 6))
 
 
+def tools_sources() -> dict[str, str]:
+    """The Python tools a downloaded page carries in its manifest, as
+    {name: text}, since a page opened from disk cannot fetch them."""
+    return {name: (cfg.ASSETS / name).read_text() for name in tools_files()}
+
+
 def shared_pieces(tutorial: Tutorial) -> list[tuple[str, str, str]]:
     """The (label, extension, text) of every piece of `tutorial`'s copy that
     other copies repeat, each exactly as standalone_html() writes it into the
     page, so that cutting it out and putting it back are exact opposites."""
-    tools = (cfg.ASSETS / "tutorial_tools.py").read_text()
+    tools = tools_sources()
     pieces = [
         ("runtime", "js", (cfg.ASSETS / "vendor" / "standalone.bundle.js").read_text()),
         ("style", "css", (cfg.ASSETS / "tutorial-style.css").read_text()),
         ("fonts", "css", inline_accessible_fonts_css()),
         # The tools sit inside the manifest's JSON, so the piece is the JSON
-        # string as standalone_html() encodes it, escapes and quotes included.
+        # object as standalone_html() encodes it, escapes and quotes included.
         ("tools", "json", json.dumps(tools).replace("<", "\\u003c")),
     ]
     if tutorial.has_math:
@@ -213,7 +219,7 @@ def standalone_html(tutorial: Tutorial, page: str) -> str:
     up = root + "assets/"
     style = (cfg.ASSETS / "tutorial-style.css").read_text()
     bundle = (cfg.ASSETS / "vendor" / "standalone.bundle.js").read_text()
-    tools = (cfg.ASSETS / "tutorial_tools.py").read_text()
+    tools = tools_sources()
 
     page = replace_once(
         page,
@@ -255,12 +261,13 @@ def standalone_html(tutorial: Tutorial, page: str) -> str:
         "", "the download script",
     )
 
-    # The Python tools, which cannot be fetched from a file.
+    # The Python tools, which cannot be fetched from a file: {name: text},
+    # in the order assets/pyodide-setup.js's TOOLS_FILES writes them.
     marker = '<script type="application/json" id="dewlab-manifest">'
     start = page.index(marker) + len(marker)
     end = page.index("</script>", start)
     manifest = json.loads(page[start:end])
-    manifest["toolsSource"] = tools
+    manifest["toolsSources"] = tools
     manifest["standalone"] = True
     if tutorial.datasets:
         manifest["dataIndex"], manifest["dataFiles"] = standalone_data(tutorial)
@@ -618,7 +625,10 @@ DEWMINI_ASSET_FILES = (
     # console. Without it neither page's script starts: the pages draw, and
     # none of their buttons does anything.
     "site-relay.js",
-    "tutorial_tools.py",
+    # The Python tools, from TOOLS_FILES in pyodide-setup.js itself: the
+    # Notebook fetches each by a name it is given, so no address in its
+    # scripts names them for the check on this list to find.
+    *tools_files(),
     "tutorial-style.css",
     "favicon.svg",
     "vendor/codemirror.bundle.js",
