@@ -23,24 +23,25 @@ covers:
 
 # Charts: choosing the right chart for your data
 
-[Statistics](tutorial:making-sense-of-data) summarised the planets in a
-few numbers, and drew one histogram, which showed two humps that no
-average could. This page is about charts: which chart suits which
-question, how to write plotting code once and use it again, and how a
-chart can tell the truth about data, or not.
+One year astronomers announced 260 planets. The next year they
+announced 245. How could two bar charts of those figures make
+the fall look small in one and dramatic in the other?
+
+On the [Statistics](tutorial:making-sense-of-data) page, a histogram
+showed two peaks in the sizes of planets. An average alone couldn't
+tell us that. Here we'll explore how to choose a chart for a question,
+reuse the code that draws it and check the impression it gives.
 
 ## Why draw the data?
 
 Can four datasets have the same averages and the same spread, and still
 look nothing like each other?
 
-*Anscombe's quartet* is four small datasets made by the statistician
-Francis Anscombe in 1973. Each is eleven points, an x and a y. The four
-have nearly the same means, the same standard deviations, and the same
-*correlation*. Correlation is a number from $-1$ to $1$ that measures
-how closely the points follow a straight line. Near 1, they lie close to
-a line going up. Near 0, there is no straight-line pattern. This cell
-prints the means, and draws all four.
+In 1973 the statistician Francis Anscombe put together four sets of
+eleven points, each with an $x$ and a $y$ value. They're known as
+*Anscombe's quartet*. The cell prints the means of $x$ and $y$ for
+each set, then plots the points. Which set would you feel most
+comfortable drawing a straight line through?
 
 ```python exec
 id: why-visualise-1
@@ -71,34 +72,44 @@ for ax, name in zip(axes.flat, datasets):
 plt.tight_layout()
 ```
 
-The summaries agree, and the pictures do not. One is a loose cloud
-around a line. One is a smooth curve. One is a neat line with a single
-point far off it. And one is a column of points with one point far to
-the right, which makes the whole "relationship" on its own.
-`plt.subplots(2, 2)` makes a grid of four charts, called *axes*, and the
-loop draws one set of points on each.
+The means are almost identical. So are the standard deviations and a
+measure called *correlation*. It ranges from $-1$ to $1$. The closer
+it is to $1$ or $-1$, the more closely the points follow a straight
+line, sloping upwards for $1$ and downwards for $-1$. A value near
+zero suggests little straight-line pattern. There could still be a
+curve.
+
+In I the points lie loosely around a line. In II they trace a curve.
+In III a single point stands out from an otherwise close fit. Now
+imagine covering the rightmost point in IV. All the remaining points
+have the same $x$ value. What would be left of the upward trend?
+
+To put the four plots together, `plt.subplots(2, 2)` makes a grid.
+Matplotlib calls each place to draw in that grid an *Axes*. The loop
+uses one for each dataset, with the same scales throughout.
 
 ## Choosing the right chart
 
-Each kind of chart answers its own kind of question:
+What would you like to find out about the planets? The same table of
+data can give us several quite different charts.
 
 | Chart | What it shows | A question it answers |
 |---|---|---|
 | Histogram | How one set of numbers is spread out | What sizes are planets? |
 | *Bar chart* | Amounts compared across categories | How many planets did each method find? |
-| *Line chart* | A trend along something ordered, often time | How many planets were found each year? |
+| *Line chart* | A trend along something ordered, often time | How many planets were announced each year? |
 | *Scatter plot* | How two sets of numbers relate | Do planets with longer years tend to be larger? |
 | *Pie chart* | The parts of a whole | What share of planets did each method find? |
 
-Use pie charts rarely. People compare the lengths of bars much more
-easily than the sizes of slices, so a bar chart usually shows the same
-thing more clearly.
+A pie chart can show that one method accounts for most discoveries.
+If you also want to compare two smaller shares, the lengths of bars
+can be easier to judge than the angles of slices.
 
 ### A bar chart
 
-How many planets did each method find? The methods are categories, so
-this is a bar chart. With long labels, horizontal bars (`plt.barh`) keep
-them readable.
+Which methods have found the most planets? Each method is a category,
+so we can give it a bar of its own. Drawing the bars horizontally with
+`plt.barh` leaves room for long names.
 
 ```python exec
 id: making-a-bar-chart-1
@@ -114,15 +125,19 @@ plt.xlabel("planets found")
 plt.title("How known planets were found")
 ```
 
-`value_counts()` counts each method and puts the largest first.
-`invert_yaxis()` keeps the largest at the top. Transit found about three
-planets in four.
+`value_counts()` counts the planets found by each method and sorts
+the counts from largest to smallest. We keep the first six and use
+`invert_yaxis()` to put the largest at the top.
+
+Transit accounts for roughly three in every four planets in the whole
+file. This method detects the small dip in light when a planet passes
+in front of its star.
 
 ### A line chart
 
-How many planets were announced each year? Years are in order and evenly
-spaced, so a line joining them means something. It is a path through
-time.
+How has the number of planets announced each year changed? This time
+we want the counts in order of year. That's what `sort_index()` does
+here, so the line will take us from the earliest year to the latest.
 
 ```python exec
 id: making-a-line-chart-1
@@ -137,16 +152,21 @@ plt.title("Planets announced each year")
 plt.grid(alpha=0.3)
 ```
 
-Two spikes stand out: 2014, with 872 planets, and 2016, with 1,504. Both
-are single announcements of planets found by the Kepler telescope,
-checked in batches. The line shows that discoveries come in lumps, as
-work is published, not steadily.
+Two peaks stand out. The archive lists 872 planets for 2014 and 1,504
+for 2016. In both years astronomers announced large batches of planets
+found by the Kepler telescope. The year on the chart tells us when the
+discovery was announced. The observations could have taken place much
+earlier.
 
 ### A scatter plot
 
-Each point in a scatter plot is one planet: how long its year is, and how
-big it is. Both cover huge ranges, so both axes are logarithmic. Before
-you run it, which corner of the chart do you expect to be nearly empty?
+Do planets with longer years tend to be larger? On this chart, a point
+further right means a longer orbit in days. A point higher up means a
+larger radius, measured in multiples of Earth's radius.
+
+Both quantities span a wide range, so both axes use a *logarithmic*
+scale. The distance from 1 to 10 is the same as the distance from 10
+to 100. Which corner would you expect to have the fewest points?
 
 ```python exec
 id: making-a-scatter-plot-1
@@ -171,18 +191,21 @@ Which corner will be nearly empty?
   - Planets come in every size at every distance.
 ```
 
-It is the bottom right. There is a crowd of small planets with years of
-a few days, and a clump of giants at the top left, the *hot Jupiters*,
-as big as Jupiter and closer to their stars than Mercury is to the Sun.
-The empty corner shows the sampling bias from the last page. Small
-planets with long years exist, but we can hardly find them.
+The bottom right is sparse. A small planet blocks very little
+starlight, and a long orbit gives us fewer chances to catch it passing
+in front of its star. This is one way *sampling bias* can show up in
+a chart. A gap in our discoveries leaves open the question of how
+many such planets are out there.
 
-Look again at the flat line of points near 13 Earth radii, running out
-to years of thousands of days. Nature rarely makes a line that flat.
-Most of those planets were found by the wobble of their star, which
-gives a planet's mass but not its size, and the archive estimated their
-radius from their mass. A chart shows how the numbers were made, as well
-as what they measure.
+At the top left are giant planets with short years, often called
+*hot Jupiters*. There's also a striking horizontal band near 13 Earth
+radii. What could produce so many similar values?
+
+One clue comes from how astronomers find planets. A wobble in a star's
+motion gives information about a planet's mass, but leaves its radius
+uncertain. The archive estimates some radii from mass. This file
+doesn't say which values are estimates, so we'd need more information
+to check how much of the band that explains.
 
 ```question
 id: choosing-a-chart
@@ -196,10 +219,12 @@ type: fill-in-the-blank
 
 ## Writing reusable plotting functions
 
-Every chart above needed the same few lines: draw, label the axes, add a
-title. A function can hold them, so each new chart is one line. Can you
-write `bar_chart(labels, values, title, xlabel)`, which draws a labelled
-horizontal bar chart with the first label at the top?
+Suppose you wanted the same style of bar chart for five different
+questions. Which details would you need to supply each time?
+
+Try using those details as the arguments to
+`bar_chart(labels, values, title, xlabel)`. The aim is a horizontal
+bar chart with the first label at the top.
 
 ```python exec
 id: writing-reusable-plotting-functions-1
@@ -216,9 +241,9 @@ bar_chart(by_method.index[:6], by_method.values[:6], "How known planets were fou
 ```
 
 ```hint
-The bar chart earlier on this page has every line you need: `plt.barh`,
-`plt.gca().invert_yaxis()`, `plt.xlabel` and `plt.title`. Use the
-parameters in place of the fixed labels.
+The earlier bar chart uses `plt.barh`, `plt.gca().invert_yaxis()`,
+`plt.xlabel` and `plt.title`. Which parameters belong in each call?
+Starting with `plt.figure()` gives each chart its own figure.
 ```
 
 ```solution
@@ -238,24 +263,22 @@ planets = await load_csv("exoplanets.csv")
 by_method = planets.method.value_counts()
 bar_chart(by_method.index[:6], by_method.values[:6], "How known planets were found", "planets")
 ---
-`plt.figure()` starts a new chart each time, so two calls in one cell
-draw two charts rather than piling bars on top of each other. The
-function now holds every choice about how a bar chart should look.
-Change one there, and every chart that uses the function changes too.
+With `plt.figure()` inside the function, two calls in the same cell
+produce separate charts. If you decide to change where the first bar
+goes, there's now one place to make that change.
 ```
 
 ## How a chart can mislead
 
-A chart can be made from true numbers and still leave a false picture.
-The most common ways are few, and once you know them, you see them
-everywhere.
+The title, the scale and the years we choose can all influence what
+someone takes away from a chart. How much difference can one choice
+make?
 
 ### A bar that does not start at zero
 
-The file has 260 planets announced in 2024 and 245 in 2025. Here they
-are twice: on the left with the axis starting at zero, and on the right
-with it starting at 240. `plt.subplots(1, 2)` makes two charts side by
-side.
+Here are those two counts again, 260 planets announced in 2024 and 245
+in 2025. The chart on the left starts at zero. On the right we use
+`set_ylim` to show only the part above 240.
 
 ```python exec
 id: mislead-truncated-axis
@@ -282,12 +305,13 @@ On the right, how many times as tall as 2025's bar will 2024's bar be
 drawn?
 ```
 
-It is four times as tall, for a difference of 6%. The length of a bar
-shows its value, so a bar chart must start at zero. A line chart need
-not. It shows how steeply something rises and falls, and forcing it to
-zero can flatten a real change until it disappears. Plotting libraries
-often choose the axis that fills the frame, so the truncated chart is
-the one you get if you do nothing.
+The visible part of the 2024 bar spans $260 - 240 = 20$ units. For
+2025 it's $245 - 240 = 5$ units. The first bar looks four times as
+tall. The actual fall was 15 planets out of 260, about 6%.
+
+When we compare bar lengths, we need to see the bars from zero.
+On a line chart we often want to follow small changes in a value.
+A narrower range can help with that, provided the scale is clear.
 
 ### A window chosen to tell a story
 
@@ -309,32 +333,37 @@ right.set_title("Every year")
 print("2016:", per_year[2016], " 2019:", per_year[2019])
 ```
 
-From 1,504 to 194 is a fall of 87%, and every number is true. But 2016
-was the year of Kepler's great batch, and the whole record shows no
-collapse at all. The easiest way to make a trend is to start a window
-at a peak, or end it at a dip. A last period that is not over yet does
-the same. This year's count, compared with whole years, always looks like
-a fall.
+The count did fall by about 87%, from 1,504 in 2016 to 194 in 2019.
+What does the longer record add? The headline starts its comparison
+at an exceptional peak. A reader who saw only those four years might
+take 2016 for a typical year.
+
+How much of the final year does the file cover?
+By {{snapshot: exoplanets}}, the archive already listed 283 planets for
+2026, more than the 245 for all of 2025. Even when the last point
+is high, the chart needs a note that the year is incomplete.
 
 ### Three more
 
-- **Area for length.** A picture of a planet twice as wide looks four
-  times as big, because its area is four times as big. Pictures sized by
-  a number exaggerate it.
-- **A logarithmic axis nobody mentions.** On a log scale, equal steps
-  multiply. A reader who does not notice will misjudge every difference.
-- **Correlation read as cause.** Ice cream sales and drownings rise
-  together, because both rise in hot weather. A *confounder* is a third
-  thing that makes two others move together. The mistake is often in
-  the sentence written under the chart.
+- **Area and length.** Suppose a telescope finds twice as many planets
+  as another. If we give it a circle twice as wide, it takes up four
+  times the area. What impression would that give?
+- **A logarithmic axis without a label.** Equal steps might mean 1, 10,
+  100. A reader expecting equal additions could miss a large increase.
+- **Correlation mistaken for cause.** Ice cream sales and swimming
+  accidents can both rise in hot weather. Temperature is a possible
+  *confounder*, a third factor that could help explain why two things
+  vary together. The claim about cause may be in the caption.
 
 ## Numbers and a chart together
 
-A summary and a chart each show things the other misses. Can you write
-`summarise(data, title)`, which prints the mean, median and standard
-deviation, and draws a histogram with dashed lines at the mean and the
-median? The cell starts with `mean`, `median` and `std_dev`, the
-functions from the Statistics page, so you can use them.
+How far away is a typical planet in the archive? Would you give the
+same answer using the mean distance as you would using the median?
+
+To see where each falls, try writing `summarise(data, title)`. It
+should print the mean, median and standard deviation, then draw a
+histogram with dashed lines at the mean and median. The cell includes
+`mean`, `median` and `std_dev` from the Statistics page.
 
 ```python exec
 id: combining-statistics-and-visualisation-1
@@ -353,9 +382,10 @@ summarise(distances, "Distance from us, in light years")
 ```
 
 ```hint
-Print the three numbers first. Then use `plt.hist(data, bins=50)`, and
-`plt.axvline(value, linestyle="--", label="mean")` for each line, with
-`plt.legend()` to name them.
+After printing the three numbers, try `plt.hist(data, bins=50)`.
+One call to `plt.axvline(mean(data), linestyle="--", label="mean")`
+marks the mean. What would change for the median? `plt.legend()`
+shows which line is which.
 ```
 
 ```solution
@@ -382,19 +412,21 @@ planets = await load_csv("exoplanets.csv")
 distances = planets.distance_ly.dropna().tolist()
 summarise(distances, "Distance from us, in light years")
 ---
-It prints a mean of about 2,322 light years, a median of 1,172, and a
-standard deviation of 4,031, larger than the mean itself. The histogram
-shows why. There is a tall crowd near us, and a long tail out past 20,000
-light years, the microlensing planets. The gap between the two lines
-shows the skew at a glance.
+The mean distance is about 2,322 light years, almost twice the
+median of 1,172. The standard deviation is about 4,031 light years.
+
+Which part of the histogram accounts for that gap between the lines?
+A long tail stretches past 20,000 light years. Those distant planets
+pull the mean to the right, while the median still marks the halfway
+point in the ordered list.
 ```
 
 ## Go further: the central limit theorem
 
-Roll one die many times, and the histogram is flat, because every face
-appears equally often. Add two dice, and it is a triangle, as on the
-[Probability](tutorial:what-are-the-chances) page. What happens with
-ten?
+Over many rolls of a fair die, you'd expect six bars of roughly equal
+height. For the sum of two dice, the bars form the triangle we saw on
+the [Probability](tutorial:what-are-the-chances) page. What shape do
+you expect for the sum of ten?
 
 ```python exec
 id: clt-dice
@@ -414,14 +446,14 @@ for ax, dice in zip(axes, [1, 2, 10]):
 plt.tight_layout()
 ```
 
-With ten dice, the totals make a smooth hump, highest in the middle and
-falling evenly on both sides. It is a bell. The same happens with
-anything added up from many independent random parts, whatever shape
-each part has. That is the *central limit theorem*.
+With ten dice the totals cluster around 35. There's a rounded peak in
+the middle, with fewer and fewer rolls towards either end.
 
-It is most useful for means. The planets' radii have two humps. Take a
-random sample of 50 planets, and calculate its mean radius. Do that 2,000
-times, and draw the means.
+What happens if we start with something quite different? Planet radii
+have two peaks. Here we pick 50 planets at random from those with a
+recorded radius and find their mean radius. We repeat that 2,000
+times. Each value going into this histogram is the mean of a whole
+sample.
 
 ```python exec
 id: clt-sample-means
@@ -440,19 +472,32 @@ plt.ylabel("samples")
 print("The mean of all the radii:", round(sum(radii) / len(radii), 2))
 ```
 
-The means make a single bell, centred on the mean of all the radii,
-5.88, though the radii themselves are nowhere near a bell. Each sample's
-mean misses the true one, some by more than a whole Earth radius, and
-the bell says how likely each size of miss is. This is why a survey of a
-thousand people can say something about a million.
+The sample means usually form a single bell shape around 5.88 Earth
+radii, the mean for all the recorded radii. Most samples give an
+estimate close to that figure. A few come out a whole Earth radius
+or more either side of it.
+
+The *central limit theorem* helps explain why this shape turns up so
+often. Imagine drawing values independently from the same population,
+one with a finite mean and standard deviation. As we take larger
+samples, the distribution of their means approaches a bell shape.
+Here a planet can only be picked once in a sample, so the draws aren't
+quite independent. The approximation works well because we pick only
+50 out of more than 6,000.
+
+If you changed the sample size from 50 to 100 in both places, would
+you expect the means to spread out or cluster more tightly?
 
 ## Go further: the 68–95–99.7 rule
 
-A bell shape like that is called a *normal distribution*. For data that
-is close to normal, about 68% of values are within one standard deviation
-of the mean, about 95% within two, and about 99.7% within three. This
-is the *68–95–99.7 rule*. Does it hold for the sample means? And for the
-planets' orbits?
+A *normal distribution* has a particular symmetric bell shape. About
+68% of its values lie within one standard deviation of the mean,
+about 95% within two and about 99.7% within three. This is the
+*68–95–99.7 rule*.
+
+How well does the rule describe the sample means? What about the time
+each planet takes to orbit its star? The cell prints the shares as
+decimals, so 68% appears as 0.68.
 
 ```python exec
 id: rule-68-95-99
@@ -473,22 +518,26 @@ for k in [1, 2, 3]:
           "  orbits", round(share_within(orbits, k), 4))
 ```
 
-The sample means follow the rule closely: about 0.68, 0.95 and 0.99.
-The orbits do not. 99.9% of them are within one standard deviation,
-not 68%. One enormous orbit made the standard deviation over 5,000,000
-days, so almost everything is "close" by that measure. The rule works
-for bell-shaped data. On skewed data, a statement like "three standard
-deviations from the mean" can mean almost nothing.
+The shares for the sample means should be close to 0.68, 0.95 and
+0.997. The exact figures vary with the samples.
+
+For the orbits, about 99.9% are already within *one* standard
+deviation of the mean. How can so many be "close"? The longest orbit
+in the file is 402 million days. With a value that far out, even one
+standard deviation covers over 5 million days. The bell-shaped model
+is a poor fit here.
 
 ## Your world
 
-Each world asks one question that a chart can answer.
+What could a chart tell you about your world? As you read it, look for
+one detail you'd want to check before writing a caption.
 
 <div class="dl-world" data-world="exoplanets">
 
-Has the typical distance of newly found planets changed over the years?
-Draw the median distance of each year's planets as a line chart, with a
-log scale on the y axis.
+Are we finding planets further away than we used to? The cell groups
+planets by the year their discovery was announced and works out the
+median distance for each year. Can you plot those medians as a line,
+using a logarithmic scale for distance?
 
 ```python exec
 id: charts-your-world--exoplanets
@@ -500,8 +549,8 @@ print(median_distance.loc[2014:2019])
 ```
 
 ```hint
-`median_distance.index` is the years and `median_distance.values` the
-medians. Call `plt.yscale("log")` after `plt.plot`.
+The years are in `median_distance.index` and the distances in
+`median_distance.values`. Try `plt.yscale("log")` after `plt.plot`.
 ```
 
 ```solution
@@ -516,21 +565,26 @@ plt.yscale("log")
 plt.xlabel("year announced")
 plt.ylabel("median distance, light years")
 ---
-With the copy saved on {{snapshot: exoplanets}}, the median rises from
-about 50 light years in the late 1990s to over 2,000 in Kepler's big
-years, 2014 and 2016, then falls to a few hundred. Kepler stared at one
-patch of sky, deep into it. TESS, launched in 2018, watches bright stars
-all over the sky, and bright stars are mostly near. The planets did not
-move. The telescopes changed, and the sample changed with them.
+In the copy saved on {{snapshot: exoplanets}}, the median is about 50
+light years in 1995. It's over 2,000 in 2014 and 2016, then about 400
+in 2017. Would a single rising or falling line tell that story?
+
+It helps to know which planets contributed to each point. The 1995
+figure comes from one planet. In 2016 alone the archive lists more
+than 1,500, many found by Kepler as it watched one patch of sky. The
+telescopes we use and where we point them influence which planets
+make it into the sample.
 ```
 
 </div>
 
 <div class="dl-world" data-world="dinosaurs">
 
-How many dinosaur genera were named in each decade? Draw a bar for each
-decade. Then look closely at the last bar before you say what the chart
-shows.
+How many dinosaur genera did scientists name each decade? A genus is
+a group of related species. The code takes the year from `named_by`
+and groups the names by decade.
+
+Can you give each decade a bar? How much time does the last bar cover?
 
 ```python exec
 id: charts-your-world--dinosaurs
@@ -569,23 +623,27 @@ plt.bar(list(decades.keys()), list(decades.values()), width=8)
 plt.xlabel("decade named")
 plt.ylabel("genera")
 ---
-With the copy saved on {{snapshot: dinosaur-genera}}, the chart shows a
-bump in the 1870s, the "Bone Wars" between two American collectors
-racing to name new animals; a dip in the 1940s, during the Second World
-War; and a climb from the 1970s to 457 in the 2010s. The last bar, 254,
-looks like a fall, but mostly it is not. The 2020s are not yet seven
-years old, and at that pace the decade would end near 380, not 254. An
-unfinished last period is one of the easiest ways for a chart to
-mislead.
+In the copy saved on {{snapshot: dinosaur-genera}}, the count climbs
+from 66 in the 1970s to 457 in the 2010s. The next bar reaches 254.
+Would it be fair to say the pace of naming new genera has nearly
+halved?
+
+The bar for the 2010s covers ten years. The one for the 2020s covers
+less than seven. You could label the 2020s as incomplete, or compare
+the same number of full years at the start of each decade.
 ```
 
 </div>
 
 <div class="dl-world" data-world="book-characters">
 
-When do Mr Darcy and Mr Wickham appear in *Pride and Prejudice*? Draw
-each one's mentions, chapter by chapter, as two lines on one chart, with
-a legend.
+Can a character be absent from a scene and still get more mentions
+than most of the people in it? In *Pride and Prejudice*, how often are
+Mr Darcy and Mr Wickham named in each chapter?
+
+Try plotting both lines on the same chart, with a legend. The table
+includes a row even when a name never occurs in a chapter, so what
+does `len(darcy)` count?
 
 ```python exec
 id: charts-your-world--book-characters
@@ -618,21 +676,26 @@ plt.xlabel("chapter")
 plt.ylabel("times named")
 plt.legend()
 ---
-Darcy peaks at chapter 18, the Netherfield ball, where he is named 41
-times. Wickham peaks at chapter 16, where he tells Elizabeth his story
-about Darcy. Wickham appears in bursts, and Darcy is named in most
-chapters, even the ones he is not in, because the others talk about him.
-Chapters are in order, so a line chart fits. The x axis is the book's
-own time.
+There are 61 rows for Darcy, one for each chapter. His name comes up
+in 50 of them. Wickham's name occurs most often in chapter 16, where
+he tells Elizabeth his story about Darcy.
+
+In chapter 18, the Netherfield ball, Darcy is named 41 times and
+Wickham 17 times. Wickham doesn't attend the ball. His absence gives
+the other characters plenty to talk about. The two lines tell us
+something different from a list of guests.
 ```
 
 </div>
 
 <div class="dl-world" data-world="games-of-chance">
 
-Roll three dice and add them. Count every one of the $6^3 = 216$
-outcomes, with no simulation at all, and draw a bar for each total.
-Which totals are the most common?
+Which total is most likely when you roll three fair dice? The code
+works through all $6^3 = 216$ equally likely outcomes. For instance,
+$(1, 1, 2)$ and $(1, 2, 1)$ count separately even though they give the
+same total.
+
+Can you draw a bar for each total? How many bars share first place?
 
 ```python exec
 id: charts-your-world--games-of-chance
@@ -670,39 +733,41 @@ plt.bar(list(totals.keys()), list(totals.values()))
 plt.xlabel("total of three dice")
 plt.ylabel("outcomes, of 216")
 ---
-10 and 11 are the most common, with 27 outcomes each. 3 and 18 have one each.
-Two dice made a triangle. Three already make a rounded hump, the start of
-the bell in the central limit theorem, and this time we counted it
-exactly rather than simulated it.
+The two tallest bars are at 10 and 11, with 27 outcomes each. At the
+ends there's only one way to make 3 and one way to make 18. The shape
+is already rounder than the triangle we saw for two dice. This time
+we've counted every outcome, so running the cell again gives exactly
+the same heights.
 ```
 
 </div>
 
 ## Good practice
 
-Here is a checklist for any chart that someone else will see:
+Imagine someone sees your chart on its own. What will they need in
+order to read it?
 
-- **A title, and labels with units** on both axes. The chart should make
-  sense with no text around it, because it will be copied into places
-  where there is none.
-- **Bars start at zero.** Line charts may not, and should say so.
-- **The same scale** for charts meant to be compared.
-- **Say where the data came from**, and when.
-- **No chart junk.** *Chart junk* is decoration that carries no
-  information. Colour should separate things, not decorate them.
+- A title that says what the chart shows, with labels and units where
+  needed.
+- Bars that start at zero and a clear indication of the scale,
+  especially for a logarithmic axis.
+- The same scale across charts if readers will compare heights or
+  slopes directly.
+- A source and date, with a note about any incomplete year or decade.
+- A way to tell groups apart even if the colours look alike. Labels,
+  line styles and marker shapes can help.
 
 ## Looking back
 
-This page drew the same planets many ways, and made one pair of true
-numbers look like a fourfold difference. If you had to make a chart of
-the planets that misled without a single false number, which of the
-tricks on this page would you use, and what would show the trick?
+If someone showed you just the four-year chart of planet discoveries,
+what would you ask to see next? How would that help you check the claim
+of a collapse?
 
-A challenge: try the central limit theorem on something far from a bell.
-The wait for a six, from the Statistics page, is skewed: mostly short,
-sometimes very long. Take the mean wait of a sample of players, many
-times, and draw the means. How big must a sample be before the bell
-appears?
+For a different challenge, think back to the wait for a six. Most waits
+are short, but a few go on for a long time. What would the histogram
+look like if each value were the *mean* wait for a group of players?
+You could try groups of 2, 10 and 50 and see when a bell shape begins
+to emerge.
 
 ```python challenge
 import random
@@ -720,8 +785,9 @@ def rolls_until_six():
 # and draw a histogram of each.
 ```
 
-The last page of the series asks you to make exactly that: one chart
-that tells the truth about your world's data, and one that does not.
+In the final project you'll make two charts from the same data in your
+world. How much can you change the impression a chart gives while
+keeping every number accurate?
 
 ## Where to read more
 
