@@ -17,66 +17,45 @@ covers:
 
 # Four questions for any puzzle
 
-Have you ever sat down to a game that everyone else at the table
-already knew? The rules fly past, people laugh at moves you do not
-understand, and you feel a step behind. Many people who start maths or
-programming again as adults know that feeling well.
+You're on square 97 in Snakes and Ladders. You need to reach 100 to
+win. You roll a six. Have you won?
 
-Here is what a new player does, if they are brave. Before the first
-roll, they ask: which piece is mine? What can I do on my turn? Who goes
-first? And what are the rules here?
+At my table, that would be enough. At another table, you might
+still be on 97. What would we have to agree on before we play?
 
-Those four questions are not only about games. We can ask them of a
-recipe, a sum in maths, or a line of computer code. This page is about
-those four questions, because they work on every page that comes after
-it. You are allowed to ask them at any moment, and nobody will think
-less of you for it.
+We'll start with four questions about the game, try them out on a
+pancake recipe, then see what they can tell us about a line of Python.
 
-On this page we:
-
-- ask four questions of a board game
-- see that the same move can mean different things in different places
-- ask the same four questions of a recipe
-- run our first line of Python, change it, and run it again
-
-> **The space we're in.** This page assumes nothing: no maths, no
-> computers, no memory of school. Every move is allowed here, including
-> a guess that misses, and a guess that misses is often the fastest way
-> to learn something. The Python on this page runs
-> inside your own browser, and nothing you type is sent anywhere.
+> **The space we're in.** You can try the Python on this page in your
+> browser. If you've never written code before, we'll run the first
+> line together.
 
 ## A game of Snakes and Ladders
 
-You may know this game already. If not, here it is. The board has 100
-squares, numbered from 1 to 100. Each player has a piece that starts off
-the board. On your turn, you roll a die and move your piece forward that
-many squares. If you land at the bottom of a ladder, you climb to the top
-of it. If you land on the head of a snake, you slide down to its tail.
-The first player to reach square 100 wins.
+Our board has 100 squares, numbered from 1 to 100. Each player starts
+with a piece just off the board. On your turn, roll a die and move that
+many squares forward. Land at the foot of a ladder and you climb it.
+Land on the head of a snake and you slide down to its tail. The aim is
+to be the first to reach the finish. We still have to decide what
+counts as finishing.
 
-Now let's ask our friend's four questions about it.
+**Which piece is mine?** We could call them "the red piece" and "the
+blue piece". Each square has a name too. When you say "I'm on 38",
+everyone at the table knows where to look.
 
-**Which piece is mine?** The game gives names to things. There is "the
-red piece" and "the blue piece". Every square has a number, and the
-number is its name: "square 38" points at one place on the board, and
-only one. When you say "I'm on 38", everyone at the table knows where to
-look.
+**What can I do on my turn?** Think of a ladder as a promise. If its
+foot is on square 4 and its top is on square 14, landing on 4 takes
+you to 14. We can say where you'll finish as soon as we know where
+you've landed.
 
-**What can I do on my turn?** You roll the die, and the die promises you
-a number from 1 to 6. You move that many squares. A ladder makes a
-promise too. The ladder from square 4 to square 14 promises: land on 4,
-and you end on 14. Something goes in (the square you landed on) and
-something comes out (the square you finish on).
+**Who goes first, and what happens next?** We choose a starting player
+and take turns around the table. There's an order within each turn
+too. First roll, then move, then check for a snake or a ladder. If
+you checked before you moved, you'd be looking at the wrong square.
 
-**Who goes first, and what happens next?** Players take turns, in order
-around the table. Inside one turn there is an order too: first roll, then
-move, then check for a snake or a ladder. If you checked for a ladder
-before you moved, the check would be about the wrong square.
-
-**What are the rules here?** The board has squares 1 to 100 and no
-others. Pieces move forward, except when a snake sends them back. There
-is one die, not two. Most of these rules are never written down. Everyone
-at the table assumes them.
+**What are the rules here?** We've agreed to use one die, with numbers
+from 1 to 6. We've also said where the board ends. Is that enough to
+settle our opening question?
 
 ```question
 id: four-q-square-97
@@ -87,57 +66,58 @@ You are on square 97 and you roll a 6. There is no square 103. What
 happens?
 
 - You move to square 103.
-  - Some families play this way, where you only need to reach 100 or beyond.
+  - Some players count a roll that takes you past 100 as a win.
+    There’s no need for a square marked 103.
 - You stay on square 97.
-  - Some families play this way: you need the exact number to finish.
+  - That would happen if you had to roll the exact number to finish.
 - You move to 100, then back 3 squares, to 97.
-  - Some families play this way: bounce back off 100.
+  - With the bounce-back rule, the three steps left over take you
+    back down the board.
 - It depends on the rules your family plays by.
-  - The board does not say; the rules you agree on decide.
+  - The board tells us where the squares end. We need a rule for a
+    roll that takes us past the last square.
 ```
 
-People play this in different ways. In some homes you need the exact
-number to land on 100, so you stay where you are. In others you go up to
-100 and then bounce back. Neither is wrong. They are two different sets
-of rules, and the roll of 6 means something different in each one.
+Suppose you look away for a moment. When you look back, the piece
+is still on 97. Did the player need an exact throw, or did the
+piece bounce back?
+
+What if the roll had been **four**? Would you be able to tell
+which rule we were playing by then?
 
 <aside class="dl-note" id="four-q-note-snakes">
 
-**An old game.** Snakes and Ladders began in India, where it was called
-Moksha Patam. The ladders stood for good deeds and the snakes for bad
-ones. It reached England in the 1800s, and the rules have kept changing
-from home to home ever since.
+**An old game.** Earlier versions of Snakes and Ladders were played in
+India. In some, the ladders stood for good deeds and the snakes for
+bad ones.
 
 </aside>
 
 ## Four questions
 
-The four questions we asked of the game are the four questions of this
-whole course. Here they are with the short names programmers and
-mathematicians give them.
+Here are the same questions in a form we can take away from the board.
 
-| The question | Its name | In the game |
+| The question | The idea | In the game |
 |---|---|---|
-| What is named here? | naming | pieces, and numbered squares |
-| What is promised? | functions | a roll gives 1 to 6; a ladder takes 4 to 14 |
-| What happens when? | sequence | turns in order; roll, then move, then check |
-| What does this space let us do? | environment | squares 1 to 100, one die, forward moves |
+| What is named here? | naming | the red piece, square 38 |
+| What is promised? | functions | the ladder takes you from 4 to 14 |
+| What happens when? | sequence | roll, then move, then check |
+| What does this space let us do? | environment | one die, 100 squares, our rule for finishing |
 
-A *name* is a word or number that points at one thing, so that we can
-talk about it. A *function* is a promise. You give it something, and it
-returns something to you. A *sequence* is the order things happen in. The
-*environment* is the space we are working in: what is there, and which
-moves are allowed.
+A *name* lets us point to something. A *sequence* tells us the order
+in which things happen. The *environment* is the space we're working
+in, including what's available and which moves we can make.
 
-You do not need to learn these four words by heart. The questions
-matter more, and they are allowed on every page, at any moment. When
-something on a later page confuses you, one of these four questions is
-usually a good place to start.
+What about that promise? In maths, a *function* gives one result for
+each input it accepts. Think of a rule that tells you where you'll end
+up after checking for a snake or a ladder. On our board, put in 4 and
+you get 14. What would the rule give you for a square with neither a
+snake nor a ladder?
 
 ## The same move in a different space
 
-Here is a small puzzle. It is 10 o'clock in the morning, and a train
-journey takes 4 hours. When does the train arrive?
+A train leaves at 10 o'clock in the morning. The journey takes four
+hours. What time does it arrive?
 
 ```question
 id: four-q-clock
@@ -146,31 +126,27 @@ type: fill-in-the-blank
 It is 10 o'clock. After 4 more hours, a clock with 12 hours on its face shows {2} o'clock.
 ```
 
-So on a clock, 10 + 4 is 2. At school, that would be marked wrong. But
-nobody at the train station thinks it is wrong. It is the right answer in
-a different space. On a clock face, the numbers go round from 12 back to
-1, so adding can bring you back to a smaller number.
+On a number line, four steps from 10 take us to 14. On a clock face,
+we pass 11 and 12, then come round to 1 and 2. A railway timetable
+might give the arrival time as 14:00. That's two in the afternoon.
 
 <img src="ten-plus-four.svg" alt="Two pictures of the same move. On the left, a number line from 0 to 16, with four hops from 10 that land on 14: 10 + 4 = 14. On the right, a clock face, with four hops from 10, through 11, 12 and 1, that land on 2: on the clock, 10 + 4 gives 2.">
 
 <aside class="dl-note" id="four-q-note-clock">
 
-**Clock arithmetic.** Mathematicians call this *modular arithmetic*.
-Carl Friedrich Gauss set out its rules, and the way it is still written
-today, in a book in 1801. Computers use it all the time, and Python has a sign for it, `%`, which
-we meet two pages from now.
+**Clock arithmetic.** This way of counting in cycles is an example of
+*modular arithmetic*. Python's `%` sign gives the remainder after
+division. Divide 14 by 12 and the remainder is 2. What would you do
+with a remainder of 0 on a clock face?
 
 </aside>
 
-The same happens with the roll of 6 on square 97. The move is the same.
-The rules of the space decide what it means.
+"What space are we in?" can make a difference even when we're
+subtracting. Start at 3 and count back five steps. If your number
+line stops at 0, you run out of room. Extend it to include negative
+numbers and you land on −2.
 
-This is the most useful idea on this page. When a move "doesn't work",
-it usually belongs to a different space, and we can ask which one. So the fourth question, "what space are we in?", is always
-allowed. You will meet it again and again in this course: in the
-counting numbers 0, 1, 2, 3 and so on, where 3 − 5 has no answer; in Python, where some moves are
-allowed and some are not; and even on the surface of a ball, where a
-triangle's angles do not add up to 180°.
+What would that mean in a lift?
 
 ```question
 id: four-q-lift
@@ -185,40 +161,37 @@ building is that possible?
 - A building with two floors of car park under the ground, floors −1 and −2.
   - Floors −1 and −2 give the building room to go 5 floors down from 3.
 - Neither: 3 − 5 has no answer.
-  - 3 − 5 is −2 with negative numbers; whether the building has a floor −2 is the question.
+  - We can work out that 3 − 5 is −2. Does the lift have a button for
+    that floor?
 ```
 
 ## A recipe
 
-Now let's try the four questions on something from a kitchen. Here is a
-recipe for about eight small pancakes.
+Here's a recipe for about eight small pancakes. As you read, see if
+you can spot a step you could start while you're doing something else.
 
 1. Put 150 g of flour in a bowl.
 2. Add 1 egg and 250 ml of milk.
 3. Whisk until smooth. This mixture is now called the batter.
 4. Heat a frying pan on the hob.
 5. Melt a little butter in the pan, and pour in a small ladle of batter.
-6. Cook until bubbles appear, then turn it over.
+6. Cook until bubbles appear, then turn the pancake and cook the other side.
 7. Repeat steps 5 and 6 until the batter is gone.
 
-**What is named here?** The flour, the egg, the milk, the bowl and the
-pan all have names. Step 3 does something interesting: it gives a new
-name, "the batter", to a mixture of three things. After step 3 the recipe
-never says "flour, egg and milk" again. It says "batter". A new name for
-something made from other things saves a lot of words.
+**What is named here?** Once we’ve mixed the flour, egg and milk,
+one word lets us refer to the whole mixture. From step 3 onwards
+we can call it "batter".
 
-**What is promised?** "Whisk" is a promise: put in lumpy flour, egg and
-milk, and you get smooth batter out. The whole recipe is a bigger
-promise. Ingredients go in, and pancakes come out.
+**What is promised?** Whisking takes us from a lumpy mixture to a
+smooth batter. The whole recipe makes a bigger promise. Ingredients
+go in and pancakes come out.
 
-**What happens when?** The steps are numbered, and the numbers matter.
-You cannot pour batter before you have made it. Step 7 sends you back to
-step 5, again and again, until the batter is gone.
+**What happens when?** You need the batter before you can pour it.
+Step 7 sends you back to step 5 until you've used it all.
 
-**What does this space let us do?** The recipe assumes a lot that it
-never says. It assumes you have a hob, a pan and a ladle. It assumes you
-know what "whisk" means. It assumes "a little butter" means about the
-same thing to you as it did to the writer.
+**What does this space let us do?** The recipe assumes you have a
+hob, a pan and a ladle. It also leaves some decisions to you. How
+much butter is "a little"?
 
 ```question
 id: four-q-swap-steps
@@ -236,84 +209,72 @@ the same pancakes?
   - Pouring needs a hot pan and a smooth batter.
 ```
 
-A list of steps like this one, clear enough to follow exactly and in
-order, and one that finishes, has a name. An *algorithm* is a list of
-clear steps that completes a task. Every recipe is trying to be one. The
-next page, [Recipes are algorithms](tutorial:recipes-are-algorithms), is
-about what it takes to write one so well that even a machine could
-follow it.
+An *algorithm* tells us how to complete a task in a finite number
+of steps. Each step needs to be precise enough to follow. Our recipe
+comes close. If you were writing it for a machine, how would
+you tell it how much butter to use, or when to stop whisking?
+
+We'll come back to that question in
+[Recipes are algorithms](tutorial:recipes-are-algorithms).
 
 ## Your first cell
 
-A computer needs the same four answers that a new player needs. So let's
-meet one.
+A Full HD screen has 1,080 rows of tiny dots called *pixels*. There
+are 1,920 pixels in each row. Is that more or less than two million
+pixels altogether?
 
-Below is a *cell*. A cell is a small box of Python code inside this page.
-You can run it, and the result appears underneath. You can change it and
-run it again. Nothing you do in a cell can break the page or your
-computer. Every cell has a **Clear** button (↻) that puts back the code
-it started with.
+The box below is a *cell*. It holds a line of Python we can run and
+change. Here `*` means multiply, and `print` shows the result below
+the cell.
 
-To run a cell, press its **Run** button, or hold Ctrl and press Enter.
-The first run can take a few seconds, because Python has to load in your
-browser.
-
-The screen you are reading this on is made of tiny squares of light. A
-common kind of screen, called Full HD, has 1920 of them across and 1080
-down. How many is that altogether? Make a guess before you press Run:
-a thousand? A million? Then run it to check.
+Press **Run** to check your estimate. With the cursor in the cell,
+you can also press Ctrl+Enter or, on a Mac, Command+Enter. Python
+may take a few seconds to load in your browser the first time.
 
 ```python exec
 id: four-q-first-cell
 print(1920 * 1080)
 ```
 
-You should see `2073600` under the cell. That is more than two million
-tiny lights, on a thing you look at every day. I find that number surprising
-every time. In Python, `*` means multiply, because a keyboard has no ×
-key.
+The result is `2073600`, just over two million. Let's see how much
+we can find in that one line.
 
-Let's ask the four questions of that one line.
+**What is named here?** `print` is the name of a function built into
+Python.
 
-**What is named here?** `print` is a name. Python already knows it. We
-did not have to explain it.
+**What is promised?** A Python function does a particular job when
+you call it. We call `print` by putting brackets after its name. Its
+job here is to display the value we give it.
 
-**What is promised?** `print` is a function, and its promise is: give me
-something in brackets, and I will show it on the screen.
+**What happens when?** We read `print` first, but Python has to work
+out `1920 * 1080` before it can show the answer.
 
-**What happens when?** Python calculates `1920 * 1080` first, and gets
-2073600. Only then does `print` show it. The inside of the brackets
-happens before the outside.
-
-**What does this space let us do?** Python gives us `print` and `*`
-without being asked. It also runs one line after another, from the top of
-the cell down.
+**What does this space let us do?** On paper you might write
+1,920 × 1,080. In this cell we write `1920 * 1080`. We can change
+either number and ask Python to do the calculation again.
 
 ### Your turn
 
-Try these, one at a time.
+Suppose a phone screen has 1,080 pixels across and 2,400 down. Which
+screen has more pixels? See if you can decide without doing the full
+calculation. What do the two screens have in common?
 
-1. A phone screen might be 1080 across and 2400 down. Change the
-   numbers and run the cell again. Does the answer match what you
-   expected?
-2. Change one of them to a very big number, like `3000000`, and run it.
-   Python does not get tired of big numbers.
-3. Press the cell's **reset** button, and see the first numbers come
-   back.
+You can check by changing the numbers in the cell and pressing
+**Run** again.
 
-That is all there is to a cell: read it, guess, run, change, run again.
+To remove the result and keep your code, press **Reset** (↺).
+To put the original code back, press **Clear** (↻). The page asks
+you to confirm before removing your edits and the result.
 
 ## The same move in Python
 
-Earlier, 10 + 4 meant one thing in ordinary numbers and another on a
-clock. Does anything like that happen in Python?
+We saw how four steps from 10 can take us to 14 or to 2, depending
+on where we're counting. What happens if we keep the `*` in our
+Python code and change what we give it?
 
-Here is a cell with two lines. The first multiplies a number. The second
-multiplies some text, written in quote marks. Text in quote marks is
-called a *string*, because it is a string of letters, one after another.
-
-Before you run it, what do you think the second line will show? Is it
-allowed at all? Make a guess, even a wild one, then run it to check.
+In the second line, the quote marks tell Python that `"#"` is text.
+We call a piece of text a *string*. What do you think Python will
+do with it?
 
 ```python exec
 id: four-q-same-move
@@ -321,26 +282,19 @@ print(4 * 7)
 print(4 * "#")
 ```
 
-The second line shows `####`. The same `*` does a different job, because
-it is working in a different space. With numbers, `4 *` means "multiply
-by 4". With text, `4 *` means "write it out 4 times". If you squint,
-`####` is a row of four lit squares on a tiny screen. This unit ends by
-drawing numbers in exactly that way.
+The first line shows `28`. The second shows `####`. With two numbers,
+`*` multiplies. With a whole number and a string, it repeats the text.
 
-Neither meaning is the "real" one. Each is right in its own space, in the
-same way that 10 + 4 is 14 on a calculator and 2 on a clock. Python decides which
-job `*` does by looking at what it is given, a number or a string.
+Try changing `"#"` to `"7"`. Now the only difference between the two
+lines is a pair of quote marks. What difference does that make to
+the result?
 
 ### Your turn
 
-The cell below is yours to play with. Try these, one at a time.
+Run the cell below, then try it again with `"ha"` in place of `"ha "`.
+Where did the spaces in the first result come from?
 
-1. Run it as it is.
-2. Change `"ha "` to a word of your own, and run it again.
-3. What happens if you take out the space before the closing quote mark,
-   so it says `"ha"`? Make a guess first, then run it.
-4. Try `print(20 * "-")`. People use this to draw a line across the
-   screen.
+You could try a word of your own, or see what `print(20 * "-")` draws.
 
 ```python exec
 id: four-q-your-turn
@@ -349,54 +303,36 @@ print(3 * "ha ")
 
 <details class="dl-why"><summary>Why this way?</summary>
 
-This page started with a board game and a recipe, and came to Python
-last. Many courses start the other way round: the first page shows a line
-of code, and the words for it come later.
-
-Starting with code is a good choice for someone who came to learn
-programming. They see the computer do something in the first minute, and
-that can be exciting.
-
-We started with a game because the four questions are not about
-computers. They work on anything that has names, promises, an order and
-rules. Most people have played a board game long before they meet any
-Python. If the questions work on something you know, you have a reason
-to trust them on something new.
+We could have started with `print(4 * 7)` and had Python running
+straight away. I chose the game because I like what happens
+on square 97. We can agree on the arithmetic and still disagree
+about who's won. That gives us a reason to ask about the rules
+before we meet any code.
 
 </details>
 
 ## Four questions, looking back
 
-Here are the four questions again, asked of all three things on this
-page.
-
 | The question | Snakes and Ladders | Pancakes | `print(1920 * 1080)` |
 |---|---|---|---|
-| What is named here? | pieces and squares | ingredients, and "the batter" | `print` |
-| What is promised? | a roll gives 1 to 6; a ladder lifts you | whisking gives smooth batter | `print` shows what is in its brackets |
-| What happens when? | turns in order; roll, move, check | numbered steps; repeat until done | the brackets first, then `print` |
-| What does this space let us do? | squares 1 to 100, house rules | a hob, a pan, knowing "whisk" | `print` and `*`, without asking |
-
-We looked at three very different things, and the same four questions
-opened each one. That is the plan for the whole course. Whenever you meet something
-new, in maths or in code, you already have four ways in.
+| What is named here? | pieces and squares | ingredients and "the batter" | `print` |
+| What is promised? | the ladder takes you from 4 to 14 | whisking gives smooth batter | `print` displays the result |
+| What happens when? | roll, move, check | repeat steps 5 and 6 until the batter is gone | multiply first, then display |
+| What does this space let us do? | our rules decide how to finish | the pan can heat while we mix the batter | we can change a number and run the cell again |
 
 ## What we have now
 
 | Term | What it means |
 |---|---|
-| name | a word or number that points at one thing |
-| function | a promise: give it something, and it returns something |
+| name | a way to refer to something, such as a square or a function |
+| function | In maths, a rule giving one result for each allowed input. In Python, code you can call to do a job. |
 | sequence | the order things happen in |
-| environment | the space we are working in, and the moves it allows |
-| algorithm | a list of clear steps that completes a task |
-| cell | a box of Python on the page that you can run, change and reset |
-| `print()` | shows whatever is in its brackets |
-| `*` | multiplies numbers; with a string, repeats it |
-| string | text in quote marks |
-
-Most of all, we have a question that is always allowed: "what space are
-we in?"
+| environment | the space we're working in and the moves it allows |
+| algorithm | instructions for completing a task in a finite number of precise steps |
+| cell | a box of code on the page that you can edit and run |
+| `print()` | a Python function that displays the values you give it |
+| `*` | multiplies two numbers or repeats a string a whole number of times |
+| string | a piece of text, written here in quote marks |
 
 ## Where to read more
 

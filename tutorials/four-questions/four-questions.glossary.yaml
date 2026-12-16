@@ -8,45 +8,46 @@ entries:
   - term: name
     kind: concept
     definition: >
-      A name is a word or number that points at one thing, so that we can
-      talk about it. The question to ask is "what is named here?".
+      What is named here? A name lets us refer to something. On a board,
+      "square 38" tells us exactly where to look.
   - term: function
     kind: concept
     definition: >
-      A function is a promise: give it something, and it gives you
-      something back. The question to ask is "what is promised?".
+      What is promised? In maths, a function gives one result for each
+      input it accepts. In Python, a function is a piece of code you can
+      call to do a job, such as displaying a result.
   - term: sequence
     kind: concept
     definition: >
-      A sequence is the order things happen in. The question to ask is
-      "what happens when?".
+      What happens when? A sequence gives the order in which things
+      happen. In Snakes and Ladders, you roll, then move, then check
+      the square you landed on.
   - term: environment
     kind: concept
     definition: >
-      The environment is the space we are working in: what is there, and
-      which moves are allowed. The question to ask is "what does this space
-      let us do?", and it is always allowed.
+      What does this space let us do? Our environment includes the tools
+      we have and the rules we work with.
   - term: algorithm
     kind: concept
     definition: >
-      An algorithm is a list of clear steps that completes a task. A good
-      recipe is one.
+      An algorithm tells us how to complete a task in a finite number
+      of steps. Each step needs to be precise enough to follow.
   - term: cell
     kind: concept
     definition: >
-      A cell is a small box of Python code on a page. You can run it,
-      change it and run it again, and its reset button brings back the
-      code it started with.
+      A cell is a box of code you can edit and run. Reset removes the
+      output and keeps your code. Clear asks you to confirm before it
+      restores the original code and removes the output.
   - term: string
     kind: concept
     definition: >
-      A string is text in quote marks, like "ha ". Python treats it as
-      text, not as a name.
+      A string is a piece of text. In Python, the quote marks in "ha "
+      tell us that the space after the a is part of the text.
     example: '"ha "'
   - term: "print()"
     python: print
     kind: function
-    definition: Shows whatever is inside its brackets.
+    definition: Displays the values you give it. In this example, Python multiplies the numbers first.
     example: "print(1920 * 1080)"
   - term: "*"
     kind: operator
@@ -57,6 +58,5 @@ entries:
   - term: modular arithmetic
     kind: concept
     definition: >
-      Modular arithmetic is arithmetic that goes round in a circle and
-      starts again, like the hours on a clock. On a 12-hour clock, 10 + 4
-      is 2.
+      In modular arithmetic, numbers repeat in a cycle. On a 12-hour
+      clock, four hours after 10 o'clock is 2 o'clock.
