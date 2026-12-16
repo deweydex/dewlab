@@ -29,13 +29,12 @@ import {
 import {
   createInputBuffer, answerLine, endLine, stillWaiting, askInOutput, askInDialog,
 } from "./input-wait.js";
+import {
+  PYODIDE_VERSION, pyodideBase,
+  NETWORK_PATCH_SOURCE, JEDI_HELPER_SOURCE, RESEED_GLOBALS_SOURCE, SEED_SQL_DB_SOURCE,
+} from "./pyodide-setup.js";
 
-const PYODIDE_VERSION = "0.29.5";
-const PYODIDE_BASE = new URL(
-  globalThis.DEWLAB_PYODIDE_BASE ||
-    `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`,
-  document.baseURI
-).href;
+const PYODIDE_BASE = pyodideBase(document.baseURI);
 
 const DEFAULT_PACKAGES = ["numpy", "pandas", "matplotlib"];
 
@@ -3727,84 +3726,6 @@ function jediCompleteMT(source, line, col) {
     return null;
   }
 }
-
-const NETWORK_PATCH_SOURCE = `
-try:
-    import pyodide_http
-    pyodide_http.patch_all()
-except Exception:
-    pass
-`;
-
-const JEDI_HELPER_SOURCE = `
-import jedi
-
-def _dewlab_hover_doc(source, line, col):
-    try:
-        for d in jedi.Script(source).help(line, col):
-            doc = d.docstring()
-            if doc:
-                return doc
-    except Exception:
-        pass
-    return None
-
-def _dewlab_signature(source, line, col):
-    try:
-        sigs = jedi.Script(source).get_signatures(line, col)
-        if sigs:
-            return sigs[0].to_string()
-    except Exception:
-        pass
-    return None
-
-import json as _dewlab_json
-import re as _dewlab_re
-
-def _dewlab_complete(source, line, col):
-    """Jedi's completions at (line, col), as JSON [[name, type], ...].
-
-    An Interpreter, not a Script: it reads the page's live namespace as
-    well as the text, so after a cell has run, a name bound there
-    completes its own attributes (a DataFrame's columns and methods, not
-    just a guess from source). Private and dunder names wait until the
-    reader types an underscore, and file paths inside strings are left
-    out: neither is what a beginner reaching for a name wants first.
-    """
-    try:
-        import tutorial_tools
-        typed = _dewlab_re.search(r"\\w*$", source.split(chr(10))[line - 1][:col]).group()
-        found = jedi.Interpreter(source, [tutorial_tools._page_globals]).complete(line, col)
-        names = []
-        for completion in found:
-            if completion.type == "path":
-                continue
-            if completion.name.startswith("_") and not typed.startswith("_"):
-                continue
-            names.append([completion.name, completion.type])
-            if len(names) == 100:
-                break
-        return _dewlab_json.dumps(names)
-    except Exception:
-        return None
-`;
-
-const RESEED_GLOBALS_SOURCE = `
-import tutorial_tools
-tutorial_tools._page_globals.update({
-    name: getattr(tutorial_tools, name)
-    for name in tutorial_tools.__all__
-})
-tutorial_tools._page_globals["__name__"] = "__dewlab__"
-`;
-
-const SEED_SQL_DB_SOURCE = `
-import sqlite3
-_dewlab_previous_db = tutorial_tools._page_globals.get("db")
-if _dewlab_previous_db is not None:
-    _dewlab_previous_db.close()
-tutorial_tools._page_globals["db"] = sqlite3.connect(":memory:")
-`;
 
 async function loadJediMT() {
   try {

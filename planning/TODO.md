@@ -92,10 +92,12 @@ when it is no longer wanted.
 - [ ] Run `dev/normalise_svg.py` over the committed pictures in CI, and test the
       contrast of their text in all four themes; or drop the idea.
 - [ ] Move to Pyodide 314, which brings Python 3.14 and pandas 3. Read the
-      tutorials that use pandas against pandas 3 before switching. In 314
-      `sqlite3` is part of Python, not a package to load, so the package lists
-      in `assets/pyodide-engine.js` and `assets/tutorial-runtime.js` change.
-      The glossary check's pins and its Python version move with it.
+      tutorials that use pandas against pandas 3 before switching. The release
+      is named once, in `assets/pyodide-setup.js`. In 314 `sqlite3` is part of
+      Python, not a package to load, so the package lists in
+      `assets/pyodide-engine.js`, `assets/tutorial-runtime.js` and
+      `compose/dewmini.js` change. The glossary check's pins and its Python
+      version move with it.
 - [ ] Pin numpy and pandas in `requirements-dev.txt` to the versions Pyodide
       ships. They are unpinned, so the unit tests check solutions against
       pandas 3 while every browser runs pandas 2.

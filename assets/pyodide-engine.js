@@ -14,31 +14,11 @@ import { widgetValues, reconcileSliders, clearSliders, followSlider } from "./ce
 import {
   createInputBuffer, answerLine, endLine, stillWaiting, askInOutput, askInDialog,
 } from "./input-wait.js";
+import {
+  pyodideBase, NETWORK_PATCH_SOURCE, JEDI_HELPER_SOURCE, RESEED_GLOBALS_SOURCE, SEED_SQL_DB_SOURCE,
+} from "./pyodide-setup.js";
 
 const DEFAULT_PACKAGES = ["numpy", "pandas", "matplotlib", "sqlite3"];
-
-const RESEED_GLOBALS_SOURCE = `
-import tutorial_tools
-tutorial_tools._page_globals.update({
-    name: getattr(tutorial_tools, name)
-    for name in tutorial_tools.__all__
-})
-tutorial_tools._page_globals["__name__"] = "__dewlab__"
-
-import sqlite3
-_dewmini_previous_db = tutorial_tools._page_globals.get("db")
-if _dewmini_previous_db is not None:
-    _dewmini_previous_db.close()
-tutorial_tools._page_globals["db"] = sqlite3.connect(":memory:")
-`;
-
-const NETWORK_PATCH_SOURCE = `
-try:
-    import pyodide_http
-    pyodide_http.patch_all()
-except Exception:
-    pass
-`;
 
 function assetUrl(relativePath) {
   return new URL(relativePath, import.meta.url).href;
@@ -166,15 +146,13 @@ function ensureWorker() {
 async function bootWorker() {
   ensureWorker();
   await workerRequest("boot", {
-    pyodideBase: pyodideBase(),
+    pyodideBase: pyodideBase(document.baseURI),
     packages,
     toolsSourceUrl: assetUrl("tutorial_tools.py"),
     dataBase,
-    // Always true: this module is dewmini's own worker client (see the
-    // file banner above) — assets/pyodide-worker.js reads this to decide
-    // whether to seed the dewmini-only `db` global, since it's the same
-    // worker file the hosted tutorial pages boot through and they must
-    // never get one.
+    // Always true: the Notebook always has its SQLite `db`. A tutorial page
+    // boots through the same worker file and asks for one only when it has
+    // a sql cell (tutorial-runtime.js sends its manifest's needsSqlite).
     seedDb: true,
   });
 
@@ -209,59 +187,6 @@ let builtinsModuleMT = null; // Python's `builtins` module, for looking up e.g. 
 let jediHoverFnMT = null; // the _dewlab_hover_doc Python function defined below
 let jediSignatureFnMT = null; // the _dewlab_signature Python function defined below
 let jediCompleteFnMT = null; // the _dewlab_complete Python function
-
-const JEDI_HELPER_SOURCE = `
-import jedi
-
-def _dewlab_hover_doc(source, line, col):
-    try:
-        for d in jedi.Script(source).help(line, col):
-            doc = d.docstring()
-            if doc:
-                return doc
-    except Exception:
-        pass
-    return None
-
-def _dewlab_signature(source, line, col):
-    try:
-        sigs = jedi.Script(source).get_signatures(line, col)
-        if sigs:
-            return sigs[0].to_string()
-    except Exception:
-        pass
-    return None
-
-import json as _dewlab_json
-import re as _dewlab_re
-
-def _dewlab_complete(source, line, col):
-    """Jedi's completions at (line, col), as JSON [[name, type], ...].
-
-    An Interpreter, not a Script: it reads the page's live namespace as
-    well as the text, so after a cell has run, a name bound there
-    completes its own attributes (a DataFrame's columns and methods, not
-    just a guess from source). Private and dunder names wait until the
-    reader types an underscore, and file paths inside strings are left
-    out: neither is what a beginner reaching for a name wants first.
-    """
-    try:
-        import tutorial_tools
-        typed = _dewlab_re.search(r"\\w*$", source.split(chr(10))[line - 1][:col]).group()
-        found = jedi.Interpreter(source, [tutorial_tools._page_globals]).complete(line, col)
-        names = []
-        for completion in found:
-            if completion.type == "path":
-                continue
-            if completion.name.startswith("_") and not typed.startswith("_"):
-                continue
-            names.append([completion.name, completion.type])
-            if len(names) == 100:
-                break
-        return _dewlab_json.dumps(names)
-    except Exception:
-        return None
-`;
 
 async function loadJediMT() {
   try {
@@ -351,17 +276,10 @@ function jediCompleteMT(source, line, col) {
   }
 }
 
-function pyodideBase() {
-  return new URL(
-    globalThis.DEWLAB_PYODIDE_BASE || `https://cdn.jsdelivr.net/pyodide/v0.29.5/full/`,
-    document.baseURI
-  ).href;
-}
-
 async function bootMainThread() {
   setStatus("Starting Python…");
 
-  const base = pyodideBase();
+  const base = pyodideBase(document.baseURI);
   const loadPyodideFn = globalThis.loadPyodide || (await import(/* @vite-ignore */ base + "pyodide.mjs")).loadPyodide;
   pyodideMT = await loadPyodideFn({ indexURL: base });
 
@@ -389,6 +307,7 @@ async function bootMainThread() {
   toolsMT.configure(dataBase);
 
   await pyodideMT.runPythonAsync(RESEED_GLOBALS_SOURCE);
+  await pyodideMT.runPythonAsync(SEED_SQL_DB_SOURCE);
 
   setStatus("");
   loadJediMT(); // deliberately not awaited — must not delay the first Run
@@ -397,6 +316,7 @@ async function bootMainThread() {
 async function resetPageStateMT() {
   toolsMT.reset_page_state();
   await pyodideMT.runPythonAsync(RESEED_GLOBALS_SOURCE);
+  await pyodideMT.runPythonAsync(SEED_SQL_DB_SOURCE);
 }
 
 function pageNamesMT() {
