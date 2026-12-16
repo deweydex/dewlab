@@ -10,9 +10,12 @@
  * and moving between a tutorial's versions. The block at the foot of the
  * file calls all of it, in order, when the page loads.
  *
- * Python runs in a Web Worker (pyodide-worker.js) where the page can make
+ * Python is assets/pyodide-engine.js, the engine the Notebook uses too. It
+ * runs Python in a Web Worker (pyodide-worker.js) where the page can make
  * one, which is what gives a real Stop button, and on this thread where it
- * cannot: a downloaded copy opened from disk. Both paths are kept. */
+ * cannot: a downloaded copy opened from disk. This file says what the page
+ * is (configurePython()) and what each cell's run means for the reader;
+ * the engine says how Python is started and asked. */
 
 import { createCodeEditor, createReadOnlyCode, setEditorTheme,
          setLineNumbers, setIndentWidth, setEditorAssists } from "./vendor/codemirror.bundle.js";
@@ -26,16 +29,8 @@ import { initProjects, projectOf, projectInPlay, projectStarted } from "./projec
 import {
   initMyWords, readMarksSetting, writeMarksSetting, wordFromSelection, sentenceAround, readWords,
 } from "./my-words.js";
-import {
-  createInputBuffer, answerLine, endLine, stillWaiting, askInOutput, askInDialog,
-} from "./input-wait.js";
-import {
-  PYODIDE_VERSION, pyodideBase,
-  NETWORK_PATCH_SOURCE, JEDI_HELPER_SOURCE, RESEED_GLOBALS_SOURCE, SEED_SQL_DB_SOURCE,
-  loadImportedPackages,
-} from "./pyodide-setup.js";
-
-const PYODIDE_BASE = pyodideBase(document.baseURI);
+import { PYODIDE_VERSION } from "./pyodide-setup.js";
+import * as engine from "./pyodide-engine.js";
 
 const DEFAULT_PACKAGES = ["numpy", "pandas", "matplotlib"];
 
@@ -2246,10 +2241,10 @@ function buildCells(manifest) {
       dark,
       language: cell.type === "sql" ? "sql" : "python",
       onChange: () => { scheduleSave(); renderCellRunLine(cell); },
-      completeNames: pageNamesCompletion,
-      getJediCompletions: jediCompletions,
-      getDoc: hoverDoc,
-      getSignature: signatureHelp,
+      completeNames: engine.pageNamesCompletion,
+      getJediCompletions: engine.jediCompletions,
+      getDoc: engine.hoverDoc,
+      getSignature: engine.signatureHelp,
       lineNumbersVisible: loadTexture().linenumbers !== "off",
       indentWidth: loadTexture().indent,
       assists: editorAssists(),
@@ -2797,7 +2792,7 @@ function buildSiteEditors(manifest) {
  * scoped to it with the `@scope` at-rule rather than an iframe
  * boundary, and the JS pane's code runs as a real `<script>` element
  * appended to the page, wrapped so `root` (this cell's own preview
- * element) and `dlQuery` (queryRows()/queryRowsMT() below) reach it as
+ * element) and `dlQuery` (queryRows() below) reach it as
  * plain parameters, nothing added to the page's own global scope. That
  * is the one deliberate difference from a site editor, and it is the
  * whole reason this is a separate cell kind rather than a third `site`
@@ -3385,10 +3380,10 @@ function mountCustomCellAfter(afterNode, id, type, code, anchor) {
       dark: isDarkNow(),
       language: type === "sql" ? "sql" : "python",
       onChange: () => scheduleCustomSave(),
-      completeNames: pageNamesCompletion,
-      getJediCompletions: jediCompletions,
-      getDoc: hoverDoc,
-      getSignature: signatureHelp,
+      completeNames: engine.pageNamesCompletion,
+      getJediCompletions: engine.jediCompletions,
+      getDoc: engine.hoverDoc,
+      getSignature: engine.signatureHelp,
       lineNumbersVisible: loadTexture().linenumbers !== "off",
       indentWidth: loadTexture().indent,
       assists: editorAssists(),
@@ -3646,104 +3641,51 @@ let running = null;
 
 let pyodideReady = false;
 
-let pyodideMT = null;
-let toolsMT = null;
-let inspectModuleMT = null;
-let builtinsModuleMT = null;
-let jediHoverFnMT = null;
-let jediSignatureFnMT = null;
-let jediCompleteFnMT = null; // the _dewlab_complete Python function
-
-function lookupLiveNameMT(name) {
-  if (!toolsMT || !/^[A-Za-z_]\w*$/.test(name)) return undefined;
-  try {
-    const local = toolsMT._page_globals.get(name);
-    if (local !== undefined) return local;
-  } catch {
-    /* fall through to builtins */
-  }
-  if (!builtinsModuleMT) return undefined;
-  try {
-    return builtinsModuleMT[name];
-  } catch {
-    return undefined;
-  }
+/* Python itself is assets/pyodide-engine.js, the same engine the Notebook
+ * uses: a Worker on a page served from a site, this thread on a downloaded
+ * page. configurePython() tells it about this page, once, before anything
+ * starts it. */
+function configurePython(manifest) {
+  engine.configure({
+    getOutputEl: (cellId) => findAnyCell(cellId)?.outputEl ?? null,
+    onStatus: setStatus,
+    packages: manifest.packages,
+    /* A downloaded page's own: write_standalone() leaves it as the hosted
+     * page had it, and tutorial_tools.configure() reads "" as "../data/".
+     * A hosted page's is made absolute, because a relative fetch from
+     * inside the Worker resolves against the Worker script's own location,
+     * not this page's. */
+    dataBase: manifest.standalone
+      ? manifest.dataBase
+      : new URL(manifest.dataBase, document.baseURI).href,
+    /* A downloaded page cannot fetch data/index.json or the snapshots from
+     * disk, so write_standalone() put the ones this page declares in its
+     * manifest. A hosted page has neither, and fetches them. */
+    dataIndex: manifest.dataIndex || null,
+    dataFiles: manifest.dataFiles || null,
+    /* The standalone export carries this source inside the page, because
+     * fetch cannot read a neighbouring file from disk either. */
+    toolsSource: manifest.toolsSource,
+    seedDb: !!manifest.needsSqlite,
+    /* A downloaded page is one classic script (vendor-src/build-vendor.mjs)
+     * with no Worker file beside it. */
+    mainThread: !!manifest.standalone,
+    /* With this build's version on the end, as every asset this page
+     * loads has, so a new build is never served an old Worker. */
+    assetUrl: (name) => new URL(assetUrl(manifest, name), document.baseURI).href,
+  });
 }
 
-function docForMT(name) {
-  if (!toolsMT || !inspectModuleMT) return null;
-  const obj = lookupLiveNameMT(name);
-  if (obj === undefined || obj === null) return null;
-  try {
-    return inspectModuleMT.getdoc(obj) || null;
-  } catch {
-    return null;
-  } finally {
-    if (obj && typeof obj.destroy === "function") obj.destroy();
-  }
+/* A cell on this page by id, the author's or the reader's own. A reader's
+ * cell streams output through the same path as an authored one. */
+function findAnyCell(cellId) {
+  return cells.find((c) => c.id === cellId) || customCells.find((c) => c.id === cellId);
 }
 
-function signatureForMT(name) {
-  if (!toolsMT || !inspectModuleMT) return null;
-  const obj = lookupLiveNameMT(name);
-  if (obj === undefined || obj === null) return null;
-  let sig;
-  try {
-    sig = inspectModuleMT.signature(obj);
-    return name + sig.toString();
-  } catch {
-    return null;
-  } finally {
-    if (sig && typeof sig.destroy === "function") sig.destroy();
-    if (obj && typeof obj.destroy === "function") obj.destroy();
-  }
-}
-
-function jediDocMT(source, line, col) {
-  if (!jediHoverFnMT) return null;
-  try {
-    return jediHoverFnMT(source, line, col) || null;
-  } catch {
-    return null;
-  }
-}
-
-function jediSignatureMT(source, line, col) {
-  if (!jediSignatureFnMT) return null;
-  try {
-    return jediSignatureFnMT(source, line, col) || null;
-  } catch {
-    return null;
-  }
-}
-
-/* The main-thread counterpart to the worker's jediComplete. */
-function jediCompleteMT(source, line, col) {
-  if (!jediCompleteFnMT) return null;
-  try {
-    const found = jediCompleteFnMT(source, line, col);
-    return found ? JSON.parse(found) : null;
-  } catch {
-    return null;
-  }
-}
-
-async function loadJediMT() {
-  try {
-    await pyodideMT.loadPackage(["jedi", "parso"]);
-    await pyodideMT.runPythonAsync(JEDI_HELPER_SOURCE);
-    jediHoverFnMT = pyodideMT.globals.get("_dewlab_hover_doc");
-    jediSignatureFnMT = pyodideMT.globals.get("_dewlab_signature");
-    jediCompleteFnMT = pyodideMT.globals.get("_dewlab_complete");
-  } catch (err) {
-    console.warn("dewlab: Jedi failed to load; pre-run tooltips stay live-only", err);
-  }
-}
-
-async function bootMainThread(manifest) {
-  setStatus("Starting Python…");
-
-  if (!globalThis.loadPyodide) {
+async function boot(manifest) {
+  if (manifest.standalone && !globalThis.loadPyodide) {
+    /* A downloaded page loads Pyodide with a <script> from the web, and
+     * that is the one thing it cannot do offline. */
     const offline = new Error(
       "Python could not be downloaded. This file needs an internet connection " +
         "the first time you open it — the reading works without one."
@@ -3751,39 +3693,7 @@ async function bootMainThread(manifest) {
     offline.dewlabFinal = true; // already says everything useful; do not dress it up
     throw offline;
   }
-  pyodideMT = await globalThis.loadPyodide({ indexURL: PYODIDE_BASE });
-
-  setStatus(`Loading ${manifest.packages.join(", ")}…`);
-  await pyodideMT.loadPackage(manifest.packages);
-  // Separately, and forgivingly: a Pyodide without this package must still
-  // boot. See NETWORK_PATCH_SOURCE for what it buys.
-  try {
-    await pyodideMT.loadPackage(["pyodide-http"]);
-    await pyodideMT.runPythonAsync(NETWORK_PATCH_SOURCE);
-  } catch {
-    /* no browser-backed urllib; tutorial_tools.py's hints cover it */
-  }
-
-  setStatus("Preparing the notebook tools…");
-  /* The standalone export carries this source inside the page, because
-   * fetch cannot read a neighbouring file from disk either. */
-  const source = manifest.toolsSource;
-  pyodideMT.FS.writeFile("/home/pyodide/tutorial_tools.py", source, { encoding: "utf8" });
-  toolsMT = pyodideMT.pyimport("tutorial_tools");
-  inspectModuleMT = pyodideMT.pyimport("inspect");
-  builtinsModuleMT = pyodideMT.pyimport("builtins");
-  toolsMT._set_live_reader(askInDialog);
-  /* A downloaded page cannot fetch data/index.json or the snapshots from
-   * disk, so write_standalone() put the ones this page declares in its
-   * manifest. A hosted page has neither, and fetches them. */
-  toolsMT.configure(
-    manifest.dataBase,
-    manifest.dataIndex ? JSON.stringify(manifest.dataIndex) : null,
-    manifest.dataFiles ? JSON.stringify(manifest.dataFiles) : null,
-  );
-
-  await pyodideMT.runPythonAsync(RESEED_GLOBALS_SOURCE);
-  if (manifest.needsSqlite) await pyodideMT.runPythonAsync(SEED_SQL_DB_SOURCE);
+  await engine.ensureBooted();
   await loadToolkit();
 
   setStatus("");
@@ -3791,33 +3701,6 @@ async function bootMainThread(manifest) {
   pyodideReady = true;
   setRunnable(true, "Run");
   updateExecutionStatus();
-  loadJediMT();
-}
-
-async function resetPageStateMT() {
-  toolsMT.reset_page_state();
-  await pyodideMT.runPythonAsync(RESEED_GLOBALS_SOURCE);
-  if (currentManifest.needsSqlite) await pyodideMT.runPythonAsync(SEED_SQL_DB_SOURCE);
-}
-
-function pageNamesMT() {
-  if (!toolsMT) return [];
-  return [...toolsMT._page_globals.keys()].filter((name) => !name.startsWith("_"));
-}
-
-/* The main-thread twin of pyodide-worker.js's own describeGlobals() —
- * same call, same proxy handling, run directly rather than crossing a
- * worker boundary that doesn't exist in this mode. */
-function describeGlobalsMT() {
-  if (!toolsMT) return [];
-  try {
-    const proxy = toolsMT.describe_globals();
-    const described = proxy.toJs({ dict_converter: Object.fromEntries });
-    proxy.destroy();
-    return described;
-  } catch {
-    return [];
-  }
 }
 
 function wrapSqlCode(sql) {
@@ -3828,213 +3711,8 @@ function codeToRun(cell) {
   return cell.type === "sql" ? wrapSqlCode(cell.getCode()) : cell.getCode();
 }
 
-async function runCellMainThread(cell) {
-  const code = codeToRun(cell);
-  await loadImportedPackages(pyodideMT, code, setStatus);
-  return JSON.parse(
-    await toolsMT.run_cell_report(cell.id, cell.outputEl, code, cell.expect, cell.name),
-  );
-}
-
-/* The main-thread half of queryRows() below — the standalone export's
- * own path, the same fork every other dual-path call in this file
- * makes on `currentManifest.standalone`. */
-function queryRowsMT(sql, params) {
-  const proxy = toolsMT._query_rows(sql, params || []);
-  const rows = proxy.toJs({ dict_converter: Object.fromEntries });
-  proxy.destroy();
-  return rows;
-}
-
-let worker = null;
-let interruptBuffer = null;
-let inputBuffer = null; // where input() waits for a typed line (assets/input-wait.js)
-let inputBox = null; // the box a waiting input() put in a cell's output
-let jediReadyWorker = false;
-let nextRequestId = 1;
-const pendingRequests = new Map(); // id -> resolve
-
-function workerRequest(type, payload) {
-  const id = nextRequestId++;
-  return new Promise((resolve, reject) => {
-    pendingRequests.set(id, { resolve, reject });
-    worker.postMessage({ type, id, ...payload });
-  });
-}
-
-const openStreams = new Map(); // cellId -> {el, cssClass}
-
-/* input() is waiting in the Worker: a box goes where the cell's printed
- * text has got to, and Enter sends the line back. */
-function askForLine(cellId, prompt) {
-  const cell = cells.find((c) => c.id === cellId) || customCells.find((c) => c.id === cellId);
-  if (!cell || !inputBuffer || !stillWaiting(inputBuffer)) return;
-  const buffer = inputBuffer;
-  const asked = askInOutput(cell.outputEl, openStreams.get(cellId), prompt, (line) => {
-    inputBox = null;
-    answerLine(buffer, line);
-  });
-  openStreams.set(cellId, asked.stream);
-  inputBox = asked.box;
-}
-
-function stopWaitingForLine() {
-  inputBox?.remove();
-  inputBox = null;
-  if (inputBuffer) endLine(inputBuffer);
-}
-
-/* A widget rendered by Worker-run Python has no way to report itself back:
- * `_MessageSink.append_html()` returns None, so the Python side holds no
- * element reference and can attach no listener. The page holds the element
- * instead, and posts one message per change into the same dict `.value`
- * reads. The value arrives between runs rather than during one, which is
- * exactly the interaction a cell already has: type, press Run, read it. */
-function wireWorkerWidget(cellId, widget) {
-  const control = widget.querySelector("input, select");
-  /* A slider is wired by reconcileSliders() (cell-widgets.js) instead,
-   * once it has moved to its cell's strip; this copy is about to go. */
-  if (!control || control.type === "range") return;
-  /* The DOM id is `dl-w-<cellId>-<widgetId>`, and the cell id is known here,
-   * so the widget id is whatever follows that prefix — ids of both kinds are
-   * lowercase and hyphenated, and a widget id may hold hyphens of its own. */
-  const prefix = `dl-w-${cellId}-`;
-  if (!control.id.startsWith(prefix)) return;
-  const widgetId = control.id.slice(prefix.length);
-  control.addEventListener("input", () => {
-    workerRequest("widget-changed", { cellId, widgetId, value: control.value });
-  });
-}
-
-function applyOutputEvent(cellId, kind, cssClass, text, markup) {
-  // A reader's own cell streams output through this exact same worker
-  // path as an authored one — searching only `cells` silently dropped
-  // every custom cell's output on the floor, since it never found a
-  // match and returned before ever touching `el`.
-  const cell = cells.find((c) => c.id === cellId) || customCells.find((c) => c.id === cellId);
-  if (!cell) return;
-  const el = cell.outputEl;
-  if (kind === "stream") {
-    let open = openStreams.get(cellId);
-    if (!open || open.cssClass !== cssClass) {
-      const pre = document.createElement("pre");
-      pre.className = cssClass;
-      el.appendChild(pre);
-      open = { el: pre, cssClass };
-      openStreams.set(cellId, open);
-    }
-    /* textContent, never innerHTML: printed output is data, not markup —
-     * the same rule _DomSink itself always followed. */
-    open.el.textContent += text;
-  } else if (kind === "append") {
-    openStreams.delete(cellId);
-    const template = document.createElement("template");
-    template.innerHTML = markup;
-    const added = [...template.content.querySelectorAll(".dl-widget")];
-    el.appendChild(template.content);
-    added.forEach((widget) => wireWorkerWidget(cellId, widget));
-  } else if (kind === "clear") {
-    openStreams.delete(cellId);
-    el.replaceChildren();
-  }
-}
-
-function ensureWorker(manifest) {
-  if (worker) return;
-  worker = new Worker(new URL(assetUrl(manifest, "pyodide-worker.js"), document.baseURI), {
-    type: "module",
-  });
-  worker.onmessage = (ev) => {
-    const msg = ev.data;
-    if (msg.type === "status") {
-      setStatus(msg.text);
-    } else if (msg.type === "jedi-ready") {
-      jediReadyWorker = true;
-    } else if (msg.type === "output") {
-      applyOutputEvent(msg.cellId, msg.kind, msg.cssClass, msg.text, msg.markup);
-    } else if (msg.type === "input-request") {
-      askForLine(msg.cellId, msg.prompt);
-    } else if (msg.type === "response") {
-      const pending = pendingRequests.get(msg.id);
-      if (!pending) return;
-      pendingRequests.delete(msg.id);
-      if ("error" in msg) pending.reject(new Error(msg.error));
-      else pending.resolve(msg.result);
-    }
-  };
-}
-
-async function bootWorker(manifest) {
-  ensureWorker(manifest);
-  await workerRequest("boot", {
-    pyodideBase: PYODIDE_BASE,
-    packages: manifest.packages,
-    /* Absolute: a relative fetch from inside the worker resolves against
-     * the worker script's own location, not this page's. */
-    toolsSourceUrl: new URL(assetUrl(manifest, "tutorial_tools.py"), document.baseURI).href,
-    dataBase: new URL(manifest.dataBase, document.baseURI).href,
-    seedDb: !!manifest.needsSqlite,
-  });
-
-  if (globalThis.crossOriginIsolated && typeof SharedArrayBuffer !== "undefined") {
-    interruptBuffer = new SharedArrayBuffer(4);
-    worker.postMessage({ type: "set-interrupt-buffer", buffer: interruptBuffer });
-    inputBuffer = createInputBuffer();
-    worker.postMessage({ type: "set-input-buffer", buffer: inputBuffer });
-  }
-  await loadToolkit();
-
-  setBooting(false);
-  pyodideReady = true;
-  setRunnable(true, "Run");
-  updateExecutionStatus();
-}
-
-function requestInterrupt() {
-  if (!interruptBuffer) return;
-  /* 2 is SIGINT in Pyodide's own interrupt-buffer convention. */
-  new Int32Array(interruptBuffer)[0] = 2;
-  /* After the interrupt is set, so a waiting input() wakes into it. */
-  stopWaitingForLine();
-}
-
-async function runCellWorker(cell) {
-  return workerRequest("run-cell", {
-    cellId: cell.id, code: codeToRun(cell), expect: cell.expect, label: cell.name,
-  });
-}
-
-async function resetPageStateWorker() {
-  await workerRequest("reset-page-state", {});
-}
-
-async function hoverDoc(name, source, line, col) {
-  if (currentManifest.standalone) return docForMT(name) || jediDocMT(source, line, col);
-  if (!worker) return null;
-  return workerRequest("hover-doc", { name, source, line, col });
-}
-
-async function signatureHelp(name, source, line, col, argIndex) {
-  void argIndex; // not needed here — the CodeMirror side bolds the argument
-  if (currentManifest.standalone) return signatureForMT(name) || jediSignatureMT(source, line, col);
-  if (!worker) return null;
-  return workerRequest("signature-help", { name, source, line, col });
-}
-
-/* Jedi's completions at a cursor, as [[name, type], ...], or null while
- * Jedi is still loading, so the editor's own sources answer alone. */
-async function jediCompletions(source, line, col) {
-  if (currentManifest.standalone) return jediCompleteMT(source, line, col);
-  if (!worker || !jediReadyWorker) return null;
-  return workerRequest("jedi-complete", { source, line, col });
-}
-
-function boot(manifest) {
-  return manifest.standalone ? bootMainThread(manifest) : bootWorker(manifest);
-}
-
 async function resetPageState() {
-  await (currentManifest.standalone ? resetPageStateMT() : resetPageStateWorker());
+  await engine.resetPageState();
   await loadToolkit();
 }
 
@@ -4097,9 +3775,7 @@ async function loadToolkit() {
   });
   const payload = JSON.stringify(entries);
   try {
-    const raw = currentManifest.standalone
-      ? toolsMT._load_toolkit(payload)
-      : await workerRequest("load-toolkit", { entries: payload });
+    const raw = await engine.loadToolkit(payload);
     const result = JSON.parse(raw);
     result.entries.forEach((done, i) => { done.title = toolkit[i].title; });
     toolkitResult = result;
@@ -4247,9 +3923,7 @@ function reloadToolkitIfPending() {
  * collide with on the page itself. */
 async function queryRows(sql, params) {
   await ensureBooted(currentManifest);
-  return currentManifest.standalone
-    ? queryRowsMT(sql, params)
-    : workerRequest("query-rows", { sql, params: params || [] });
+  return engine.queryRows(sql, params);
 }
 
 /* What's currently in the shared namespace — the Python panel's own
@@ -4260,11 +3934,7 @@ async function queryRows(sql, params) {
  * just to say so would be the wrong side effect for opening a panel. */
 async function describeGlobalsForPanel() {
   if (!pyodideReady) return [];
-  return currentManifest.standalone
-    ? describeGlobalsMT()
-    : worker
-      ? await workerRequest("describe-globals", {})
-      : [];
+  return engine.describeGlobals();
 }
 
 function ensureBooted(manifest) {
@@ -4286,18 +3956,6 @@ function ensureBooted(manifest) {
   return bootPromise;
 }
 
-async function pageNamesCompletion(context) {
-  const word = context.matchBefore(/\w+/);
-  if (!word || (word.from === word.to && !context.explicit)) return null;
-  const names = currentManifest.standalone
-    ? pageNamesMT()
-    : worker
-      ? await workerRequest("page-names", {})
-      : [];
-  if (!names.length) return null;
-  return { from: word.from, options: names.map((label) => ({ label, type: "variable" })) };
-}
-
 async function executeCell(cell, { quiet = false } = {}) {
   const startedAt = performance.now();
   /* What ran last time, read before it is overwritten — the "ran the same
@@ -4305,9 +3963,9 @@ async function executeCell(cell, { quiet = false } = {}) {
   const previousCode = cell.ranContent;
   cell.ranContent = cell.getCode();
   await seedWidgets(cell);
-  const report = currentManifest.standalone
-    ? await runCellMainThread(cell)
-    : await runCellWorker(cell);
+  const report = await engine.runCellReport(cell.id, codeToRun(cell), {
+    expect: cell.expect, label: cell.name,
+  });
   reconcileSliders(cell, cell.outputEl, sliderMoved(cell));
   cell.lastRunMs = performance.now() - startedAt;
   cell.ranOrder = ++runSequenceCounter;
@@ -4362,11 +4020,6 @@ function restoreGuesses(cell, guesses) {
   });
 }
 
-async function compareMainThread(solution, inputs, tests, typed) {
-  await loadImportedPackages(pyodideMT, [solution, tests], setStatus);
-  return JSON.parse(await toolsMT.compare(solution, inputs, tests, typed));
-}
-
 async function compareCell(cell) {
   if (running) return;
   const { box, solution, inputs, testsCell, typed } = cell.compare;
@@ -4381,9 +4034,7 @@ async function compareCell(cell) {
       ? (cells.find((c) => c.id === testsCell)?.getCode() ?? null)
       : null;
     const payload = JSON.stringify(inputs);
-    const result = currentManifest.standalone
-      ? await compareMainThread(solution, payload, tests, typed)
-      : await workerRequest("compare", { solution, inputs: payload, tests, typed });
+    const result = await engine.compare(solution, payload, tests, typed);
     renderComparison(cell, result);
     status.textContent = result.solutionError
       ? `The solution could not run here (${result.solutionError}). That is a problem in the page, not in your code.`
@@ -4868,7 +4519,7 @@ function initStagedHintsToggles() {
 function setCellRunning(cell) {
   const previousLabel = getBtnLabel(cell.runBtn);
   const runIcon = cell.runBtn.querySelector(".dl-btn-icon");
-  const canStop = !currentManifest.standalone && interruptBuffer !== null;
+  const canStop = engine.canStop();
   if (canStop) {
     cell.runBtn.disabled = false;
     if (runIcon) runIcon.innerHTML = "&#9632;"; // ■, matches compose/dewmini.js's own Stop affordance
@@ -4915,8 +4566,7 @@ function announceCellRun(cell) {
 /* Widgets and sliders: assets/cell-widgets.js, shared with the Notebook. */
 async function seedWidgets(cell) {
   for (const { widgetId, value } of widgetValues(cell, cell.id, cell.outputEl)) {
-    if (currentManifest.standalone) toolsMT._set_widget_value(cell.id, widgetId, value);
-    else await workerRequest("widget-changed", { cellId: cell.id, widgetId, value });
+    await engine.setWidgetValue(cell.id, widgetId, value);
   }
 }
 
@@ -4931,7 +4581,7 @@ function clearCellOutput(cell) {
 
 async function runCell(cell, { quiet = false } = {}) {
   if (running === cell) {
-    requestInterrupt();
+    engine.requestInterrupt();
     return;
   }
   if (running) return;
@@ -5039,33 +4689,7 @@ async function runBelow(id) {
 }
 
 async function restartPython() {
-  if (currentManifest.standalone) {
-    pyodideMT = null;
-    toolsMT = null;
-    inspectModuleMT = null;
-    builtinsModuleMT = null;
-    jediHoverFnMT = null;
-    jediSignatureFnMT = null;
-    jediCompleteFnMT = null;
-  } else {
-    if (worker) {
-      try {
-        worker.terminate();
-      } catch {
-        // already gone
-      }
-    }
-    worker = null;
-    interruptBuffer = null;
-    stopWaitingForLine();
-    inputBuffer = null;
-    jediReadyWorker = false;
-    for (const { reject } of pendingRequests.values()) {
-      reject(new Error("Python was restarted before this finished."));
-    }
-    pendingRequests.clear();
-    openStreams.clear();
-  }
+  engine.restart();
 
   resetRunSequence();
   if (readStagedHintsRestart() === "hide") resetStagedHints();
@@ -6526,6 +6150,7 @@ function drawCourseChrome(manifest, courses, chosen, root) {
 }
 
 const currentManifest = readManifest();
+configurePython(currentManifest);
 migrateStorage(currentManifest);
 
 const leaving = followTheVersionYouLeftOff();
@@ -6662,11 +6287,11 @@ globalThis.dewlab = {
   },
   customCellsKey,
   downloadAsIpynb,
-  jediReady: () => (currentManifest.standalone ? jediHoverFnMT !== null : jediReadyWorker),
-  hoverDoc,
-  signatureHelp,
-  jediCompletions,
-  canStop: () => !currentManifest.standalone && interruptBuffer !== null,
+  jediReady: engine.jediReady,
+  hoverDoc: engine.hoverDoc,
+  signatureHelp: engine.signatureHelp,
+  jediCompletions: engine.jediCompletions,
+  canStop: engine.canStop,
   // Highlights and margin notes: the anchoring lookup, the
   // in-memory/save-schema state, the DOM wrap/unwrap pair, and the
   // highlight-creation helpers the selection toolbar's Highlight

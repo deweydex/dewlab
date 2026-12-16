@@ -97,7 +97,13 @@ class TestAutosave:
     def test_output_comes_back_too(self, clean_storage):
         page = clean_storage
         page.click(".dl-cell[data-cell-id='plain-python'] .dl-btn-run")
-        page.wait_for_selector(f"{output_of('plain-python')} .dl-stdout", timeout=120_000)
+        # The output is saved when the run ends, and the first printed line
+        # shows before that: under load, reloading on that line lost the race.
+        page.wait_for_function(
+            """() => (globalThis.dewlab.readSaved()?.cells || []).some(
+                c => c.task_id === 'plain-python' && (c.output_html || '').includes('counting:'))""",
+            timeout=120_000,
+        )
 
         reload_and_wait(page)
         assert "counting:" in page.inner_text(output_of("plain-python"))
@@ -619,13 +625,16 @@ class TestAPageWithNothingToSave:
         tab.goto(f"{base_url}/tutorials/prose-only.html")
         tab.wait_for_function("globalThis.dewlab !== undefined", timeout=30_000)
         tab.wait_for_timeout(1500)
-        # assets/pyodide-setup.js is part of the runtime's own code: it names
-        # the release and holds the Python a page runs when Python starts, so
-        # the runtime imports it on every page. Starting Python fetches the
-        # Worker, Pyodide's loader and its files, and each of those still counts.
+        # Two files with "pyodide" in their names are part of the runtime's
+        # own code, imported on every page: pyodide-setup.js names the
+        # release and holds the Python a page runs as it starts, and
+        # pyodide-engine.js is the code that starts it when asked. Starting
+        # Python fetches the Worker, Pyodide's loader and its files, and each
+        # of those still counts.
+        runtime_code = ("/assets/pyodide-setup.js", "/assets/pyodide-engine.js")
         started = [
             url for url in requested
-            if "pyodide" in url and not url.split("?")[0].endswith("/assets/pyodide-setup.js")
+            if "pyodide" in url and not url.split("?")[0].endswith(runtime_code)
         ]
         assert not started, started
         context.close()

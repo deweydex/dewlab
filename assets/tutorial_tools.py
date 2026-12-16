@@ -175,7 +175,7 @@ class _MessageSink:
     to touch — a Worker has none — so instead of appending real elements, each
     call posts one event to the main thread, which does the actual DOM write
     (`assets/pyodide-worker.js`'s `run-cell` handler, `applyOutputEvent()` in
-    tutorial-runtime.js). `emit` is a plain JS function called with four
+    assets/pyodide-engine.js). `emit` is a plain JS function called with four
     positional, always-primitive arguments — `(kind, css_class, text,
     markup)`, unused ones `None` — rather than a dict, so nothing here ever
     crosses the postMessage boundary as a PyProxy needing `.toJs()`.
@@ -862,8 +862,8 @@ async def run_cell(
     output ordering and traceback formatting have exactly one implementation.
 
     `output_target` is either a real `.dl-output` element (the main-thread
-    path the standalone export still uses, kept on the pre-Worker runtime)
-    or the `emit` callable
+    path: a downloaded page, a page that cannot make a Worker, and the
+    Notebook's HTML download) or the `emit` callable
     `assets/pyodide-worker.js` passes for a page running Pyodide in a Worker.
     A callable can never be mistaken for an element, so which sink to build
     is exactly that check.
@@ -942,11 +942,12 @@ async def run_cell_report(
     cell_id: str, output_target, code: str, expect: str | None = None, label: str | None = None,
 ) -> str:
     """run_cell(), plus a JSON report of what the run amounted to — see
-    `_report()`. The tutorial page calls this one; `run_cell()` itself
-    keeps returning a plain boolean because dewmini and the shared engine
-    (compose/dewmini.js, assets/pyodide-engine.js) read it that way. A
-    string rather than a dict so the same value crosses both the main-thread
-    call and the Worker's postMessage unchanged."""
+    `_report()`. Every page calls this one, through
+    assets/pyodide-engine.js; `run_cell()` itself keeps returning a plain
+    boolean for the Notebook's HTML download (compose/dewmini.js), which
+    starts its own Pyodide and reads it that way. A string rather than a
+    dict so the same value crosses both the main-thread call and the
+    Worker's postMessage unchanged."""
     global _last_report
     _last_report = {}
     await run_cell(cell_id, output_target, code, expect, label)
@@ -1627,7 +1628,7 @@ class _Slider(_Widget):
 
     It always reads the remembered value rather than the control: on the
     page, the live slider sits in its cell's strip (`reconcileSliders()` in
-    tutorial-runtime.js), not where this cell's run put the markup, so the
+    assets/cell-widgets.js), not where this cell's run put the markup, so the
     element this handle was given may no longer be on the page at all. The
     page sends every slider's value in before each run (`seedSliders()`).
     """

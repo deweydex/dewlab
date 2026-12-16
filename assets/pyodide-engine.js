@@ -1,13 +1,17 @@
-/* The Notebook's connection to Python. It draws nothing and stores nothing;
- * it answers "start Python", "run this code" and "what does this name mean"
- * for the page that calls configure(), which hands over its own output
- * elements and status display so nothing here assumes a page.
+/* The connection to Python for every page that runs it: the Notebook
+ * (compose/dewmini.js) and a tutorial page (tutorial-runtime.js). It draws
+ * nothing and stores nothing; it answers "start Python", "run this code"
+ * and "what does this name mean" for the page that calls configure(),
+ * which hands over its own output elements and status display so nothing
+ * here assumes a page.
  *
  * Two engines behind one interface. Python runs in a Web Worker
  * (pyodide-worker.js) so a runaway loop cannot freeze the page and Stop can
  * interrupt it. Where a Worker cannot be made, as on a page opened from
  * disk, the functions ending in MT run the same Pyodide on this thread,
- * with no real Stop. */
+ * with no real Stop. A downloaded tutorial page asks for that second
+ * engine outright (configure()'s `mainThread`): it is one classic script
+ * (vendor-src/build-vendor.mjs), and a Worker needs a file beside it. */
 
 import { importPathSource, importedModuleTimesSource, reloadModulesSource, workingDirectorySource } from "./module-watch.js";
 import { widgetValues, reconcileSliders, clearSliders, followSlider } from "./cell-widgets.js";
@@ -21,7 +25,14 @@ import {
 
 const DEFAULT_PACKAGES = ["numpy", "pandas", "matplotlib", "sqlite3"];
 
+/* Where a file beside this one is: the Worker, and tutorial_tools.py. A
+ * page can say otherwise (configure()'s `assetUrl`): a tutorial page asks
+ * for each with its build's version on the end, so a new build is never
+ * served an old copy from a cache. */
+let assetUrlFor = null; // (name) => an absolute URL, or null for the default
+
 function assetUrl(relativePath) {
+  if (assetUrlFor) return assetUrlFor(relativePath);
   return new URL(relativePath, import.meta.url).href;
 }
 
@@ -34,6 +45,20 @@ let packages = DEFAULT_PACKAGES; // which Pyodide packages to load at boot
 // (compose/) and needs "../data/" to reach the same repo-root data/
 // folder the tutorial pages already share.
 let dataBase = "";
+// A downloaded page cannot fetch data/index.json or a dataset from disk,
+// so builder/downloads.py puts the ones it declares in the page: the
+// index's entries for them, and their snapshots. tutorial_tools.configure()
+// takes both as JSON; null everywhere else.
+let dataIndex = null;
+let dataFiles = null;
+// tutorial_tools.py's source, for a page that cannot fetch it either.
+// Null means fetch it from beside this file.
+let toolsSource = null;
+// Whether the page has a SQLite `db` (SEED_SQL_DB_SOURCE): the Notebook
+// always does, and a tutorial page only when it has a sql cell.
+let seedDb = true;
+// Whether to skip the Worker and run Python on this thread from the start.
+let forceMainThread = false;
 // How a slider runs its cell again: the page's own Run, so its button,
 // status line and saving all behave as if the reader had pressed it.
 let rerunCell = null; // (cellId) => Promise
@@ -46,6 +71,12 @@ export function configure(options) {
   onStatus = options.onStatus || (() => {});
   if (options.packages && options.packages.length) packages = options.packages;
   if (typeof options.dataBase === "string") dataBase = options.dataBase;
+  if (options.dataIndex) dataIndex = JSON.stringify(options.dataIndex);
+  if (options.dataFiles) dataFiles = JSON.stringify(options.dataFiles);
+  if (typeof options.toolsSource === "string") toolsSource = options.toolsSource;
+  if (typeof options.seedDb === "boolean") seedDb = options.seedDb;
+  if (options.mainThread) forceMainThread = true;
+  if (options.assetUrl) assetUrlFor = options.assetUrl;
 }
 
 function setStatus(text, kind) {
@@ -72,7 +103,9 @@ export function applyOutputEvent(cellId, kind, cssClass, text, markup) {
     openStreams.delete(cellId);
     const template = document.createElement("template");
     template.innerHTML = markup;
+    const added = [...template.content.querySelectorAll(".dl-widget")];
     el.appendChild(template.content);
+    added.forEach((widget) => wireWorkerWidget(cellId, widget));
   } else if (kind === "clear") {
     openStreams.delete(cellId);
     el.replaceChildren();
@@ -83,6 +116,30 @@ export function clearOutput(cellId) {
   openStreams.delete(cellId);
   const el = getOutputEl ? getOutputEl(cellId) : null;
   if (el) el.replaceChildren();
+}
+
+/* A widget rendered by Worker-run Python has no way to report itself back:
+ * `_MessageSink.append_html()` returns None, so the Python side holds no
+ * element reference and can attach no listener. The page holds the element
+ * instead, and posts one message per change into the same dict `.value`
+ * reads, so another cell that reads it sees what the reader left there. On
+ * the main thread Python holds the element and listens itself
+ * (tutorial_tools.py's _DomSink), and nothing here is called. */
+function wireWorkerWidget(cellId, widget) {
+  const control = widget.querySelector("input, select");
+  /* A slider is wired by reconcileSliders() (cell-widgets.js) instead,
+   * once it has moved to its cell's strip; this copy is about to go. */
+  if (!control || control.type === "range") return;
+  /* The DOM id is `dl-w-<cellId>-<widgetId>`, and the cell id is known here,
+   * so the widget id is whatever follows that prefix — ids of both kinds are
+   * lowercase and hyphenated, and a widget id may hold hyphens of its own. */
+  const prefix = `dl-w-${cellId}-`;
+  if (!control.id.startsWith(prefix)) return;
+  const widgetId = control.id.slice(prefix.length);
+  control.addEventListener("input", () => {
+    // Python may have been restarted since this was drawn.
+    if (worker) workerRequest("widget-changed", { cellId, widgetId, value: control.value });
+  });
 }
 
 let worker = null; // the Worker object itself, once created
@@ -123,7 +180,7 @@ function stopWaitingForLine() {
 
 function ensureWorker() {
   if (worker) return;
-  worker = new Worker(new URL("./pyodide-worker.js", import.meta.url), { type: "module" });
+  worker = new Worker(assetUrl("pyodide-worker.js"), { type: "module" });
   worker.onmessage = (ev) => {
     const msg = ev.data;
     if (msg.type === "status") {
@@ -151,10 +208,9 @@ async function bootWorker() {
     packages,
     toolsSourceUrl: assetUrl("tutorial_tools.py"),
     dataBase,
-    // Always true: the Notebook always has its SQLite `db`. A tutorial page
-    // boots through the same worker file and asks for one only when it has
-    // a sql cell (tutorial-runtime.js sends its manifest's needsSqlite).
-    seedDb: true,
+    dataIndex,
+    dataFiles,
+    seedDb,
   });
 
   if (globalThis.crossOriginIsolated && typeof SharedArrayBuffer !== "undefined") {
@@ -173,8 +229,8 @@ function requestInterrupt() {
   stopWaitingForLine();
 }
 
-async function runCellWorker(cellId, code, label) {
-  return workerRequest("run-cell", { cellId, code, label });
+async function runCellWorker(cellId, code, expect, label) {
+  return workerRequest("run-cell", { cellId, code, expect, label });
 }
 
 async function resetPageStateWorker() {
@@ -296,7 +352,7 @@ async function bootMainThread() {
   }
 
   setStatus("Preparing the notebook tools…");
-  const source = await fetch(assetUrl("tutorial_tools.py")).then((r) => {
+  const source = toolsSource ?? await fetch(assetUrl("tutorial_tools.py")).then((r) => {
     if (!r.ok) throw new Error(`tutorial_tools.py: HTTP ${r.status}`);
     return r.text();
   });
@@ -305,10 +361,10 @@ async function bootMainThread() {
   inspectModuleMT = pyodideMT.pyimport("inspect");
   builtinsModuleMT = pyodideMT.pyimport("builtins");
   toolsMT._set_live_reader(askInDialog);
-  toolsMT.configure(dataBase);
+  toolsMT.configure(dataBase, dataIndex, dataFiles);
 
   await pyodideMT.runPythonAsync(RESEED_GLOBALS_SOURCE);
-  await pyodideMT.runPythonAsync(SEED_SQL_DB_SOURCE);
+  if (seedDb) await pyodideMT.runPythonAsync(SEED_SQL_DB_SOURCE);
 
   setStatus("");
   loadJediMT(); // deliberately not awaited — must not delay the first Run
@@ -317,7 +373,7 @@ async function bootMainThread() {
 async function resetPageStateMT() {
   toolsMT.reset_page_state();
   await pyodideMT.runPythonAsync(RESEED_GLOBALS_SOURCE);
-  await pyodideMT.runPythonAsync(SEED_SQL_DB_SOURCE);
+  if (seedDb) await pyodideMT.runPythonAsync(SEED_SQL_DB_SOURCE);
 }
 
 function pageNamesMT() {
@@ -327,17 +383,35 @@ function pageNamesMT() {
 
 function describeGlobalsMT() {
   if (!toolsMT) return [];
-  const proxy = toolsMT.describe_globals();
-  const described = proxy.toJs({ dict_converter: Object.fromEntries });
-  proxy.destroy();
-  return described;
+  try {
+    const proxy = toolsMT.describe_globals();
+    const described = proxy.toJs({ dict_converter: Object.fromEntries });
+    proxy.destroy();
+    return described;
+  } catch {
+    return [];
+  }
 }
 
-async function runCellMainThread(cellId, code, label) {
+/* The report run_cell_report() gives (tutorial_tools.py's _report()):
+ * `ok`, and what a tutorial page reads to settle a prediction or a staged
+ * hint. A JSON string on both paths, so it crosses postMessage unchanged. */
+async function runCellMainThread(cellId, code, expect, label) {
   await loadImportedPackages(pyodideMT, code, setStatus);
   const el = getOutputEl ? getOutputEl(cellId) : null;
-  const ok = await toolsMT.run_cell(cellId, el, code, undefined, label);
-  return { ok };
+  return JSON.parse(await toolsMT.run_cell_report(cellId, el, code, expect ?? null, label ?? null));
+}
+
+async function compareMainThread(solution, inputs, tests, typed) {
+  await loadImportedPackages(pyodideMT, [solution, tests], setStatus);
+  return JSON.parse(await toolsMT.compare(solution ?? null, inputs, tests ?? null, typed ?? null));
+}
+
+function queryRowsMT(sql, params) {
+  const proxy = toolsMT._query_rows(sql, params);
+  const rows = proxy.toJs({ dict_converter: Object.fromEntries });
+  proxy.destroy();
+  return rows;
 }
 
 let mountedFsMT = null; // whatever mount object the active backend gave back, so fsSyncMT knows how to sync it
@@ -402,7 +476,7 @@ let mode = null; // "worker" | "main-thread", set once boot() resolves
 let bootPromise = null;
 
 async function boot() {
-  if (typeof Worker !== "undefined") {
+  if (!forceMainThread && typeof Worker !== "undefined") {
     try {
       await bootWorker();
       mode = "worker";
@@ -470,6 +544,12 @@ export function canStop() {
   return mode === "worker" && interruptBuffer !== null;
 }
 
+/* Whether Jedi (the completions and hover help that work before a cell
+ * has run) has finished loading. */
+export function jediReady() {
+  return mode === "main-thread" ? jediHoverFnMT !== null : jediReadyWorker;
+}
+
 export { requestInterrupt };
 
 /* Each cell's widget state (assets/cell-widgets.js): its slider strip,
@@ -495,25 +575,40 @@ export function clearWidgets(cellId) {
   if (holder) clearSliders(holder);
 }
 
-/* What the cell's text boxes, menus and sliders hold, handed in before
- * the run clears them — the one way Python hears a widget, in a Worker or
- * on this thread. */
-async function seedWidgets(cellId, values) {
-  for (const { widgetId, value } of values) {
-    if (mode === "main-thread") toolsMT._set_widget_value(cellId, widgetId, value);
-    else await workerRequest("widget-changed", { cellId, widgetId, value });
-  }
+/* One widget's value, into the dict its `.value` reads. */
+export async function setWidgetValue(cellId, widgetId, value) {
+  if (mode === "main-thread") toolsMT._set_widget_value(cellId, widgetId, value);
+  else await workerRequest("widget-changed", { cellId, widgetId, value });
 }
 
+/* What the cell's text boxes, menus and sliders hold, handed in before
+ * the run clears them, so a run sees what the reader left in its own
+ * cell's widgets, in a Worker or on this thread. */
+async function seedWidgets(cellId, values) {
+  for (const { widgetId, value } of values) await setWidgetValue(cellId, widgetId, value);
+}
+
+/* Runs a cell's code and gives back its report: `ok`, and the rest of
+ * what tutorial_tools.py's _report() says about the run. Nothing about
+ * widgets: a page that keeps its own (tutorial-runtime.js keeps each
+ * cell's on the cell) calls this, and handles them around it. `expect` is
+ * a tutorial cell's expression to check after the run; `label` is what a
+ * traceback calls the cell. */
+export async function runCellReport(cellId, code, { expect = null, label = null } = {}) {
+  return mode === "main-thread"
+    ? runCellMainThread(cellId, code, expect, label)
+    : runCellWorker(cellId, code, expect, label);
+}
+
+/* runCellReport(), with the cell's widgets handled here: the Notebook's
+ * way, which keeps them in widgetHolders above. */
 export async function runCell(cellId, code, label) {
   const el = getOutputEl ? getOutputEl(cellId) : null;
   const holder = holderFor(cellId);
   const values = el ? widgetValues(holder, cellId, el) : [];
   clearOutput(cellId);
   await seedWidgets(cellId, values);
-  const result = mode === "main-thread"
-    ? await runCellMainThread(cellId, code, label)
-    : await runCellWorker(cellId, code, label);
+  const result = await runCellReport(cellId, code, { label });
   const after = getOutputEl ? getOutputEl(cellId) : null;
   if (after) {
     reconcileSliders(holder, after, () => {
@@ -521,6 +616,29 @@ export async function runCell(cellId, code, label) {
     });
   }
   return result;
+}
+
+/* The comparison view (#312): what the reader's code gives for each of a
+ * tutorial cell's inputs, beside what its solution gives, worked out on
+ * copies of the namespace (tutorial_tools.compare()). `inputs` and `typed`
+ * are JSON strings. */
+export async function compare(solution, inputs, tests, typed) {
+  if (mode === "main-thread") return compareMainThread(solution, inputs, tests, typed);
+  return workerRequest("compare", { solution, inputs, tests, typed });
+}
+
+/* A tutorial page's toolkit, earlier pages' functions, into the
+ * namespace: a JSON string in, as tutorial_tools._load_toolkit() takes,
+ * and the JSON string it gives back. */
+export async function loadToolkit(entries) {
+  if (mode === "main-thread") return toolsMT._load_toolkit(entries);
+  return workerRequest("load-toolkit", { entries });
+}
+
+/* Rows from the page's SQLite `db`, for an app cell's dlQuery. */
+export async function queryRows(sql, params) {
+  if (mode === "main-thread") return queryRowsMT(sql, params || []);
+  return workerRequest("query-rows", { sql, params: params || [] });
 }
 
 export async function resetPageState() {

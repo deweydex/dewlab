@@ -1,5 +1,6 @@
 /* The inside of the Web Worker that Python runs in, for tutorial pages
- * (tutorial-runtime.js) and the Notebook (pyodide-engine.js). A Worker
+ * and the Notebook alike: pyodide-engine.js starts it and talks to it for
+ * both (tutorial-runtime.js and compose/dewmini.js). A Worker
  * cannot touch the page, so everything arrives as a message naming what is
  * wanted ("run-cell", "hover-doc", "fs-write") and leaves as a message with
  * the answer. Two things cross without a message, as shared memory: the
@@ -190,7 +191,9 @@ async function boot(msg) {
   tools = pyodide.pyimport("tutorial_tools");
   inspectModule = pyodide.pyimport("inspect");
   builtinsModule = pyodide.pyimport("builtins");
-  tools.configure(msg.dataBase);
+  // The page's datasets, for a page that cannot fetch them; null for every
+  // page served from a site (pyodide-engine.js's configure()).
+  tools.configure(msg.dataBase, msg.dataIndex ?? null, msg.dataFiles ?? null);
 
   seedSqlDb = !!msg.seedDb;
   await pyodide.runPythonAsync(RESEED_GLOBALS_SOURCE);

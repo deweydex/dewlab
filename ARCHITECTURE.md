@@ -12,7 +12,7 @@ dewlab has no server and no database.
 | Program | Where it runs | What it does |
 |---|---|---|
 | The build: `build.py`, `builder/` | Your machine, and GitHub on every push to `main` | Turns the markdown into a static site in `site/` |
-| The page runtime: `assets/tutorial-runtime.js` | The reader's browser, on every page the build writes | Panels, cells and saved work; starts Python (Pyodide) |
+| The page runtime: `assets/tutorial-runtime.js` | The reader's browser, on every page the build writes | Panels, cells and saved work; starts Python (Pyodide) through `assets/pyodide-engine.js` |
 | The page editor: `assets/inpage-edit.js` | An author's browser, after **Edit this page** | Sends changes to GitHub as a pull request |
 | The Notebook and the Workspace: `compose/` | The reader's browser, on pages of their own | Python, SQL and small websites, with no tutorial attached |
 
@@ -151,15 +151,17 @@ When a page opens, the end of `assets/tutorial-runtime.js` runs, in order:
 3. `restoreSaved()` brings back the reader's work.
 4. `ensureBooted()` starts Pyodide, if the page has a cell.
 
-**Run** calls `runCell()`, then `executeCell()`, which calls
-`tutorial_tools.run_cell_report()` and saves the result.
+**Run** calls `runCell()`, then `executeCell()`, which asks the engine's
+`runCellReport()` for `tutorial_tools.run_cell_report()` and saves the result.
 
-Every call into Python has two paths:
+Every call into Python goes through `assets/pyodide-engine.js`, the engine the
+Notebook uses too. `configurePython()` tells it about the page once, from the
+manifest. The engine has two paths:
 
 | | On the site | In a downloaded page |
 |---|---|---|
 | Python runs in | A Web Worker, `assets/pyodide-worker.js` | The page itself |
-| The call is | `workerRequest("…")` | A function whose name ends in `MT` |
+| The engine's call is | `workerRequest("…")` | A function whose name ends in `MT` |
 | **Stop** | Works | Not available |
 | `input()` asks in | A box under the cell | The browser's own dialog |
 | The toolkit is | The reader's saved functions, or the reference | The reference |
@@ -237,7 +239,7 @@ saved work is stored under them.**
 |---|---|
 | `compose/notebook.html`, `dewmini.js` | The Notebook: tabs, cells, the Workbench, the Library and Settings |
 | `compose/dewmini-fs.js` | Its files, in a folder on the computer or in browser storage |
-| `assets/pyodide-engine.js` | Its Python and SQL, in the same Worker as a tutorial's, or on the page where there is no Worker |
+| `assets/pyodide-engine.js` | Its Python and SQL, and a tutorial page's: one engine for both, in a Worker, or on the page where there is no Worker |
 | `assets/pyodide-setup.js` | Which Pyodide every page loads, the Python it runs as it starts, and the loading of what a cell imports before it runs: shared with tutorial pages, the Worker and the Notebook's HTML download |
 | `compose/js-cell-engine.js` | Its JavaScript cells, in a sandboxed frame. They cannot be stopped |
 | `compose/data-catalogue.json`, `practice-bank.json` | What **Data** and **Practice** offer |
