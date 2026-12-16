@@ -372,6 +372,18 @@ def test_the_toolbar_offers_openings_not_a_second_way_to_add_a_cell(dewmini):
     assert "import pandas" in dewmini.locator(".dm-cell-python .cm-content").last.inner_text()
 
 
+def test_the_example_runs_to_the_end_without_an_error(dewmini):
+    """See an example is often the first thing a new reader presses. Its
+    last cell called check() for a while after #314 retired it, so the
+    example ended on a NameError, and nothing ran it to notice."""
+    dewmini.click("#dm-show-example")
+    dewmini.wait_for_selector("#dm-status.dm-status-ok, #dm-status.dm-status-error", timeout=120_000)
+    status = dewmini.locator("#dm-status").inner_text()
+    assert dewmini.locator(".dm-cell.dm-error").count() == 0, status
+    assert "dm-status-ok" in dewmini.locator("#dm-status").get_attribute("class"), status
+    assert dewmini.locator(".dm-cell-output img").count() == 1, "the last cell draws a chart"
+
+
 def test_an_empty_notebook_offers_its_own_first_cell_buttons(dewmini):
     """A seam with nothing above or below it read as a divider, not a
     control, so a reader starting from nothing found no way to add a blank

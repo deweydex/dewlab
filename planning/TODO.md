@@ -5,12 +5,6 @@ when it is no longer wanted.
 
 ## Bugs Found in December 2026
 
-- [ ] **The downloadable Notebook opens blank.** `compose/dewmini.js` imports
-      `assets/site-relay.js`, which `DEWMINI_ASSET_FILES` in
-      `builder/downloads.py` leaves out. Once it is fixed, describe the download
-      in `docs/DEWMINI.md`.
-- [ ] **"See an example" in the Notebook ends in a `NameError`.** The example in
-      `compose/dewmini.js` calls `check()`, which no longer exists.
 - [ ] **`python3 -m pytest` stops before running a test.** `test_map.py` and
       `test_downloads.py` are in both `tests/build/` and `tests/e2e/`. Rename
       one of each pair.
@@ -34,6 +28,11 @@ when it is no longer wanted.
       and in the Notebook it clears the output. Should one of them be renamed?
 - [ ] Should a tutorial with `status: draft` show in a local build? It does not
       today.
+- [ ] The Notebook page says its downloadable copy runs offline, but
+      `deploy.yml` does not fetch Pyodide, so the published `notebook.zip`
+      starts Python from the internet. Fetch it in `deploy.yml` (about 30 MB
+      more, in the folder and again in the zip), or change the sentence in
+      `compose/notebook.html` and the paragraph in `docs/DEWMINI.md`.
 
 - [ ] `WA-LO12` (code generators): mark it out of scope, or write a page. The
       map already leaves it out.
