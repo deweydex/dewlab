@@ -19,14 +19,14 @@ worlds:
 
 # Number types, powers and logarithms
 
-This page starts the pages on algebra and functions. We take the classic
-tools of algebra, such as powers, formulas and equations, and build each
-one as a program. We start with the numbers themselves.
+How many ways can we write one tenth? On paper, $0.1$ and
+$\frac{1}{10}$ mean exactly the same thing. What happens when we
+give Python those two ways of writing it?
 
 In [Probability: simple, compound and conditional](tutorial:what-are-the-chances)
-we used `Fraction` to keep a chance as an exact fraction. The cell asks
-it for one tenth in two ways: first as the fraction 1 over 10, then from
-the decimal `0.1`.
+we used `Fraction` to keep a probability exact. In the first line
+below, `Fraction` gets two integers, 1 and 10. In the second, it gets
+the value Python has already stored for `0.1`.
 
 ```python exec
 id: opening-1
@@ -42,68 +42,71 @@ type: choice
 What will the second line print?
 
 - 1/10
-  - 0.1 and one tenth are the same number, so Python should store the
-    same thing.
+  - On paper the two expressions have the same value. Does Python
+    have that exact value to work with in both lines?
 - A fraction, but not 1/10
 - An error, because 0.1 is a decimal and not a fraction
-  - A decimal and a fraction look like two kinds of number.
+  - The first call uses two integers. The second gives `Fraction`
+    a single number to convert.
 ```
 
-The second line prints `3602879701896397/36028797018963968`. That is a
-fraction, but it is not one tenth. The number on the bottom is $2^{55}$.
-A computer stores a decimal in binary, and in binary one tenth never
-ends, in the same way that $\frac{1}{3} = 0.333\ldots$ never ends in
-decimal. So Python keeps the nearest fraction with a power of 2 on the
-bottom.
+The second line prints `3602879701896397/36028797018963968`.
+Where did that enormous denominator come from?
 
-So every decimal Python stores is a fraction of two whole numbers. That
-fact matters again later on this page. First we need names for the
-families that numbers belong to.
+Think of $\frac{1}{3}$ in decimal. However many 3s we write after
+the point, we’d need another one. One tenth has the same problem in
+binary. Python has a fixed amount of space for a number like `0.1`,
+called a *float*, so it stores a nearby value. In this case the
+denominator is $2^{55}$.
+
+`Fraction` gives us the exact value it received both times. That
+distinction between a number and the value a program can store will
+matter again when we get to square roots.
 
 ## The number domains
 
-You met the four number families in
-[Making decisions with if, elif and else](tutorial:making-decisions).
-Here they are again. Each family contains the one before it and adds
-something new.
+What happens when a calculation takes us outside the numbers we
+started with? Each of the four families from
+[Making decisions with if, elif and else](tutorial:making-decisions)
+gives us room to answer a new question.
 
-**N** (natural numbers): 0, 1, 2, 3, ... These are the counting numbers.
-If you add two natural numbers, the answer is always a natural number.
-Subtraction does not always work: $3 - 5 = -2$, and $-2$ is not a
-natural number. (Some books start the natural numbers at 1. In this
-course, 0 counts as a natural number.)
+**N** stands for the *natural numbers*. We count 0, 1, 2, 3 and
+so on. Some books start at 1. Here we include 0. Adding two natural
+numbers always gives another natural number. What about $3 - 5$?
 
-**Z** (integers): ..., −2, −1, 0, 1, 2, ... Now subtraction always works.
-The letter Z comes from *Zahlen*, the German word for numbers.
+**Z** stands for the *integers*. With the negative whole numbers
+included, $3 - 5 = -2$ has a home. We can subtract any two integers
+and stay in this family. The letter Z comes from *Zahlen*, the
+German word for numbers.
 
-**Q** (rationals): a rational number is any number we can write as
-$\frac{p}{q}$, where $p$ and $q$ are integers and $q \neq 0$. For
-example, $0.25 = \frac{1}{4}$. Now division works too, with one
-exception: we still cannot divide by zero.
+**Q** stands for the *rational numbers*. Dividing 1 by 4 takes us
+outside the integers, but we can write the result as $\frac{1}{4}$
+or $0.25$. Any number we can write as $\frac{p}{q}$ belongs here,
+where $p$ and $q$ are integers and $q \neq 0$.
 
-**R** (reals): the real numbers are all the points on the number line.
-They include *irrational* numbers. An irrational number is a real number
-that we cannot write as a fraction of two integers, such as $\sqrt{2}$
-and $\pi$. The irrationals fill the gaps between the rationals.
+**R** stands for the *real numbers*, all the points on the number
+line. Some, including $\sqrt{2}$ and $\pi$, can’t be written as a
+fraction of two integers. We call these numbers *irrational*.
 
-Here is a word for what we have been describing. A family is *closed*
-under an operation when that operation, used on two numbers from the
-family, always gives an answer in the same family. So N is closed under
-addition but not under subtraction, and Z is closed under subtraction.
+A family is *closed* under an operation if starting with two numbers
+in the family always gives a result in that family. The table asks
+whether we stay in the same family after each calculation.
 
-| Family | Addition | Subtraction | Division (not by zero) |
+| Family | Addition | Subtraction | Division by a non-zero number |
 |---|---|---|---|
 | N | always works | not always | not always |
 | Z | always works | always works | not always |
 | Q | always works | always works | always works |
 | R | always works | always works | always works |
 
-Every natural number is an integer. Every integer is a rational number.
-We can put it over 1, so $7 = \frac{7}{1}$. Every rational number is a
-real number. The families sit one inside the next, like Russian dolls:
-$\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset \mathbb{R}$.
-The symbol $\subset$ means "is inside" (you met it as "is a subset of"
-in [Sets: building them from sorted lists](tutorial:sets-as-sorted-lists)).
+Every natural number is an integer. Every integer is rational because
+we can put it over 1, as in $7 = \frac{7}{1}$. Every rational number
+is real. We can write the whole relationship in one line.
+
+$\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset \mathbb{R}$
+
+The symbol $\subset$ means “is a subset of”, as in
+[Sets: building them from sorted lists](tutorial:sets-as-sorted-lists).
 
 ![Four rings, one inside the next. Naturals 0, 1, 2, 3 innermost, then
 integers with −5 and −1, then rationals with 2/3, 0.25 and −1.5, then reals
@@ -117,18 +120,19 @@ is outside that ring.
 
 ### Your turn
 
-Can you write a function `classify_number(n)`? It takes a number and
-returns a list of all the families it belongs to.
+Which families would you list for `7.0`? How about `-2.5`?
 
-How could Python tell that a number is irrational? The opening cell
-showed that it cannot. Python stores every decimal as a fraction, so
-`2 ** 0.5` is stored as a rational number very close to $\sqrt{2}$. So
-we will use this rule. If a number has no decimal part, it is an
-integer, and it may also be natural. If it has a decimal part, we call
-it rational, and so also real.
+Let’s write `classify_number(n)` to return the family names in order,
+starting with the smallest family. For example, `-5` belongs to
+`["Z", "Q", "R"]`.
 
-The test `value == int(value)` is true when a number has no decimal
-part.
+We’re classifying the value Python holds. Every finite `float` can be
+written as a fraction, even the one we get from `2 ** 0.5`. That
+means all the inputs here belong to Q and R. The question is whether
+to include Z and N as well.
+
+`int(n)` drops any fractional part. What does it tell us if
+`n == int(n)`?
 
 ```python exec
 id: your-turn-1
@@ -172,19 +176,20 @@ def classify_number(n):
         return ["Z", "Q", "R"]
     return ["Q", "R"]
 ---
-`2 ** 0.5` comes out as `["Q", "R"]`. The number Python stored is a
-fraction, so the function is right about that number. $\sqrt{2}$
-itself is irrational, and no Python decimal can hold it exactly.
+For `2 ** 0.5` the function returns `["Q", "R"]`. That describes
+Python’s approximation. If we were classifying $\sqrt{2}$ itself
+on paper, we’d list R alone.
 ```
 
 ## Powers and their rules
 
-A power is a short way to write repeated multiplication. $a^n$ means
-$n$ copies of $a$ multiplied together. The small raised number $n$ is
-called the *exponent*, and $a$ is called the *base*. For example,
-$2^3 = 2 \times 2 \times 2 = 8$.
+In $2^3 = 2 \times 2 \times 2 = 8$, the *base* is 2 and the
+*exponent* is 3. A positive integer exponent tells us how many
+copies of the base to multiply together.
 
-Powers follow a few rules, and algebra uses them all the time.
+What could it mean to have zero copies, or half a copy? Let’s start
+with the patterns we can see in whole powers. In the table, $a$ is
+positive and $m$ and $n$ are positive integers.
 
 | Rule | In words | Example |
 |---|---|---|
@@ -195,21 +200,20 @@ Powers follow a few rules, and algebra uses them all the time.
 | $a^{-n} = \frac{1}{a^n}$ | A negative exponent means one over the positive power (the *reciprocal*). | $2^{-3} = \frac{1}{8}$ |
 | $a^{1/n} = \sqrt[n]{a}$ | An exponent of $\frac{1}{n}$ means the $n$th root. | $8^{1/3} = 2$ |
 
-The rows for $a^0$ and $a^{-n}$ come from the division rule. Divide
-$a^3$ by $a^3$ and you get 1, because any number divided by itself is 1.
-The division rule says the answer is $a^{3-3} = a^0$. So $a^0$ has to
-be 1. In the same way, $a^0 \div a^n = a^{-n}$, and that is
-$\frac{1}{a^n}$.
+What happens if we divide $a^3$ by itself? We get 1. The division
+rule gives the same answer a different name, $a^{3-3} = a^0$.
+Following the pattern one step further gives
+$a^{-1} = a^0 \div a = \frac{1}{a}$.
 
-The root comes from the power-of-a-power rule. $(8^{1/3})^3 = 8^1 = 8$.
-So $8^{1/3}$ is the number whose cube is 8, and that is 2. An exponent
-such as $\frac{2}{3}$ does two things: $8^{2/3}$ is the cube root of 8,
-squared, which is $2^2 = 4$.
+For a fractional exponent we can work backwards. If we cube
+$8^{1/3}$, we get $(8^{1/3})^3 = 8^1$. Which number has a cube
+of 8? It’s 2. That also gives us a way to read $8^{2/3}$.
+We take the cube root of 8 and square it, giving $2^2 = 4$.
 
-The cell below tests the rules with $a = 3$. On the first five lines,
-it prints the left side of a rule and then the right side. If a rule is
-true, what should you see on those lines? Write your guess in a comment
-first. Then run the cell.
+The next cell uses `a = 3`. The first three lines and the fifth
+each compare two expressions. The fourth prints `a ** 0` on its
+own. Before running it, which results would you expect to match?
+What about the two powers of 8 on the last line?
 
 ```python exec
 id: powers-and-their-rules-1
@@ -223,18 +227,16 @@ print("a^(-2)    =", a**(-2), "   1/a^2 =", 1/a**2)
 print("8^(1/3)   =", 8**(1/3), "   8^(2/3) =", 8**(2/3))
 ```
 
-On the first five lines, the two sides match. The division line prints `9.0`,
-not `9`, because `/` always gives a decimal in Python. The last line
-prints `3.9999999999999996` for $8^{2/3}$. The exponent $\frac{2}{3}$
-is a decimal that never ends, and Python stores a fraction close to it,
-as in the opening cell. So the answer is very close to 4, but not
-exactly 4.
+All four pairs match. The division gives `9.0` because `/` returns
+a float for these inputs. The fourth line gives `1`.
 
-A note on names. The syllabus, and any exam paper you sit, calls powers
-*indices*, and calls the rules above the *laws of indices*. Indices and
-powers are the same thing, so it is good to recognise the word. This
-course says *power* and *exponent*, because the word *index* already
-means something else here: the position of an item in a list.
+Look at the very last result. Python gives `3.9999999999999996`
+for $8^{2/3}$. As with one tenth, Python stores an approximation
+for `2 / 3`. The small difference carries through to the answer.
+
+You may see the phrase *laws of indices* on an exam paper. These
+are the rules in the table. An *index* here is an exponent. In
+Python, an index usually tells us a position in a list or string.
 
 ### Powers in Python, and in maths
 
@@ -253,26 +255,24 @@ type: choice
 The first line prints 9. What will the second line print?
 
 - 9
-  - `^` means "to the power of" on a calculator and in a lot of
-    maths writing. There is
-    [a closer look at this](tutorial:powers-in-python).
+  - Some calculators use `^` for powers. In
+    [Powers in Python](tutorial:powers-in-python) we use `**`.
 - 1
 - 6
-  - It could be a way of writing "3 times 2".
+  - Multiplying 3 by 2 gives 6. Python writes that as `3 * 2`.
 - An error
-  - Python does not know `^`, so it should refuse it.
+  - Python recognises both symbols. What does each one ask it to do?
 ```
 
 The second line prints 1, with no error. In Python, `^` is XOR, the
 exclusive or from
 [Logic: truth tables, XOR and De Morgan's laws](tutorial:logic-and-truth).
-On two whole numbers, it compares them digit by digit in binary. 3 is
-`11` in binary and 2 is `10`. They differ only in the last digit, so the
-answer is `01`, which is 1. Nothing on this page needs XOR.
-The danger is that `x^2` runs without an error and gives a wrong
-answer, so a mistake is easy to miss.
+For these integers, XOR compares the binary digits in matching
+positions. The digits of 3 (`11`) and 2 (`10`) differ only in the
+last position. That gives `01`, or 1. With an integer `x`, a slip
+like `x^2` can run without warning even when we meant `x ** 2`.
 
-Here is a second place where Python and a quick reading can disagree.
+What difference do the brackets make in the next cell?
 
 ```python exec
 id: powers-in-python-2
@@ -295,14 +295,14 @@ tests both of these.
 
 ### Your turn
 
-Can we build `power(base, exponent)` ourselves, without Python's `**`?
-There are three cases to think about:
+How could we write `power(base, exponent)` without using `**`?
+For this exercise the base is non-zero and the exponent is an
+integer. The calls below give us three cases to work with.
 
-- A positive exponent means we multiply by the base again and again.
-- An exponent of zero gives 1.
-- A negative exponent gives one over the positive power.
-
-Your function only needs to handle whole-number exponents.
+- For a positive exponent we can multiply by the base repeatedly.
+- For zero the result is 1.
+- For a negative exponent we can use the reciprocal of a power
+  we already know how to calculate.
 
 ```python exec
 id: your-turn-3
@@ -312,8 +312,8 @@ def power(base, exponent):
 ```
 
 ```hint
-Which of the three cases is the easiest? Can you write that one first,
-and run `power(3, 0)`?
+What should `power(3, 0)` return? Once that case works, what would
+the next multiplication need to do to give us `power(3, 1)`?
 ```
 
 ```hint
@@ -358,15 +358,18 @@ exponent, which it can already do.
 
 <div class="dl-world" data-world="music">
 
-On a piano, each key is a *semitone* above the one before it. Twelve
-semitones make an *octave*, and a note an octave higher has exactly
-twice the frequency. The A that orchestras tune to vibrates 440 times a
-second, 440 Hz, and the next A up is 880 Hz.
+From one piano key to the next, including the black keys, we go
+up one *semitone*. Twelve semitones make an *octave*. If we start
+on an A at 440 Hz (440 vibrations per second), the next A up
+vibrates twice as fast, at 880 Hz.
 
-Each semitone multiplies the frequency by the same number. Call it
-$r$. Twelve of them make 2, so $r^{12} = 2$. Which power of 2 is $r$?
-Can you find $r$, check that $r^{12}$ is 2, and find the note seven
-semitones above 440 Hz?
+On a piano tuned in equal steps, each semitone multiplies the
+frequency by the same factor $r$. After twelve steps, $r^{12} = 2$.
+Which power of 2 would give us that factor?
+
+In the cell below, `a4` is our starting frequency. We can store the
+factor in `r` and check how close `r ** 12` comes to 2. What
+frequency would we hear seven semitones above `a4`?
 
 ```python exec
 id: powers-in-your-world-1--music
@@ -399,16 +402,18 @@ which is 2 with a rounding error. Seven semitones above 440 Hz is about
 
 <div class="dl-world" data-world="rockets">
 
-In 1619, Johannes Kepler published a rule for the planets. Measure a
-planet's distance from the Sun in *astronomical units* (AU), where the
-Earth is 1 AU from the Sun. Then the time the planet takes to go round
-the Sun, in Earth years, is the distance to the power $\frac{3}{2}$:
+How long is a year on Mars? Kepler’s rule connects the size of a
+planet’s orbit to the time it takes to go round the Sun. We measure
+the orbit by half its longest diameter, in *astronomical units*
+(AU). For Earth that distance is 1 AU. The rule gives the time in
+Earth years.
 
 $$\text{years} = \text{distance}^{3/2}$$
 
-A mission planner needs to know how long Mars, Jupiter and Saturn take
-to go round the Sun. Their average distances are 1.524, 5.203 and 9.537
-AU. Can you find all three years? What does the rule give for the Earth?
+The dictionary `distances` gives us the measurements for Mars,
+Jupiter and Saturn. Could we build a second dictionary, `years`,
+with the same keys and the length of each planet’s year as the
+value? Earth gives us a way to check the formula.
 
 ```python exec
 id: powers-in-your-world-1--rockets
@@ -416,8 +421,8 @@ distances = {"Mars": 1.524, "Jupiter": 5.203, "Saturn": 9.537}
 ```
 
 ```hint
-How do you write the power $\frac{3}{2}$ in Python? Remember the
-brackets: `2 ** 3 / 2` and `2 ** (3 / 2)` are different.
+Which part of `2 ** 3 / 2` does Python work out first? What
+changes if we write `2 ** (3 / 2)`?
 ```
 
 ```inputs
@@ -447,9 +452,10 @@ kingdom is one tile. Each zoom level cuts every tile into four, two
 across and two down. So at zoom $z$ there are $2^z$ tiles across and
 $2^z$ tiles down, which is $(2^z)^2$ tiles in all.
 
-Does the power-of-a-power rule agree that this is $4^z$? Can you find
-the tiles across and the tiles in all at zoom 6, and check the total
-against `4 ** zoom`?
+At zoom 6, how many tiles fit across one row (`across`) and how
+many cover the map (`total`)? We can count the rows and columns,
+or follow what happens to one tile as we zoom in. Why should
+`total` agree with `4 ** zoom`?
 
 ```python exec
 id: powers-in-your-world-1--fantasy-maps
@@ -457,8 +463,8 @@ zoom = 6
 ```
 
 ```hint
-The tiles across at zoom $z$ is $2^z$. The map is that many tiles
-across and that many down. What do you do to $2^z$ to get the total?
+A square map has as many rows as tiles in each row. If `across`
+counts one row, how could we count all the tiles?
 ```
 
 ```inputs
@@ -481,24 +487,25 @@ Each zoom level multiplies the number of tiles by 4.
 
 ## Logarithms: the inverse of powers
 
-A *logarithm* is a power read backwards. It answers the question: "what
-power of $a$ gives $x$?"
+We know $2^{10} = 1024$. Suppose we knew the 2 and the 1024,
+but the exponent was missing. A *logarithm* answers that question.
+What power of $a$ gives $x$?
 
 $$\text{If } a^n = x, \text{ then } \log_a(x) = n.$$
 
-Here $a$ is the base again. For example, $2^{10} = 1024$, so
-$\log_2(1024) = 10$. In words, we need ten 2s multiplied together to
-make 1024.
+We read $\log_2(1024) = 10$ as “log base 2 of 1024 is 10”.
+For real logarithms, $x$ and the base $a$ must both be positive.
+The base can’t be 1. Every power of 1 would give us the same
+answer, so we couldn’t work backwards to a unique exponent.
 
-Logarithms matter a lot in computing. In
-[Searching a list: linear and binary search](tutorial:finding-things)
-we saw that binary search needs about $\log_2(n)$ steps to search $n$
-items. It counts how many times we can halve $n$ before we reach 1.
+In [Searching a list: linear and binary search](tutorial:finding-things)
+each step roughly halved the number of items left to search.
+How many times could we halve a million before we got down to
+one item?
 
-Python's `math` module has logarithm functions. `math.log2(x)` returns
-the base-2 logarithm, and `math.log10(x)` returns the base-10
-logarithm. What do you think the first two lines print? Write your guess
-in a comment first. Then run the cell.
+The next cell uses `math.log2` for base 2 and `math.log10` for
+base 10. The first two results are exact whole numbers. What
+would you expect for the third?
 
 ```python exec
 id: logarithms-the-inverse-of-powers-1
@@ -524,10 +531,12 @@ Raising to a power multiplies the exponent, so
 
 $$\log(x^n) = n \log x$$
 
-The second rule says that $x^n$ is $n$ copies of $x$ multiplied
-together, and each copy adds $\log x$. These rules hold for any base,
-as long as every logarithm uses the same one. The cell checks both with
-base 10.
+For example, $\log(x^3) = \log x + \log x + \log x$. The
+three copies of $x$ in the product give us three copies of
+$\log x$ in the sum.
+
+Both rules use positive inputs and the same base throughout.
+The next cell checks them in base 10.
 
 ```python exec
 id: the-rules-for-logarithms-1
@@ -535,28 +544,34 @@ print(math.log10(20 * 50), math.log10(20) + math.log10(50))
 print(math.log10(1000 ** 5), 5 * math.log10(1000))
 ```
 
-Both lines print two equal numbers: 3.0 twice, then 15.0 twice.
+The first line prints `3.0` twice and the second prints `15.0` twice.
 
-The second rule solves a question that has the unknown in the
-exponent. For what $n$ is $2^n = 1000$? Take the logarithm of both
-sides: $n \log 2 = \log 1000$. Then divide:
+What if the exponent is the part we need to find? To solve
+$2^n = 1000$, we can take base-10 logarithms on both sides.
+The second rule gives $n \log 2 = \log 1000$. Dividing by
+$\log 2$ leaves $n$ on its own.
 
-$$n = \frac{\log 1000}{\log 2} = \frac{3}{0.30103} \approx 9.97$$
+$$n = \frac{\log 1000}{\log 2} = \frac{3}{\log 2} \approx 9.97$$
 
-So ten doublings take 1 past 1000.
+That fits with what we know. Starting from 1, nine doublings
+give 512 and ten take us just past 1000.
 
 ### Your turn
 
-Here is another way to find a logarithm. Take a number and keep
-dividing it by the base. Count how many divisions you can do while the
-result stays at 1 or more. That count is the whole-number part of
-$\log_{\text{base}}(x)$. For example, $1024 \div 2$ ten times gives
-exactly 1, and one more division would drop below 1, so the count is
-10.
+How many times can we divide 100 by 3 before the result would
+drop below 1? We can check our count using powers. Since
+$3^4 = 81$ and $3^5 = 243$, the exponent we need to reach 100
+lies between 4 and 5.
 
-The whole-number part is all we need when we count the steps an
-algorithm takes. Can you write `log_base(x, base)` this way, for
-$x \geq 1$?
+Let’s write `log_base(x, base)` to count only the divisions that
+leave at least 1. This gives us the logarithm rounded down, so
+`log_base(100, 3)` should return `4`.
+
+For this loop, we’ll start with a finite `x` of at least 1 and
+use integer bases of 2 or more. A base of $0.5$ works for a
+logarithm, but dividing by it would double `x`. With a base of
+1, `x` would stay the same. In either case the loop could run
+forever, so let’s consider those two on paper only.
 
 ```python exec
 id: your-turn-5
@@ -566,8 +581,8 @@ def log_base(x, base):
 ```
 
 ```hint
-Which kind of loop keeps going for as long as something is true? What
-has to be true for one more division to be allowed?
+If `x` equals the base, one more division leaves exactly 1.
+What comparison would include that last step?
 ```
 
 ```inputs
@@ -587,23 +602,24 @@ def log_base(x, base):
         count = count + 1
     return count
 ---
-The loop stops as soon as one more division would take `x` below 1.
-`log_base(1, 5)` is 0, because $5^0 = 1$.
+For `log_base(100, 3)` the fourth division leaves $100/81$.
+A fifth would leave $100/243$, below 1. For `log_base(1, 5)`
+there’s no division to count. That agrees with $5^0 = 1$.
 ```
 
 ### Logarithms in your world
 
 <div class="dl-world" data-world="music">
 
-A semitone multiplies the frequency by $2^{1/12}$, so $n$ semitones
-multiply it by $2^{n/12}$. So the number of semitones between two notes
-is
+Each semitone multiplies the frequency by $2^{1/12}$. After
+$n$ semitones the factor is $2^{n/12}$. We can reverse that
+calculation to find the interval between two notes.
 
 $$n = 12 \log_2\left(\frac{\text{higher}}{\text{lower}}\right)$$
 
-A whistle at 1000 Hz sounds above the orchestra's A at 440 Hz. How many
-semitones above? People can hear from about 20 Hz to about 20,000 Hz.
-How many octaves is that?
+How far above the orchestra’s A at 440 Hz is a 1000 Hz whistle?
+Let’s express that gap in `semitones`. For a wider interval,
+how many `octaves` span the range from 20 Hz to 20,000 Hz?
 
 ```python exec
 id: logarithms-in-your-world-1--music
@@ -639,11 +655,14 @@ keys cover a little over seven.
 
 <div class="dl-world" data-world="rockets">
 
-Distances in space differ by huge factors. The Moon is about 384,400 km
-from the Earth. At its closest, Mars is about 54,600,000 km away, and
-Neptune about 4,305,000,000 km. A *power of ten* is one step of a
-factor of 10. How many powers of ten farther is Mars than the Moon? And
-Neptune than Mars?
+Imagine marking distances from Earth on a scale where each step
+takes us ten times as far. The Moon is about 384,400 km away.
+For Mars and Neptune we’ll use approximate closest distances
+of 54,600,000 km and 4,305,000,000 km.
+
+How many steps separate the Moon’s mark from Mars’s (`mars_steps`)
+and Mars’s from Neptune’s (`neptune_steps`)? The marks can fall
+between whole steps.
 
 ```python exec
 id: logarithms-in-your-world-1--rockets
@@ -655,9 +674,9 @@ neptune = 4_305_000_000
 ```
 
 ```hint
-Ten steps of a factor of 10 make a factor of $10^{10}$. So the number
-of steps between two distances is the power of 10 that turns the
-smaller into the larger. Which logarithm is that?
+A distance 100 times as large is two steps away because $10^2 = 100$.
+Which two distances would you divide to find the factor for the
+first gap?
 ```
 
 ```inputs
@@ -670,10 +689,10 @@ mars_steps = math.log10(mars / moon)
 neptune_steps = math.log10(neptune / mars)
 print(mars_steps, neptune_steps)
 ---
-Mars is about 2.15 powers of ten farther than the Moon, a factor of
-about 142. Neptune is about 1.90 farther than Mars, a factor of about
-79. Together they are about 4.05 powers of ten, so Neptune is more
-than ten thousand times as far as the Moon.
+Mars is about 142 times as far away as the Moon, a gap of 2.15
+steps. Neptune is about 79 times as far away as Mars, another
+1.90 steps. Together that’s about 4.05 steps. What would the
+fourth step alone mean in kilometres if we started at the Moon?
 ```
 
 </div>
@@ -686,8 +705,13 @@ number of pixels across, so at zoom $z$ one pixel covers
 
 $$\frac{1\,024\,000}{256 \times 2^z} = \frac{4000}{2^z} \text{ metres}$$
 
-The map maker wants to see single houses, so one pixel must cover 1 m
-or less. What is the smallest zoom level that does it?
+To pick out individual houses, the map maker wants each pixel
+to cover at most 1 metre across. What value of $z$ gives exactly
+1 metre per pixel? Let’s call that value `exact`.
+
+The map only offers whole zoom levels. Which is the first level
+(`zoom`) that meets the requirement? What would happen if we
+chose the level just below it?
 
 ```python exec
 id: logarithms-in-your-world-1--fantasy-maps
@@ -698,8 +722,9 @@ pixels_at_zoom_0 = 256
 ```
 
 ```hint
-You need $\frac{4000}{2^z} \leq 1$, so $2^z \geq 4000$. Which logarithm
-turns "what power of 2 gives 4000?" into a number?
+At the boundary, $2^z = 4000$. Which logarithm gives us $z$?
+Python’s `math.ceil` returns the smallest integer greater than
+or equal to its input.
 ```
 
 ```inputs
@@ -713,10 +738,10 @@ exact = math.log2(metres_across / pixels_at_zoom_0)
 zoom = math.ceil(exact)
 print(exact, zoom)
 ---
-$\log_2 4000 \approx 11.97$, and a zoom level is a whole number, so
-the answer is zoom 12. There, one pixel covers about 0.98 m. At zoom 11
-it covers about 1.95 m. Many map websites double from one zoom level to
-the next in the same way.
+$\log_2 4000 \approx 11.97$. At zoom 11 a pixel still covers
+about 1.95 m. Zoom 12 brings that down to about 0.98 m. We round
+up because the pixel must cover at most 1 m. We’d make the same
+choice if the boundary were 11.1.
 ```
 
 </div>
@@ -742,10 +767,14 @@ $s^3$ and surface area $6s^2$.
 
 ### Your turn
 
-Can you write three of these as Python functions, each with a
-docstring: `circle_area(radius)`, `cylinder_volume(radius, height)` and
-`sphere_volume(radius)`? A cylinder is a circle with depth, so
-`cylinder_volume` can call `circle_area`.
+Let’s turn three formulas into Python functions, with a short
+docstring describing what each returns.
+
+- `circle_area(radius)`
+- `cylinder_volume(radius, height)`
+- `sphere_volume(radius)`
+
+Where in the formula for a cylinder can you see the area of its base?
 
 ```python exec
 id: your-turn-7
@@ -781,9 +810,9 @@ def sphere_volume(radius):
     """The volume of a sphere with this radius."""
     return 4 / 3 * math.pi * radius ** 3
 ---
-`cylinder_volume` calls `circle_area`. If you wrote $\pi r^2 h$ out
-again, the code would work, but it would hide the fact that a cylinder
-is a circle with depth.
+We could write $\pi r^2 h$ directly. Calling `circle_area(radius)`
+makes the two measurements in the calculation visible. We multiply
+the area of the base by the height.
 ```
 
 ### What doubling does
@@ -826,10 +855,12 @@ every volume by $k^3$.
 
 <div class="dl-world" data-world="music">
 
-A snare drum is about 36 cm across, and a bass drum about 56 cm. How
-many times bigger is the bass drum's skin? Can you find it with the
-area formula, or your `circle_area`, and then again with the rule,
-without $\pi$?
+A snare drum is 36 cm across and a bass drum is 56 cm across.
+Would the bass drum need twice as much material for its skin?
+
+We can compare the two circular areas by dividing the larger by
+the smaller. Let’s call the result `ratio`. How could we get
+the same answer from the diameters alone?
 
 ```python exec
 id: what-doubling-does-2--music
@@ -856,10 +887,15 @@ one area by the other, so only the ratio of the widths matters.
 
 <div class="dl-world" data-world="rockets">
 
-A rocket's fuel tank is a cylinder 1.8 m in radius and 30 m tall. The
-engineers are offered a tank with twice the radius, or a tank twice as
-tall. Which one holds more fuel, and how many times more than the
-original? What about a tank twice as big in every direction?
+A rocket’s cylindrical fuel tank has a radius of 1.8 m and a
+height of 30 m. Would doubling its radius or doubling its height
+give us more room for fuel?
+
+We can compare four volumes in cubic metres. Let `original` be
+the existing tank’s volume, `wider` the volume with twice the
+radius, `taller` the volume with twice the height, and `bigger`
+the volume with both changes. How many times the original volume
+does each new tank hold?
 
 ```python exec
 id: what-doubling-does-2--rockets
@@ -890,12 +926,14 @@ twice as much. Twice as big in every direction holds 8 times as much.
 
 <div class="dl-world" data-world="fantasy-maps">
 
-The kingdom's map is redrawn for a wall, twice as wide and twice as
-tall as the old one. On the old map, the Lake of Mists was a circle
-3 cm in radius. How many times more ink does the lake need on the new
-map? The map maker also carves a model of the Black Mountain, a cone,
-at twice the size of the old model. How many times more clay does the
-new model need?
+For a wall map, we’re doubling every length. The Lake of Mists
+is a circle of radius 3 cm on the original map. The Black
+Mountain is a solid clay cone in a model beside it.
+
+How many times as much ink will it take to colour in the lake
+at the same thickness? How many times as much clay will it take
+to make the larger mountain? Let’s call the two factors `ink`
+and `clay`. Would you expect them to match?
 
 ```python exec
 id: what-doubling-does-2--fantasy-maps
@@ -922,15 +960,15 @@ each one doubles.
 
 ## Looking back
 
-A power and a logarithm are the same fact, read in two directions.
-$2^{10} = 1024$ answers "what is ten 2s multiplied together?", and
-$\log_2 1024 = 10$ answers "how many 2s make 1024?". Where on this page
-did you need the second question, and not the first?
+We used the same fact in two directions. $2^{10} = 1024$ tells
+us where ten doublings take us from 1. $\log_2 1024 = 10$ tells
+us how many doublings it took to get there. In your world, when
+did you know the result and need to work out the number of steps?
 
-A challenge: can you write a number explorer? Give it a number, and it
-prints what it can find: the families from `classify_number`, whether
-the number is a perfect square or a perfect cube, and its logarithm to
-base 2. What else could it report?
+The number explorer below prints the square and cube of a number.
+How could it tell us whether the number itself is a perfect square
+or cube? You might also bring in `classify_number`. What would
+you like to know about a number that the program can’t yet tell us?
 
 ```python challenge
 # A number explorer: what can you find out about a number?
@@ -951,8 +989,8 @@ explore_number(-3.5)
 ## Where to read more
 
 3Blue1Brown (2020). *Logarithm Fundamentals* (Lockdown live math, episode 6).
-<https://www.youtube.com/watch?v=cEvgcoyZvB4>. It shows, and does not only
-state, why a logarithm is an exponent read backwards.
+<https://www.youtube.com/watch?v=cEvgcoyZvB4>. A visual explanation
+of how to recover a missing exponent.
 
 3Blue1Brown (2016). *Triangle of Power.*
 <https://www.youtube.com/watch?v=sULa9Lc4pck>. Powers, roots and
@@ -961,18 +999,17 @@ video draws all three with one triangle. The video is about eight minutes
 long.
 
 Veritasium (2021). *The Discovery That Transformed Pi*.
-<https://www.youtube.com/watch?v=gMlf1ELvRzc>. It is not directly about why
-pi is irrational. It shows that a number can be defined exactly and still
-be impossible to write down in full.
+<https://www.youtube.com/watch?v=gMlf1ELvRzc>. How can we define
+a number exactly when we can’t write out all its digits?
 
 Stewart, I. (2008). *Taming the Infinite: The Story of Mathematics.* Quercus.
 Chapters 2 and 3 describe how the number families were built one at a time, each to
 solve a problem the previous one could not.
 
 Python Software Foundation. *Floating Point Arithmetic: Issues and Limitations.*
-<https://docs.python.org/3/tutorial/floatingpoint.html>. It gives the
-official short answer to why `Fraction(0.1)` is not one tenth, and why
-`0.1 + 0.2` is not `0.3`. It is worth reading once, carefully.
+<https://docs.python.org/3/tutorial/floatingpoint.html>. The same
+idea that explains `Fraction(0.1)` also explains why Python gives
+`False` for `0.1 + 0.2 == 0.3`.
 
 Khan Academy. *Exponents, radicals, and scientific notation.*
 <https://www.khanacademy.org/math/algebra/x2f8bb11595b61c86:rational-exponents-radicals>.

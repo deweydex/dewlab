@@ -11,9 +11,9 @@ worlds:
 
 # Number types, powers and logarithms — Practice
 
-The answers are hidden in folds under each problem. You remember the
-rules for powers best when you use them, so try the working by hand
-first. Then use the cells to check your answers.
+Sometimes a calculation is quicker on paper. Sometimes a few lines
+of Python help us see a pattern. You can use either approach here
+and open **answer** under each problem to compare methods.
 
 Some of these problems are adapted from an earlier set of worksheets on
 fractions and exponents.
@@ -29,7 +29,9 @@ print(Fraction(7, 8) - Fraction(2, 3))
 print(Fraction(4, 5) / Fraction(2, 15))
 ```
 
-**1.** Calculate each one exactly, as a fraction.
+**1.** What is the exact value of each expression? The cell above
+checks three of the four. Which calculation is missing, and how
+would you add it?
 
 - (a) $\frac{3}{4} + \frac{5}{6}$
 - (b) $\frac{7}{8} - \frac{2}{3}$
@@ -40,24 +42,26 @@ print(Fraction(4, 5) / Fraction(2, 15))
 
 (a) $\frac{19}{12}$. (b) $\frac{5}{24}$. (c) $\frac{1}{6}$. (d) 6.
 
-To divide by a fraction, we multiply by its reciprocal (the fraction
-turned upside down). That is why (d) is a whole number:
+Dividing by a fraction is the same as multiplying by its
+reciprocal. In (d) the factors cancel to leave a whole number.
 $\frac{4}{5} \times \frac{15}{2} = \frac{60}{10} = 6$.
 
 </details>
 
-**2.** Calculate $\frac{2}{3} + \frac{1}{4} - \frac{1}{6}$.
+**2.** What common denominator would you choose for
+$\frac{2}{3} + \frac{1}{4} - \frac{1}{6}$? What total do you get?
 
 <details class="dl-answer"><summary>answer</summary>
 
 It is $\frac{3}{4}$.
 
-Write every fraction in twelfths:
+With all three fractions in twelfths, we get
 $\frac{8}{12} + \frac{3}{12} - \frac{2}{12} = \frac{9}{12} = \frac{3}{4}$.
 
 </details>
 
-**3.** Calculate $\frac{5!}{4!}$ and $\frac{7!}{5! \cdot 2!}$.
+**3.** How much of $\frac{5!}{4!}$ and $\frac{7!}{5! \cdot 2!}$
+can you cancel before doing any multiplication?
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -71,33 +75,36 @@ things from 7, which you met in
 
 </details>
 
-**4.** Calculate $1 + \frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \frac{1}{16}$.
-What does the total get close to if you keep going?
+**4.** How far short of 2 is
+$1 + \frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \frac{1}{16}$?
+What happens to the gap with each new term?
 
 <details class="dl-answer"><summary>answer</summary>
 
-It is $\frac{31}{16}$, which is 1.9375. The total gets closer and closer to 2,
-but never reaches it.
+The total is $\frac{31}{16}$, just $\frac{1}{16}$ short of 2.
+The next term fills half that gap, leaving $\frac{1}{32}$.
 
-Each new term closes half of the gap that is left. After $n$ terms you
-are $\frac{1}{2^{n-1}}$ short of 2: after the five terms here, the gap is
-$\frac{1}{16}$. That gap shrinks towards zero, but it is
-never zero. The value the total gets close to is called a limit, and
-[Limits: getting closer without arriving](tutorial:approaching-a-limit)
-is all about them. This has the same shape as Zeno's paradox about
-crossing a room.
+After $n$ terms the gap is $\frac{1}{2^{n-1}}$. We can make it as
+small as we like by adding more terms. Every finite sum still
+leaves a gap. The *limit* of these sums is 2. We’ll return to
+this idea in
+[Limits: getting closer without arriving](tutorial:approaching-a-limit).
 
 </details>
 
-**5.** Calculate $\frac{1}{1 \cdot 2} + \frac{1}{2 \cdot 3} + \frac{1}{3 \cdot 4} + \frac{1}{4 \cdot 5}$.
-Can you see a pattern?
+**5.** What do you get as you add these fractions one at a time?
+
+$$\frac{1}{1 \cdot 2} + \frac{1}{2 \cdot 3} + \frac{1}{3 \cdot 4} + \frac{1}{4 \cdot 5}$$
+
+What would you expect if we included the next term?
 
 <details class="dl-answer"><summary>answer</summary>
 
-It is $\frac{4}{5}$.
-
-Each term splits into two: $\frac{1}{n(n+1)} = \frac{1}{n} - \frac{1}{n+1}$.
-Written that way, the sum is
+The running totals are $\frac12$, $\frac23$, $\frac34$ and
+$\frac45$. The next term takes us to $\frac56$. To see why,
+we can split each fraction into a difference,
+$\frac{1}{n(n+1)} = \frac{1}{n} - \frac{1}{n+1}$.
+For the first four terms that gives us
 
 $$\left(1 - \tfrac12\right) + \left(\tfrac12 - \tfrac13\right) + \left(\tfrac13 - \tfrac14\right) + \left(\tfrac14 - \tfrac15\right)$$
 
@@ -109,8 +116,9 @@ telescoping sum. If the sum keeps going forever, the total is exactly 1.
 
 ## Number domains
 
-**6.** Which families does each number belong to: natural, integer,
-rational, real?
+**6.** Which of the four families does each number belong to?
+We’re working with the numbers themselves here, including the
+exact values of $\sqrt{2}$ and $\pi$.
 
 `7`, `-3`, `0`, `2/3`, `√2`, `-1.5`, `π`
 
@@ -130,7 +138,10 @@ the others.
 
 </details>
 
-**7.** Can you prove that √2 is not rational?
+**7.** Could any fraction equal $\sqrt{2}$ exactly? One way into
+a proof is to suppose we’ve found such a fraction and cancelled
+every common factor. What would squaring both sides tell us about
+the numerator and denominator?
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -140,15 +151,14 @@ lowest terms, where $a$ and $b$ are integers.
 1. When we square both sides, we get $2 = \frac{a^2}{b^2}$, so $a^2 = 2b^2$.
 2. So $a^2$ is even. That means $a$ is even too, because an odd number
    squared is odd.
-3. Write $a = 2k$. Then $4k^2 = 2b^2$, so $b^2 = 2k^2$. So $b^2$ is
-   even, and $b$ is even too.
+3. Since $a$ is even, we can write it as $2k$. Substituting gives
+   $4k^2 = 2b^2$, or $b^2 = 2k^2$. The same reasoning tells us
+   that $b$ is even too.
 
-But we said the fraction was in lowest terms. If $a$ and $b$ are both
-even, it is not. This is a contradiction, so no such fraction exists.
-
-This is one of the oldest proofs we know. It is short enough to rebuild
-from the idea, without memorising it. Notice what it tells us. No
-fraction is equal to √2. It does not give us any way to calculate √2.
+We started with a fraction in lowest terms, yet we can still
+divide top and bottom by 2. That contradiction rules out the
+assumption we started with. No fraction of two integers can
+equal $\sqrt{2}$.
 
 </details>
 
@@ -156,16 +166,14 @@ fraction is equal to √2. It does not give us any way to calculate √2.
 
 <details class="dl-answer"><summary>answer</summary>
 
-Yes, exactly. It is not approximately equal, and it is not "close
-enough".
+Yes. Each finite decimal, such as $0.9$ or $0.99$, leaves a gap.
+After $n$ nines the gap is $10^{-n}$. As $n$ grows, that gap
+tends to zero. The dots in $0.999\ldots$ stand for the full
+infinite decimal, whose value is exactly 1.
 
-The quickest argument starts from $\frac{1}{3} = 0.333\ldots$ Multiply
-both sides by 3, and you get $1 = 0.999\ldots$ The careful argument says
-that the difference between them is never negative, and it is smaller
-than every positive number. The only number like that is zero.
-
-The number 0.999… can look like a process that keeps going. It is a single number, and both
-arguments above show which one.
+There’s another way to see it. Starting with
+$\frac{1}{3} = 0.333\ldots$ and multiplying both sides by 3
+gives $1 = 0.999\ldots$.
 
 </details>
 
@@ -183,8 +191,7 @@ for value in [0.5, 0.1, 0.25, 0.2, 0.75]:
 ```predict
 type: choice
 
-Before you run it: which of the five come out as the fraction you would
-write by hand?
+Which of the five values will Python store exactly?
 
 - All five
   - Each one is a short decimal, so each should be easy to store.
@@ -200,11 +207,11 @@ write by hand?
 0.5, 0.25 and 0.75 come out as $\frac{1}{2}$, $\frac{1}{4}$ and
 $\frac{3}{4}$. 0.1 and 0.2 do not.
 
-A fraction with a power of 2 on the bottom has a binary decimal that
-ends, in the same way that a fraction with a power of 10 on the bottom
-has an ordinary decimal that ends. $\frac{1}{4}$ is 0.01 in binary.
-$\frac{1}{10}$ has a 5 on the bottom as well as a 2, and in binary it
-never ends, like $\frac{1}{3} = 0.333\ldots$ in decimal.
+In lowest terms, the denominators of the first three fractions
+are powers of 2. Their binary expansions end. For instance,
+$\frac{1}{4}$ is `0.01` in binary. The denominators of
+$\frac{1}{10}$ and $\frac{1}{5}$ both have a factor of 5, so
+their binary expansions repeat.
 
 </details>
 
@@ -218,7 +225,8 @@ print((a**2)**3, a**6)
 print(a**0, a**-2, 1 / a**2)
 ```
 
-**10.** Simplify each one without a calculator.
+**10.** How far can you simplify each expression using the rules
+for powers before working out its value?
 
 - (a) $2^3 \times 2^4$
 - (b) $(5^2)^3$
@@ -238,32 +246,33 @@ print(a**0, a**-2, 1 / a**2)
 
 </details>
 
-**11.** Simplify $\dfrac{(a^3 b^2)^2}{a^2 b}$.
+**11.** How would you simplify $\dfrac{(a^3 b^2)^2}{a^2 b}$
+when $a$ and $b$ are both non-zero?
 
 <details class="dl-answer"><summary>answer</summary>
 
 $a^4 b^3$.
 
-First the power of a power: $(a^3 b^2)^2 = a^6 b^4$. Then divide, one
-base at a time: $a^{6-2} = a^4$ and $b^{4-1} = b^3$.
+Squaring the numerator gives $(a^3 b^2)^2 = a^6 b^4$. Dividing
+one base at a time leaves $a^{6-2} = a^4$ and $b^{4-1} = b^3$.
 
-Check it with numbers. With $a = 2$ and $b = 3$, the top is
+We can check with numbers. For $a = 2$ and $b = 3$, the top is
 $(8 \times 9)^2 = 5184$ and the bottom is $4 \times 3 = 12$, so the
 fraction is 432. And $2^4 \times 3^3 = 16 \times 27 = 432$.
 
 </details>
 
-**12.** Calculate $16^{1/2}$, $27^{1/3}$, $8^{2/3}$ and $16^{-1/2}$.
+**12.** Which roots would help you work out $16^{1/2}$,
+$27^{1/3}$, $8^{2/3}$ and $16^{-1/2}$?
 
 <details class="dl-answer"><summary>answer</summary>
 
 They are 4, 3, 4 and $\frac{1}{4}$.
 
-A fractional power is a root. The bottom of the fraction says which
-root, and the top says what power to raise it to. So $8^{2/3}$ is the
-cube root of 8, squared: $2^2 = 4$. You can also do it in the other
-order (square 8 to get 64, then take the cube root). You get the same
-answer, but the numbers along the way are bigger.
+In $8^{2/3}$, the 3 tells us to take a cube root and the 2 tells
+us to square it. We get $2^2 = 4$. What if we square first?
+The cube root of 64 also gives 4. In $16^{-1/2}$ the minus sign
+asks for the reciprocal, so we get $1/\sqrt{16} = 1/4$.
 
 </details>
 
@@ -317,11 +326,11 @@ print(power(2, 0.5))
 It stops with `TypeError: 'float' object cannot be interpreted as an
 integer`.
 
-The loop runs `range(exponent)` times, and `range` needs a whole number.
-"Multiply by the base half a time" has no meaning, so repeated
-multiplication cannot make a square root. That is why $a^{1/2}$ needs
-the power-of-a-power rule to give it a meaning. Python's `**` uses a
-different method, based on logarithms, so `2 ** 0.5` works.
+The call `range(exponent)` needs an integer. A loop can run
+twice or three times, but it can’t run half an iteration.
+The exponent $\frac12$ asks a different question. Which positive
+number, squared, gives 2? Python’s `2 ** 0.5` gives an approximation
+to that square root.
 
 </details>
 
@@ -330,14 +339,14 @@ different method, based on logarithms, so `2 ** 0.5` works.
 
 <details class="dl-answer"><summary>answer</summary>
 
-It does a thousand. It can be done with far fewer, about ten
-squarings.
+The original loop does 1,000 multiplications. The version below
+does 16 for this example. It works for non-negative integer
+exponents.
 
-The trick is to square again and again: $a^{1000} = (a^{500})^2$, and
-$a^{500} = (a^{250})^2$, and so on. Each step halves the exponent, so we
-need about $\log_2(1000) \approx 10$ squarings. When the exponent is odd,
-there is one extra multiplication by the base. For 1000, the function
-below does 16 multiplications in total.
+We can get $a^{1000}$ by squaring $a^{500}$. In turn, $a^{500}$
+is the square of $a^{250}$. At each step we only need to work
+out the smaller power once. For an odd exponent there’s one
+factor left over, as in $a^5 = (a^2)^2 \times a$.
 
 ```python
 def fast_power(base, exponent):
@@ -349,14 +358,15 @@ def fast_power(base, exponent):
     return half * half * base
 ```
 
-This is the same halving idea as binary search, used on arithmetic
-instead of on a list. It makes public-key cryptography possible.
+Each call halves the exponent, dropping any remainder. For 1000
+there are ten squarings on the way back and six extra multiplications
+by `base`. Where else have we seen halving cut down the work?
 
 </details>
 
 ## Logarithms
 
-**16.** Calculate each one without a calculator.
+**16.** What exponent would give the number inside each logarithm?
 
 - (a) $\log_2 8$
 - (b) $\log_{10} 1000$
@@ -368,31 +378,38 @@ instead of on a list. It makes public-key cryptography possible.
 
 They are 3, 3, 10, 0 and −2.
 
-A logarithm asks "what power gives me this number?". The log of 1 is
-always 0, because any base to the power 0 is 1. A log is negative
-exactly when the number is below 1: $3^{-2} = \frac{1}{9}$.
+For (d), $5^0 = 1$. For (e), $3^{-2} = \frac{1}{9}$. With a
+base greater than 1, an input between 0 and 1 gives a negative
+logarithm. What changes if the base itself is $\frac13$?
 
 </details>
 
-**17.** Why is $\log(ab) = \log a + \log b$?
+**17.** For positive $a$ and $b$, why does
+$\log(ab) = \log a + \log b$ when all three logs use the same base?
 
 <details class="dl-answer"><summary>answer</summary>
 
-It is true because we add exponents when we multiply powers, and a logarithm *is* an
-exponent.
+Suppose we’re using base 10. We can write $a = 10^x$ and
+$b = 10^y$. Multiplying gives $ab = 10^{x+y}$. The logarithm
+asks for the exponent, which is $x + y$. The same reasoning
+works for any valid base.
 
-Say $a = 10^x$ and $b = 10^y$. Then $ab = 10^{x+y}$, so the log of the
-product is $x + y$. That is all the rule says.
-
-For three hundred years, this rule turned multiplication into addition,
-and it was the fastest way to do large calculations. A slide rule is
-this rule built into a ruler.
+This is how a slide rule turns multiplication into addition.
+Sliding one scale along another adds two distances marked out
+using logarithms.
 
 </details>
 
-**18.** Here is the `log_base` function from the tutorial. What does
-it return for `log_base(0.25, 2)`? What should the answer be? Can you
-change the function so that it works for numbers between 0 and 1 too?
+**18.** The function below was written for `x` of at least 1.
+What will it return for `log_base(0.25, 2)`? How does that compare
+with the exponent in $2^{-2} = 0.25$?
+
+Let’s extend it to positive values below 1. We still want the
+logarithm rounded **down**. For example, $\log_2(0.3)$ is about
+$-1.74$. Which integer lies just below it on the number line?
+
+For these tests, we’ll keep the base at 2 and use positive, finite
+inputs. Starting at zero, no number of doublings could get us to 1.
 
 ```python exec
 id: log-below-one
@@ -410,21 +427,21 @@ print(log_base(0.25, 2))
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. $0.25 = \frac{1}{4} = 2^{-2}$. What is $\log_2 0.25$?
-2. For a number below 1, dividing makes it smaller still. What could
-   you do to it instead, to bring it up to 1?
-3. Each time you do that, which way should `count` move?
-
-**Think about:** for 0.3, the logarithm is about $-1.74$. Which whole
-number should the function return: $-1$ or $-2$?
+1. How many times would you need to double 0.25 to reach 1?
+2. Which way should `count` move each time you double `x`?
+3. Starting from 0.3, the first doubling gives 0.6. Does the next
+   one land exactly on 1, or take you past it?
 
 </details>
 
 <details class="dl-answer"><summary>answer</summary>
 
-Here is one answer. Yours may be different and work too. It returns 0,
-because $0.25 < 2$, so the loop never runs. The answer should be $-2$,
-because $2^{-2} = \frac{1}{4}$.
+The original function returns 0. Since $0.25 < 2$, the loop never
+runs. We need $-2$.
+
+For an input below 1, we can multiply by the base until we reach
+or pass 1. Each multiplication takes one off the count. Here’s
+how that fits alongside the original loop for bases of 2 or more.
 
 ```python
 def log_base(x, base):
@@ -439,25 +456,25 @@ def log_base(x, base):
     return count
 ```
 
-`log_base(0.25, 2)` is now $-2$, and `log_base(0.3, 2)` is also $-2$,
-the whole number just below $-1.74$. For numbers of 1 or more, nothing
-has changed.
+Starting from 0.25 we go through 0.5 to 1. Starting from 0.3 we
+go through 0.6 to 1.2. Both take two doublings, so the count is
+$-2$ in each case.
+
+For $-1.74$, dropping the decimal part would give $-1$. Rounding
+down takes us towards the smaller number, $-2$.
 
 </details>
 
-**19.** Sound is measured in decibels (dB). A sound of 10 dB has ten
-times the power of a sound of 0 dB. How much more powerful is 60 dB than
-30 dB?
+**19.** On a sound power scale, a rise of 10 decibels (dB)
+means ten times the power. How many times as much power does
+60 dB represent as 30 dB on the same scale?
 
 <details class="dl-answer"><summary>answer</summary>
 
-It is a thousand times more powerful.
-
-Every 10 dB is a factor of ten, and 60 − 30 is three steps of 10 dB. So
-the factor is $10 \times 10 \times 10 = 1000$. Decibels use a
-logarithmic scale so that a range of a trillion to one fits on a short
-scale. The same idea gives the Richter scale for earthquakes and the
-magnitude scale for the brightness of stars.
+The difference of 30 dB gives us three steps of 10 dB.
+Each step multiplies the power by ten, so the ratio is
+$10 \times 10 \times 10 = 1000$. This comparison tells us
+about power. How loud a sound seems is a different question.
 
 </details>
 
@@ -467,11 +484,14 @@ magnitude scale for the brightness of stars.
 
 <div class="dl-world" data-world="music">
 
-A *pure* fifth, the sound of two notes that fit together best, has
-frequencies in the ratio $\frac{3}{2}$. A piano's fifth is seven
-semitones, $2^{7/12}$. How close are they? Musicians measure small gaps
-in *cents*, where one semitone is 100 cents, so a ratio $r$ is
-$1200 \log_2 r$ cents.
+In a *pure fifth* the higher frequency is $\frac32$ times the
+lower one. On a piano with twelve equal steps in an octave,
+a fifth spans seven semitones, giving a ratio of $2^{7/12}$.
+
+How far apart are these two versions of a fifth? Musicians
+measure small intervals in *cents*. One semitone is 100 cents,
+so a frequency ratio $r$ spans $1200 \log_2 r$ cents. Which
+ratio would compare the two fifths?
 
 ```python exec
 id: your-world--music
@@ -483,9 +503,10 @@ piano = 2 ** (7 / 12)
 
 <details class="dl-answer"><summary>answer</summary>
 
-The piano's fifth is about 1.4983, a little below 1.5. The gap is
-$1200 \log_2 \frac{1.5}{1.4983} \approx 1.96$ cents, about a fiftieth
-of a semitone.
+The piano’s ratio is about 1.4983, slightly below 1.5. Using
+the unrounded values, the gap is
+$1200 \log_2 (1.5 / 2^{7/12}) \approx 1.96$ cents, about a
+fiftieth of a semitone.
 
 ```python
 print(piano, 1200 * math.log2(pure / piano))
@@ -514,9 +535,9 @@ years = {"Uranus": 84, "Neptune": 165}
 
 <details class="dl-answer"><summary>answer</summary>
 
-Raise both sides to the power $\frac{2}{3}$:
-$\text{distance} = \text{years}^{2/3}$, because
-$(d^{3/2})^{2/3} = d^1$.
+The exponents multiply when we raise a power to a power. Since
+$\frac32 \times \frac23 = 1$, we can undo the first power with
+the second. That gives $\text{distance} = \text{years}^{2/3}$.
 
 ```python
 for planet, time in years.items():
@@ -546,9 +567,10 @@ scale = 50_000
 
 The road is 3.6 km, and the field is 1 km².
 
-$7.2 \times 50\,000 = 360\,000$ cm, which is 3.6 km. An area
-multiplies by the scale squared: $4 \times 50\,000^2 = 10^{10}$ cm². A
-km² is $100\,000^2 = 10^{10}$ cm², so the field is exactly 1 km².
+On the ground, 1 cm on the map represents 0.5 km. The road is
+$7.2 \times 0.5 = 3.6$ km long. A square centimetre on the map
+represents a square 0.5 km on each side, so the field covers
+$4 \times 0.5^2 = 1$ km².
 
 ```python
 print(7.2 * scale / 100 / 1000, 4 * scale ** 2 / 100_000 ** 2)
@@ -567,7 +589,7 @@ the same radius and height. What fraction of the cylinder does it fill?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Here is one answer. Yours may be different and work too.
+Only the cone calculation needs a height.
 
 ```python
 import math
@@ -586,17 +608,19 @@ def sphere_surface_area(radius):
 A cone fills exactly a third of its cylinder. With radius 3 and height
 12, the cone is about 113.1 and the cylinder about 339.3.
 
-`sphere_surface_area(3)` is also about 113.1. That is a coincidence of
-these numbers: for radius 3, $4\pi r^2 = 36\pi$, and the cone
-$\frac{1}{3}\pi \times 9 \times 12$ is $36\pi$ too.
+`sphere_surface_area(3)` also gives about 113.1. The cone’s
+volume is $36\pi$ cubic units and the sphere’s area is $36\pi$
+square units. The numbers match even though the units differ.
 
 </details>
 
-**22.** A model of a building is made at a scale of 1 : 10, so every
-length is a tenth of the real one. The real building needs 400 litres
-of paint for its walls. How much paint does the model need? The model
-is solid clay, and the real building would fill 2,000 m³. How much clay
-is the model?
+**22.** Every length in a model building is a tenth of the
+corresponding length in the real building. The full-size walls
+need 400 litres of paint. How much would the model need for
+the same coverage per square metre?
+
+The building encloses 2,000 m³. How much clay would it take to
+make the model solid?
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -609,14 +633,14 @@ hundredth of the paint and a thousandth of the clay.
 
 </details>
 
-**23.** Can you write a function that takes a number and reports which
-families it belongs to, whether it is prime, and its prime factors?
+**23.** How could we extend `classify_number` to report the prime
+factors of a positive integer and say whether it’s prime? What
+would you expect for 1, 97 and 360?
 
 <details class="dl-answer"><summary>answer</summary>
 
-The families come from `classify_number` in the tutorial. The new part
-is the prime factors. Once we have them, we can also tell whether the
-number is prime:
+We can keep `classify_number` for the families and use a separate
+function to list the prime factors, including repeats.
 
 ```python
 def factorise(n):
@@ -632,30 +656,29 @@ def factorise(n):
     return factors
 ```
 
-A number is prime exactly when its list of factors holds only the number
-itself. `factorise(360)` gives `[2, 2, 2, 3, 3, 5]`, and `factorise(97)`
-gives `[97]`, so 97 is prime.
+`factorise(360)` gives `[2, 2, 2, 3, 3, 5]`. For 97 the list is
+`[97]` and for 1 it’s empty. A positive integer `n` is prime
+exactly when `factorise(n) == [n]`.
 
-The `if n > 1` at the end catches the last prime factor. That factor is
-larger than the square root, so the loop never reaches it. If you leave
-the check out, every number with a prime factor larger than its square
-root loses that factor without any error. `factorise(12)` would give
-`[2, 2]`, and `factorise(97)` would give `[]`.
+Why do we need the final `if n > 1`? Follow 12 through the
+loop. Removing two factors of 2 leaves 3. The next candidate is
+3, and its square is already larger than what’s left. The loop
+stops, so the last check adds that remaining prime factor.
 
 </details>
 
 ## From earlier
 
-**24.** A binary search on a million items takes about twenty steps. How
-many steps does it take on a billion items?
+**24.** A binary search on a million sorted items takes at most
+about twenty steps. Roughly how many would we need in the worst
+case for a billion items?
 
 <details class="dl-answer"><summary>answer</summary>
 
 It takes about thirty.
 
-$\log_2(10^9) \approx 30$. If you multiply the data by a thousand, you add
-only ten steps, because a thousand is about $2^{10}$. In practice, a
-logarithm counts doublings.
+$\log_2(10^9) \approx 30$. Making the list a thousand times as
+long adds about ten halvings, because $2^{10} = 1024$.
 
 </details>
 

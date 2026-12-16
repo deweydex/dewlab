@@ -19,30 +19,28 @@ entries:
   - term: irrational number
     kind: concept
     definition: >
-      An irrational number is a real number that cannot be written as a
-      fraction of two integers. Examples are sqrt(2) and pi. The
-      irrationals fill the gaps between the rational numbers.
+      An irrational number is a real number that we can’t write as a
+      fraction of two integers. Examples include sqrt(2) and pi.
   - term: exponent, base
     kind: concept
     definition: >
-      In a power a^n, the base is a and the exponent is n. The exponent
-      says how many copies of the base are multiplied together, so 2^3 =
-      2 * 2 * 2 = 8.
+      In a^n, a is the base and n is the exponent. If n is a positive
+      integer it tells us how many copies of a to multiply together.
+      For example, 2^3 = 2 × 2 × 2 = 8.
     example: "2 ** 3  # base 2, exponent 3, gives 8"
   - term: reciprocal
     kind: concept
     definition: >
-      The reciprocal of a number is one divided by that number. The
-      reciprocal of 4 is 1/4. A negative exponent means the reciprocal:
-      a^-n = 1/a^n.
+      The reciprocal of any non-zero number is 1 divided by that number.
+      The reciprocal of 4 is 1/4. We use reciprocals to read negative
+      powers, as in 4^(-2) = 1/4^2 = 1/16.
   - term: laws of indices (powers)
     kind: formula
     definition: >
-      a^m * a^n = a^(m+n); a^m / a^n = a^(m-n); (a^m)^n = a^(m*n); a^0 = 1
-      (a not 0); a^-n = 1/a^n; a^(1/n) is the nth root of a. Exam papers
-      and the syllabus call these the laws of indices. This course says
-      "power" and "exponent", because "index" already means a position in
-      a list.
+      For a positive base a, multiplying powers adds the exponents and
+      dividing subtracts them. Raising a power to another power multiplies
+      the exponents. We also have a^0 = 1 and a^(-n) = 1/a^n. An index
+      here is an exponent. In a Python list it’s a position.
     example: "8 ** (1 / 3)  # 2.0, the cube root of 8"
   - term: fractional power
     kind: concept
@@ -52,20 +50,20 @@ entries:
   - term: logarithm
     kind: formula
     definition: >
-      A logarithm is a power read backwards: log_a(x) = n means a^n = x.
-      It answers "what power of a gives x?". Binary search's O(log n)
-      counts how many times you can halve n before you reach 1.
+      A logarithm gives a missing exponent. We write log_a(x) = n
+      when a^n = x. For real logarithms, x and the base a are positive
+      and a cannot be 1.
     example: "log2(1024) = 10, since 2**10 = 1024"
   - term: rules for logarithms
     kind: formula
     definition: >
-      log(ab) = log a + log b, and log(x^n) = n log x, in any base, as long
-      as every logarithm uses the same base. The second rule brings an
-      unknown down from an exponent: 2^n = 1000 gives n = log 1000 / log 2.
+      With positive inputs and the same valid base throughout,
+      log(ab) = log a + log b and log(x^n) = n log x. The second rule
+      lets us solve 2^n = 1000 by writing n = log 1000 / log 2.
   - term: "math.log2(), math.log10()"
     python: [math.log2, math.log10]
     kind: function
-    definition: Gives the base-2 and the base-10 logarithm of a number.
+    definition: These functions give the base-2 and base-10 logarithms of a positive number, respectively.
     example: "math.log2(1024)  # 10.0"
   - term: geometry formulas
     kind: formula
