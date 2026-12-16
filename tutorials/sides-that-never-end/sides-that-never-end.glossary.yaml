@@ -3,25 +3,28 @@ entries:
   - term: area
     kind: concept
     definition: >
-      The area of a shape is how much flat space it covers. We count it in
-      small squares. A square with a side of 3 has an area of 3 × 3 = 9.
+      Area measures how much flat space a shape covers. We measure it
+      in square units. A square with sides 3 units long covers 3 rows
+      of 3 unit squares, so its area is 9 square units.
   - term: diagonal
     kind: concept
     definition: >
-      A diagonal is a line from one corner of a square to the opposite
-      corner. The diagonal of one small square is side(2), about 1.414.
+      A diagonal of a square joins opposite corners. If each side
+      is 1 unit long, the diagonal has length √2, about 1.414 units.
   - term: Decimal()
     kind: function
     python: decimal.Decimal
     definition: >
-      Makes a decimal that Python multiplies exactly, the way you would on
-      paper. Write the number in quotes, so Python keeps its digits exactly
-      as you wrote them. The line from decimal import Decimal comes first.
+      After “from decimal import Decimal”, we can use Decimal("1.414")
+      to keep the exact value we wrote between the quotes. Python
+      can square this short decimal exactly. For longer calculations
+      it may need to round the result to fit the available digits.
     example: 'Decimal("1.414") * Decimal("1.414")'
   - term: surd
     kind: concept
     definition: >
-      A surd is a number like side(2), whose digits never end and never
-      repeat. No fraction is ever exactly equal to it. √2 is a surd, and so
-      is √8, which is 2 × √2.
-    example: "print(2 ** 0.5)   # side(2): 1.4142135623730951"
+      A surd is a root of a whole number or fraction that we can’t
+      write as a fraction of two integers. For example, √8 is a
+      surd. We can write its exact value as 2 × √2. Its decimal
+      goes on forever without settling into a repeating pattern.
+    example: "print(2 ** 0.5)   # an estimate of √2"
