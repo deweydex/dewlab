@@ -14,8 +14,11 @@ Three uses:
 
 "Trimmed" means the core runtime plus only the wheels the baseline packages
 actually need, resolved from Pyodide's own lockfile — numpy/pandas/matplotlib
-plus jedi (which pulls in parso, for pre-run tooltips). That is about 32 MB
-against roughly 400 MB for the full distribution.
+plus jedi (which pulls in parso, for pre-run tooltips), and mpmath for the
+tests of a cell's imports loading. That is about 32 MB against roughly 400 MB
+for the full distribution. The lockfile itself is kept whole, so a cell that
+imports a library left out here tries to fetch it and fails, as it would
+offline.
 
     python3 dev/fetch_pyodide.py
 """
@@ -40,7 +43,9 @@ RELEASE = (
     "https://github.com/pyodide/pyodide/releases/download/"
     "{v}/pyodide-{v}.tar.bz2"
 )
-BASELINE = ["numpy", "pandas", "matplotlib", "jedi", "pyodide-http", "sqlite3"]
+# mpmath is loaded at start by no page, so the browser tests can watch a
+# cell's `import mpmath` fetch it (tests/e2e/test_loading_libraries.py).
+BASELINE = ["numpy", "pandas", "matplotlib", "jedi", "pyodide-http", "sqlite3", "mpmath"]
 CORE = [
     "pyodide.js",
     "pyodide.mjs",

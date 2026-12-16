@@ -670,11 +670,15 @@ def write_dewmini_bundle() -> Path | None:
     assets/vendor/pyodide/ is gitignored; populate it with:
 
         python3 dev/fetch_pyodide.py --out assets/vendor/pyodide \\
-            --packages numpy pandas matplotlib sqlite3 Pillow jedi pyodide-http
+            --packages numpy pandas matplotlib sqlite3 Pillow jedi pyodide-http \\
+            scipy sympy
 
     (jedi and parso are needed regardless of DM_PACKAGES, for
-    autocomplete.) A build run without that first still produces a working
-    bundle, just one that falls back to the CDN on first run.
+    autocomplete. scipy and sympy, about 21 MB together, are not loaded at
+    start: they are there for a cell that imports them, which offline can
+    reach only what this folder holds.) A build run without that first
+    still produces a working bundle, just one that falls back to the CDN on
+    first run.
     """
     notebook_html = cfg.COMPOSE / "notebook.html"
     if not notebook_html.exists():

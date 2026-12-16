@@ -2856,9 +2856,11 @@ async function downloadAsHtml() {
 
 /* The downloaded file starts its own Pyodide, with none of this page's code,
  * so it carries inline what it needs from assets/pyodide-setup.js: the
- * release, the reset that puts tutorial_tools' names in place, and the
- * network patch. Without the patch, a notebook that read a URL here fails
- * with "unknown url type: https" in the copy the reader sent to someone. */
+ * release, the reset that puts tutorial_tools' names in place, the network
+ * patch, and loading each cell's imports before it runs. Without the patch,
+ * a notebook that read a URL here fails with "unknown url type: https" in
+ * the copy the reader sent to someone; without the imports, one that used
+ * scipy fails with "No module named 'scipy'". */
 function buildStandaloneHtml(toolsSource, cellsData, dark, title) {
   const safeTitle = escapeHtml(title || "dewlab Notebook");
   return `<!doctype html>
@@ -2931,6 +2933,9 @@ async function main() {
 
     statusEl.textContent = "Running…";
     for (const { cell, out } of runnable) {
+      // As loadImportedPackages() does in the Notebook: a library this
+      // cannot fetch is left for the cell's own import to report.
+      try { await pyodide.loadPackagesFromImports(cell.content); } catch (e) {}
       await tools.run_cell(cell.id, out, cell.content);
     }
     statusEl.textContent = "Ready — this is a read-only copy; edit the source cell in the Notebook to change it.";

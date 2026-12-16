@@ -53,7 +53,8 @@ At 375px wide, on a tutorial and on a practice page:
 
 ```sh
 python3 dev/fetch_pyodide.py --out assets/vendor/pyodide \
-    --packages numpy pandas matplotlib sqlite3 Pillow jedi pyodide-http
+    --packages numpy pandas matplotlib sqlite3 Pillow jedi pyodide-http \
+    scipy sympy
 python3 build.py --clean
 python3 -m http.server -d site/download/notebook 8200
 ```
@@ -64,6 +65,9 @@ works.
 
 - [ ] The page loads with no failed requests.
 - [ ] A Python cell with `print(6 * 7)` shows `42`.
+- [ ] A Python cell with `import sympy` and `print(sympy.factor("x**2 - 1"))`
+      shows `(x - 1)*(x + 1)`: sympy is not loaded at start, so it came from
+      the folder.
 - [ ] **Stop** stops `while True: pass`.
 - [ ] `print("Hi " + input("Name? "))` shows a box. Typing `Ada` and pressing
       Enter shows `Name? Ada` and `Hi Ada`.

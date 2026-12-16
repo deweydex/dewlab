@@ -1492,3 +1492,30 @@ class TestDataNote:
         assert tt.data_note("book.txt", {"snapshot": "2026-09-20"}, used_live=False) == (
             "Loaded the copy of book.txt saved on 20 September 2026.")
         assert tt.data_note("x.csv", {}, used_live=False) == "Loaded x.csv."
+
+
+class TestAMissingLibrarysHint:
+    """A cell's imports load before it runs (assets/pyodide-setup.js), so
+    "No module named" for a library Pyodide ships means its download failed,
+    and the hint says so. Pyodide's own list is stood in for here."""
+
+    @pytest.fixture()
+    def pyodide_list(self, monkeypatch):
+        hook = type(sys)("_pyodide._importhook")
+        hook.REPODATA_PACKAGES_IMPORT_TO_PACKAGE_NAME = {"scipy": "scipy", "sklearn": "scikit-learn"}
+        package = type(sys)("_pyodide")
+        package._importhook = hook
+        monkeypatch.setitem(sys.modules, "_pyodide", package)
+        monkeypatch.setitem(sys.modules, "_pyodide._importhook", hook)
+
+    def test_a_library_pyodide_ships_gets_the_download_hint(self, pyodide_list):
+        for name in ("scipy", "scipy.stats", "sklearn"):
+            hint = tt._hint_for(f"ModuleNotFoundError: No module named '{name}'")
+            assert hint and "could not be downloaded" in hint
+
+    def test_a_library_it_does_not_ship_or_a_typo_gets_none(self, pyodide_list):
+        assert tt._hint_for("ModuleNotFoundError: No module named 'seaborn'") is None
+        assert tt._hint_for("ModuleNotFoundError: No module named 'nump'") is None
+
+    def test_outside_pyodide_there_is_no_list_and_no_hint(self):
+        assert tt._hint_for("ModuleNotFoundError: No module named 'scipy'") is None

@@ -16,6 +16,7 @@ import {
 } from "./input-wait.js";
 import {
   pyodideBase, NETWORK_PATCH_SOURCE, JEDI_HELPER_SOURCE, RESEED_GLOBALS_SOURCE, SEED_SQL_DB_SOURCE,
+  loadImportedPackages,
 } from "./pyodide-setup.js";
 
 const DEFAULT_PACKAGES = ["numpy", "pandas", "matplotlib", "sqlite3"];
@@ -333,6 +334,7 @@ function describeGlobalsMT() {
 }
 
 async function runCellMainThread(cellId, code, label) {
+  await loadImportedPackages(pyodideMT, code, setStatus);
   const el = getOutputEl ? getOutputEl(cellId) : null;
   const ok = await toolsMT.run_cell(cellId, el, code, undefined, label);
   return { ok };

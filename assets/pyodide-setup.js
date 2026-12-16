@@ -1,5 +1,6 @@
 /* What every page that runs Python agrees on: which Pyodide it runs, where
- * that comes from, and the Python an interpreter runs as it starts.
+ * that comes from, the Python an interpreter runs as it starts, and how a
+ * cell's imports are loaded before it runs.
  *
  * Imported by the tutorial runtime (tutorial-runtime.js), the Notebook's
  * engine (pyodide-engine.js), the Worker both of them start
@@ -116,3 +117,43 @@ if _dewlab_previous_db is not None:
     _dewlab_previous_db.close()
 tutorial_tools._page_globals["db"] = sqlite3.connect(":memory:")
 `;
+
+/* Loads the libraries a piece of code imports, before it runs. A page
+ * starts with a few packages (numpy, pandas and matplotlib on a tutorial
+ * page); without this, the rest of what Pyodide ships, scipy, sympy,
+ * statsmodels and scikit-learn among them, fails with "No module named".
+ * Pyodide reads the imports without running the code and fetches any
+ * library on its own list that is not loaded yet. Code that imports nothing
+ * new costs one parse, and code that does not parse loads nothing: its
+ * SyntaxError comes from the run. A library that cannot be fetched (offline,
+ * or a copy of Pyodide without it) is left for the import to report, so the
+ * reader sees Python's error, not this one's.
+ *
+ * `sources` is one piece of code or a list of them, each read on its own so
+ * that a slip in one does not hide the imports of another. `onStatus` shows
+ * "Loading scipy…" while a download runs and clears it after. A library
+ * that only a reader's own module imports, not the cell itself, is not seen
+ * here. */
+export async function loadImportedPackages(pyodide, sources, onStatus = () => {}) {
+  for (const code of [].concat(sources)) {
+    if (typeof code !== "string" || !code.trim()) continue;
+    let shown = false;
+    try {
+      await pyodide.loadPackagesFromImports(code, {
+        messageCallback: (message) => {
+          if (message.startsWith("Loading ")) {
+            onStatus(`${message}…`);
+            shown = true;
+          } else if (message.startsWith("Failed to load")) {
+            console.warn(`dewlab: ${message}`);
+          }
+        },
+        errorCallback: (message) => console.warn(`dewlab: ${message}`),
+      });
+    } catch (err) {
+      console.warn("dewlab: could not load what this code imports", err);
+    } finally {
+      if (shown) onStatus("");
+    }
+  }
+}
