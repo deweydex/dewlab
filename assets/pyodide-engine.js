@@ -353,7 +353,7 @@ function jediCompleteMT(source, line, col) {
 
 function pyodideBase() {
   return new URL(
-    globalThis.DEWLAB_PYODIDE_BASE || `https://cdn.jsdelivr.net/pyodide/v0.28.3/full/`,
+    globalThis.DEWLAB_PYODIDE_BASE || `https://cdn.jsdelivr.net/pyodide/v0.29.5/full/`,
     document.baseURI
   ).href;
 }

@@ -6,7 +6,7 @@ import * as jsEngine from "./js-cell-engine.js";
 import { mountSitePreview } from "../assets/site-relay.js";
 import { textMatches } from "../assets/search-words.js";
 
-const PYODIDE_VERSION = "0.28.3";
+const PYODIDE_VERSION = "0.29.5";
 // The pre-tabs key: one notebook, stored as a bare array of cells. Still read
 // once, by migrateLegacyCells() below, so a reader who left work here before
 // tabs existed finds it again afterwards.

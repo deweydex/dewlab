@@ -30,7 +30,7 @@ import tempfile
 import urllib.request
 from pathlib import Path
 
-PYODIDE_VERSION = "0.28.3"
+PYODIDE_VERSION = "0.29.5"
 RELEASE = (
     "https://github.com/pyodide/pyodide/releases/download/"
     "{v}/pyodide-{v}.tar.bz2"
