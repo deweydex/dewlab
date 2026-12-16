@@ -7,45 +7,42 @@ version: 2026.09.25.1
 
 # Recipes are algorithms — Practice
 
-Each problem says what kind it is: **Predict**, **Make**, **Fix**,
-**Explain** or **Another way**. For a Predict problem, write your guess
-down before you run the *cell*{.term}. A guess that missed, once you see why,
-teaches more than a lucky match you were not sure of.
+Could someone follow your plan without having to guess what you
+meant? For the problems in *pseudocode*{.term}, you can compare
+your steps with the ones under **answer**. A good test is to try
+both plans on the same example.
 
-A plan or *pseudocode*{.term} can be written in many different ways. Where an
-answer fold shows a plan, it shows one answer, not the only one.
-Yours may be clearer. Here is one test for any plan. Would a robot
-that knows nothing follow it and finish the task?
+For a **Predict** problem, the idea is to work out what a
+*cell*{.term} will display before running it. If the result
+differs from your prediction, which line accounts for the
+difference?
 
 ## Warm-up
 
-**1. Explain.** Each of these instructions is fine for a person and
-hard for a robot. Say what the robot would not know, then rewrite each
-one so that it has one meaning.
+**1. Explain.** What decision does each instruction leave to
+the reader? How could we make each one precise enough for a
+robot to follow?
 
 - (a) Add salt to taste.
-- (b) Take the medicine with food.
+- (b) Leave the tea to brew for a bit.
 - (c) Turn left after a while.
 
 <details class="dl-answer"><summary>answer</summary>
 
-(a) "To taste" means "until it tastes right to you", and the robot has
-no idea what tastes right. A rewrite: "Add a quarter of a teaspoon of
-salt."
+Here are three possible rewrites.
 
-(b) Does "with food" mean before, during or after eating? A rewrite:
-"Take one tablet during a meal, or up to 30 minutes after it."
-
-(c) "A while" could be a minute or an hour, and "left" could be any of
-several roads. A rewrite: "Take the second turn on the left, after
-about 500 metres."
-
-In each case the rewrite says an amount, a time or a place that the
-first version left to the reader.
+- (a) “Add a quarter of a teaspoon of salt.” We’ve chosen an
+  amount because the robot has no way of knowing our taste.
+- (b) “Wait three minutes, then remove the tea bag.” Now the
+  robot can use a timer to decide when to act.
+- (c) “Take the second turn on the left.” Counting turns gives
+  the robot a way to recognise the junction, provided we agree
+  on a starting point and what counts as a turn.
 
 </details>
 
-**2. Predict.** What will this cell show?
+**2. Predict.** We’re estimating the length of a playlist.
+What number will the cell display, and what does it measure?
 
 ```python exec
 id: recipes-practice-predict-1
@@ -56,14 +53,15 @@ print(minutes)
 
 <details class="dl-answer"><summary>answer</summary>
 
-`48`. The *name*{.term} `songs` points at 12. Then Python calculates `songs * 4`,
-which is 48, and the name `minutes` points at that. A playlist of 12 songs, each
-about 4 minutes long, lasts about 48 minutes.
+The cell displays `48`. The *name*{.term} `songs` points to 12.
+We’re allowing four minutes per song, so the estimate is
+12 × 4, or 48 minutes.
 
 </details>
 
-**3. Explain.** Which shape of step is each of these: *sequence*{.term},
-*selection*{.term} or *repetition*{.term}?
+**3. Explain.** Where can you see *sequence*{.term},
+*selection*{.term} or *repetition*{.term} in the instructions
+below? An example may involve more than one idea.
 
 - (a) Do 10 press-ups.
 - (b) If it is raining, take an umbrella.
@@ -72,21 +70,21 @@ about 4 minutes long, lasts about 48 minutes.
 
 <details class="dl-answer"><summary>answer</summary>
 
-(a) Repetition: one press-up, done 10 times.
-
-(b) Selection: take the umbrella only if something is true.
-
-(c) Sequence: three steps, one after another.
-
-(d) Repetition, which stops when something becomes true. There is a
-choice hidden inside it too: after each stir, check "is it thick yet?".
-Most repeats that end with "until" have a check like this inside.
+- (a) One press-up repeated ten times gives us repetition
+  with a fixed count.
+- (b) The rain decides whether we take the umbrella. That’s
+  selection.
+- (c) Warming up, running and stretching form a sequence.
+- (d) Stirring is repeated too. This time a check decides when
+  to stop. How could a machine tell whether the porridge was
+  thick enough?
 
 </details>
 
-**4. Make.** A phone backs up your photos each night, and each photo
-takes about 3 MB (megabytes) of space. Make a *variable*{.term} `photos` that holds 8, and show the
-space that 8 photos take.
+**4. Make.** A phone has eight photos to back up tonight.
+Each takes about 3 MB (megabytes). How much space will the
+backup need? Let’s use a *variable*{.term} called `photos` for
+the number of photos and print the estimated total in MB.
 
 ```python exec
 id: recipes-practice-make-1
@@ -100,16 +98,16 @@ photos = 8
 print(photos * 3)
 ```
 
-It shows `24`, so 8 photos take about 24 MB. You could also give the
-size its own name, `photo_mb = 3`, and write `print(photos * photo_mb)`.
-Then, if the phone's camera changes, there is only one line to change,
-and the name says what the number is.
+The cell displays `24`, so the estimate is 24 MB. What does
+the 3 stand for? Giving it a name makes that visible. With
+`photo_mb = 3` the calculation becomes `print(photos * photo_mb)`.
 
 </details>
 
 ## Core
 
-**5. Predict.** What will this cell show? Think about what happens when.
+**5. Predict.** Which value of `score` will Python use to work
+out the bonus? What will the last line display?
 
 ```python exec
 id: recipes-practice-predict-2
@@ -121,12 +119,11 @@ print(bonus)
 
 <details class="dl-answer"><summary>answer</summary>
 
-`20`.
+The bonus is `20`. When Python reaches `bonus = score * 2`,
+`score` is 10. The next line changes `score` to 50. We’d need
+to run the calculation again to update `bonus`.
 
-Python calculates `bonus` on the second line, when `score` is 10, so
-`bonus` points at 20. The third line makes `score` point at 50, but
-the second line does not run again. In Python, `=` is a step
-done once, at one moment.
+Where could you move one line to get a bonus of 100?
 
 </details>
 
@@ -146,7 +143,7 @@ chorus()
 
 <details class="dl-answer"><summary>answer</summary>
 
-Five lines:
+We get five lines of output.
 
 ```text
 Verse one
@@ -156,15 +153,16 @@ Hey, hey, hey!
 Hey, hey, hey!
 ```
 
-The `def` part shows nothing when it runs. It only writes the recipe
-card. Each `chorus()` line calls the *function*{.term}, and its one step runs.
-It is called three times, so the chorus appears three times.
+The `def` line defines the *function*{.term}. Each of the
+three calls to `chorus()` prints the same line. The two
+verses tell us where those calls happened.
 
 </details>
 
-**7. Fix.** Schlomo, who is learning Python too, wrote the steps a
-phone follows when it starts. The first time his cell runs, it stops
-with an error. Run it, read the last line of the error, and fix it.
+**7. Fix.** This program should display two steps in starting
+a phone. The first time we run it, Python stops at `start_up()`.
+What does the last line of the error tell us? How could we get
+both messages to appear without adding any code?
 
 ```python exec
 id: recipes-practice-fix-1
@@ -177,11 +175,10 @@ def start_up():
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. The error is a `NameError`: Python met a name it did not know.
-2. Which line does the error point at?
-3. At the moment that line runs, has the `def` happened yet?
-
-**Think about:** which of the four questions is this about?
+1. A `NameError` means Python couldn’t find a name it needed.
+   Which name does the message mention?
+2. Which line gives that name to the function?
+3. When Python reaches the call, has it run that line yet?
 
 </details>
 
@@ -195,23 +192,23 @@ def start_up():
 start_up()
 ```
 
-Python runs a cell from the top. On the first line, the function has not
-been defined yet, so the name `start_up` points at nothing. The fix is
-to define it first, and call it after. Schlomo's order makes sense on
-paper, where the most important line often comes first. In Python, the
-order is about "what happens when?".
+Python starts at the top of the cell. The definition needs to
+run before the call so that Python knows what `start_up` means.
 
-Watch for one thing. Once your fixed cell has run, move the call
-back to the top and run it again. Now it works. The function was
-defined by the earlier run, and the page remembers every name that any
-cell has made. So whether a cell works can depend on what ran before it,
-and in what order. On a fresh page, the broken version would stop with
-the same error again.
+After the corrected cell has run, what happens if you move the
+call back to the top and run it again?
+
+This time the call can use the definition from the previous
+run. The cells on this page share a Python session. What you’ve
+already run can affect the result, even if the code on the
+screen looks exactly as it did the first time.
 
 </details>
 
-**8. Fix.** This function should show the two steps of a backup. It
-stops with an error. Run it, read the error, and fix it.
+**8. Fix.** The function should display two steps for checking
+a backup. Both steps are there, but Python can’t tell which
+lines belong to the function. What would you change about the
+layout?
 
 ```python exec
 id: recipes-practice-fix-2
@@ -224,13 +221,9 @@ save_backup()
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. The last line of the error names the problem. What does it say Python
-   expected?
-2. Look at `make_tea` on the tutorial page. How were its steps laid out
-   under the `def` line?
-
-**Think about:** how does Python know which lines belong to a function
-and which do not?
+1. What does the last line of the error say Python expected?
+2. Compare the `print` lines with the ones in `make_tea` on
+   the tutorial page. Where does each line start?
 
 </details>
 
@@ -244,20 +237,20 @@ def save_backup():
 save_backup()
 ```
 
-The error is `IndentationError: expected an indented block after
-function definition on line 1`. To
-*indent* a line is to push it in to the right. Python uses indenting to
-know which steps belong to the function. Without it, the function has no
-steps at all, and Python will not accept an empty recipe card.
-
-The last line, `save_backup()`, is not indented, because it is not
-one of the function's steps. It is the line that uses the card.
+Python reports an `IndentationError`. The spaces at the start
+of each `print` line tell Python that both lines belong to the
+function. The final `save_backup()` begins at the left edge.
+It calls the function once both steps have been defined.
 
 </details>
 
-**9. Make.** Write a plan in pseudocode for crossing a road at a
-pedestrian crossing with lights. Use `REPEAT` or `WAIT until` at least
-once, and `IF` at least once.
+**9. Make.** Imagine a game with a pedestrian crossing, one
+car and a set of lights. A character can cross when the signal
+is green and the car has stopped.
+
+How could we describe the character’s turn in pseudocode, using
+`REPEAT` or `WAIT until` for the wait and `IF` for a decision?
+As in the tutorial, each line in the cell can start with `#`.
 
 ```python exec
 id: recipes-practice-make-2
@@ -266,7 +259,8 @@ id: recipes-practice-make-2
 
 <details class="dl-answer"><summary>answer</summary>
 
-One plan:
+Here’s a first attempt. Would it work if the signal changed
+while the character was waiting for the car?
 
 ```text
 PRESS the button
@@ -278,46 +272,48 @@ IF a car is still moving towards the crossing:
 CROSS the road
 ```
 
-The repeat ends when the green man shows, so it cannot go on for ever,
-as long as the lights are working. That "as long as" is an assumption
-about the *environment*{.term}, and it is worth noticing.
+This plan assumes the signal will turn green and stay green
+while the character waits. Those are assumptions about the
+game’s *environment*{.term}.
+
+What if the car stops just after the signal turns red? The
+plan goes straight to `CROSS`. To handle that case, we could
+check both conditions together each time through the loop.
+Where would you put that check?
 
 </details>
 
-**10. Explain.** A card machine in a shop lets you try your PIN three
-times, and then it stops. Why is it a good idea for a repeat to have a
-limit like this? Give one more example of a repeat that needs one.
+**10. Explain.** Suppose a card machine allows three attempts
+to enter a PIN. What purpose does the limit serve? Where else
+might we want to limit the number of attempts?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Without a limit, someone with a stolen card could try every possible PIN
-until one worked. A four-digit PIN has 10,000 possibilities, and a
-machine could try them all quickly. The limit makes that impossible.
+A limit restricts the number of guesses. It also gives
+the *algorithm*{.term} a way to finish even if the person
+has forgotten the PIN.
 
-A limit also guarantees that the repeat ends. An *algorithm*{.term} must finish,
-and "repeat until the PIN is right" might never finish if the person
-does not know it.
-
-Other examples: a website that locks your account after five wrong
-passwords; a phone that tries to connect to Wi-Fi a few times, then
-stops and tells you; a recipe that says "stir until thick, or for at
-most 10 minutes".
+A phone trying to connect to Wi-Fi faces a similar decision.
+After several attempts it could stop and show a message.
+What information would help the person decide what to do next?
 
 </details>
 
 <aside class="dl-note" id="recipes-practice-note-pin">
 
-**Why a PIN has four digits.** John Shepherd-Barron led the team that
-built one of the first cash machines. It opened at a Barclays bank in
-Enfield, in London, in 1967. He planned a code of six digits. His wife,
-Caroline, told him she could remember only four, and four digits became
-the usual length around the world.
+**Why four digits?** John Shepherd-Barron led the team behind
+an early cash machine in Enfield, London, in 1967. He recalled
+suggesting a six-digit code. His wife Caroline said she’d prefer
+four digits. What would you take into account when deciding on
+a length?
 
 </aside>
 
-**11. Make.** A robot pen draws on paper. Write a function
-`draw_letter_l()` that shows at least three steps for drawing a capital
-L. Then call it.
+**11. Make.** Imagine a robot pen at the top of a capital L,
+facing down the page. What instructions would let it draw
+the letter? Let’s put at least three `print` lines inside a
+function called `draw_letter_l()` and call it to see the
+instructions.
 
 ```python exec
 id: recipes-practice-make-3
@@ -325,8 +321,6 @@ id: recipes-practice-make-3
 ```
 
 <details class="dl-answer"><summary>answer</summary>
-
-One answer:
 
 ```python
 def draw_letter_l():
@@ -339,16 +333,22 @@ def draw_letter_l():
 draw_letter_l()
 ```
 
-Check three things: every step is pushed in by the same amount, the call
-at the end is not pushed in, and the call has brackets.
+The turn is a quarter turn to the pen’s left. Since the pen
+was facing down the page, it now moves towards the right edge
+of the paper. Does tracing your instructions produce the letter
+you expected?
 
 </details>
 
-**12. Another way.** Schlomi, who is also learning Python, wants the
-robot pen to draw a dashed line. Her plan has 20 lines, each one saying
-"Draw 1 cm, then lift the pen and move 1 cm". It works. Write the same
-plan a shorter way, in pseudocode. Which way is better if she wants 50
-dashes next week?
+**12. Another way.** The pen starts on the paper. To draw a
+dashed line, we’ve written the following instruction twenty
+times.
+
+> Draw 1 cm, lift the pen, move another 1 cm and put the pen
+> down again.
+
+How could we write a shorter plan in pseudocode? Which part
+would need to change if we wanted fifty dashes?
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -359,35 +359,33 @@ REPEAT 20 times:
     PUT the pen down
 ```
 
-Schlomi's 20-line plan and the short plan promise the same line, so
-hers works. But for 50 dashes, the long version needs 30 more lines,
-and she could lose count while writing them. The short version needs
-one number changed. A repeat says "how many" in one place, where it is simple to
-read and simple to change.
+Both plans give us twenty dashes. To get fifty, we could
+write thirty more copies of the original instruction. In the
+shorter plan we only need to change 20 to 50.
+
+Where does the pen finish in relation to the last dash?
 
 </details>
 
-**13. Explain.** Think about a dishwasher. Find one example of each of
-the three shapes of step in what it does: sequence, selection and
-repetition.
+**13. Explain.** Where might a dishwasher use sequence,
+selection and repetition during a wash?
 
 <details class="dl-answer"><summary>answer</summary>
 
-- **Sequence:** fill with water, heat it, spray, drain, dry. Each part
-  happens after the one before.
-- **Selection:** if you chose the "eco" setting, it heats the water
-  less; if the door is open, it will not start.
-- **Repetition:** it sprays and drains more than once, and it keeps
-  heating the water until it reaches the right temperature.
+- **Sequence.** The machine fills with water before it starts
+  spraying the dishes.
+- **Selection.** If the door is open, it waits. Otherwise it
+  can start the wash.
+- **Repetition.** A programme might run the rinse twice.
 
-Your answer may name different parts. Check that each one really fits
-its shape.
+What could we change in the plan if we wanted a third rinse?
 
 </details>
 
 ## Stretch
 
-**14. Another way.** Read this cell, and predict what it shows.
+**14. Another way.** Think of a scoreboard. What will it
+display after these three lines run?
 
 ```python exec
 id: recipes-practice-another-1
@@ -396,33 +394,36 @@ goals = goals + 1
 print(goals)
 ```
 
-In a maths class, $g = g + 1$ has no answer. No number is equal to
-itself plus one. So why does Python accept `goals = goals + 1`? In
-which space does it make sense?
+What would `goals = goals + 1` mean if we read it as an
+equation? Is there a number $g$ for which $g = g + 1$?
 
 <details class="dl-answer"><summary>answer</summary>
 
-It shows `3`.
+The scoreboard displays `3`.
 
-In maths, `=` says that two things are equal, always. No number $g$ is
-equal to $g + 1$, so the equation has no answer, and a maths teacher is
-right to say so.
+As an equation about one number, $g = g + 1$ has no solution.
+In Python the line describes a change. Python first works out
+`goals + 1` using the current score of 2. Then it assigns the
+result, 3, to `goals`.
 
-In Python, `=` is a step: "make this name point at this value". Python
-first calculates the right-hand side, `goals + 1`, using the value
-`goals` has now, which is 2. That gives 3. Only then does the name
-`goals` move to point at 3. It is a step in time, like a scoreboard
-going from 2 to 3 when a goal is scored.
+We can describe that change with an equation too if we use
+different names for the two scores.
 
-Both make sense, each in its own space. The maths space asks "what is
-true?", and Python's space asks "what happens next?".
+$$\text{new score} = \text{old score} + 1$$
+
+Which value does `goals` refer to just before the assignment,
+and which does it refer to afterwards?
 
 </details>
 
-**15. Make.** An image is stored with 3 bytes for each pixel, one each
-for red, green and blue. Write a function `memory_for(width, height)`
-that shows how many pixels an image has, and how many bytes it needs.
-Call it for an image 4 pixels by 3, and for one 1920 by 1080.
+**15. Make.** A colour image uses three bytes of storage for
+each pixel, one each for red, green and blue. We’re counting
+just the pixel data.
+
+Could we write `memory_for(width, height)` to print the number
+of pixels and the number of bytes? A 4 by 3 image gives us a
+small example to check by hand. How much space would we need
+for a full screen of 1,920 by 1,080 pixels?
 
 ```python exec
 id: recipes-practice-make-4
@@ -431,18 +432,17 @@ id: recipes-practice-make-4
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. Start from `make_tea_for(cups)` on the tutorial page. It has the
-   same shape, with two parameters instead of one.
-2. The first line is `def memory_for(width, height):`.
-3. Each step is a `print` line, pushed in, with the amount calculated
-   from `width` and `height`.
-4. After the function, not pushed in, write two calls.
+1. The function `make_tea_for(cups)` had one parameter. Here we
+   have two, so we can start with `def memory_for(width, height):`.
+2. How many pixels are in one row? How many rows are there?
+3. Once we have the pixel count, how could we use it to find
+   the total number of bytes?
+4. Each `print` line belongs inside the function. The calls to
+   `memory_for(4, 3)` and `memory_for(1920, 1080)` go after it,
+   at the left edge.
 
-**Think about:** what do `width` and `height` point at during the first
-call, and during the second?
-
-**Try this next:** some small screens use half a byte for each pixel.
-Add a third line for that. What happens with an image 3 pixels by 3?
+For another version, suppose we can fit two pixels in each
+byte. How many whole bytes would we need for a 3 by 3 image?
 
 </details>
 
@@ -457,7 +457,7 @@ memory_for(4, 3)
 memory_for(1920, 1080)
 ```
 
-This shows:
+The two calls produce four lines.
 
 ```text
 Pixels: 12
@@ -466,32 +466,41 @@ Pixels: 2073600
 Bytes: 6220800
 ```
 
-A full screen of pixels takes over 6 million bytes. For the "try this
-next": `width * height / 2` for a 3 by 3 image is 4.5 bytes. Half a
-byte cannot be stored on its own. The next page is about which numbers
-a computer can hold, and what `/` returns.
+The full screen needs just over six million bytes for the
+pixels alone.
+
+In the extra example in the hint we can fit two pixels in each
+byte. Nine pixels fill four bytes and half of a fifth, so we
+need five whole bytes. The next page looks at how Python
+handles division when the result falls between two integers.
 
 </details>
 
-**16. Make.** Write the whole of a game of Snakes and Ladders as a plan
-in pseudocode, for two players. Use `REPEAT` for the turns and `IF` for
-the snakes and ladders.
+**16. Make.** Let’s return to square 97 in Snakes and Ladders.
+How would you write a plan in pseudocode for a two-player game?
+We can use `REPEAT` for turns and `IF` to check for snakes,
+ladders and a win.
+
+How would your plan handle a roll of six from 97? What about
+a roll of four?
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. Start with the pieces: where are they before the game starts?
-2. One turn is: roll, move, then check the square. Write that first.
-3. Put one turn inside a `REPEAT`. When does the repeating stop?
-4. Where does the check for a winner go: before the move, or after it?
-
-**Think about:** what does the plan need to say about square 100 that
-the family rules from the tutorial page did not agree on?
+1. Where are the pieces before the first turn? Whose turn is it?
+2. What happens between rolling the die and handing it to the
+   other player?
+3. If a move takes a player up a ladder to 100, when would you
+   check for a win?
+4. Which rule have you chosen for a roll that would take a
+   player past 100?
 
 </details>
 
 <details class="dl-answer"><summary>answer</summary>
 
-One plan:
+Here’s a starting point. We use 0 for a piece just off the
+board and `player` to keep track of whose turn it is. One
+decision about the finish is still missing.
 
 ```text
 SET red TO 0
@@ -510,8 +519,14 @@ REPEAT until a player is on square 100:
         SET player TO the other player
 ```
 
-This plan still misses one thing. What happens if a roll would take
-a piece past 100? A robot would need to be told. Adding one more `IF`
-for it, in your family's version of the rule, finishes the plan.
+From 97, a roll of six would send the piece to 103. The
+plan checks only for 100. If reaching or passing 100 counts
+as a win, we could stop the piece at 100 whenever the roll
+would take it further.
+
+With an exact-roll rule the piece would stay on 97. With a
+bounce-back rule it would also finish on 97. A roll of four
+separates those two rules. One leaves the piece on 97 and the
+other takes it to 99. Which line of your plan decides that?
 
 </details>

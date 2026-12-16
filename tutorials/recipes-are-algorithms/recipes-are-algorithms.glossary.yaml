@@ -1,63 +1,66 @@
 # Generated per .claude/skills/tutorial-glossary/SKILL.md.
 #
 # Comes after four-questions in the Dewey Track. "algorithm",
-# "sequence" and "function" were introduced there and are not repeated;
-# this page sharpens them (what makes steps clear; a Python function as a
-# name for a list of steps) without redefining them.
+# "sequence" and "function" were introduced there. Here we use
+# them in algorithms, pseudocode and Python.
 entries:
   - term: selection
     kind: concept
     definition: >
-      Selection is a step that happens only if something is true, such as
-      "if they take milk, add milk". The algorithm chooses one path or
-      another.
+      Selection means choosing which steps to take according to a
+      condition. When we make tea, we add milk only if the person
+      wants it.
   - term: repetition
     kind: concept
     definition: >
-      Repetition is doing the same steps again, such as "for each cup" or
-      "stir until the sugar is gone". A repeat needs a way to stop.
+      Repetition means running a set of steps more than once.
+      We could repeat the same steps for each cup of tea, stopping
+      when all the cups are ready.
   - term: iteration
     kind: concept
     definition: >
-      Iteration is another word for repetition. Programmers use it often.
+      Iteration is another word for repetition. One iteration is one
+      pass through the steps we’re repeating.
   - term: control flow
     kind: concept
     definition: >
-      Control flow is the order in which a program's steps run, including
-      its choosing and repeating. It is the programmer's word for "what
-      happens when?".
+      Control flow describes what happens when a program runs. It
+      includes the order of the steps, the choices between them
+      and any steps we repeat.
   - term: pseudocode
     kind: concept
     definition: >
-      Pseudocode is a plan for a program, written in plain words but laid
-      out like a program. No computer runs it. Lines pushed in to the right
-      belong to the line above them.
+      Pseudocode is a plan for a program in everyday language.
+      We can indent lines to show which steps belong together.
+      In this example we put a tea bag in each cup.
     example: "REPEAT for each cup:\n    PUT one tea bag in the cup"
   - term: comment
     kind: concept
     definition: >
-      A comment is a note for the people who read the code. In Python it
-      starts with #, and Python skips everything after the # on that line.
+      A comment is a note for the reader. A line starting with #
+      is a comment in Python. Running that line produces no output.
     example: "# SET slices TO 4"
   - term: variable
     kind: concept
     definition: >
-      A variable is a name that points at a value. In Python you make one
-      with =, which you can read as "becomes".
+      A variable is a name that points to a value. In the example,
+      cups points to the number 3. We can assign a new value to
+      the same name later.
     example: "cups = 3"
   - term: "="
     kind: operator
     definition: >
-      Makes the name on the left point at the value on the right. It is a
-      step done once, when its line runs, not a rule that stays true.
+      In an assignment, Python works out the value on the right
+      of = and gives it the name on the left. If cups changes later,
+      we need to run the calculation again to update water_ml.
     example: "water_ml = cups * 250"
   - term: "def"
     python: def
     kind: keyword
     definition: >
-      Defines a function: a name for a list of steps. The steps are the
-      lines pushed in to the right under it. Defining a function does not
-      run its steps.
+      The keyword def defines a function. The indented lines below
+      it are the steps that run when we call the function. Here,
+      calling make_tea() displays a single instruction.
     example: "def make_tea():\n    print(\"Boil the kettle.\")"
   - term: calling a function
     kind: concept
@@ -68,6 +71,6 @@ entries:
   - term: parameter
     kind: concept
     definition: >
-      A parameter is a name in a function's brackets. It stands for
-      whatever value the function is given when it is called.
+      A parameter is a name for an input to a function. In a call
+      to make_tea_for(2), the parameter cups takes the value 2.
     example: "def make_tea_for(cups):"
