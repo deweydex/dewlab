@@ -1,7 +1,7 @@
 ---
 title: "Make it: a chart that tells the truth, and one that lies"
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.16.1
 worlds:
   exoplanets: Planets around other stars, and the ways they were found.
   dinosaurs: Dinosaurs and their fossils, what has been found, where, and how old it is.
@@ -12,19 +12,18 @@ datasets: [exoplanets, dinosaur-genera, dinosaur-finds, book-characters]
 
 # Make it: a chart that tells the truth, and one that lies
 
-This series counted, calculated chances, summarised data and drew it. It
-ended with the ways a chart can mislead using only true numbers. Now you
-make two charts from the same data in your world: one that tells the
-truth about it, and one that lies. Then you write the sentence a
-newspaper might print under each, and one reason each sentence could be
-wrong, the true one included.
+How could you make a small change look dramatic without changing a
+single number? In this project you'll use the same data to make two
+charts. One gives a fair answer to a question you care about. The other
+invites a reader to draw the wrong conclusion.
+
+Part of the experiment is in the writing. What could a newspaper say
+under each chart, and how much of that claim would the figures support?
 
 ## A first step
 
-In every world, the first step is the same. Take two numbers from your
-world's data, and draw them twice, side by side: once with the axis
-starting at zero, once with it cut. Here are the planets announced in
-2024 and 2025. Change them for two numbers of your own.
+The exoplanet archive lists 260 planets announced in 2024 and 245 in
+2025. How big a fall does that look like in each chart?
 
 ```python exec
 id: a-first-step-1
@@ -41,31 +40,40 @@ false_chart.set_ylim(240, max(values) + 2)
 false_chart.set_title("Axis cut")
 ```
 
-Once the two charts disagree about the same two numbers, you have made a
-chart that lies. Everything after this is yours to decide.
+On the right, the scale starts at 240. Only the last 20 units of one bar
+and the last 5 of the other are visible. One looks four times as tall,
+though the count fell by just 15 planets, about 6%.
+
+You can try the same trick with two different positive counts from your
+world. Change `labels` and `values` together. In `set_ylim`, replace
+`240` with a number above zero and just below the smaller count so
+that part of each bar stays in view.
 
 ## Make it yours
 
-For your world, make:
+Here are four things to bring together in your project.
 
-1. **A chart that tells the truth.** Choose the chart type for the
-   question, and give it a title, labels with units, and a line saying
-   where the data came from.
-2. **A chart that lies**, from the same data, with every number in it
-   true. Use one trick from the Charts page, or one of your own.
-3. **Two sentences a newspaper might print**, one under each chart.
-4. **One reason each sentence could be wrong.** For the lying chart this
-   is easy. For the true one, think about who is missing from the data,
-   how it was sampled, whether something else could explain the pattern,
-   and whether chance could have made it.
+1. **A chart that tells the truth.** Which comparison would help a reader
+   answer your question? Give the chart a title, label the axes with
+   units where needed and say where the data came from.
+2. **A chart that lies.** Keep the numbers accurate. You might change the
+   scale, choose a particular stretch of time or leave out a group.
+3. **A caption for each chart.** What might a reader take away from each
+   one? Try putting that into a single sentence.
+4. **A limit to each claim.** Even a carefully drawn chart can leave
+   something out. Who or what might be missing from the data? Could
+   chance or another explanation account for the pattern?
 
 <div class="dl-world" data-world="exoplanets">
 
-Some questions the planets could answer: how the ways of finding planets
-have changed; whether new planets are further away than old ones; what
-sizes planets come in. Some ways to lie about them: a window that starts
-at Kepler's great year, 2016; a size chart without the planets whose
-radius was estimated; a log axis that nobody mentions.
+Do we tend to find more distant planets now than we did twenty years
+ago? You could compare the median distance of the planets announced
+each year. What happens to the story if you start in 2016, when the
+Kepler telescope accounted for so many discoveries?
+
+Or you could explore the sizes of planets. The archive estimates some
+radii from mass. This file doesn't say which ones, so what could you
+claim about how precisely we know those sizes?
 
 ```python exec
 id: make-it-yours-1--exoplanets
@@ -80,11 +88,14 @@ print(len(planets), "planets")
 
 <div class="dl-world" data-world="dinosaurs">
 
-Some questions the fossils could answer: how many new dinosaurs are
-named each decade; where on Earth fossils are found; which periods the
-finds come from. Some ways to lie about them: a last decade that is not
-over yet; a map of finds presented as a map of where dinosaurs lived; one
-country's count beside another's with the axis cut.
+Where have people found dinosaur fossils? A map of the finds could
+help, especially if the caption explains what each dot represents.
+What would a reader infer if you called the same map *Where dinosaurs
+lived*?
+
+For a question about time, the other table records when scientists
+named each genus. How would a comparison across decades look if you
+included the 2020s without saying how much of the decade had passed?
 
 ```python exec
 id: make-it-yours-1--dinosaurs
@@ -100,11 +111,13 @@ print(finds.columns.tolist())
 
 <div class="dl-world" data-world="book-characters">
 
-Some questions the novels could answer: when a character appears;
-who is named most in each book; how long the chapters are. Some ways to
-lie about them: counting names and calling it importance, when a narrator
-says "I"; one chapter chosen to stand for a whole book; two books
-compared on different scales.
+Whose name comes up most often in a novel of your choice? The table
+counts mentions of selected names in each chapter. You could compare
+the whole book with a chapter where a different name comes first.
+
+What would change if your caption called the most frequently named
+person the most important character? A narrator can tell an entire
+story using "I" without adding a single mention to their own count.
 
 ```python exec
 id: make-it-yours-1--book-characters
@@ -119,11 +132,16 @@ print(characters.head())
 
 <div class="dl-world" data-world="games-of-chance">
 
-Design a game with dice or cards, play it thousands of times, and chart
-who wins. Some questions: is it fair, and how many games does it take to
-tell? Some ways to lie about it: a hundred games presented as proof; a
-rule that reads as a boundary and hides the most common result, like
-"7 or more"; the lucky run cut out of a long record.
+In this game the first player wins with a total of 7 or more on two
+dice. The second player wins with anything less. Does each player have
+the same chance? It might help to count the ways to roll exactly 7.
+
+The code keeps a running count of the first player's wins. You could
+record that count after the first ten games as well as at the end.
+What impression would someone get if they saw only the first ten?
+
+Or try a game of your own. Which results would you want to see before
+agreeing to play?
 
 ```python exec
 id: make-it-yours-1--games-of-chance
@@ -148,20 +166,22 @@ print("The first player won", wins, "of 10,000 games")
 
 ## If you want more
 
-- Swap charts with somebody without saying which one lies. Can they find
-  the trick, and say which sentence it supports?
-- Can you make a lying chart that is harder to catch: no cut axis, no
-  missing labels, only a choice of what to include?
-- Add something from a "go further" section: a box plot of two groups, or
-  the means of many samples, to show how far a small sample can wander.
-- Find a chart in a newspaper or online, and write one reason it could
-  be wrong.
+- Swap charts with someone and let them decide which one misleads.
+  What gave it away?
+- Could you keep the same axes and labels and change the impression
+  entirely through your choice of data?
+- How much could the result change with a different sample? You might
+  plot the means of many samples to find out.
+- Find a chart in a newspaper or online. What would help you check the
+  claim in its caption?
 
 ## Show somebody
 
-Show your two charts to somebody, or write a few lines for yourself:
+You could talk someone through the pair or write a few lines for
+yourself.
 
-- What question does your true chart answer, and why that kind of chart?
-- Which trick did your lying chart use, and what would show the trick?
-- Which of your two "reasons it could be wrong" was harder to find, and
-  why?
+- What question did you choose, and how does the first chart help
+  answer it?
+- What did you change to mislead the reader? How could they check?
+- Which caption was harder to check against the evidence? How would you
+  rewrite it now?

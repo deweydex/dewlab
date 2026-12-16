@@ -2,7 +2,7 @@
 title: "Charts: choosing the right chart for your data — Practice"
 practice_for: pictures-worth-numbers
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.16.1
 worlds:
   exoplanets: Planets around other stars, and the ways they were found.
   dinosaurs: Dinosaurs and their fossils, what has been found, where, and how old it is.
@@ -13,14 +13,16 @@ datasets: [exoplanets, dinosaur-finds, book-characters]
 
 # Charts: choosing the right chart for your data — Practice
 
-Here are problems on choosing, reading and making charts, and three from
-earlier pages. The plotting takes a few lines of code each time. The
-skill is to choose well, and to notice what a chart makes you believe.
+Two companies have 23% and 27% of a market. Which chart would make
+the gap easiest to see? As you work through these examples, it's worth
+asking what you'd like a reader to be able to compare.
 
 ## Tools
 
-`bars()` draws a labelled bar chart, and returns its axes, so you can
-change the chart afterwards.
+The `bars()` function draws a labelled bar chart. It returns `ax`, the
+part of the figure where the bars are drawn, so you can change the
+chart later. For example, you could save the result as `ax` and add a
+horizontal line at 15 tickets with `ax.axhline(15)`.
 
 ```python exec
 id: tools-1
@@ -43,6 +45,9 @@ bars(["Mon", "Tue", "Wed", "Thu", "Fri"], [12, 19, 8, 22, 15],
 
 ## Choosing a chart
 
+More than one chart may work. For the last example, imagine you want
+to compare four companies whose shares are close together.
+
 ```question
 id: charts-which-chart
 type: fill-in-the-blank
@@ -54,69 +59,71 @@ type: fill-in-the-blank
 - The market share of four companies: a {bar chart|pie chart|line chart|histogram}.
 ```
 
-**1.** Why a bar chart, not a pie chart, for the last one?
+**1.** How would a bar chart help you compare the two shares of 23%
+and 27%?
 
 <details class="dl-answer"><summary>answer</summary>
 
-A pie chart is the traditional answer, and it works less well. People
-are good at comparing lengths and bad at comparing angles. Two slices of
-23% and 27% look alike, but two bars of those heights are plainly
-different.
+With bars that start at zero, you can compare the heights directly.
+The gap of four percentage points can be hard to judge from two slices
+of a pie, especially if they're on opposite sides.
 
 </details>
 
-**2.** When does a line chart not fit?
+**2.** Suppose you draw a line joining the sales figures for Leinster,
+Munster and Connacht. What would happen if you changed the order of the
+provinces?
 
 <details class="dl-answer"><summary>answer</summary>
 
-When the x axis has no meaningful order. Join the sales of Leinster,
-Munster and Connacht with a line, and it suggests that Munster lies
-between the other two in some quantity. It does not. A line says "these
-points are on a path". If there is no path, the chart is telling a lie.
+You could turn a rise into a fall just by swapping the positions of
+two provinces. The sales figures have stayed the same. A line suggests
+a sequence, which makes sense for sales over time. Here a bar for each
+province lets us compare the figures in any order.
 
 </details>
 
-**3.** What is the difference between a bar chart and a histogram, and
-how can you tell them apart at a glance?
+**3.** A bar chart and a histogram can look very similar. What would
+you look for on the horizontal axis to tell them apart?
 
 <details class="dl-answer"><summary>answer</summary>
 
-A bar chart compares categories. A histogram shows how one measured
-quantity is spread, in bins. The bars of a bar chart have gaps, because
-the categories are separate. The bars of a histogram touch, because each
-bin starts where the last one ends.
+On a bar chart you might see a category for each school. On a
+histogram of exam marks, each bar covers a range of marks, called a
+*bin*. The bins follow one another in numerical order. Their bars
+usually touch, though an empty bin can leave a gap.
 
 </details>
 
-**4.** You have five years of monthly sales for three products. What do
-you plot?
+**4.** You have five years of monthly sales for three products. How
+could you show when one product overtook another? What if you wanted
+to compare how quickly sales grew?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Plot three lines on one pair of axes, with a legend. Three separate charts
-would each be easy to read and useless for comparing, and comparing is
-the point. If the products sell on very different scales, plot each
-one's percentage change instead.
+With three labelled lines on the same axes, a crossing shows where
+the order changed. To compare growth from different starting points,
+you could plot each product's percentage change since the first month,
+provided each had some sales that month.
 
 </details>
 
 ## Reading charts
 
-**5.** A news graphic shows two planets as circles. One is labelled
-"twice the size", and is drawn twice as wide. How much bigger does it
-look?
+**5.** A news graphic compares the number of planets found by two
+telescopes. One found twice as many and gets a circle twice as wide.
+How do the areas of the two circles compare?
 
 <details class="dl-answer"><summary>answer</summary>
 
-About four times, because twice as wide and twice as tall is four times
-the area. The eye judges area. Drawn as spheres, it would suggest eight
-times. Pictures sized by a number exaggerate it. A bar, which grows in
-one direction only, does not.
+The larger circle covers four times the area. Doubling the width also
+doubles the height. A bar chart offers a way to show the same counts
+with bars of equal width, one twice as tall as the other.
 
 </details>
 
-**6.** Two variables have a correlation of 0. Can they still be related?
-Here are the points on $y = x^2$, for $x$ from $-3$ to $3$.
+**6.** If you know $x$, you can work out $y = x^2$ exactly. Does that
+guarantee a strong correlation? Here $x$ runs from $-3$ to $3$.
 
 ```python exec
 id: charts-zero-correlation
@@ -137,10 +144,10 @@ What correlation will it print?
 
 <details class="dl-answer"><summary>why</summary>
 
-It prints 0.0, and yet $y$ is exactly $x^2$, a perfect relationship.
-Correlation measures only a straight-line relationship, and this curve
-goes down and then up by the same amount, so the straight-line parts
-cancel. A quick plot answers what the number cannot.
+It prints 0.0. As $x$ increases from $-3$ to 0, $y$ falls from 9 to 0.
+Then it climbs back to 9. Correlation measures how closely the points
+follow a straight line. Here the two sides of the curve balance each
+other out.
 
 </details>
 
@@ -170,28 +177,36 @@ plt.plot(xs, [2 ** x for x in xs], label="2 to the power x")
 plt.legend()
 plt.grid(alpha=0.3)
 ---
-They cross at $x = 2$ and $x = 4$, and after that $2^x$ grows much
-faster than $x^2$: 1,024 against 100 at $x = 10$. A curve where $x$ is
-the power is *exponential*. An algorithm whose running time grows like
-that soon stops being usable at all.
+The lines meet at $x = 2$ and $x = 4$. Those crossings can be hard to
+see on this scale. Try `plt.xlim(0, 5)` and `plt.ylim(0, 35)` for a closer
+look.
+
+By $x = 10$, $x^2$ is 100 and $2^x$ is 1,024. Each increase of 1 in $x$
+doubles $2^x$. That repeated doubling is an example of *exponential*
+growth.
 ```
 
-**8.** Now add `plt.yscale("log")` to the same chart. What changes?
+**8.** Back on the full chart from 0 to 10, what happens when you add
+`plt.yscale("log")`? Where has the first point of $y = x^2$ gone?
 
 <details class="dl-answer"><summary>answer</summary>
 
-$2^x$ becomes a straight line, and $x^2$ bends and flattens. On a
-log scale, exponential growth is a straight line, and its steepness says
-how fast it grows. The $x^2$ line also loses its first point. 0 has
-no place on a log scale, since each step down divides by 10 and never
-reaches 0. Label a log axis clearly, or every difference on it will be
-misread.
+On a logarithmic scale, doubling a value always takes you the same
+distance up the axis. That makes $2^x$ a straight line. The line for
+$x^2$ bends and gradually flattens.
+
+At $x = 0$, $x^2$ is zero. Each step down from 1 to 0.1 to 0.01 divides
+by ten. You can keep going like that indefinitely without reaching
+zero, so there's nowhere on this scale to put the point.
 
 </details>
 
-**9.** Can you write `scatter(xs, ys, title, xlabel, ylabel, ax=None)`,
-which draws a labelled scatter plot on its own, or onto an existing
-chart when it is given one?
+**9.** How could you write a function to draw a scatter plot on its
+own or as one of two plots side by side?
+
+The optional argument `ax` gives the function a place to draw. If the
+caller leaves it out, the function should create a chart. In either
+case, add the title and axis labels and return `ax`.
 
 ```python exec
 id: charts-scatter-function
@@ -233,19 +248,25 @@ fig, (left, right) = plt.subplots(1, 2, figsize=(9, 4))
 scatter([1, 2, 3], [2, 4, 5], title="Left", ax=left)
 scatter([1, 2, 3], [5, 3, 1], title="Right", ax=right)
 ---
-`ax=None` makes the function reusable, not only shorter. It can draw a
-chart of its own, or one panel of a larger figure.
-Returning `ax` lets whoever called it keep changing the chart.
+Try a third call without `ax`. The two existing calls use the left
+and right panels of the same figure. The new one gets a figure of its
+own. Returning `ax` lets you make further changes, as with `bars()`.
 ```
 
 ## Your world
 
-**10.** Each world asks a question that a chart can answer.
+**10.** What would you be willing to say about your world on the
+evidence of one chart?
 
 <div class="dl-world" data-world="exoplanets">
 
-What share of each year's new planets was found by transit? Draw it as a
-line chart, from 1995 on.
+Each year from 1995 onwards, what share of the newly announced planets
+did astronomers find by transit? A transit happens when a planet passes
+in front of its star as seen from Earth, dimming the light we receive.
+
+The comparison with `"Transit"` gives `True` or `False` for each planet.
+Taking the mean counts each `True` as 1 and each `False` as 0. Can you
+plot the resulting shares as a line chart?
 
 ```python exec
 id: charts-world--exoplanets
@@ -275,20 +296,22 @@ plt.ylim(0, 1)
 plt.xlabel("year announced")
 plt.ylabel("share found by transit")
 ---
-Almost no planets were found by transit before 2004. Then the share
-climbs unevenly to more than 0.9 in 2014 and 2016, Kepler's years, and
-has been between about 0.5 and 0.8 since. The y axis runs from 0 to 1
-because a share can only be in that range. If the library chose the range, it
-would stretch the wiggles after 2016 to fill the frame.
+In 2014 the share was about 0.93, or 93 in every 100 planets announced.
+In 2016 it reached 0.95. Both years saw large batches of discoveries
+from the Kepler telescope. In 2015 the share was closer to 0.64.
+
+The axis runs from 0 to 1, the full range of possible shares. What
+else would you need to know to work out how many planets each share
+represents?
 ```
 
 </div>
 
 <div class="dl-world" data-world="dinosaurs">
 
-Where on Earth are dinosaur fossils found? Draw a histogram of the finds'
-latitudes, from the South Pole at −90 to the North Pole at 90. What share
-are north of the equator?
+How far north or south were the fossils in this file found? A histogram
+of latitude can cover the whole range from the South Pole at −90° to
+the North Pole at 90°. What share of the finds are north of the equator?
 
 ```python exec
 id: charts-world--dinosaurs
@@ -314,22 +337,26 @@ plt.hist(finds.lat, bins=36, range=(-90, 90))
 plt.xlabel("latitude, degrees")
 plt.ylabel("finds")
 ---
-With the copy saved on {{snapshot: dinosaur-finds}}, 0.88 of the finds
-are north of the equator, most of them between about 30° and 55° north,
-the latitudes of the United States, Canada, Europe, Mongolia and northern
-China. Dinosaurs lived all over the world. The histogram shows where the
-right rock is exposed, and where palaeontologists have worked longest.
-The continents have also moved since, so a find's latitude today is not
-where the animal lived.
+In the copy saved on {{snapshot: dinosaur-finds}}, about 88% of the
+finds are north of the equator. Most fall between 30° and 55° north.
+
+What could explain that concentration? We're looking at places where
+people have found fossils. It matters where the right rocks are exposed
+and where people have looked. The coordinates also give us today's
+locations, and the continents have moved since those dinosaurs lived.
 ```
 
 </div>
 
 <div class="dl-world" data-world="book-characters">
 
-Choose one of the six books. Who is named most often in it? Draw a
-horizontal bar chart of each person's total mentions, largest at the top.
-Is the most named person the main character?
+Whose name comes up most often in one of these novels? The cell starts
+with *Frankenstein*. You can replace `"frankenstein"` with any title in
+the printed list.
+
+A horizontal bar chart could show the total mentions of each name,
+with the largest count at the top. Would you expect the main character
+to come first?
 
 ```python exec
 id: charts-world--book-characters
@@ -358,22 +385,27 @@ print(totals)
 plt.barh(totals.index, totals.values)
 plt.xlabel("times named")
 ---
-In *Frankenstein*, Elizabeth is named most, 92 times, then Clerval and
-Justine. Victor Frankenstein, who tells most of the story, is named only
-28 times. A narrator says "I", which the count does not see. The
-creature has no name at all, so he has no row. In
-*The War of the Worlds* the narrator has no name either. A chart of
-names measures who is named, not who matters. That difference is a fact
-about the data, not the book.
+In *Frankenstein*, Elizabeth comes first with 92 mentions, followed by
+Clerval and Justine. Victor tells much of the story, yet his name
+appears only 28 times. Every time he calls himself "I", the count
+stays the same.
+
+Who's missing from the chart altogether? The creature has no name of
+his own, so there's no row for him. That's a reason to be careful about
+using the number of mentions as a measure of a character's importance.
 ```
 
 </div>
 
 <div class="dl-world" data-world="games-of-chance">
 
-Roll two dice 1,000 times. On one chart, draw a bar for the counted
-chance of each total, and a dot for the share of the 1,000 rolls that
-made it. Where do the dots miss the bars most?
+The code finds the chance of each total in two ways. It counts all
+36 equally likely outcomes for two fair dice, then simulates 1,000
+rolls.
+
+Can you show both results on one chart? Use a bar for each exact
+probability and a dot for the share of rolls that gave that total.
+Which dot is furthest from the top of its bar?
 
 ```python exec
 id: charts-world--games-of-chance
@@ -421,42 +453,50 @@ plt.xlabel("total of two dice")
 plt.ylabel("share")
 plt.legend()
 ---
-The dots sit close to the bars, and miss most, in shares, near the
-middle, where the bars are tallest. For the rare totals, 2 and 12, a
-miss of a few rolls is a large miss as a fraction of the bar. Run it
-again and the misses move. With 100,000 rolls they would nearly vanish.
-That is the law of large numbers, in a picture.
+The biggest gap can move from one total to another each time you run
+the simulation. The same gap can also look quite different depending
+on the height of the bar. Five extra rolls are a much larger share
+of the 28 or so twos we'd expect than of the 167 or so sevens.
+
+What happens if you try 100,000 rolls? Remember to change the number
+you divide by as well. As the number of rolls grows, the shares tend
+to settle closer to the exact probabilities. That's the law of large
+numbers.
 ```
 
 </div>
 
 ## From earlier
 
-**11.** From *Statistics*. On a histogram of a right-skewed dataset, you
-draw a line at the mean and a line at the median. Which is further
-right?
+**11.** From *Statistics*. A few very long waits give a histogram a
+long tail to the right. Where would you expect to see the mean wait
+in relation to the median?
 
 <details class="dl-answer"><summary>answer</summary>
 
-The mean. The long tail of large values pulls the mean towards it, and
-the median, which depends only on the middle, hardly moves. The gap
-between the two lines shows the skew at a glance.
+I'd expect the mean to be further right. Imagine doubling just the
+longest wait. The total waiting time goes up, and so does the mean.
+The wait in the middle of the ordered list stays where it was.
 
 </details>
 
-**12.** From *Probability*. Draw the million people from the medical
-test as a bar chart of four groups: sick and positive (99), sick and
-negative (1), well and positive (9,999), well and negative (989,901).
-Why is the chart nearly useless, and what would fix it?
+**12.** From *Probability*. In the example of a million people taking
+a medical test, 99 people who had the condition tested positive and 1
+tested negative. Of those without the condition, 9,999 tested positive
+and 989,901 tested negative.
+
+Imagine a bar for each of those four groups. If you wanted to know
+what share of the positive results were correct, which bars would
+you need? How easily could you compare them?
 
 <details class="dl-answer"><summary>answer</summary>
 
-The well-and-negative bar is so tall that the other three are
-invisible, and they are what matters. There are two fixes. One is a
-log scale, which shows all four, clearly labelled. The other is to remove
-the 989,901 well people who tested negative, and draw only
-the positives, 99 against 9,999. Deciding what a chart does not show is
-part of making it, as long as you say so.
+The bar for 989,901 takes up almost the full height of the chart. The
+two bars we need, 99 and 9,999, barely rise above the axis.
+
+A second chart titled *People who tested positive* could show just
+those two groups. Of the 10,098 people who tested positive, 99 had the
+condition. That's just under 1%.
 
 </details>
 
@@ -465,9 +505,13 @@ part of making it, as long as you say so.
 
 <details class="dl-answer"><summary>answer</summary>
 
-It is a symmetric hump, from 1 up to 252 at $k = 5$ and back to 1. It is the
-row of Pascal's triangle for 10, and the shape of the binomial
-distribution of heads in ten coin flips, from the Statistics page. Each
-count divided by $2^{10}$ is the chance of that many heads.
+The bars climb from 1 to 252 at $k = 5$ and fall back to 1 in the
+same steps. These are the entries in row 10 of Pascal's triangle,
+counting the top as row 0.
+
+Each entry counts the ways to get exactly $k$ heads in ten coin
+tosses. With a fair coin and independent tosses, dividing each count
+by $2^{10}$ gives the probability of that many heads. The heights
+change, but the shape of the chart stays the same.
 
 </details>
