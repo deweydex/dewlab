@@ -4,7 +4,8 @@
  * page with #edit on the end), never by a student's page load. A built page
  * carries `data-md="START:END"` on each top-level block, the byte range of the
  * markdown file that produced it (source_map.py), and its manifest names the
- * file and the git blob sha the site was built from (`manifest.edit`).
+ * repository the site is published from, the file, and the git blob sha the
+ * site was built from (`manifest.edit`).
  *
  * Opening a block swaps it for an editor that sits in the same place and takes
  * the page's own styles: Crepe for a heading or a plain paragraph, a text box
@@ -108,7 +109,7 @@ export async function begin(manifest, { client = null, createEditor = null, crea
     try { token = localStorage.getItem(TOKEN_KEY); } catch (e) { /* blocked storage */ }
     if (!token) token = await askForToken();
     if (!token) return null;
-    client = githubClient(token);
+    client = githubClient(token, manifest.edit.repo);
   }
 
   say("Getting this page's source…");

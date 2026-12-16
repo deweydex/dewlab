@@ -185,6 +185,8 @@ function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} 
 let S = load();
 let WHO = S.who || "";
 
+/* Where a saved batch is committed. Publishing this page writes site.yaml's
+ * repository here (builder/main.py); opened from disk, it keeps this one. */
 const REPO = "deweydex/dewlab";
 const BRANCH = "main";
 const DIR = "planning/curriculum/review/pairs";

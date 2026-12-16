@@ -833,6 +833,8 @@ def fill_shell(shell: str, tokens: dict[str, str], subject: str) -> str:
     sentence or a cell the author wrote may well contain `{{`, in a Python
     f-string or an example of a template, and that is theirs to write.
     """
+    # The same on every page, so no caller has to pass it.
+    tokens = {**tokens, "{{REPO_URL}}": repository_url()}
     unfilled = sorted(set(SHELL_TOKEN_RE.findall(shell)) - set(tokens))
     if unfilled:
         raise BuildError(f"shell template has tokens {subject} does not fill: {unfilled}")
@@ -5634,8 +5636,55 @@ def context_link(tutorial: Tutorial, context: list[Tutorial] | None = None,
     return "".join(parts)
 
 
-_LICENCE_URL = "https://github.com/deweydex/dewlab/blob/main/LICENSE.md"
-_REPORT_REPO_URL = "https://github.com/deweydex/dewlab"
+# The pair game's own `const REPO = "owner/name";` (topic_tree_game/index.html).
+GAME_REPO_RE = re.compile(r'const REPO = "[^"\n]*";')
+REPOSITORY_RE = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?/[A-Za-z0-9._-]+")
+
+
+@functools.lru_cache(maxsize=4)
+def _site_settings_at(path: Path, mtime: float) -> dict:
+    # Keyed by the file's time as well as its path, so a test that writes
+    # a new site.yaml, or points cfg at one, is read afresh.
+    try:
+        data = yaml.safe_load(path.read_text()) or {}
+    except FileNotFoundError:
+        raise BuildError(f"no site settings at {path}: the build needs site.yaml to "
+                         "know which repository publishes the site") from None
+    if not isinstance(data, dict):
+        raise BuildError(f"{path.name} should hold settings, one per line")
+    repository = data.get("repository")
+    if not isinstance(repository, str) or not REPOSITORY_RE.fullmatch(repository):
+        raise BuildError(f"{path.name}: repository should be a GitHub owner/name, "
+                         f"like deweydex/dewlab, not {repository!r}")
+    dewmark = data.get("dewmark")
+    if dewmark is not None and not (isinstance(dewmark, str) and dewmark.startswith("https://")):
+        raise BuildError(f"{path.name}: dewmark should be an https:// address, "
+                         f"or left out, not {dewmark!r}")
+    unknown = sorted(set(data) - {"repository", "dewmark"})
+    if unknown:
+        raise BuildError(f"{path.name} has settings the build does not know: {unknown}")
+    return data
+
+
+def site_settings() -> dict:
+    """Who publishes this copy of the site, from site.yaml: `repository`, the
+    GitHub owner/name, and `dewmark`, where the old /dewmark/ address leads,
+    if anywhere. Read here and nowhere else, so a copy published for another
+    class changes that one file."""
+    path = cfg.SITE_SETTINGS
+    try:
+        mtime = path.stat().st_mtime
+    except FileNotFoundError:
+        mtime = 0.0
+    return _site_settings_at(path, mtime)
+
+
+def repository_url() -> str:
+    """The publishing repository's page on GitHub, which the report links,
+    the licence link and the editing guide's link all start from."""
+    return f"https://github.com/{site_settings()['repository']}"
+
+
 FEEDBACK_CONFIG_FILE = "feedback.yaml"
 
 
@@ -5681,7 +5730,7 @@ def report_issue_url(page: str, version: str, kind: str = "", cell: str = "") ->
         params["kind"] = kind
     if cell:
         params["cell"] = cell
-    return f"{_REPORT_REPO_URL}/issues/new?{urllib.parse.urlencode(params)}"
+    return f"{repository_url()}/issues/new?{urllib.parse.urlencode(params)}"
 
 
 def report_doors_links(page: str, version: str, cell: str = "") -> str:
@@ -5706,7 +5755,7 @@ def report_doors_links(page: str, version: str, cell: str = "") -> str:
     wrong_url = report_issue_url(page, version, _REPORT_KIND_WRONG, cell)
     return (
         "<p>"
-        f'<a href="{_REPORT_REPO_URL}/discussions/new">I have a question</a> · '
+        f'<a href="{repository_url()}/discussions/new">I have a question</a> · '
         f'<a class="dl-report-issue-link" href="{error_url}">It gives an error</a> · '
         f'<a class="dl-report-issue-link" href="{wrong_url}">The page is wrong, or I could not follow it</a>'
         "</p>"
@@ -5757,7 +5806,7 @@ def site_footer(page: str = "", version: str = "") -> str:
     year = datetime.date.today().year
     footer = (
         f'© {year} J. S. Aaron · '
-        f'<a href="{_LICENCE_URL}">Licence</a>'
+        f'<a href="{repository_url()}/blob/main/LICENSE.md">Licence</a>'
     )
     if page and feedback_enabled():
         footer += f" · {report_doors_html(page, version)}"
@@ -5847,11 +5896,13 @@ def write(tutorial: Tutorial, shell: str, body_html: str, nav: str = "",
     if legacy:
         manifest["legacy"] = legacy
     if "data-md=" in body_html and tutorial.is_default:
-        # What "Edit this page" needs (assets/inpage-edit.js): which file this
+        # What "Edit this page" needs (assets/inpage-edit.js): which
+        # repository to propose the change to (site.yaml), which file this
         # page came from, and the git blob it was built from, so the editor
         # reads exactly the bytes the page's block ranges point into.
         data = tutorial.path.read_bytes()
         manifest["edit"] = {
+            "repo": site_settings()["repository"],
             "path": tutorial.path.relative_to(cfg.ROOT).as_posix(),
             "sha": hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest(),
             "title": tutorial.title,
@@ -5968,23 +6019,26 @@ def write(tutorial: Tutorial, shell: str, body_html: str, nav: str = "",
 
 # dewmark, the exam track, lived in dewmark/ and its marking workbench was
 # published at /dewmark/ until it moved to its own repository and site.
-# The old address is kept, as a redirect to
-# dewmark's home page, for anyone who bookmarked it; the stub follows the
-# compose/ redirects' pattern, keeping a query string and a #hash.
-DEWMARK_HOME = "https://deweydex.github.io/dewmark/"
-DEWMARK_REDIRECT = f"""<!doctype html>
+# The old address is kept, as a redirect to the
+# home page site.yaml names, for anyone who bookmarked it; the stub follows
+# the compose/ redirects' pattern, keeping a query string and a #hash.
+def dewmark_redirect(home: str) -> str:
+    """The page left at /dewmark/, sending a reader on to `home`."""
+    in_script = json.dumps(home).replace("</", "<\\/")
+    home = html.escape(home, quote=True)
+    return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>location.replace("{DEWMARK_HOME}" + location.search + location.hash);</script>
-<meta http-equiv="refresh" content="0; url={DEWMARK_HOME}">
-<link rel="canonical" href="{DEWMARK_HOME}">
+<script>location.replace({in_script} + location.search + location.hash);</script>
+<meta http-equiv="refresh" content="0; url={home}">
+<link rel="canonical" href="{home}">
 <meta name="robots" content="noindex">
 <title>This page has moved</title>
 </head>
 <body>
 <p>dewmark, the exam tools, has moved to its own site. If it does not open
-on its own, <a href="{DEWMARK_HOME}">open it here</a>.</p>
+on its own, <a href="{home}">open it here</a>.</p>
 </body>
 </html>
 """
@@ -6711,15 +6765,24 @@ def build(clean: bool = False, standalone: bool = False) -> list[Path]:
         shutil.rmtree(cfg.OUT / "compose", ignore_errors=True)
         shutil.copytree(cfg.COMPOSE, cfg.OUT / "compose")
 
-    # The old address of dewmark's marking workbench, now a redirect.
+    # The old address of dewmark's marking workbench, now a redirect, where
+    # site.yaml says where it leads.
     shutil.rmtree(cfg.OUT / "dewmark", ignore_errors=True)
-    (cfg.OUT / "dewmark").mkdir(parents=True)
-    (cfg.OUT / "dewmark" / "index.html").write_text(DEWMARK_REDIRECT)
+    dewmark_home = site_settings().get("dewmark")
+    if dewmark_home:
+        (cfg.OUT / "dewmark").mkdir(parents=True)
+        (cfg.OUT / "dewmark" / "index.html").write_text(dewmark_redirect(dewmark_home))
 
     if cfg.TOPIC_GAME.is_dir():
         shutil.rmtree(cfg.OUT / "topic_tree_game", ignore_errors=True)
         shutil.copytree(cfg.TOPIC_GAME, cfg.OUT / "topic_tree_game",
                         ignore=shutil.ignore_patterns("README.md"))
+        # The game commits a reviewer's judgements to the site's repository.
+        # TestSiteSettings fails if a change to the line stops this finding it.
+        game = cfg.OUT / "topic_tree_game" / "index.html"
+        if game.is_file():
+            game.write_text(GAME_REPO_RE.sub(
+                f"const REPO = {json.dumps(site_settings()['repository'])};", game.read_text(), count=1))
 
     # And the topic editor, on the same terms: reached by typing
     # /topic_editor/, for whoever is drawing the graph, and never linked.
