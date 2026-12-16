@@ -1,7 +1,7 @@
 ---
 title: "Counting hops: logarithms, how many times did we multiply?"
 year: "2026-2027"
-version: 2026.09.27.1
+version: 2026.12.16.1
 worlds:
   numbers: Normal numbers, like 3 and 10.
   squiggles: Shapes like ♡ and △, which can stand for any number.
