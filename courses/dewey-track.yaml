@@ -1,29 +1,33 @@
 title: The Dewey Track
 code: 5N2927 + 5N18396 · QQI Level 5
 status: beta
-card: Python and maths for people who want something different. You guess what will happen, run the code and find out, and the maths turns up because the question needs it. Learn by dewing.
+card: >-
+  How can two programs give the same answer for different reasons?
+  Explore maths and Python together, starting with the rules of a
+  board game.
 description: >-
-  If maths or programming has gone badly for you before, this course was
-  written with you in mind. The Dewey Track teaches Programming and Design
-  Principles (5N2927) and Mathematics for Information Technology (5N18396)
-  as one subject, in Python.
+  You’re on square 97 and you roll a six. Have you won? We can agree
+  that 97 plus 6 is 103 and still disagree about how the game ends.
+  Which rule would you give a computer to settle it?
 
 
-  It is named after John Dewey, an educator who argued that people learn by
-  doing: by working on real questions, not by memorising answers first. Here
-  you learn by dewing. You guess what will happen, run it, and find out. A
-  wrong guess is welcome, because it points straight at the idea worth a
-  second look.
+  The Dewey Track brings Programming and Design Principles (5N2927)
+  and Mathematics for Information Technology (5N18396) together.
+  We’ll use Python to explore questions about chance, patterns,
+  shapes and change. A guess gives us something to compare with
+  the result when we run a program.
 
 
-  Four questions come back on every page: what is named here, what is
-  promised, what happens when, and what this space lets us do. Along the way
-  you build a toolkit of your own functions, and later pages use them.
+  Four questions help us make sense of an unfamiliar problem. What
+  have we named? What does each rule promise? In what order do
+  things happen? What can we do in this setting? You’ll also build
+  a collection of functions you can use again in later lessons.
 
 
-  This course is new, and in beta. All ten units are written, and they will
-  change as classes use them, so tell us what works for you and what does
-  not.
+  The course takes its name from John Dewey’s idea of learning by
+  doing. Here we learn by dewing. All ten units are available in
+  beta. If an example helps an idea fall into place, or leaves you
+  wondering what happened, we’d like to hear about it.
 contents:
 - title: Instructions for a machine
   tutorials:

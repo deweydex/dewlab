@@ -1,135 +1,115 @@
 ---
 title: "How this course is built"
 year: "2026-2027"
-version: 2026.09.25.1
+version: 2026.12.16.1
 ---
 
 # How this course is built
 
 Dear reader,
 
-This course is built a little differently, and I would like to tell you
-how, and why. Every course is full of choices: what comes first, what
-gets a *name*{.term}, what counts as an answer. The person learning almost never
-hears about them. So here are mine. You are allowed to judge them, and
-to tell me when one of them is not working for you.
+When I sit down to write a lesson, I have to decide where to begin,
+when to give an idea a *name*{.term} and what I'll count as an answer.
+I'd like to tell you about a few of those choices so you can judge
+how well they work for you.
 
-This page has no code and no questions. Read it now, come back later,
-or skip it. Nothing on a later page needs it.
+This letter is optional. If you'd like to get straight to the next
+problem, you can go on to [Recipes are algorithms](tutorial:recipes-are-algorithms).
 
 ## The usual way
 
-You may know this shape already. Maths and programming are two
-subjects, in different rooms, with different books, and they rarely
-talk to each other. Each topic gets a week: percentages, then
-probability, then loops, and so on. The formula comes first, and the
-reason comes later, if it comes at all. Every answer gets a tick or a
-cross, and then comes the next question.
+Suppose you have three shirts and two pairs of trousers. How many
+different outfits can you put together, choosing one of each?
 
-For some people that works. For someone who has collected a lot of
-crosses, it does something quieter. A topic you meet once and never need
-again says it was never for you. A formula with no reason is one more
-thing to remember, and then one more thing to forget. And a cross tells
-you that something happened. It does not tell you what.
+In a maths class, you might multiply three by two. In a programming
+class, you might use a loop to repeat the same job for each shirt,
+listing the outfits you can make with it. Either way you get six
+outfits. If the two lessons happen in different rooms, perhaps
+months apart, it's easy to miss the connection.
+
+I'd like to have both answers in front of us at once. Where can we
+see the multiplication in the list?
 
 ## What we do instead
 
-**One subject, not two.** Maths and programming share the same pages
-here. A maths question needs a loop to add up a hundred numbers. A
-program needs a logarithm to explain why it is fast. When each subject
-needs the other, neither one is learned once and then forgotten.
+**Maths and programming together.** Each shirt appears twice on
+the list, once with each pair of trousers. That's where the three
+lots of two come from. Now suppose there's one shirt you'd only
+wear with one of the pairs. How would you change the list? What
+would you do to the calculation?
 
-**A question first.** Every page starts with something a person might
-want to know: how long a message takes to reach Mars, or whether a coin
-is fair. The maths and the code arrive because the question needs them.
-We use an idea first, and give it its name afterwards.
+**A question first.** I like to start with something I want to find
+out. How long does a message take to reach Mars? Is this coin fair?
+The question gives us a reason to try an idea and see what it can do.
 
-**Four questions.** [Four questions for any puzzle](tutorial:four-questions)
-gives you four questions to ask of anything: What is named here? What
-is promised? What happens when? What does this space let us do? They
-come back on every page, so you never start from nothing.
+**Four ways in.** [Four questions for any puzzle](tutorial:four-questions)
+asks what's named, what's promised, what happens when and what the
+space we're in lets us do. Sometimes one question is enough. Can we
+take five steps back from 3? On a number line that ends at 0 we run
+out of room. Include negative numbers and we can get to −2.
 
-**"What space are we in?"** On a clock, 10 + 4 is 2. In the counting
-numbers, 3 − 5 has no answer. So when a move does not work, we ask
-where it would. Plenty of moves that "don't work" work somewhere else.
-Some of the most interesting maths asks where.
-(Many of us were told at school that 4 − 5 was "not allowed". It was
-allowed all along. Nobody had shown us the space where it works.)
+**A guess before a run.** Before running a *cell*{.term}, you might
+pause to think about what you expect. If you expected six outfits
+and Python lists five, which one is missing? The more specific your
+guess, the more you have to compare with the result.
 
-**Guess before you run.** Before a *cell*{.term} shows you something new, the
-page asks you to guess what will happen. Your guess will often miss.
-Mine do too. A guess that misses is the most useful kind. It points
-straight at the idea to look at again. Nobody marks it.
+**Reading an error message.** If a cell stops with an error,
+[When Python says no](tutorial:when-python-says-no) shows how to
+find the line Python was trying to read and what to look for there.
 
-**Error messages on day one.** Red text will appear on your screen in
-the first hour, so [When Python says no](tutorial:when-python-says-no)
-reads it with you early. An error message is Python saying which move
-it could not make, and on which line. It is information about one line
-of code. It says nothing about you.
+**Another chance to use an idea.** Powers turn up again when we
+count bits. Mixed problems bring ideas from several lessons together
+so you can decide which ones to use.
 
-**Everything comes back.** Each page starts with two short questions
-from earlier pages, and each unit ends with a page of mixed problems.
-Powers come back when we count bits. Truth tables come back when we
-count outfits.
+**A toolkit of your own.** You'll write small functions such as
+`digit_at`, which picks out a digit in a number. Later pages can
+load your saved version. If you haven't written it yet, or if it
+raises an error while loading, the toolkit can use a version
+supplied with the course.
 
-**A toolkit of your own.** You write small functions, like `digit_at`
-and `factorial`, and later pages load them for you, so this week's work
-is built on last week's. If one of yours is missing, or stops with
-an error, the page loads a reference version instead, and nothing later
-breaks.
-
-**Your notation counts.** Invent your own names and your own ways of
-writing things down, as long as someone else can follow them. Many
-problems have more than one answer worth giving. The one in the fold
-is one answer, and yours may well be more interesting than mine.
+**Room for your own answers.** When you explain how you got an
+answer, you can use your own words, symbols or diagrams. Could
+someone else follow your reasoning? If your method differs from
+the one under **answer**, try both on a second example.
 
 ## What it costs
 
-Every choice costs something, so here are the costs.
+If you own $m$ shirts and $n$ pairs of trousers, listing every
+possible outfit takes longer than writing $m \times n$. I think
+it's worth making the list once to see why the formula works.
+If you prefer to start with the formula, try reading it first and
+looking for each part of it in the example.
 
-**It is slower in places.** Counting every outfit with a loop, and then
-checking the formula against the list, takes longer than being handed
-$m \times n$. Writing `total` yourself takes longer than using Python's
-own `sum()`.
+You'll sometimes meet an idea before we spend a whole lesson on it.
+We use lists early on and take a closer look at them in Unit 5.
+Logarithms already turn up in Unit 1. When you meet an unfamiliar
+idea, one useful question is "What do I need it for here?"
 
-**Some ideas come early, and some late.** Lists get their own page
-in Unit 5, but earlier pages use them. Logarithms appear in the first
-unit. An idea can appear before its own page, and it is worth knowing in
-advance that this will happen.
-
-**Some people prefer the formula first.** That is a reasonable way to
-learn. If it is yours, the formula is always on the page, on a line of
-its own, and you can start there.
-
-**Some questions are hard on purpose.** Some ask you to explain why
-something is true, not only to find the number. That takes longer, and
-it is meant to. It is hard work, and you learn most when you are stuck.
-When you are stuck, open the hint under the cell, read on and
-come back later, or ask your teacher.
+Explaining an answer can take longer than finding it. If you're
+unsure how to start, try a smaller example or open a hint if
+there's one available. You could also mark the step that's giving
+you trouble and come back to it with a classmate or teacher.
 
 ## Tell me when it is not working
 
-Every tutorial has a closed box near the end, "Why this way?". It names
-one choice that page made, and what it could have done instead. Open it
-when you are curious. Some practice pages ask how *you* would have
-taught something. Your own experience of learning counts as evidence
-there.
+Look for **Why this way?** near the end of a tutorial. It's where
+I explain a teaching choice and consider what another approach
+might offer. Some practice questions ask how *you* would teach an
+idea. Your experience of learning it counts as evidence.
 
-If the way this course teaches is not working for you, please say so.
-Tell your teacher, or use the link at the bottom of any page: open
-"Something wrong on this page? Tell us." and choose "The page is wrong,
-or I could not follow it". The same choices are behind the round button
-with a flag on it, in the corner of the screen. They go to GitHub, which
-asks you to sign in with a free account first.
+If I lose you somewhere, I'd like to know where. "I could follow the
+list of outfits, but I couldn't see where the formula came from"
+would give me a place to start rewriting.
 
-"I could not follow it" is a real report, and I will treat it as one.
-When a page loses a reader, the page needs fixing.
+You can tell your teacher or open **Something wrong on this page?
+Tell us.** at the bottom of the page. Choose **The page is wrong,
+or I could not follow it**. You can also find this option under
+**Give feedback**. Sending a report through GitHub requires a
+GitHub account.
 
-The course is called the Dewey Track, after John Dewey, who argued that
-people learn by doing. (His book *Democracy and Education*, from 1916,
-is one of the books this site keeps as data, so you may meet it again.)
-Here, you learn by dewing. The next page,
-[Recipes are algorithms](tutorial:recipes-are-algorithms), starts the
-dewing.
+The Dewey Track takes its name from John Dewey, who argued that
+people learn by doing. Here, you learn by dewing. I hope you'll
+try changing a rule, a number or a line of code just to see what
+happens.
 
 dewlab
