@@ -27,10 +27,15 @@ import json
 import shutil
 import tarfile
 import tempfile
+import sys
 import urllib.request
 from pathlib import Path
 
-PYODIDE_VERSION = "0.29.5"
+# The release is the one assets/pyodide-setup.js names for every page.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from builder.pyodide import pyodide_version  # noqa: E402
+
+PYODIDE_VERSION = pyodide_version()
 RELEASE = (
     "https://github.com/pyodide/pyodide/releases/download/"
     "{v}/pyodide-{v}.tar.bz2"

@@ -619,7 +619,15 @@ class TestAPageWithNothingToSave:
         tab.goto(f"{base_url}/tutorials/prose-only.html")
         tab.wait_for_function("globalThis.dewlab !== undefined", timeout=30_000)
         tab.wait_for_timeout(1500)
-        assert not any("pyodide" in url for url in requested)
+        # assets/pyodide-setup.js is part of the runtime's own code: it names
+        # the release and holds the Python a page runs when Python starts, so
+        # the runtime imports it on every page. Starting Python fetches the
+        # Worker, Pyodide's loader and its files, and each of those still counts.
+        started = [
+            url for url in requested
+            if "pyodide" in url and not url.split("?")[0].endswith("/assets/pyodide-setup.js")
+        ]
+        assert not started, started
         context.close()
 
     def test_its_mathematics_still_renders(self, browser, base_url):

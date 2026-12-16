@@ -25,7 +25,7 @@ dewlab has no server and no database.
 | Add every file in `assets/` that the Notebook or the Workspace uses to `DEWMINI_ASSET_FILES` in `builder/downloads.py` | None of the downloaded Notebook's buttons work | `tests/build/test_downloads.py` |
 | Give each new call into Python [both paths](#a-page-in-the-browser) | The feature fails in a downloaded page | The browser tests that run both |
 | Give every test file a name no other folder in `tests/` uses | `python3 -m pytest` stops before the first test | Nothing: CI runs the folders apart |
-| Change Pyodide's version everywhere: `tutorial-runtime.js`, `pyodide-engine.js`, `compose/dewmini.js`, `builder/downloads.py`, `dev/fetch_pyodide.py`, and the Python version in CI's `glossary-python` job | Pages and downloads run different Pythons | Nothing |
+| Name a new Pyodide release in `assets/pyodide-setup.js`, and change the Python version in CI's `glossary-python` job to the one it ships | The glossary check runs a different Python from the pages | `tests/test_pyodide_source.py`, for a release named anywhere else; nothing for CI's Python |
 | Match the options in `.github/ISSUE_TEMPLATE/report.yml` to `_REPORT_KIND_ERROR` and `_REPORT_KIND_WRONG` in `builder/main.py` | A report opens with no kind chosen | `tests/build/test_site.py` |
 | Keep `join_parts()` in `builder/downloads.py` and `assets/downloads.js` the same | Downloads come out broken | `tests/e2e/test_downloads.py` |
 | Add a new fence that belongs to a cell to `ATTACHED` in `source_map.py` and `LABELS` in `assets/inpage-cell.js` | The page editor leaves the fence out of its cell | Nothing |
@@ -238,6 +238,7 @@ saved work is stored under them.**
 | `compose/notebook.html`, `dewmini.js` | The Notebook: tabs, cells, the Workbench, the Library and Settings |
 | `compose/dewmini-fs.js` | Its files, in a folder on the computer or in browser storage |
 | `assets/pyodide-engine.js` | Its Python and SQL, in the same Worker as a tutorial's, or on the page where there is no Worker |
+| `assets/pyodide-setup.js` | Which Pyodide every page loads, and the Python it runs as it starts: shared with tutorial pages, the Worker and the Notebook's HTML download |
 | `compose/js-cell-engine.js` | Its JavaScript cells, in a sandboxed frame. They cannot be stopped |
 | `compose/data-catalogue.json`, `practice-bank.json` | What **Data** and **Practice** offer |
 | `compose/workspace.html`, `dewminiweb.js` | The Workspace: several sites, each with HTML, CSS and JavaScript |
