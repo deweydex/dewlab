@@ -37,7 +37,7 @@ from builder.main import (
 
 
 PYODIDE_CLASSIC = (
-    '<script src="https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pyodide.js"></script>'
+    '<script src="https://cdn.jsdelivr.net/pyodide/v0.29.5/full/pyodide.js"></script>'
 )
 
 

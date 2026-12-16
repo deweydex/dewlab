@@ -38,7 +38,7 @@ signature: pandas' `to_csv()` takes twenty-odd parameters and matplotlib's
 `plot()` ends in `**kwargs`, neither of which helps a reader.
 
 Signatures depend on the Python version, so write the file with the one
-Pyodide runs (3.13 for Pyodide 0.28; see `dev/fetch_pyodide.py`). `--check`
+Pyodide runs (3.13 for Pyodide 0.29; see `dev/fetch_pyodide.py`). `--check`
 under another version still checks names and examples, and says it skipped
 comparing signatures.
 

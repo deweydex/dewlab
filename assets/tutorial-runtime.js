@@ -30,7 +30,7 @@ import {
   createInputBuffer, answerLine, endLine, stillWaiting, askInOutput, askInDialog,
 } from "./input-wait.js";
 
-const PYODIDE_VERSION = "0.28.3";
+const PYODIDE_VERSION = "0.29.5";
 const PYODIDE_BASE = new URL(
   globalThis.DEWLAB_PYODIDE_BASE ||
     `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`,

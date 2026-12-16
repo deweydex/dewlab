@@ -194,7 +194,7 @@ def test_a_failure_message_wraps_instead_of_widening_the_page(site_url, browser)
       status.hidden = false;
       status.textContent = 'Python failed to start: Failed to fetch '
         + 'dynamically imported module: '
-        + 'https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pyodide.mjs. '
+        + 'https://cdn.jsdelivr.net/pyodide/v0.29.5/full/pyodide.mjs. '
         + 'Reloading the page usually fixes it.';
       return {inBody: document.getElementById('dl-body').contains(status),
               sw: status.scrollWidth, cw: status.clientWidth,

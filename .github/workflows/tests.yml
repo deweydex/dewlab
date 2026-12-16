@@ -210,7 +210,7 @@ jobs:
 
   # The reference shows each Python name's signature as Python itself gives
   # it (dev/glossary_python.py), and a signature depends on the Python
-  # version. This job runs the one Pyodide does, 3.13 for Pyodide 0.28.3, so
+  # version. This job runs the one Pyodide does, 3.13 for Pyodide 0.29.5, so
   # a signature file written under anything else fails here. numpy and pandas
   # are pinned to the versions that Pyodide ships; matplotlib is not, since
   # its Pyodide version has no wheel for this Python, and only its names are
@@ -229,7 +229,7 @@ jobs:
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          python -m pip install pyyaml numpy==2.2.5 pandas==2.3.1 matplotlib
+          python -m pip install pyyaml numpy==2.2.5 pandas==2.3.3 matplotlib
 
       - name: Fail if a glossary entry's Python is wrong or a signature is stale
         run: python dev/glossary_python.py --check
