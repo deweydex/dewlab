@@ -2,7 +2,7 @@
 title: "Everything is ones and zeros — Practice"
 practice_for: everything-is-ones-and-zeros
 year: "2026-2027"
-version: 2026.09.25.1
+version: 2026.12.16.1
 ---
 
 # Everything is ones and zeros — Practice

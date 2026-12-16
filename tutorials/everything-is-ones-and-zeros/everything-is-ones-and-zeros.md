@@ -1,7 +1,7 @@
 ---
 title: "Everything is ones and zeros"
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.16.1
 covers:
   counting-with-two-digits:
     covers: [MIT-1.4]
