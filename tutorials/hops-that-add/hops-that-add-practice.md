@@ -11,11 +11,14 @@ worlds:
 
 # Hops that add: logarithms of a product, and the slide rule — Practice
 
-Small problems on one idea. The hops for a product are the hops of
-each part, added: hops(10 → 100 × 1000) is hops(10 → 100) +
-hops(10 → 1000). A slide rule uses this to multiply. Try each problem
-before you open anything under it. Choose numbers, shapes or letters
-in the box under the title.
+How much can you work out from the spacing of the marks on
+these rulers? We’ll use them to multiply, divide and estimate
+part of a hop.
+
+In **Numbers**, some questions ask for the missing factor.
+In **Squiggles** and **Letters**, you might be looking for the
+exponent instead. Here each shape or letter used as a base
+stands for a number greater than 1.
 
 <img src="two-rulers.svg" alt="Two rulers, one above the other, with their 1s at the same place. The top ruler is blue and the bottom one is yellow. Each is marked 1 to 10. The marks are not evenly spaced: the gap from 1 to 2 is the widest, and the gaps get smaller towards 10.">
 
@@ -26,9 +29,13 @@ id: same-or-different-1
 type: multiple-choice
 answer: 1
 
-Here are three counts. The first is hops(10 → 100 × 1000). The second
-is hops(10 → 100) + hops(10 → 1000). The third is hops(10 → 100) ×
-hops(10 → 1000). Which two are the same?
+Which two of these expressions give the same number of hops?
+
+First, hops(10 → 100 × 1000).
+
+Second, hops(10 → 100) + hops(10 → 1000).
+
+Third, hops(10 → 100) × hops(10 → 1000).
 
 - The first and the second
   - 100 × 1000 is 100,000, which is 5 hops. And 2 + 3 is 5.
@@ -79,28 +86,30 @@ hops($b \to b^4 \times b^k$) is 7. So $k$ is
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. The hops for the product are 7 in total.
-2. The first part gives 4 of them.
-3. How many hops must the second part give?
+1. The first factor accounts for four of the seven hops.
+   How many are left?
+2. Which is missing in your example, a factor or an exponent?
+3. If you need the factor, where would the remaining hops take
+   you from 1?
 
-**Think about:** 4 + ? = 7.
-
-**Try this next:** hops(2 → 32 × ?) is 8. What is the gap?
+What factor could replace the question mark in hops(2 → 32 × ?)
+to give a total of eight hops?
 
 </details>
 
 <details class="dl-answer"><summary>one way through it</summary>
 
-4 + 3 is 7, so the second part is 3 hops. With numbers, 3 hops of ×2
-land on 8, and 16 × 8 is 128. With a heart, □ is 3, because ♡⁴ × ♡³ is
-♡⁷.
+There are three hops left. In **Numbers** that gives us a
+factor of $2^3 = 8$, so $16 \times 8 = 128$. The other two
+versions ask for the exponent itself. Both □ and $k$ stand
+for 3, since $4 + 3 = 7$.
 
 </details>
 
 ## 3. Continue the pattern
 
-3 sits a little before the middle of the ruler. hops(10 → 3) is about
-0.48.
+The mark for 3 is just before the middle of the ruler, about
+0.48 of the way along. Where does multiplying by 10 take us?
 
 | Number | 3 | 30 | 300 | 3000 |
 |---|---|---|---|---|
@@ -119,13 +128,12 @@ hops(10 → 3000) is about
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. 30 is 3 × 10. So hops(10 → 30) is hops(10 → 3) + hops(10 → 10).
-2. 300 is 3 × 100. What is hops(10 → 100)?
-3. Add it to hops(10 → 3).
+1. From 3 to 30 is one whole hop of ×10. Which part of the
+   decimal changes?
+2. How many more hops take us from 30 to 300? And from 300
+   to 3,000?
 
-**Think about:** each ×10 adds one whole hop.
-
-**Try this next:** what is hops(10 → 3,000,000), about?
+How far would we be from 1 if we carried on to 3,000,000?
 
 </details>
 
@@ -143,7 +151,8 @@ Which of these says the same thing as hops(10 → 10² × 10⁴) = 6?
 - $10^2 \times 10^4 = 10^6$
   - Two hops of ×10, then four more, make six hops.
 - $10^2 \times 10^4 = 10^8$
-  - 2 × 4 is 8. That multiplies the hops. Hops add.
+  - Eight would come from multiplying the exponents. How many
+    factors of 10 are there altogether?
 - $10^2 + 10^4 = 10^6$
   - 100 + 10,000 is 10,100. The numbers multiply.
 ```
@@ -162,9 +171,11 @@ Which of these says the same thing as hops(♡ → ♡² × ♡⁴) = 6?
 - $\heartsuit^2 \times \heartsuit^4 = \heartsuit^6$
   - Two hops of ×♡, then four more, make six hops.
 - $\heartsuit^2 \times \heartsuit^4 = \heartsuit^8$
-  - 2 × 4 is 8. That multiplies the hops. Hops add.
+  - What would you get if you wrote out two hearts followed
+    by four more, with a multiplication sign between each pair?
 - $\heartsuit^2 + \heartsuit^4 = \heartsuit^6$
-  - That adds the two powers. The powers multiply.
+  - This adds the values of the two powers. Which operation
+    joins them in the question?
 ```
 
 </div>
@@ -181,19 +192,22 @@ Which of these says the same thing as hops(b → b² × b⁴) = 6?
 - $b^2 \times b^4 = b^6$
   - Two hops of ×b, then four more, make six hops.
 - $b^2 \times b^4 = b^8$
-  - 2 × 4 is 8. That multiplies the hops. Hops add.
+  - Multiplying 2 and 4 gives 8. How many copies of $b$ would
+    you see if you wrote out both factors?
 - $b^2 + b^4 = b^6$
-  - That adds the two powers. The powers multiply.
+  - With $b = 2$, this starts with 4 + 16. How does that
+    compare with 4 × 16?
 ```
 
 </div>
 
-A third way to say it is the rule from *Multiplying powers: joining
-two stacks*: when we multiply, we add the exponents.
+We can describe the pattern in words too. When we multiply
+powers of the same base, we add their exponents.
 
 ## 5. Closer to 0, to a half, or to 1?
 
-Look at the bottom ruler. The whole ruler is one hop of ×10.
+On the bottom ruler, the distance from 1 to 10 represents one
+hop of ×10. Which marks sit close to the middle?
 
 ```question
 id: closer-to-1
@@ -211,30 +225,26 @@ hops(10 → 1.2) is closer to
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. Put your finger on 9 on the bottom ruler. Is it near the start, the
-   middle or the far end?
-2. Do the same for 3.
-3. 1.2 is not marked. It is a little after 1.
+The middle mark is halfway(10), about 3.16. How close are 3
+and 9 to that point? For 1.2, it might help to picture the
+space between the first two marks.
 
-**Think about:** the middle of the ruler is halfway(10), about 3.16.
-
-**Try this next:** is hops(10 → 2) closer to 0, to a half, or to 1?
+Where would you put 2 in the same comparison?
 
 </details>
 
 <details class="dl-answer"><summary>one way through it</summary>
 
-9 sits near the far end, so hops(10 → 9) is close to 1. It is about
-0.95. 3 sits a little before the middle, so hops(10 → 3) is close to a
-half. It is about 0.48. 1.2 sits very near the start, so
-hops(10 → 1.2) is close to 0. It is about 0.08.
+Reading from left to right, 1.2 is about 0.08 of the way along,
+3 is about 0.48 and 9 is about 0.95. So the nearest points are
+the start, the middle and the end respectively.
 
 </details>
 
 ## 6. Where on the ruler?
 
-2 × 5 is 10. So hops(10 → 2) + hops(10 → 5) is hops(10 → 10), which
-is one whole hop. hops(10 → 2) is about 0.3.
+Together, the distances for 2 and 5 fill the ruler because
+$2 \times 5 = 10$. The mark for 2 is about 0.3 of the way along.
 
 ```question
 id: where-on-the-ruler-1
@@ -246,22 +256,19 @@ Where does 5 sit on the ruler?
 - After the middle, about 0.7 of the way along
   - 0.3 + 0.7 is 1. The two hops together make one whole hop.
 - In the middle, because 5 is half of 10
-  - Half of 10 sits in the middle of a normal ruler. On this ruler,
-    the middle is halfway(10), about 3.16.
+  - On a scale running from 0 to 10 in equal steps, 5 would be
+    halfway. Here the halfway mark is about 3.16.
 - Before the middle
   - 5 is bigger than halfway(10), which sits in the middle.
 ```
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. The whole ruler is 1 hop.
-2. 2 takes about 0.3 of it.
-3. 5 must take the rest, so the two add to 1.
+The distance for 2 takes up about 0.3 of a hop. How much more
+would make a whole hop?
 
-**Think about:** look at the picture. Is 5 before or after the middle?
-
-**Try this next:** 4 × 2.5 is 10. hops(10 → 4) is about 0.6. Where
-does 2.5 sit?
+You could use the same reasoning for $4 \times 2.5 = 10$.
+If 4 is about 0.6 of the way along, where would 2.5 sit?
 
 </details>
 
@@ -279,21 +286,20 @@ type: fill-in-the-blank
 The top 4 sits over the bottom
 {8|6|10}.
 
-The bottom 10 is under the blue
+The bottom 10 lines up with the top
 {5|8|10}.
 ```
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. The top 1 sits over the bottom 2. So the slide multiplies by 2.
-2. Each number on the top ruler sits over 2 times itself.
-3. Which number, times 2, is 10?
+1. The top 1 sits over the bottom 2. Which factor does that
+   slide give us?
+2. Which number on the top ruler would we multiply by that
+   factor to reach 10?
+3. What happens when we try to read the result under the top 6?
 
-**Think about:** the top 6 would sit over 12. Is 12 on the bottom
-ruler?
-
-**Try this next:** slide the top 1 over the bottom 3. What would sit
-under the top 3?
+Imagine sliding the top 1 over the bottom 3. Which mark would
+now sit under the top 3?
 
 </details>
 
@@ -305,32 +311,29 @@ ruler, because 2 × 6 is 12, and the bottom ruler stops at 10.
 
 </details>
 
-## 8. What went differently here?
+## 8. Checking a worked example {#8-what-went-differently-here}
 
-Here is a worked problem, with one step that went differently.
+Does the following argument work?
 
 > hops(10 → 100 × 1000) is hops(10 → 100) × hops(10 → 1000). That is
 > 2 × 3, which is 6.
 
-What went differently? Check it by counting the zeros of 100 × 1000.
+Which step would you keep, and which would you change?
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. 100 × 1000 is 100,000. Count its zeros.
-2. Each hop of ×10 puts one zero on the end.
-3. So how many hops is it? Is that 2 × 3, or 2 + 3?
-
-**Think about:** multiplying by 1000 after 100 is three more hops.
-
-**Try this next:** hops(2 → 4 × 8), by hopping.
+1. How many zeros are there in the product of 100 and 1,000?
+2. Starting at 1, how many hops of ×10 would give that result?
+3. Which operation on the counts 2 and 3 agrees with your check?
 
 </details>
 
 <details class="dl-answer"><summary>one way through it</summary>
 
-100,000 has 5 zeros, so it is 5 hops. The worked problem multiplied the
-two counts of hops. But the hops for a product are added: two hops to
-100, then three more. 2 + 3 is 5.
+The two counts are right. It takes two hops to reach 100, then
+three more to multiply by 1,000. The multiplication sign between
+the counts should be a plus. Five hops take us to 100,000.
+Six would take us all the way to a million.
 
 </details>
 
@@ -390,9 +393,14 @@ Path 2: 2 + 3 + 4 is
 
 </div>
 
-Python can check the numbers. This is the counting machine from the
-page. It starts at 1, multiplies by the base, and counts until it
-reaches the target.
+The cell checks the same example in all three worlds. For ♡
+or $b$, we’ve chosen 2. Which `print` call works out the
+product first?
+
+The loop counts whole hops until it reaches or passes the target.
+For this loop, let’s use whole numbers greater than 1 for
+the base and targets of at least 1.
+With a base of 1, the loop could keep running indefinitely.
 
 ```python exec
 id: two-paths-one-answer-2
@@ -410,9 +418,12 @@ print(hops(2, 4) + hops(2, 8) + hops(2, 16))
 
 <details class="dl-answer"><summary>one way through it</summary>
 
-Path 1 multiplies first: 4 × 8 × 16 is 512, and nine hops of ×2 land
-on 512. Path 2 counts each part first: 2 + 3 + 4 is 9. The two paths
-land in the same place. The cell prints 9 twice.
+The first calculation multiplies $4 \times 8 \times 16$ to
+get 512. Nine doublings from 1 take us there. The second adds
+the three counts, $2 + 3 + 4$. Both lines print 9.
+
+Each factor here is a power of 2. What would happen if we
+changed the 4 to a 3 and the 8 to a 5 in both lines?
 
 </details>
 
@@ -431,33 +442,32 @@ hops(2 → 32 ÷ 4) is 5 − 2, which is
 {3|7|8}.
 ```
 
-On the slide rule, dividing slides back. To find 8 ÷ 2, put the top 2
-over the bottom 8. Where is the top 1 now?
+How would the slide rule show $8 \div 2$? Imagine placing the
+top 2 over the bottom 8. Which mark is now below the top 1?
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. The top 2 is hops(10 → 2) from the top 1.
-2. So the top 1 sits hops(10 → 2) back from the bottom 8.
-3. Which number on the bottom ruler, times 2, is 8?
+On the top ruler, go back from 2 to 1. That halves the number.
+The same distance on the bottom ruler takes us back from 8 to
+which number?
 
-**Think about:** 8 ÷ 2 asks which number, times 2, makes 8.
-
-**Try this next:** how would you find 9 ÷ 3 on the slide rule?
+What would you line up to find $9 \div 3$?
 
 </details>
 
 <details class="dl-answer"><summary>one way through it</summary>
 
-The top 1 sits over the bottom 4. The top 2 is hops(10 → 2) from the
-top 1, so the top 1 is hops(10 → 8) − hops(10 → 2) from the bottom 1.
-That is hops(10 → 4). And 8 ÷ 2 is 4.
+The top 1 sits over the bottom 4. We can check by reading the
+same pair of scales in the other direction. Doubling 4 takes
+us back to 8.
 
 </details>
 
-## 11. Looks scary, is simple
+## 11. An exact sum from two estimates? {#11-looks-scary-is-simple}
 
-Neither 4 nor 25 lands on a stop of ×10. hops(10 → 4) is about 0.6,
-and hops(10 → 25) is about 1.4.
+The distances for 4 and 25 are about 0.6 and 1.4 hops of ×10.
+Can we find their sum exactly without working out any more
+decimal places?
 
 ```question
 id: looks-scary-is-simple-1
@@ -472,48 +482,47 @@ So hops(10 → 4) + hops(10 → 25) is exactly
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. You do not need either count on its own.
-2. Multiply the two numbers first.
-3. How many hops of ×10 land on that product?
+Adding the rounded values gives us a useful guess. For an
+exact answer, what product do the two distances represent?
+How many whole hops would take us there?
 
-**Think about:** 0.6 + 1.4 is 2. The two counts fit together.
-
-**Try this next:** hops(10 → 2) + hops(10 → 50).
+Would the same argument work for hops(10 → 2) + hops(10 → 50)?
 
 </details>
 
 ## 12. From earlier: folds
 
-From *Counting hops: logarithms, how many times did we multiply?*.
-folds(32) counts how many folds of a sheet of paper make 32 pieces.
-What is folds(32)? 32 is 4 × 8. Is folds(4) + folds(8) the same?
+Starting with a single sheet of paper, how many folds in half
+give us 32 layers? We call that number folds(32).
+
+Since $32 = 4 \times 8$, how does folds(32) compare with
+folds(4) + folds(8)?
 
 <details class="dl-answer"><summary>answer</summary>
 
-folds(32) is 5, because 2 × 2 × 2 × 2 × 2 is 32. folds(4) is 2 and
-folds(8) is 3. 2 + 3 is 5, so they are the same. Folds are hops of ×2,
-so they add too.
+Two folds give us four layers. Three more folds multiply that
+stack by eight, giving 32 layers in all. So folds(32) is
+$2 + 3 = 5$.
 
 </details>
 
 ## 13. From earlier: halfway
 
-From *Halfway powers: fractional exponents, two half steps make one*.
-What is halfway(100)? What are hops(10 → 100) and
-hops(10 → halfway(100))?
+Suppose we want to get from 1 to 100 by multiplying by the
+same number twice. Where will the first step take us? How many hops of ×10 take us
+to halfway(100), and how many take us all the way to 100?
 
 <details class="dl-answer"><summary>answer</summary>
 
-halfway(100) is 10, because 10 × 10 is 100. hops(10 → 100) is 2, and
-hops(10 → 10) is 1. 100 is 10 × 10, so its hops are 1 + 1. Halfway
-cuts the hops in half.
+Multiplying by 10 twice takes us from 1 to 100, so halfway(100)
+is 10. We need one hop to reach 10 and two to reach 100.
 
 </details>
 
 ## 14. Five of your own
 
-Can you make five problems of your own, as strange as you like? Here
-are some ideas:
+What five problems would you put on a practice page? You
+might include some of these.
 
 - hops of ×10 for a product of three numbers
 - two numbers that do not land on a stop, but whose product does
@@ -521,4 +530,5 @@ are some ideas:
 - a multiplication the slide rule in the pictures could show
 - a division, by sliding back
 
-Which of your problems was the hardest to make?
+Which one would you pair with a hint? What would you leave
+for the reader to work out?
