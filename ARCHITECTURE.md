@@ -26,6 +26,8 @@ dewlab has no server and no database.
 | Give each new call into Python [both paths](#a-page-in-the-browser) | The feature fails in a downloaded page | The browser tests that run both |
 | Give every test file a name no other folder in `tests/` uses | `python3 -m pytest` stops before the first test | Nothing: CI runs the folders apart |
 | Name a new Pyodide release in `assets/pyodide-setup.js`, and change the Python version in CI's `glossary-python` job to the one it ships | The glossary check runs a different Python from the pages | `tests/test_pyodide_source.py`, for a release named anywhere else; nothing for CI's Python |
+| Keep `assets/dewlab_tools.py` from importing `tutorial_tools`: what only a tutorial page asks for goes in `tutorial_tools.py` | The general tools cannot leave dewlab with the engine | `TestTheTwoModules` in `tests/test_tutorial_tools.py` |
+| Name a new Python file every page needs in `TOOLS_FILES` in `assets/pyodide-setup.js` | Pages write only the files named there, so `import tutorial_tools` fails | `tests/test_pyodide_source.py` |
 | Match the options in `.github/ISSUE_TEMPLATE/report.yml` to `_REPORT_KIND_ERROR` and `_REPORT_KIND_WRONG` in `builder/main.py` | A report opens with no kind chosen | `tests/build/test_site.py` |
 | Keep `join_parts()` in `builder/downloads.py` and `assets/downloads.js` the same | Downloads come out broken | `tests/e2e/test_downloads.py` |
 | Add a new fence that belongs to a cell to `ATTACHED` in `source_map.py` and `LABELS` in `assets/inpage-cell.js` | The page editor leaves the fence out of its cell | Nothing |
@@ -35,15 +37,18 @@ dewlab has no server and no database.
 ### A Feature of a Page
 
 Build functions are in `builder/main.py`, browser functions in
-`assets/tutorial-runtime.js` and Python functions in `assets/tutorial_tools.py`,
-unless another file is named.
+`assets/tutorial-runtime.js` and Python functions in `assets/dewlab_tools.py`,
+unless another file is named. `assets/tutorial_tools.py` holds the Python only
+a tutorial page asks for: `run_cell_report()`, `compare()` and the toolkit. It
+is also the module a cell imports, and re-exports everything in
+`dewlab_tools.py`, which never imports it.
 
 | Feature | Build | Browser | Python |
 |---|---|---|---|
-| Cell | `parse_cell()`, `render_cell()` | `buildCells()`, `runCell()` | `run_cell_report()` |
+| Cell | `parse_cell()`, `render_cell()` | `buildCells()`, `runCell()` | `run_cell()`, and `tutorial_tools.run_cell_report()` |
 | SQL cell | as a cell | as a cell | `_run_sql_cell()` |
-| Hint that waits | `parse_hint()`, `render_staged_hint()` | `noteAttempt()`, `triggerHolds()`, `maybeRevealHint()` | `run_cell_report()` |
-| Solution, inputs, comparison | `parse_solution()`, `parse_inputs()` | `initCompare()`, `compareCell()` | `compare()` |
+| Hint that waits | `parse_hint()`, `render_staged_hint()` | `noteAttempt()`, `triggerHolds()`, `maybeRevealHint()` | `tutorial_tools.run_cell_report()` |
+| Solution, inputs, comparison | `parse_solution()`, `parse_inputs()` | `initCompare()`, `compareCell()` | `tutorial_tools.compare()` |
 | Prediction | `parse_predict()`, `render_predict()` | `notePrediction()` | |
 | Question | `parse_question()`, `render_question()` | `buildQuestions()`, `revealAnswer()` | |
 | `input()` | `parse_typed()` | `input-wait.js` | `_Stdin` |
@@ -73,8 +78,8 @@ unless another file is named.
 
 | To change | Start in |
 |---|---|
-| What a cell can call | `__all__` in `assets/tutorial_tools.py`, then the list in `docs/WRITING_TUTORIALS.md` |
-| How output looks: tables, charts, error messages | `assets/tutorial_tools.py`, which has unit tests |
+| What a cell can call | `__all__` in `assets/dewlab_tools.py`, then the list in `docs/WRITING_TUTORIALS.md` |
+| How output looks: tables, charts, error messages | `assets/dewlab_tools.py`, which has unit tests |
 | Styles, settings, panels | `assets/tutorial-style.css`, `assets/shell.html`, `assets/tutorial-runtime.js` |
 | How a page sits inside another site, such as Moodle | The framing script at the top of `assets/shell.html`; "Embedded" in `tutorial-style.css` |
 | The home page, About and the other site pages | `pages/`; `write_page()` in `builder/main.py` |
@@ -139,7 +144,7 @@ A block of JSON in each page, `#dewlab-manifest`. `write()` writes it and
 | `datasets`, `versions` | The page's datasets and releases |
 | `assetBase`, `assetVersions`, `dataBase` | Where its files are |
 | `edit` | The repository `site.yaml` names, the markdown file, its git blob, and the page editor's files |
-| `standalone`, `toolsSource`, `dataIndex`, `dataFiles` | In a downloaded page only |
+| `standalone`, `toolsSources`, `dataIndex`, `dataFiles` | In a downloaded page only. `toolsSources` is each Python tools file, by name |
 
 ## A Page in the Browser
 
@@ -240,7 +245,7 @@ saved work is stored under them.**
 | `compose/notebook.html`, `dewmini.js` | The Notebook: tabs, cells, the Workbench, the Library and Settings |
 | `compose/dewmini-fs.js` | Its files, in a folder on the computer or in browser storage |
 | `assets/pyodide-engine.js` | Its Python and SQL, and a tutorial page's: one engine for both, in a Worker, or on the page where there is no Worker |
-| `assets/pyodide-setup.js` | Which Pyodide every page loads, the Python it runs as it starts, and the loading of what a cell imports before it runs: shared with tutorial pages, the Worker and the Notebook's HTML download |
+| `assets/pyodide-setup.js` | Which Pyodide every page loads, the Python it runs as it starts, the Python files it writes beside the cells (`TOOLS_FILES`), and the loading of what a cell imports before it runs: shared with tutorial pages, the Worker and the Notebook's HTML download |
 | `compose/js-cell-engine.js` | Its JavaScript cells, in a sandboxed frame. They cannot be stopped |
 | `compose/data-catalogue.json`, `practice-bank.json` | What **Data** and **Practice** offer |
 | `compose/workspace.html`, `dewminiweb.js` | The Workspace: several sites, each with HTML, CSS and JavaScript |

@@ -44,9 +44,11 @@ class TestTheDownloadableCopy:
         # Nothing is left pointing outside the file.
         assert '<link rel="stylesheet"' not in copy
         assert '<script type="module"' not in copy
-        # The Python tools travel inside it.
-        assert "toolsSource" in copy
-        assert "def show(" in copy
+        # The Python tools travel inside it, both files of them.
+        tools = manifest(copy)["toolsSources"]
+        assert list(tools) == ["dewlab_tools.py", "tutorial_tools.py"]
+        assert "def show(" in tools["dewlab_tools.py"]
+        assert "def compare(" in tools["tutorial_tools.py"]
         # Nothing is left to join.
         assert "<!--dl-part:" not in copy
         # A tutorial without maths does not carry the maths fonts.

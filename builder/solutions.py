@@ -18,6 +18,7 @@ import sys
 import threading
 
 from builder.config import REPO, cfg
+from builder.pyodide import tools_files
 from builder.main import (
     BuildError,
     Cell,
@@ -55,7 +56,7 @@ RUNNER = Path(__file__).with_name("solution_runner.py")
 # same toolkit, the same data, the same runtime and the same packages, will
 # run clean again, and running them takes minutes for a whole site. The key is
 # a hash of exactly those things, so there is nothing to invalidate by hand:
-# an edit to a cell, a dataset, tutorial_tools.py or an installed package is
+# an edit to a cell, a dataset, the Python tools or an installed package is
 # a different key and the page runs. Only a clean pass is kept. A failure, or
 # a solution skipped for a package this Python lacks, runs every time, so
 # the cache can hide nothing a fresh run would have said. `check.py --no-cache`
@@ -93,7 +94,7 @@ def _solution_key(job: dict) -> str:
     stable = {name: value for name, value in job.items() if name not in ("assets", "data")}
     digest = hashlib.sha256()
     for part in (json.dumps(stable, sort_keys=True), RUNNER.read_text(),
-                 (RUNTIME_TOOLS / "tutorial_tools.py").read_text(),
+                 *[(RUNTIME_TOOLS / name).read_text() for name in tools_files()],
                  _tree_fingerprint(cfg.DATA) if cfg.DATA.is_dir() else "",
                  _environment_fingerprint()):
         digest.update(part.encode())

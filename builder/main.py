@@ -49,6 +49,7 @@ import yaml
 
 import source_map
 from builder.config import REPO, Config, cfg  # noqa: F401
+from builder.pyodide import tools_files
 
 
 class _NoDuplicateKeysLoader(yaml.SafeLoader):
@@ -4811,7 +4812,7 @@ def check_folds(tutorial: Tutorial) -> None:
 
 DATASET_FIELDS = ("source", "url", "license", "snapshot", "trimmed", "description")
 DATASET_EXTENSIONS = (".csv", ".txt")
-# The steps a `recipe:` may give, which tutorial_tools.shape_live() runs in
+# The steps a `recipe:` may give, which dewlab_tools.shape_live() runs in
 # its own fixed order: how the snapshot is made from its source
 # (dev/datasets.py), and, for a dataset with `live: true`, how a page
 # shapes the live copy the same way. `source` names the website in the note
@@ -4904,7 +4905,7 @@ def read_dataset(name: str) -> dict | None:
 
 @functools.lru_cache(maxsize=None)
 def data_index() -> dict[str, dict]:
-    """Every dataset in `data/`, keyed by file name, as tutorial_tools reads
+    """Every dataset in `data/`, keyed by file name, as dewlab_tools reads
     it from `data/index.json`: the snapshot date, and the recipe of a
     dataset a page fetches live.
 
@@ -5872,7 +5873,7 @@ def write(tutorial: Tutorial, shell: str, body_html: str, nav: str = "",
         "assetBase": f"{up}assets/",
         # The runtime fetches these itself, so they need their own versions —
         # a page can only cache-bust what its own markup names.
-        "assetVersions": {"tutorial_tools.py": asset_version("tutorial_tools.py")},
+        "assetVersions": {name: asset_version(name) for name in tools_files()},
         "dataBase": f"{up}data/",
         "cells": [
             {"id": c.id, "hint": c.hint, "code": c.code}

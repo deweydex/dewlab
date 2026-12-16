@@ -616,6 +616,7 @@ class TestTheDownloadableCopy:
         # the markup, so the page cannot bust it — the manifest can.
         versions = manifest(built(repo_with_assets))["assetVersions"]
         assert re.fullmatch(r"[0-9a-f]{8}", versions["tutorial_tools.py"])
+        assert re.fullmatch(r"[0-9a-f]{8}", versions["dewlab_tools.py"])
 
     def test_a_replacement_that_finds_nothing_stops_the_build(self):
         """A silent no-op here is a downloadable copy with no stylesheet."""

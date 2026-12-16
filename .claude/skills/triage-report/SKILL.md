@@ -27,7 +27,7 @@ With `code` and `output` present you rarely need Pyodide. `output` is the traceb
 
 1. **The starter code is broken.** Fix it in the markdown, keeping the cell's `id` exactly as it was. Run `python3 build.py --serve` and open the page at `localhost:8000` to confirm the cell runs clean.
 2. **The student's edit caused it, and the tutorial gave no warning.** This is a prose gap. Add a sentence about the mistake or a `hint:` in the cell header. Leave the starter code alone.
-3. **The student's edit caused it, and the tutorial already covers it** (a hint exists, or a note in `_ERROR_HINTS` in `tutorial_tools.py` names this mistake). Nothing to fix. Say so on the issue.
+3. **The student's edit caused it, and the tutorial already covers it** (a hint exists, or a note in `_ERROR_HINTS` in `dewlab_tools.py` names this mistake). Nothing to fix. Say so on the issue.
 
 If you cannot tell which without running it, run the page in the preview (`python3 build.py --serve`).
 

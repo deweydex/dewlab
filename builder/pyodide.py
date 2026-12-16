@@ -1,10 +1,12 @@
-"""Which Pyodide the pages run, read from the one file that says so.
+"""Which Pyodide the pages run, and which Python files they write beside a
+page's cells, read from the one file that says so.
 
 assets/pyodide-setup.js holds PYODIDE_VERSION for every page that runs
 Python. The build needs it too, for the <script> tag of a downloaded page,
 and so does dev/fetch_pyodide.py, for the copy the browser tests and the
 downloaded Notebook use. Both read it from there through this module, so a
-new release is a change to that one line.
+new release is a change to that one line. The same goes for TOOLS_FILES,
+which a downloaded page carries inside it (tools_files()).
 
 This module imports nothing else from the builder: dev/fetch_pyodide.py
 runs in CI before anything else is installed.
@@ -28,6 +30,19 @@ def pyodide_version(path: Path = SETUP_JS) -> str:
             f'{path} has no line like: export const PYODIDE_VERSION = "0.29.5";'
         )
     return match.group(1)
+
+
+TOOLS_RE = re.compile(r"^export const TOOLS_FILES = \[([^\]]*)\];$", re.MULTILINE)
+
+
+def tools_files(path: Path = SETUP_JS) -> list[str]:
+    """The Python files every page writes beside its cells, in the order
+    they are written, such as ["dewlab_tools.py", "tutorial_tools.py"]:
+    each is in assets/ under that name."""
+    match = TOOLS_RE.search(path.read_text(encoding="utf-8"))
+    if match is None:
+        raise ValueError(f'{path} has no line like: export const TOOLS_FILES = ["a.py"];')
+    return re.findall(r'"([^"]+)"', match.group(1))
 
 
 def pyodide_cdn(version: str | None = None) -> str:

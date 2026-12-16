@@ -6,7 +6,7 @@
 
 A dataset's `recipe:` in `data/<name>.yaml` says where its source is and how
 the snapshot is cut from it. This script fetches the source, shapes it with
-the same function a page uses on a live copy (tutorial_tools.shape_live()),
+the same function a page uses on a live copy (dewlab_tools.shape_live()),
 and says how far the snapshot has drifted: how many rows are only in the
 source, and how many only in the snapshot. `--refresh` writes the shaped copy over the snapshot and
 moves its `snapshot:` date to today.
@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 sys.path.insert(0, str(ROOT / "assets"))
 
-import tutorial_tools  # noqa: E402 - needs the path above
+import dewlab_tools  # noqa: E402 - needs the path above
 
 
 def fetch(url: str) -> tuple[bytes, str | None]:
@@ -106,7 +106,7 @@ def main() -> int:
         snapshot = DATA / f"{name}.csv"
         try:
             raw, cors = fetch(recipe["url"])
-            shaped = tutorial_tools.shape_live(raw, recipe)
+            shaped = dewlab_tools.shape_live(raw, recipe)
         except Exception as exc:  # noqa: BLE001 - report and continue
             print(f"{name}: could not fetch or shape its source: {exc}")
             status = 1

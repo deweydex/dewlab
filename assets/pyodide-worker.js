@@ -11,11 +11,12 @@ import { importPathSource, importedModuleTimesSource, reloadModulesSource, worki
 import { waitForLine } from "./input-wait.js";
 import {
   NETWORK_PATCH_SOURCE, JEDI_HELPER_SOURCE, RESEED_GLOBALS_SOURCE, SEED_SQL_DB_SOURCE,
+  fetchTools, writeTools,
   loadImportedPackages,
 } from "./pyodide-setup.js";
 
 let pyodide = null; // the Pyodide interpreter, once boot() finishes
-let tools = null; // the imported tutorial_tools Python module
+let tools = null; // the imported tutorial_tools Python module, which re-exports dewlab_tools
 let inspectModule = null; // Python's `inspect` module, for hover docs
 let builtinsModule = null; // Python's `builtins` module, for e.g. `len`
 
@@ -179,15 +180,13 @@ async function boot(msg) {
     await pyodide.loadPackage(["pyodide-http"]);
     await pyodide.runPythonAsync(NETWORK_PATCH_SOURCE);
   } catch {
-    /* no browser-backed urllib; tutorial_tools.py's hints cover it */
+    /* no browser-backed urllib; dewlab_tools.py's hints cover it */
   }
 
   post({ type: "status", text: "Preparing the notebook tools…" });
-  const source = await fetch(msg.toolsSourceUrl).then((r) => {
-    if (!r.ok) throw new Error(`tutorial_tools.py: HTTP ${r.status}`);
-    return r.text();
-  });
-  pyodide.FS.writeFile("/home/pyodide/tutorial_tools.py", source, { encoding: "utf8" });
+  /* Absolute addresses, one for each of TOOLS_FILES: a relative fetch from
+   * in here would resolve against this script, not the page. */
+  writeTools(pyodide, await fetchTools((name) => msg.toolsUrls[name]));
   tools = pyodide.pyimport("tutorial_tools");
   inspectModule = pyodide.pyimport("inspect");
   builtinsModule = pyodide.pyimport("builtins");

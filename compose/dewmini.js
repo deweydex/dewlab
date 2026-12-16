@@ -5,7 +5,9 @@ import * as engine from "../assets/pyodide-engine.js";
 import * as jsEngine from "./js-cell-engine.js";
 import { mountSitePreview } from "../assets/site-relay.js";
 import { textMatches } from "../assets/search-words.js";
-import { PYODIDE_CDN, NETWORK_PATCH_SOURCE, RESEED_GLOBALS_SOURCE } from "../assets/pyodide-setup.js";
+import {
+  PYODIDE_CDN, NETWORK_PATCH_SOURCE, RESEED_GLOBALS_SOURCE, fetchTools,
+} from "../assets/pyodide-setup.js";
 
 // The pre-tabs key: one notebook, stored as a bare array of cells. Still read
 // once, by migrateLegacyCells() below, so a reader who left work here before
@@ -77,11 +79,12 @@ let statusClearTimer = null;
 // now — rather than this file holding its own
 // `pyodide`/`tools`/`inspectModule` references and talking to Pyodide
 // directly, the way its first version did.
-// toolsSourceCache stays: downloadAsHtml()'s embedded bootstrap below
-// still needs tutorial_tools.py's raw source text, independent of the
-// live engine (a downloaded copy runs its own simple main-thread
-// Pyodide, same as the live page's own file:// fallback would).
-let toolsSourceCache = null;
+// toolsSourcesCache stays: downloadAsHtml()'s embedded bootstrap below
+// still needs the Python tools' source text (dewlab_tools.py and
+// tutorial_tools.py, as {name: text}), apart from the live engine: a
+// downloaded copy runs its own simple main-thread Pyodide, as the live
+// page's file:// fallback would.
+let toolsSourcesCache = null;
 let running = false;
 let runningCellId = null;
 let runSequenceCounter = 0;
@@ -2069,12 +2072,12 @@ function isDarkNow() {
   return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
-async function getToolsSource() {
-  if (toolsSourceCache) return toolsSourceCache;
-  const res = await fetch("../assets/tutorial_tools.py");
-  if (!res.ok) throw new Error(`tutorial_tools.py: HTTP ${res.status}`);
-  toolsSourceCache = await res.text();
-  return toolsSourceCache;
+async function getToolsSources() {
+  if (!toolsSourcesCache) {
+    const assets = new URL("../assets/", document.baseURI);
+    toolsSourcesCache = await fetchTools((name) => new URL(name, assets));
+  }
+  return toolsSourcesCache;
 }
 
 engine.configure({
@@ -2843,10 +2846,10 @@ async function downloadAsHtml() {
   if (!cells.length) { updateStatus("No cells to export.", "error"); return; }
   updateStatus("Building the standalone file…");
   try {
-    const toolsSource = await getToolsSource();
+    const toolsSources = await getToolsSources();
     const cellsData = cells.map((c) => ({ id: c.id, type: c.type, content: c.content, style: c.style || "" }));
     const name = getFilenameBase();
-    const html = buildStandaloneHtml(toolsSource, cellsData, isDarkNow(), name);
+    const html = buildStandaloneHtml(toolsSources, cellsData, isDarkNow(), name);
     triggerDownload(`${name}.html`, html, "text/html");
     updateStatus("Downloaded as standalone HTML.", "ok");
   } catch (err) {
@@ -2856,12 +2859,12 @@ async function downloadAsHtml() {
 
 /* The downloaded file starts its own Pyodide, with none of this page's code,
  * so it carries inline what it needs from assets/pyodide-setup.js: the
- * release, the reset that puts tutorial_tools' names in place, the network
+ * release, the Python tools, the reset that puts their names in place, the network
  * patch, and loading each cell's imports before it runs. Without the patch,
  * a notebook that read a URL here fails with "unknown url type: https" in
  * the copy the reader sent to someone; without the imports, one that used
  * scipy fails with "No module named 'scipy'". */
-function buildStandaloneHtml(toolsSource, cellsData, dark, title) {
+function buildStandaloneHtml(toolsSources, cellsData, dark, title) {
   const safeTitle = escapeHtml(title || "dewlab Notebook");
   return `<!doctype html>
 <html lang="en">
@@ -2878,7 +2881,7 @@ function buildStandaloneHtml(toolsSource, cellsData, dark, title) {
 <div id="cells"></div>
 <script>
 const CELLS = ${JSON.stringify(cellsData)};
-const TOOLS_SRC = ${JSON.stringify(toolsSource)};
+const TOOLS_SRC = ${JSON.stringify(toolsSources)};
 const SEED = ${JSON.stringify(RESEED_GLOBALS_SOURCE)};
 const PACKAGES = ${JSON.stringify(DM_PACKAGES)};
 const NETWORK_PATCH = ${JSON.stringify(NETWORK_PATCH_SOURCE)};
@@ -2926,7 +2929,10 @@ async function main() {
       await pyodide.loadPackage(["pyodide-http"]);
       await pyodide.runPythonAsync(NETWORK_PATCH);
     } catch (e) {}
-    pyodide.FS.writeFile("/home/pyodide/tutorial_tools.py", TOOLS_SRC, { encoding: "utf8" });
+    // dewlab_tools.py and tutorial_tools.py, where the import finds them.
+    for (const [name, text] of Object.entries(TOOLS_SRC)) {
+      pyodide.FS.writeFile("/home/pyodide/" + name, text, { encoding: "utf8" });
+    }
     const tools = pyodide.pyimport("tutorial_tools");
     tools.configure("");
     await pyodide.runPythonAsync(SEED);

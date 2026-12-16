@@ -15,7 +15,7 @@ import pytest
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 from builder.downloads import PYODIDE_CLASSIC  # noqa: E402
-from builder.pyodide import SETUP_JS, pyodide_cdn, pyodide_version  # noqa: E402
+from builder.pyodide import SETUP_JS, pyodide_cdn, pyodide_version, tools_files  # noqa: E402
 
 # The source files that start or describe a Pyodide: the pages' own scripts,
 # the build and the tools beside it. assets/vendor/ is left out because its
@@ -40,6 +40,24 @@ ONLY_IN_SETUP = {
     "the globals reset": re.compile(r"_page_globals\[\"__name__\"\] = \"__dewlab__\""),
     "the SQLite seed": re.compile(r"_page_globals\[\"db\"\] = sqlite3\.connect"),
 }
+
+
+def test_the_build_reads_the_python_files_the_pages_write():
+    """TOOLS_FILES: the general tools first, since tutorial_tools imports
+    them. A downloaded page carries each, and the Notebook's folder has
+    each (builder/downloads.py)."""
+    names = tools_files()
+    assert names == ["dewlab_tools.py", "tutorial_tools.py"]
+    for name in names:
+        assert (REPO / "assets" / name).is_file(), name
+
+
+def test_no_page_writes_one_tools_file_by_name():
+    """Every page writes the tools from TOOLS_FILES. One that wrote a file
+    by its name would write only that one, and `import tutorial_tools`
+    would then fail on the file it left out."""
+    by_name = re.compile(r"/home/pyodide/(dewlab|tutorial)_tools\.py")
+    assert [str(p.relative_to(REPO)) for p in SOURCES if by_name.search(p.read_text())] == []
 
 
 def test_the_build_reads_the_release_the_pages_load():

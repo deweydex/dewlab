@@ -57,7 +57,7 @@ await build({
   bundle: true,
   format: "iife",
   /* A classic script has no import.meta. assets/pyodide-engine.js uses it
-   * only to find the Worker and tutorial_tools.py beside itself, and a
+   * only to find the Worker and the Python tools beside itself, and a
    * downloaded page needs neither: the runtime tells the engine to stay on
    * this thread and hands it the tools' source (configurePython()). Said
    * here so the build does not warn about it every time; were the line

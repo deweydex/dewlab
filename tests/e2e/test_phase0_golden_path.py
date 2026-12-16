@@ -265,6 +265,7 @@ def test_an_error_shows_the_students_line_and_does_not_stop_the_page(page):
     assert "total += value" in output
     assert "eval_code_async" not in output
     assert "tutorial_tools" not in output
+    assert "dewlab_tools" not in output
 
     output = run(page, "plain-python")
     assert "1024" in output
