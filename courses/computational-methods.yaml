@@ -2,27 +2,27 @@ title: Computational Methods
 code: 5N0554 · QQI Level 5
 status: beta
 card: >-
-  For anyone ready to use Python on bigger problems. You turn pictures with
-  matrices, generate text, simulate queues and chance, and race
-  algorithms. Choose the world your tasks are set in, from mazes to
-  starships.
+  How can we draw a city with numbers, generate a sentence from a book
+  or work out why a queue keeps growing? We’ll use Python to try out
+  ideas and see how well they work.
 description: >-
-  This is Computational Methods and Problem Solving (5N0554). It is for
-  anyone who wants to see what a program can do with a real problem, and it
-  starts with the Python you will need.
+  Would throwing more darts always give us a better estimate of π?
+  In our first experiment, we’ll run a simulation and compare the results.
+  The Python fundamentals pages that follow give us a chance to explore
+  how the program works.
 
 
-  After the Python come matrices, and the pictures they move and turn on a
-  screen; text generated from the words of a book; simulations of chance,
-  queues, a model that corrects itself, a ball falling through time and a
-  simulation of your own; algorithms that search, sort, find the
-  shortest way across a map and make change, and a maze or puzzle of
-  your own; and finding where a program went wrong.
+  We’ll build pictures from grids of numbers, use matrices to turn shapes
+  on a screen and explore how a filter can learn to find edges. Later we’ll
+  use patterns in a book to generate text and simulate the wait in a queue.
+  When we look for the shortest route across a map, how will we know
+  we’ve found it?
 
 
-  The tasks come in worlds you choose, page by page: photos and filters,
-  sprites and pixel art, starships and space scenes, living systems and
-  crowds, mazes and networks. Pick the one that makes you curious.
+  Some pages offer a choice of worlds. On those pages, we can explore
+  the same idea in different settings. How much do passengers waiting
+  at a spaceport check-in desk have in common with fish waiting their
+  turn at a cleaning station on a coral reef?
 contents:
 - title: Python fundamentals
   tutorials:
