@@ -6,25 +6,26 @@ entries:
   - term: bit
     kind: concept
     definition: >
-      A bit is one binary digit, a 0 or a 1. A computer keeps everything as
-      rows of bits, because a switch is either off or on.
+      A bit is a binary digit, either 0 or 1. We can use a bit to
+      record a choice between two states, such as a pixel being
+      dark or lit.
   - term: binary, base 2
     kind: concept
     definition: >
-      Binary is a way of writing numbers with only two digits, 0 and 1.
-      Each column is worth twice the column to its right: 1, 2, 4, 8 and so on.
+      Binary uses two digits, 0 and 1. From right to left, the
+      columns for whole numbers are worth 1, 2, 4, 8 and so on.
     example: "1101₂ = 8 + 4 + 0 + 1 = 13"
   - term: byte
     kind: concept
     definition: >
-      A byte is eight bits together. It holds 256 different values, from 0
-      to 255.
+      A byte is a group of eight bits. Its 256 different patterns
+      can represent the whole numbers from 0 to 255.
   - term: hexadecimal, base 16
     kind: concept
     definition: >
-      Hexadecimal is a way of writing numbers with sixteen digits, 0 to 9
-      and then A to F. One hex digit stands for exactly four bits, so a
-      byte is always two hex digits.
+      Hexadecimal uses sixteen digits, 0 to 9 and A to F. One
+      hex digit represents four bits. We can write a byte with
+      two hex digits.
     example: "FF = 15 × 16 + 15 = 255"
   - term: "0b, 0x"
     kind: concept
@@ -43,39 +44,42 @@ entries:
     python: [str.zfill, str.replace]
     kind: function
     definition: >
-      Change a piece of text. zfill(width) adds 0s on the left until the
-      text is width long. replace(old, new) swaps every old for new.
-    example: '"1001".replace("1", "#")  # "#..#"'
+      Both return new text. For a string of digits, zfill(width)
+      adds zeros on the left if needed to reach the given width.
+      replace(old, new) replaces each occurrence of old with new.
+    example: '"1001".replace("1", "#").replace("0", ".")  # "#..#"'
   - term: pixel font
     kind: concept
     definition: >
-      A pixel font draws each character on a small grid of pixels. On a
-      grid 4 pixels wide, each row is 4 bits, one hex digit, so a digit 7
-      rows tall is 7 hex digits.
-    example: "0x6996996 draws an 8"
+      A pixel font draws each character on a grid. In our font
+      each pixel is lit or dark, so four pixels fit into one
+      hex digit. We use seven hex digits for seven rows.
+    example: "Reading 0x6996996 one row at a time gives us an 8."
   - term: "hex colour, #RRGGBB"
     kind: concept
     definition: >
-      A hex colour is three bytes in a row, written in hexadecimal: the
-      brightness of red, then green, then blue, each from 00 to FF.
-    example: "#FF8800 is full red, some green and no blue: orange"
+      In a six-digit hex colour, the first pair gives the red
+      value, the second green and the last blue. Each value runs
+      from 00 to FF.
+    example: "#FF8800 gives us orange by combining red and green."
   - term: "to_binary(), to_hex()"
     kind: function
     definition: >
-      Write a whole number of 0 or more as a string of binary digits, or
-      of hexadecimal digits, with no 0b or 0x in front. Both are tools in
-      your own toolkit.
+      These toolkit functions take a whole number from 0 upwards.
+      They return text containing its binary or hexadecimal digits
+      without the 0b or 0x prefix.
     example: 'to_hex(255) gives "FF"'
   - term: "pixel_row(bits, width=4)"
     kind: function
     definition: >
-      Returns a row of pixels as text, # for each 1 bit and . for each 0
-      bit, 4 pixels wide unless another width is given. It is a tool in
-      your own toolkit.
+      This toolkit function draws each 1 as a # and each 0 as a dot.
+      If the pattern is shorter than the chosen width, it adds dots
+      on the left. The default width is four pixels.
     example: 'pixel_row(9) gives "#..#"'
   - term: binary fraction
     kind: concept
     definition: >
-      A binary fraction is a number after the point written in binary, with
-      columns worth a half, a quarter, an eighth and so on. A tenth has no
-      exact binary form, which is why 0.1 + 0.2 is not exactly 0.3 in Python.
+      To the right of the point in binary, the places are worth a
+      half, a quarter, an eighth and so on. Three quarters needs
+      only the first two places. One tenth repeats forever, so a
+      float stores an approximation.

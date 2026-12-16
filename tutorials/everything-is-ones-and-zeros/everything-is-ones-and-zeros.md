@@ -1,7 +1,7 @@
 ---
 title: "Everything is ones and zeros"
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.16.1
 covers:
   counting-with-two-digits:
     covers: [MIT-1.4]
@@ -28,8 +28,9 @@ covers:
 
 # Everything is ones and zeros
 
-Here is the digit 8, drawn with 28 small squares, where `#` is a square
-that is lit:
+How much information would we need to send someone a picture of
+an 8? Here’s one we can draw on a grid. Each `#` marks a square
+that’s lit and each dot marks one that’s dark.
 
 ```text
 .##.
@@ -41,38 +42,37 @@ that is lit:
 .##.
 ```
 
-And here is the same 8, written as one number: `0x6996996`. Look at
-that number for a moment. Can you see the 8 in it? If it looks like
-nonsense for now, read on. By the end of this page it will make sense. You will also know why a web page that asks for the colour
-`#FF8800` gets orange, when not one of those characters says "orange".
+I could send you the whole picture as a single number, `0x6996996`.
+Can you see a connection between the rows of the picture and the
+digits after the `0x`?
 
-On this page we:
+We’ll build a program that can draw the 8 from that number. Along
+the way we’ll count and add using just 0 and 1, then see how a
+single digit can describe four squares at once. The same idea will
+help us read a colour code like `#FF8800`.
 
-- count the way a computer counts, with only two digits, 0 and 1
-- turn a whole number into binary and back, and read a display digit as bits
-- add two numbers in binary
-- meet hexadecimal, a short way to write binary
-- add `to_binary`, `to_hex` and `pixel_row` to your *toolkit*{.term}
-- draw a digit from one hex number, and read a colour like `#FF8800`
-- find out why Python says `0.1 + 0.2` is not quite `0.3`
+There’s one more question for the end of the page. If a computer can
+keep track of every dot in a picture, why does it have trouble
+storing a number as small as one tenth?
 
-> **The space we're in.** Inside a computer, every number, letter,
-> colour and sound is kept as a long row of switches, each one off or on.
-> For most of this page we use whole numbers from 0 upwards, the space
-> called ℕ on [Numbers a computer can hold](tutorial:numbers-a-computer-can-hold).
-> Python lets us write a number in base 2 or base 16 as well as base 10,
-> and it keeps whole numbers of any size, which many machines do not.
+> **The space we’re in.** For most of this page we’ll use whole numbers
+> from 0 upwards, the family ℕ from
+> [Numbers a computer can hold](tutorial:numbers-a-computer-can-hold).
+> We’ll write the same number in several ways. Python lets us choose
+> which one to use.
 
 ## Warm-up
 
-Two questions from earlier pages, to get going.
+To draw the 8 we’ll need to pick out a digit and work with text.
+Here are two examples from earlier pages.
 
 ```question
 id: everything-is-warm-up-1
 type: fill-in-the-blank
 
-On [Numbers a computer can hold](tutorial:numbers-a-computer-can-hold),
-your toolkit gained `digit_at`. `digit_at(2026, 1)` gives {2}.
+On [Numbers a computer can hold](tutorial:numbers-a-computer-can-hold)
+we counted places from the right, starting at 0. What does
+`digit_at(2026, 1)` return? {2}
 ```
 
 ```question
@@ -95,28 +95,32 @@ did two different jobs. What does `print(2 * "na")` show?
 
 ## Counting with two digits
 
-We write numbers with ten digits, 0 to 9. When we run out of digits, we
-start a new column. In the number 305, the 3 is worth three hundreds,
-the 0 is worth no tens, and the 5 is worth five ones. Each column is
-worth ten times the column to its right: 1, 10, 100, 1,000.
+In 305 the 3 is worth three hundreds, the 0 tells us there are
+no tens and the 5 gives us five ones. Moving one place to the
+left makes a digit worth ten times as much. We call this system
+*decimal*, or base 10.
 
-A computer has only two digits, 0 and 1, because a switch is either off
-or on. One of these 0s or 1s is called a *bit*. Counting with only two
-digits is called *binary*, or base 2. It works the same way as our
-counting, with one change. Each column is worth two times the column to
-its right.
+What if we only had two digits? We could use 0 and 1 to record
+whether a switch was off or on. Each of those digits is a *bit*,
+short for *binary digit*.
+
+In *binary*, or base 2, we still count in columns. This time the
+value of each column is double the one to its right. Let’s see
+how that works for `1101`.
 
 | Column worth | 8 | 4 | 2 | 1 |
 |---|---|---|---|---|
 | Bits of `1101` | 1 | 1 | 0 | 1 |
 
-So the binary number `1101` means one 8, one 4, no 2 and one 1. In
-symbols, with a small 2 to say which base we are in:
+The 1s tell us to include 8, 4 and 1. The 0 tells us to leave
+out 2. Written as powers of 2, the same calculation looks like
+this. The small 2 beside `1101` tells us the base.
 
 $$1101_2 = 1 \times 2^3 + 1 \times 2^2 + 0 \times 2^1 + 1 \times 2^0 = 8 + 4 + 0 + 1$$
 
-Before you run the next cell, calculate that. In Python, `0b` in front of
-a number means "this is binary". Run it to check.
+What total do you get? Python uses the prefix `0b` to read a
+number in binary. The two lines below give us a way to check
+both readings of the table.
 
 ```python exec
 id: everything-is-counting-1
@@ -124,15 +128,17 @@ print(0b1101)
 print(8 + 4 + 0 + 1)
 ```
 
-Both lines print 13. The first is Python reading the binary for us. The
-second is the same sum we did by hand.
+Both lines print `13`. By default, Python displays the result
+in decimal even when we’ve written the input in binary.
 
 ### Your turn
 
-1. Change `0b1101` to `0b1111` and run the cell. Did it show what you
-   expected?
-2. Try `0b10000`. Why is it one more than `0b1111`?
-3. Make up a row of 0s and 1s of your own, find its value, and check.
+The next cell starts with `0b1111`. Only one bit has changed
+from `0b1101`. How much does that add to the value?
+
+What would come next if we kept counting? You could try
+`0b10000`, then choose a pattern of your own and use the column
+values to predict what Python will print.
 
 ```python exec
 id: everything-is-counting-2
@@ -141,17 +147,23 @@ print(0b1111)
 
 ## From a number to its bits
 
-To go the other way, we need a recipe, like the ones on
-[Recipes are algorithms](tutorial:recipes-are-algorithms):
+Suppose we know the number is 13. How could we recover those
+four bits? Every column except the ones column is worth an even
+number. Since 13 is odd, its last bit has to be 1.
 
-1. Halve the number, and write down the remainder, 0 or 1.
-2. Keep the half, without the remainder.
-3. Repeat until the number is 0.
-4. Read the remainders from the last one back to the first.
+That gives us a recipe of the kind we explored in
+[Recipes are algorithms](tutorial:recipes-are-algorithms).
+For a positive whole number, we can work one bit at a time.
 
-`// 2` halves and drops the remainder, and `% 2` gives the remainder
-that `//` dropped. The cell below follows the recipe for 13, one
-halving per pair of lines. Can you guess the four remainders first?
+1. Divide by 2. Record the remainder, either 0 or 1.
+2. Use the whole part of the result for the next division.
+3. Repeat until the whole part is 0.
+4. Read the remainders in reverse order. We found the rightmost
+   bit first.
+
+For 13, `13 // 2` gives 6 and `13 % 2` gives 1. The cell below
+shows each division and its remainder. Which bit would you
+expect to find next, now that we’re working with 6?
 
 ```python exec
 id: everything-is-bits-1
@@ -165,14 +177,15 @@ number = number // 2
 print(number // 2, "remainder", number % 2)
 ```
 
-The remainders are 1, 0, 1, 1. Read from the last back to the
-first, they spell `1101`, where we started. Look again at the
-recipe. It is `digit_at` in base 2, one place at a time.
+The remainders come out as 1, 0, 1, 1. Reading them back gives
+`1101`. We’ve done the job of `digit_at` in base 2, starting
+at place 0. If our starting number were zero, we could write
+`0` straight away.
 
-Writing the same two lines four times is tiring. Python can repeat lines
-for us with a loop, and Unit 3 is all about loops. For now, we can use
-a recipe Python already knows. `format(13, "b")` gives 13 written in
-binary, as text.
+For a longer number we’d need more divisions. In Unit 3 we’ll
+see how a loop can repeat those steps for us. For now Python
+has a built-in function we can use. `format(13, "b")` returns
+the binary digits of 13 as text.
 
 ```python exec
 id: everything-is-bits-2
@@ -182,19 +195,27 @@ print(format(100, "b"))
 
 ### Your turn
 
-1. Find 25 in binary by hand, with the halving recipe.
-2. Check your answer by changing `100` in the cell above to `25`.
-3. Then check it the other way: put `0b` in front of your answer and print it.
+What would 25 look like in binary? You could work through the
+divisions on paper, then replace `100` with `25` in the cell
+above to check. To go back the other way, put `0b` in front
+of your digits inside `print(...)`.
 
 ## How many bits is enough?
 
-The seven *segments*{.term} of a display digit, from
-[Numbers a computer can hold](tutorial:numbers-a-computer-can-hold#powers-and-how-many-times),
-are seven switches. So a digit's pattern is 7 bits. Give segment a the
-ones column, b the twos, c the fours, and so on up to g, the 64s. Then
-the digit 1, which lights b and c, is `0000110`, and the digit 8, which
-lights them all, is `1111111`. A lot of real code for these displays
-numbers the segments in this same order.
+How can we tell a display which bars to light? We can give each
+of its seven *segments*{.term} a bit of its own. Here’s the
+[display from the last lesson](tutorial:numbers-a-computer-can-hold#powers-and-how-many-times)
+with the bits in order from left to right.
+
+| Segment | g | f | e | d | c | b | a |
+|---|---|---|---|---|---|---|---|
+| Position | middle | upper left | lower left | bottom | lower right | upper right | top |
+| Value | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
+
+The digit 1 lights only b and c, giving `0000110`. The digit 8
+lights all seven, giving `1111111`. The cell below prints the
+number stored for each pattern. What would the display draw
+for the third one?
 
 ```python exec
 id: everything-is-bytes-1
@@ -208,33 +229,35 @@ id: everything-is-segments-guess
 type: multiple-choice
 answer: 3
 
-The last line's pattern, `1011011`, lights segments g, e, d, b and a.
-Which digit is that?
+Reading `1011011` from left to right gives us g, e, d, b and a.
+Which digit do those five segments draw?
 
 - 1
   - A 1 lights only the two segments on the right.
 - 7
   - A 7 lights the top and the two on the right, with no middle.
 - 2
-  - g, e, d, b and a: the top, upper right, middle, lower left and bottom make a 2.
+  - The top, upper right, middle, lower left and bottom form a 2.
 - 9
   - A 9 lights the upper left segment, f, and the lower right, c.
 ```
 
-Eight bits together are called a *byte*. The smallest byte is
-`00000000`, which is 0, and the largest is `11111111`, which is 255. So
-one byte holds $2^8 = 256$ different values. A digit's seven bits fit in
-one byte with a bit to spare, and display code often uses that eighth
-bit for the decimal point.
+A *byte* is a group of eight bits. For each of the 128 ways to
+set the seven segments we have two choices for the spare bit.
+A display can use it to switch a decimal point on or off.
 
-A byte's limit has real effects. In the arcade game Pac-Man, the level
-number was kept in one byte. Players who reached level 256 found half
-the screen turned into nonsense, because the game had never planned for
-a number one byte cannot hold.
+That gives us $2^8 = 256$ patterns. If we use them to count from
+zero, the first is `00000000` (0) and the last is `11111111`
+(255). We’ve used one of our patterns on zero.
 
-The question also runs backwards. A Full HD screen has 2,073,600
-*pixels*{.term}. How many bits does it take to give each one its own number?
-That is "how many times do I double 1?", a logarithm. Predict, then run.
+Now let’s turn the question round. A Full HD screen has 2,073,600
+*pixels*{.term}. How many bits would we need to give every pixel
+a different number?
+
+Each extra bit doubles the number of patterns. Python’s `math.log2`
+tells us how many doublings would take us from 1 to 2,073,600.
+The second line of output lets us check whether 21 bits would
+give us enough patterns.
 
 ```python exec
 id: everything-is-bytes-2
@@ -244,17 +267,23 @@ print(math.log2(2073600))
 print(2 ** 21)
 ```
 
-It is about 20.98, so 20 bits are not quite enough and 21 are.
-$2^{21}$ is 2,097,152 numbers, enough for every pixel. Python's own
-whole numbers never run out of bits. Try `print(2 ** 100)` in the cell
-above.
+The first result is about 20.98. With 20 bits we’d have
+$2^{20} = 1{,}048{,}576$ patterns, well short of what we need.
+With 21 we have 2,097,152, enough for every pixel.
+
+When we use an integer in Python, we don’t have to choose its
+size in advance. Python can use more memory as the number grows.
+You could try `print(2 ** 100)` in the cell above.
 
 ## Adding in binary
 
-We add binary numbers the way we learned at school: column by column,
-from the right, carrying when a column is full. The only new fact is
-that a binary column is full at 2, so $1 + 1 = 10_2$: write 0, carry 1.
-Here is $0110_2 + 0111_2$, which is 6 + 7.
+What happens when two 1s meet in the same column? In binary
+$1 + 1 = 10_2$. We write 0 in that column and carry a 1 to the
+next column on the left. That’s the same exchange as swapping
+two ones for one two.
+
+Here’s $0110_2 + 0111_2$, or 6 + 7. The top row shows the
+carries above the columns where we’ll use them.
 
 | | 8 | 4 | 2 | 1 |
 |---|---|---|---|---|
@@ -263,9 +292,13 @@ Here is $0110_2 + 0111_2$, which is 6 + 7.
 | + | 0 | 1 | 1 | 1 |
 | = | 1 | 1 | 0 | 1 |
 
-From the right: 0 + 1 is 1. Then 1 + 1 is 10: write 0, carry 1. Then
-1 + 1 + the carried 1 is 11: write 1, carry 1. Last, 0 + 0 + the carried
-1 is 1. The answer is $1101_2$, which is 13.
+Reading from the right, the ones column gives 1. In the twos
+column we have two 1s, so we write 0 and carry 1. That leaves
+three 1s to add in the fours column.
+
+Three in binary is `11`. We write 1 in the fours column and carry
+1 into the eights. We end up with $1101_2$. The next cell shows
+the sum in decimal and in binary.
 
 ```python exec
 id: everything-is-adding-1
@@ -275,8 +308,9 @@ print(format(0b0110 + 0b0111, "b"))
 
 ### Your turn
 
-1. Add $1011_2 + 0101_2$ by hand, carrying where you need to.
-2. Check your answer in the cell below.
+How many columns will the answer to $1011_2 + 0101_2$ need?
+After working through the carries, you can adapt either line
+from the previous cell to check your sum below.
 
 ```python exec
 id: everything-is-adding-2
@@ -285,22 +319,27 @@ id: everything-is-adding-2
 
 ## Hexadecimal: binary, written short
 
-Long rows of bits are hard for people to read. Is `11111111` eight 1s,
-or seven? So programmers often use *hexadecimal*, or base 16. It needs
-sixteen digits, so after 0 to 9 it uses the letters A to F, where A is
-10 and F is 15.
+A row of four bits has $2^4 = 16$ possible patterns. What if
+each pattern had a single symbol of its own? We could write a
+whole row of our picture with just one character.
 
-Hexadecimal is useful because one hex digit is exactly four bits. Four
-bits make $2^4 = 16$ patterns, one for each hex digit.
+That’s the idea behind *hexadecimal*, or *hex* for short. It’s
+base 16. The first ten digits are 0 to 9, then A, B, C, D, E
+and F stand for 10 through 15. Here are a few of the patterns
+we’ll use.
 
 | Hex | 0 | 1 | 6 | 7 | 9 | F |
 |---|---|---|---|---|---|---|
 | Bits | 0000 | 0001 | 0110 | 0111 | 1001 | 1111 |
 
-So a byte is always two hex digits. The display's 8, `01111111`, splits
-into `0111 1111`, which is `7F`. In Python, `0x` in front of a number
-means hexadecimal, and `format(n, "X")` writes a number in hex with
-capital letters. What do you think each line prints?
+We can write a byte with two hex digits. The display’s 8 with
+the decimal point off is `01111111`. Splitting it into `0111`
+and `1111` gives us `7F`.
+
+Python uses `0x` to read a number in hex. To go the other way,
+`format(n, "X")` gives us hex digits as text, using capital
+letters. Which results below would you expect to describe the
+same number?
 
 ```python exec
 id: everything-is-hex-1
@@ -312,16 +351,20 @@ print(format(0b1111111, "X"))
 
 ## Tools for your toolkit
 
-Your toolkit started with `digit_at` on
+The first two lines give `255` and `127`. The last two give
+`FF` and `7F`. Let’s add three functions to the *toolkit*{.term}
+we started with `digit_at` on
 [Numbers a computer can hold](tutorial:numbers-a-computer-can-hold).
-Here are three more. `to_binary` and `pixel_row` are complete. `to_hex`
-has one line for you to finish. The `?` should be the letter that asks
-`format` for hexadecimal.
 
-`pixel_row` turns a number into a row of pixels, `#` for each 1 bit and
-`.` for each 0. It uses two new moves on text. `zfill(width)` fills the
-text with 0s on the left until it is `width` long, and `replace` swaps
-one character for another, everywhere in the text.
+- `to_binary` returns the digits of a whole number in binary.
+- `to_hex` will do the same in hex once we replace the `?`
+  with the letter that tells `format` to use capital hex digits.
+- `pixel_row` turns each 1 into a `#` and each 0 into a dot.
+
+A row needs four pixels even when its first pixel is dark.
+For example, `to_binary(6)` gives `"110"`. Calling `.zfill(4)`
+adds a zero on the left to make `"0110"`. Two calls to
+`.replace` then turn that text into `".##."`.
 
 ```python exec
 id: everything-is-toolkit
@@ -368,10 +411,9 @@ def pixel_row(bits, width=4):
     return ones_and_zeros.replace("1", "#").replace("0", ".")
 ```
 
-How do your three tools compare with one way to write them? The table
-below runs the same calls on your tools and on a solution, side by side.
-Until `to_hex` is finished, its rows show `ValueError` in your column.
-Python does not know a format called `?`.
+Defining `to_hex` and calling it are two separate steps. We can
+run the cell with the `?` still in place. What happens when the
+comparison table actually calls the function?
 
 ```inputs
 for: everything-is-toolkit
@@ -408,25 +450,30 @@ def pixel_row(bits, width=4):
 
 ### Your turn
 
-1. Compare before you change anything. Which rows are different, and
-   what does your column show for them?
-2. Finish `to_hex`, run the toolkit cell again, and compare again.
-3. What is 100 in hexadecimal? Find it by hand first, then run
-   `print(to_hex(100))` to see what Python says.
+1. Before editing the cell, compare the two columns. A
+   `ValueError` in the `to_hex` rows tells us that `format`
+   doesn’t recognise `"?"`.
+2. Which letter did we use in the last section? Once you’ve
+   replaced the `?`, run the toolkit cell and compare again.
+3. How many sixteens fit into 100, and what’s left? You can
+   check your hex digits with `print(to_hex(100))`.
 
 ## A digit drawn in pixels
 
-Now the 8 from the top of the page. It is drawn in a *pixel font*: each
-digit is a small grid of pixels, here 4 pixels wide and 7 tall. Each row is 4 pixels, so each row is 4 bits,
-and 4 bits are one hex digit. The 8's rows are `.##.`, `#..#`, `#..#`,
-`.##.`, `#..#`, `#..#` and `.##.`, which are 6, 9, 9, 6, 9, 9, 6. So
-the whole digit is seven hex digits: `0x6996996`. So the 8 really
-is in the number.
+Let’s go back to the 8. This time we’re using a *pixel font*,
+where each digit is drawn on a grid four pixels wide and seven
+tall. The top row, `.##.`, gives us `0110` in binary, or 6 in
+hex. The next row, `#..#`, gives us `1001`, or 9.
+
+Reading down the rows, we get `0x6996996`. Where would you
+expect the other two 6s to appear in the picture?
 
 <img src="eight-as-bits.svg" alt="The digit 8 drawn on a grid 4 pixels wide and 7 pixels tall. Beside each row are its bits and its hex digit: 0110 is 6, 1001 is 9, 1001 is 9, 0110 is 6, 1001 is 9, 1001 is 9, and 0110 is 6. Read from top to bottom, the hex digits make 0x6996996.">
 
-To draw it, we need each hex digit on its own. `digit_at` does that in
-base 16. Place 6 is the top row, and place 0 is the bottom one.
+To draw the picture, `digit_at(eight, 6, 16)` picks out the digit
+in place 6 using base 16. We count places from the right starting
+at 0, so place 6 gives us the first row and place 0 the last.
+Each call to `pixel_row` draws one of those rows.
 
 ```python exec
 id: everything-is-glyph-1
@@ -440,10 +487,11 @@ print(pixel_row(digit_at(eight, 1, 16)))
 print(pixel_row(digit_at(eight, 0, 16)))
 ```
 
-And here is something I find strange and a little lovely. `0x6996996`
-is also an ordinary number: `print(0x6996996)` gives 110717334. To
-the computer, a number, a row of bits and a picture of an 8 are one
-thing. Only we decide what it means.
+Here’s something I find strange and a little lovely. If we ask
+Python to `print(0x6996996)`, it shows `110717334`. We can give
+that same number to the program above and see an 8. The bits
+haven’t changed. What makes them a picture is our agreement
+about how to read them.
 
 <aside class="dl-note" id="everything-is-note-font">
 
@@ -456,35 +504,41 @@ that each row is exactly one hex digit.
 
 ### Your turn
 
-1. Change `eight` to `0x691248F`. Before you run it, can you guess which
-   digit it draws?
-2. Design a digit of your own on the 4 by 7 grid, on paper. Write each
-   row as 4 bits, then as one hex digit, and draw it.
+What would `0x691248F` draw? The last row has an F, so all four
+pixels will be lit. You can check your prediction by changing the
+value of `eight` in the cell above.
+
+For a design of your own, you could start with a four-by-seven
+grid on paper, then turn each row into four bits and one hex
+digit. Would someone else be able to draw it from your number?
 
 ## How #FF8800 makes orange
 
-Each pixel on a colour screen is three tiny lights: red, green and
-blue. Each light has a brightness from 0 (off) to 255 (as bright as it
-goes). That is one byte per light, so two hex digits per light, and a
-colour like `#FF8800` is three bytes in a row:
+On a web page, six hex digits after a `#` can describe a colour.
+We read them in pairs, first red, then green, then blue. Each
+pair gives a value from `00` (0) to `FF` (255).
+
+Here’s how `#FF8800` splits into three bytes.
 
 | | Red | Green | Blue |
 |---|---|---|---|
 | Hex | FF | 88 | 00 |
-| Brightness | 255 | 136 | 0 |
+| Value in decimal | 255 | 136 | 0 |
 
-Red is full, green is about half, and blue is off. Red light and some
-green light together look orange to our eyes.
+The red value is as high as it can go, green is a little over
+halfway up the scale and blue is zero. That combination gives
+us orange.
 
 ```question
 id: everything-is-colour-guess
 type: multiple-choice
 answer: 3
 
-Using the same idea, what colour is `#0088FF`?
+What colour would we get if we swapped the red and blue
+values to make `#0088FF`?
 
 - a bright red
-  - Red is the first pair, `00` here: none at all.
+  - The first pair gives the red value. Here it’s `00`.
 - a dark orange
   - Orange needs a lot of red, and `00` is none.
 - a sky blue
@@ -493,9 +547,10 @@ Using the same idea, what colour is `#0088FF`?
   - A grey has all three pairs equal.
 ```
 
-The next cell draws a few colours side by side. The square brackets
-make a list, a way to keep several values together. We meet lists
-properly in Unit 5.
+The next cell draws four colours side by side. The square
+brackets group the colour codes into a *list*. A second list,
+`[1, 1, 1, 1]`, gives the four bars equal heights. We’ll take
+a closer look at lists in Unit 5.
 
 ```python exec
 id: everything-is-colour-1
@@ -507,21 +562,24 @@ plt.yticks([])
 plt.bar(colours, [1, 1, 1, 1], color=colours)
 ```
 
-`#888888` has all three lights at the same brightness, so it is a grey.
-Any colour with three equal bytes is a grey, from `#000000` (black) to
-`#FFFFFF` (white).
+In `#888888` all three values are equal. We can use equal
+values to choose any of the 256 shades of grey, from `#000000`
+(black) to `#FFFFFF` (white).
 
 ### Your turn
 
-1. Change one colour to a darker orange, with each light about half as
-   bright as in `#FF8800`.
-2. Make a colour of your own, add it to the list of colours, and add a
-   fifth `1` to the list of heights so the two lists match.
+How could you make a darker version of `#FF8800`? One route
+is to halve each of the three values, rounding down to a whole
+number. To compare the two oranges, you can add your colour
+to `colours` and a fifth `1` to the list of heights.
 
 ## Why 0.1 + 0.2 is not 0.3
 
-So far we have used whole numbers. What about a number with a decimal
-point? Before you run this cell, say what you expect each line to print.
+So far we’ve used whole numbers. On paper, one tenth plus two
+tenths is exactly three tenths. The first line below prints
+Python’s sum. The second uses `==` to check whether the result
+equals the value Python stores for `0.3`. What do you expect
+to see?
 
 ```python exec
 id: everything-is-float-1
@@ -529,21 +587,23 @@ print(0.1 + 0.2)
 print(0.1 + 0.2 == 0.3)
 ```
 
-Python says `0.30000000000000004`, and `False`. That looks like a
-mistake, but it is not. It comes from the space that Python's decimals live in.
+Python prints `0.30000000000000004` and then `False`. Where
+did that last 4 come from?
 
-A *float*{.term} is kept in binary too. After the point, binary columns are worth
-a half, a quarter, an eighth, and so on. Some numbers can be made from
-those exactly: $0.75$ is a half plus a quarter. But no set of halves,
-quarters and eighths adds up to a tenth exactly. In binary, 0.1 repeats
-for ever:
+Python stores values like `0.1` as a type of number called a
+*float*{.term}. To see how that works, imagine extending our
+binary table to the right of the point. Each new column is
+worth half as much as the one before it.
+
+We can make $0.75$ with a half and a quarter, so in binary it’s
+$0.11_2$. For one tenth we need a pattern that repeats forever.
 
 $$0.1 = 0.000110011001100110011\ldots_2$$
 
-It is like writing $\frac{1}{3}$ in our own digits: $0.3333\ldots$
-never ends, and wherever we stop, we are a tiny bit off. The computer
-stops after about 16 digits' worth, so it keeps a number very close to
-0.1, not 0.1 itself. The next cell shows 20 digits of what is kept.
+We meet the same problem in decimal with $\frac{1}{3} = 0.333\ldots$.
+A float has room for a limited number of binary digits, so
+Python rounds to a nearby value. The next cell shows each
+stored value to 20 decimal places.
 
 ```python exec
 id: everything-is-float-2
@@ -551,11 +611,14 @@ print(format(0.1, ".20f"))
 print(format(0.75, ".20f"))
 ```
 
-`0.75` is kept exactly. `0.1` is not. When two numbers that are both a
-little off are added, the small errors can show.
+The extra places for `0.75` are all zeros. For `0.1`, we can
+see the small difference between one tenth and the value Python
+stored. Rounding happens when Python stores `0.2` and `0.3` too,
+and can happen again when it adds two floats.
 
-So in the space of fractions, ℚ, the move "check that two answers are
-equal with `==`" works. In the space of floats, it can fail. With floats, we ask "are these close enough?":
+The `==` operator compares the stored values exactly. What if we
+only need the sum to agree with 0.3 to ten decimal places? What
+if the amounts are prices we could count in whole cents?
 
 ```python exec
 id: everything-is-float-3
@@ -563,27 +626,23 @@ print(round(0.1 + 0.2, 10) == 0.3)
 print(10 + 20 == 30)
 ```
 
-The second line shows another way, which banks and shops use: count
-money in whole cents, where binary has no trouble at all. The page
-[How a computer stores a number](tutorial:how-a-computer-stores-a-number)
-has the full story, for anyone who wants it.
+Both lines print `True`. The first rounds the sum before
+comparing it. The second adds 10 cents and 20 cents as integers,
+so the whole calculation is exact. There’s more about how
+floats work in
+[How a computer stores a number](tutorial:how-a-computer-stores-a-number).
 
 <details class="dl-why"><summary>Why this way?</summary>
 
-To turn a number into binary, this page did the halving by hand, then
-gave the job to Python's `format()`. Your toolkit's `to_binary` is one
-line that calls it. A common exercise is to write the whole halving
-recipe as a loop of your own.
+Why work through four divisions by hand if `format(13, "b")`
+can give us the answer in one line? I wanted us to see why
+the first remainder belongs on the right. Once we can explain
+that, we can use `format` to try out different pictures without
+doing all those divisions for every row.
 
-That exercise is a good one. It shows every step, and it practises
-loops.
-
-But loops come in Unit 3, so the choice was to wait, or to use the tool
-Python already has. "What does this space let us do?" includes what the
-space gives us without asking. Programmers also need to know when to use
-a tool that is already there. The halving recipe is still on
-the page, in words and done by hand, so nothing about how it works is
-hidden.
+When we get to loops in Unit 3, we’ll have another way to
+explore the same idea. How would we write a function to do the
+divisions and put the remainders in the right order?
 
 </details>
 
@@ -591,28 +650,30 @@ hidden.
 
 | Question | On this page |
 |---|---|
-| What is named here? | A column's worth (1, 2, 4, 8…), a bit, a byte, and the tools `to_binary`, `to_hex` and `pixel_row` |
-| What is promised? | Each tool's *docstring*{.term}, checked by `assert`; `0x6996996` promises a picture of an 8, and `#FF8800` three brightnesses |
-| What happens when? | The halving recipe, step by step; the carries in binary addition, from right to left; the rows of a digit, top to bottom |
-| What does this space let us do? | Python's whole numbers grow as needed; a byte stops at 255; floats keep a tenth only nearly |
+| What is named here? | A bit, a byte, the places in a number and each of our three new functions. |
+| What is promised? | Each function’s *docstring*{.term} says what it should return. The comparison table lets us check examples. |
+| What happens when? | We find bits from right to left by dividing, then draw the rows of the 8 from top to bottom. |
+| What does this space let us do? | A byte gives us 256 patterns. Python can use more bits for larger integers, while a float has limited precision. |
 
 ## What we have now
 
 | Term or move | What it means |
 |---|---|
 | bit | one 0 or 1 |
-| binary, base 2 | counting with two digits; columns worth 1, 2, 4, 8… |
-| byte | eight bits; 256 values, 0 to 255 |
-| hexadecimal, base 16 | digits 0–9 and A–F; one hex digit is four bits |
+| binary, base 2 | Each place is worth twice the place to its right. |
+| byte | eight bits, giving 256 patterns |
+| hexadecimal, base 16 | digits 0–9 and A–F, with four bits per digit |
 | `0b1101`, `0xFF` | a number written in binary, or in hex, in Python |
 | `format(n, "b")`, `format(n, "X")` | a whole number as binary text, or as hex text |
-| `#RRGGBB` | a colour as three bytes: red, green, blue |
-| `to_binary(n)`, `to_hex(n)`, `pixel_row(bits, width=4)` | your three new toolkit tools |
-| `0.1 + 0.2` | not exactly `0.3`, because 0.1 has no exact binary form |
+| `#RRGGBB` | a colour written as three pairs of hex digits for red, green and blue |
+| `to_binary(n)`, `to_hex(n)` | functions that return the digits as text |
+| `pixel_row(bits, width=4)` | a function that draws a row of lit and dark pixels |
+| `0.1 + 0.2` | a sum of two floats that have both been rounded to fit |
 
-Ready to try some on your own? The practice page is next. After it,
-[When Python says no](tutorial:when-python-says-no) is about the red
-text that appears when a move is not allowed.
+On the practice page you can design colours, read a new picture
+and work out when a counter will run out of space. After that,
+[When Python says no](tutorial:when-python-says-no) explores how
+to read an error message and decide what to try next.
 
 ## Where to read more
 
