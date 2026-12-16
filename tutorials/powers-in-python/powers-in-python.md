@@ -1,7 +1,7 @@
 ---
 title: "Powers: a closer look at ** and ^"
 year: "2026-2027"
-version: 2026.11.30.1
+version: 2026.12.16.1
 ---
 
 # Powers: a closer look at ** and ^

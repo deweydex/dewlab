@@ -1,7 +1,7 @@
 ---
 title: "Two names, one list: a closer look at copying"
 year: "2026-2027"
-version: 2026.11.30.1
+version: 2026.12.16.1
 ---
 
 # Two names, one list: a closer look at copying

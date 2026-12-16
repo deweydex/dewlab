@@ -1,7 +1,7 @@
 ---
 title: "Variables, data types and text"
 year: "2026-2027"
-version: 2026.11.30.1
+version: 2026.12.16.1
 worlds:
   secret-messages: Codes and hidden messages, the kind spies and puzzle-setters make.
   pixel-art: Pictures made of small squares, the way a screen draws them.
@@ -56,10 +56,10 @@ using information that we have obtained or calculated earlier. We'll
 also explore the different kinds of information our programs might
 need to represent, including text and its individual characters.
 
-As on the previous page, the "Choose a world" box lets you select a
-context for your work. The explanations are shared by both worlds,
-while the problems and small program near the end depend on your
-choice.
+Which values might we want to keep track of? In **Secret messages**
+we’ll work with letters and their positions in the alphabet. In
+**Pixel art** we’ll work with pixels and their brightness. We can
+switch between the two in **Choose a world**.
 
 ## Variables: giving names to things
 
@@ -500,8 +500,8 @@ What will the new brightness be?
 - 4
   - 250 plus 10 is 260, which is past 255. Going back round to 0 leaves 4.
 - 260
-  - This is the sum, without going back round. No pixel has a brightness of
-    260.
+  - The sum is 260. Our scale only goes up to 255. What does `% 256`
+    do to the sum?
 - 240
   - That is 10 less, not 10 more.
 ```
@@ -512,6 +512,10 @@ Adding ten to 250 gives 260, but the remainder after division by
 when we explored the repeating hours of a clock. Here, instead
 of a cycle of 24 values, we have a cycle of 256. What would the
 program display if we removed `% 256` from the expression?
+
+With our rule, adding ten to a very light pixel makes it almost black.
+If we were trying to brighten a photograph, what might we want to
+happen at 255 instead?
 
 <details class="dl-answer"><summary>What each line does</summary>
 

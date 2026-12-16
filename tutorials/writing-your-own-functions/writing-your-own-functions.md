@@ -1,7 +1,7 @@
 ---
 title: "Writing your own functions"
 year: "2026-2027"
-version: 2026.11.30.1
+version: 2026.12.16.1
 worlds:
   secret-messages: Codes and hidden messages, the kind spies and puzzle-setters make.
   pixel-art: Pictures made of small squares, the way a screen draws them.
@@ -37,11 +37,12 @@ def welcome():
 What will appear under the cell?
 
 - Welcome to the lab
-  - The `print` line is right there in the cell.
+  - The `print` line is indented under `def`. When will Python run it?
 - Nothing
   - `def` gives the steps a name. It does not run them.
 - welcome
-  - This is what you would see if Python printed the name.
+  - `welcome` is the name we’ve given the function. Which line asks
+    Python to display anything?
 ```
 
 The cell defines a *function*{.term} called `welcome`. Python now knows
@@ -62,10 +63,9 @@ work with and return a result that other parts of a program can use.
 
 ## Defining a function
 
-A *function* groups code into a reusable operation. After defining the
-function, we can call that operation whenever we need the result or
-behaviour. The example below allows the caller to supply a different
-name each time.
+Our two calls to `welcome()` produced the same message. What if we
+wanted to greet a different person each time? In the next cell, each
+call to `greet` supplies a name.
 
 ```python exec
 id: functions-reusable-algorithms-1
@@ -126,10 +126,12 @@ positions determine which value each receives.
 
 <div class="dl-world" data-world="secret-messages">
 
-In the previous tutorial, we built a table for a Caesar shift of 3.
-Could we turn that program into a function called `print_code_table(shift)`
-that produces a table for any shift? Each line should display an original
-letter beside its encoded counterpart.
+A Caesar shift of 3 moves each letter three places along the alphabet.
+A becomes D. Near the end we wrap back to the start, so Z becomes C.
+
+Could we write a function called `print_code_table(shift)` that works
+for any shift? We’d like one line for each letter of the alphabet,
+with the original letter and its coded partner side by side.
 
 The cell below gives us space to define the function and compare two
 calls, using shifts of 3 and 13. What would happen if the shift were 26?
@@ -142,9 +144,10 @@ id: your-turn-1--secret-messages
 ```
 
 ```hint
-The loop from [Repeating steps with loops](tutorial:repeating-yourself)
-that printed the table for a shift of 3 goes inside the function. Where
-did it use the number 3?
+In the Secret messages version of
+[Repeating steps with loops](tutorial:repeating-yourself), a loop
+prints a table for a shift of 3. Where in that loop could we use
+`shift` in place of `3`?
 ```
 
 ```solution

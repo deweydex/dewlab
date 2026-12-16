@@ -1,7 +1,7 @@
 ---
 title: "A program of your own"
 year: "2026-2027"
-version: 2026.11.30.1
+version: 2026.12.16.1
 worlds:
   secret-messages: Codes and hidden messages, the kind spies and puzzle-setters make.
   pixel-art: Pictures made of small squares, the way a screen draws them.
@@ -273,8 +273,14 @@ develop further. The following checklist can help us prepare that release.
   including a boundary case.
 - [ ] Somebody else has tried the program and we have gathered feedback
   about their experience.
-- [ ] We have kept a copy of the release. On this page, **Export a copy**
-  in the Notes panel offers one way to do that.
+- [ ] We’ve saved a copy of the program and checked that we can open it
+  again.
+
+If we wrote the program in the Notebook, we can open **Settings** and
+choose **.py** under **Keep a copy**. To try the saved file, we can use
+**Load a .ipynb or .py** in the Notebook. **Export a copy** in this
+page’s Notes panel saves our tutorial work. It leaves out the program
+we wrote in the Notebook.
 
 A copy of this version and its tests provides a reference point for
 Release 2. When we add something, we can investigate both the new

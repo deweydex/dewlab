@@ -1,7 +1,7 @@
 ---
 title: "Sorting a list: bubble, insertion and selection sort"
 year: "2026-2027"
-version: 2026.11.30.1
+version: 2026.12.16.1
 worlds:
   secret-messages: Codes and hidden messages, the kind spies and puzzle-setters make.
   pixel-art: Pictures made of small squares, the way a screen draws them.
@@ -445,10 +445,12 @@ def how_often(letter):
 by_count = sorted(counts, key=how_often, reverse=True)
 print(by_count)
 ---
-H, then W. If H is a coded E and W a coded T, both are three letters on,
-so a shift of 3 is a plausible hypothesis. The two frequencies agree
-with that hypothesis, but checking whether the decoded message is
-meaningful remains important.
+H comes first with 9 occurrences, then W with 6. K and L each occur
+3 times. Python keeps tied letters in their original order, so K is
+third here. What would change if L came before K in the dictionary?
+
+If E became H and T became W, both moved three places. We could try
+shifting the message back three places and see whether it makes sense.
 ```
 
 A frequency ranking gives us a set of clues. What if the most

@@ -1,7 +1,7 @@
 ---
 title: "Algorithms, pseudocode and your first Python"
 year: "2026-2027"
-version: 2026.11.30.1
+version: 2026.12.16.1
 worlds:
   secret-messages: Codes and hidden messages, the kind spies and puzzle-setters make.
   pixel-art: Pictures made of small squares, the way a screen draws them.
@@ -33,26 +33,22 @@ What will appear under the cell?
   - The quotes tell Python where the text starts and ends. Are they part
     of the text?
 - print("Hello, world!")
-  - This is what you would see if Python displayed the source code rather
-    than executing the line.
+  - That’s the whole line we wrote. Which part have we asked `print`
+    to display?
 ```
 
 To run the cell, we can press its **Run** button, or hold Ctrl and press
 Enter. The first run on a page takes a few seconds while Python starts.
 
-That single line is a complete program. A *program* describes operations
-in a language that a computer can follow, and here the only operation
-involves a *function* called `print()`, a named tool for displaying
-values. The parentheses contain the value we want to display, while the
-quotation marks identify that value as text. The output is Hello, world!
+That single line is a complete *program*, a set of instructions a
+computer can follow. Here we’ve used a *function* called `print` to
+display a message. The parentheses hold what we want to display.
+The quotes tell Python where the text begins and ends.
 
-This is our starting point, whatever experience we bring to programming
-or mathematics. Over the coming weeks, we will explore the relationship
-between the two subjects, considering how a mathematical formula can
-describe a calculation and how a program might express that same
-calculation. By the end of this page, we will have experimented with
-Python's arithmetic operators and used them to turn a plan of our own
-into a small program.
+What else could we put between those parentheses? On this page we’ll
+use Python to do some arithmetic, then turn a plan of our own into a
+small program. Along the way we’ll see how the same calculation looks
+in a mathematical formula and in Python.
 
 ## How this page works
 
@@ -61,16 +57,13 @@ that we can edit and run, with the result appearing beneath each box.
 Python runs inside the browser tab, which means we can experiment with
 the language without installing anything on our computers.
 
-The "Choose a world" box beneath the title lets you explore programming
-through either of two contexts:
+In **Choose a world**, we can try the same programming ideas in two
+settings. In **Secret messages** we’ll count the taps needed to send a
+word. In **Pixel art** we’ll work out how many pixels fit on a screen.
 
-- Secret messages: codes, ciphers and hidden messages.
-- Pixel art: pictures made of small squares.
-
-Although the explanations are the same in both worlds, many of the
-problems will relate to the world you choose. Your work is saved
-separately for each one, so you can explore both and return to an earlier
-task whenever you like.
+What happens if we switch worlds partway through? The cells marked
+with a world name keep separate edits. The next cell is shared, so
+any changes we make there will appear in both worlds.
 
 The next cell contains three calculations, preceded by a *comment*,
 a note for the people reading the code rather than an operation for
@@ -94,19 +87,19 @@ What will the last line show?
 - 25
   - 100 shared into 4 is 25, a whole number.
 - 25.0
-  - Division in Python always gives a number with a decimal point.
+  - Here `/` gives a floating-point result, even though 4 divides
+    evenly into 100.
 - 100 / 4
   - Without quotes, Python evaluates the division rather than displaying
     the expression.
 ```
 
-Notice the difference between these expressions and our earlier
-`print("Hello, world!")`: we use quotation marks around text, whereas
-numbers and operators allow us to express a calculation directly.
-Dividing 100 by 4 gives `25.0`, a floating-point number, even though
-the mathematical result is a whole number. We'll explore that
-distinction on the next page, when we consider the different kinds of
-values we can represent in Python.
+What if we put quotes around the calculation? We can compare
+`print("100 / 4")` with `print(100 / 4)` in the cell above. The first
+displays the text between the quotes. In the second, Python divides
+100 by 4 and displays the result, `25.0`. We’ll come back to the
+difference between `25` and `25.0` in
+[Variables, data types and text](tutorial:storing-and-computing).
 
 {{include: setup/when-a-cell-does-not-do-what-you-expect.md}}
 
@@ -322,10 +315,8 @@ DIVIDE the height by 2, to find the middle down
 DISPLAY both
 ```
 
-We can then express the same plan in Python, associating the two
-dimensions with the names `width` and `height`. We will explore
-these associations in more detail on the next page,
-[Variables, data types and text](tutorial:storing-and-computing).
+In Python we can give the two measurements names, `width` and `height`.
+Which lines of the plan can we recognise in the next cell?
 
 ```python exec
 id: pseudocode-planning-before-coding-1
@@ -441,11 +432,12 @@ later = now + 5
 print(later)
 ```
 
-On the next page,
+We’ve used `**` for powers. What would Python make of `2 ^ 3`?
+[A closer look at powers](tutorial:powers-in-python) gives
+us a chance to test that idea. Then, in
 [Variables, data types and text](tutorial:storing-and-computing),
-we will develop ways of giving the values in our calculations names,
-so that a program can work with different information without our
-having to rewrite the calculation itself.
+we’ll see how names like `now` let us try different starting times
+without rewriting the calculation.
 
 ## Where to read more
 
@@ -462,7 +454,8 @@ Khan Academy. *Intro to algorithms*.
 <https://www.khanacademy.org/computing/computer-science/algorithms>. These
 lessons explore algorithms with examples and exercises.
 
-CrashCourse (2017). *Intro to Algorithms: Crash Course Computer Science
-#13.* <https://www.youtube.com/watch?v=rL8X2mlNHPM>. An eleven-minute video
-exploring what makes a procedure an algorithm, using examples of sorting
-and route finding.
+<span id="13-httpswwwyoutubecomwatchvrl8x2mlnhpm-it-explains-what-makes"></span>
+CrashCourse (2017). *Intro to Algorithms*, episode 13 of *Crash Course
+Computer Science*. <https://www.youtube.com/watch?v=rL8X2mlNHPM>.
+What makes a set of steps an algorithm? This eleven-minute video
+explores the question through sorting and finding a route.
