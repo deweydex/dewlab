@@ -3,14 +3,15 @@ entries:
   - term: "hops for a product, log(a × b) = log a + log b"
     kind: formula
     definition: >
-      The hops for a product are the hops of each part, added. hops(10 → 2
-      × 3) is hops(10 → 2) + hops(10 → 3). The usual way to write it is
-      log(a × b) = log a + log b.
+      When we multiply two positive numbers, we add their logarithms
+      in the same base. For example, the distance from 1 to 6 on a
+      base-10 slide rule is the sum of the distances from 1 to 2
+      and from 1 to 3.
     example: "math.log10(2) + math.log10(3)   # the same as math.log10(6)"
   - term: slide rule
     kind: concept
     definition: >
-      A slide rule is two rulers marked in hops, one above the other. Each
-      number sits at hops(10 → the number) from 1. Sliding one ruler along
-      the other adds two numbers' hops, and that multiplies the two
-      numbers.
+      A slide rule has scales that slide past one another. Each scale
+      marks equal distances for equal factors. The gap from 1 to 2
+      has the same width as the gap from 3 to 6. With the top 1
+      above the bottom 2, the top 3 sits above the bottom 6.
