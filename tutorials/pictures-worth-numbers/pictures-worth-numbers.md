@@ -1,7 +1,7 @@
 ---
 title: "Charts: choosing the right chart for your data"
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.16.1
 worlds:
   exoplanets: Planets around other stars, and the ways they were found.
   dinosaurs: Dinosaurs and their fossils, what has been found, where, and how old it is.
