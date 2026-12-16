@@ -2,7 +2,7 @@
 title: "Hops that add: logarithms of a product, and the slide rule — Practice"
 practice_for: hops-that-add
 year: "2026-2027"
-version: 2026.09.27.2
+version: 2026.12.16.1
 worlds:
   numbers: Normal numbers, like 3 and 10.
   squiggles: Shapes like ♡ and △, which can stand for any number.
