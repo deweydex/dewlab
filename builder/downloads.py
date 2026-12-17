@@ -643,6 +643,10 @@ NOTEBOOK_ASSET_FILES = (
     "examples/practice-quest-gate.ipynb",
     "examples/practice-cafe-order-taker.ipynb",
     "examples/practice-ip-address-checker.ipynb",
+    "examples/solution-word-chain-referee.ipynb",
+    "examples/solution-quest-gate.ipynb",
+    "examples/solution-cafe-order-taker.ipynb",
+    "examples/solution-ip-address-checker.ipynb",
 )
 
 

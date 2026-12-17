@@ -4707,9 +4707,9 @@ function wireToolbar() {
   document.getElementById("import-ipynb-file")?.addEventListener("change", handleImportFile);
   document.getElementById("reload-stale-imports")?.addEventListener("click", reloadStaleImports);
   document.getElementById("dismiss-stale-imports")?.addEventListener("click", hideStaleImportsNotice);
-  // Built-in worked examples and practice briefs — one listener for every button, keyed
+  // Built-in examples, practice briefs and solutions — one listener for every button, keyed
   // off the path/label already sitting in each button's own markup.
-  for (const btn of document.querySelectorAll("#dl-settings-download [data-example]")) {
+  for (const btn of document.querySelectorAll("#dl-settings [data-example]")) {
     btn.addEventListener("click", () => loadBuiltInExample(btn.dataset.example, btn.textContent.trim()));
   }
   document.getElementById("dismiss-import-compat")?.addEventListener("click", () => {
