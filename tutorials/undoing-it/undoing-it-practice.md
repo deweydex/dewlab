@@ -2,7 +2,7 @@
 title: "Inverse matrices: undoing a transformation — Practice"
 practice_for: undoing-it
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.17.1
 worlds:
   starships: Starships, and the structures they are built from.
   space-scenes: Stars, planets and the paths they take across the sky.
@@ -11,12 +11,18 @@ worlds:
 
 # Inverse matrices: undoing a transformation — Practice
 
-Find each determinant by hand before you run anything. It takes two
-multiplications and a subtraction, and soon it will be automatic. Your own
-`det`, `inverse` and the functions from the earlier pages are already
-loaded.
+Can we undo a move? If we can, how accurately can we recover a
+starting point from a measurement? You can explore both questions
+with sketches, calculations or the Python cells.
+
+The toolkit includes `det` and `inverse`. It can use your saved
+functions or the reference versions.
 
 ## Determinants
+
+**1.** One of the two matrices below sends every point onto a single
+line. Can you spot which one by looking at its columns? You can check
+your choice by working out both determinants or running the cell.
 
 ```python exec
 id: determinants-1
@@ -24,33 +30,37 @@ print(det([[3, 2], [1, 4]]))
 print(det([[5, -1], [10, -2]]))
 ```
 
-**1.** Find $\det\begin{bmatrix} 3 & 2 \\ 1 & 4 \end{bmatrix}$ and
-$\det\begin{bmatrix} 5 & -1 \\ 10 & -2 \end{bmatrix}$ by hand. Is there a
-link between the second matrix's columns that could have told you its
-answer first?
-
 <details class="dl-answer"><summary>answer</summary>
 
-$3(4) - 2(1) = 10$, and $5(-2) - (-1)(10) = 0$. The second column,
-$(-1, -2)$, is the first, $(5, 10)$, times $-\frac{1}{5}$. So "right" and
-"up" land on the same line, everything else does too, and the area is 0.
+In the second matrix the first column, $(5, 10)$, is $-5$ times the
+second, $(-1, -2)$. Both point along the same line, in opposite
+directions. Every point lands on that line.
+
+The first determinant is $3(4) - 2(1) = 10$.
+The second is $5(-2) - (-1)(10) = 0$.
 
 </details>
 
-**2.** A matrix has $\det = -4$. Does it have an inverse?
+**2.** A matrix has determinant $-4$. What does the minus sign tell
+us about the picture? Could we undo the move?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Yes. Only a determinant of exactly 0 means there is no inverse. $-4$
-means it scales areas by 4 and flips the picture over. Its inverse
-scales by $\frac{1}{4}$ and flips it back.
+A clockwise outline becomes anticlockwise and vice versa. The area
+grows by a factor of 4. Since the determinant is non-zero, the matrix
+has an inverse. It reverses the direction again and divides the area
+by 4.
 
 </details>
 
 ## Inverses
 
-**3.** Find the inverse of $\begin{bmatrix} 3 & 2 \\ 1 & 4 \end{bmatrix}$
-with the formula, then multiply the two together.
+**3.** Let's find the inverse of the first matrix from problem 1.
+The determinant is 10, so you could keep the entries as fractions
+and compare your result with the decimals Python prints.
+
+In exact arithmetic, $AA^{-1}$ is the identity matrix. How closely
+will Python reproduce it?
 
 ```python exec
 id: inverses-1
@@ -60,27 +70,41 @@ print(multiply(A, inverse(A)))
 ```
 
 ```predict
-Will the second line be exactly `[[1.0, 0.0], [0.0, 1.0]]`?
+Will the second line print exactly `[[1.0, 0.0], [0.0, 1.0]]`?
 
 - Yes
-  - A matrix times its inverse is the identity.
+  - That's the exact mathematical result. Look closely at the first row Python prints.
 - No, but very close
-  - Dividing by 10 leaves tiny rounding errors.
+  - Python represents some of these fractions approximately, which can affect the product.
 ```
 
 <details class="dl-answer"><summary>why</summary>
 
-The inverse is `[[0.4, -0.2], [-0.1, 0.3]]`, and the product is
-`[[1.0000000000000002, -1.1102230246251565e-16], [0.0, 1.0]]`. That is
-the identity, except for rounding in the sixteenth decimal place. The
-same kind of rounding makes `0.1 + 0.2 == 0.3` false. Compare such numbers after
-rounding them, or with `math.isclose`.
+The inverse is
+
+$$A^{-1} = \frac{1}{10}\begin{bmatrix} 4 & -2 \\ -1 & 3 \end{bmatrix}.$$
+
+The first line prints `[[0.4, -0.2], [-0.1, 0.3]]`. In the product,
+the top left entry is `1.0000000000000002`. At the top right we get
+`-1.1102230246251565e-16`. The `e-16` means “multiply by $10^{-16}$”,
+so that entry is very close to zero.
+
+Python stores these fractions as approximations in binary. To test
+whether an entry `v` is close enough to zero here, you could use
+`import math` and `math.isclose(v, 0, abs_tol=1e-12)`. The last part
+allows a difference of up to $10^{-12}$ in this example.
 
 </details>
 
-**4.** Solve $A\mathbf{x} = \mathbf{b}$ with $A = \begin{bmatrix} 2 & 1 \\
-5 & 3 \end{bmatrix}$ and $\mathbf{b} = (4, 9)$, by undoing $A$. Can you
-write `solve2(a, b)`, which returns the point that $A$ sends to $\mathbf{b}$?
+**4.** A point landed at $(4, 9)$. Where did it start? Here's the
+matrix that moved it.
+
+$$A = \begin{bmatrix} 2 & 1 \\ 5 & 3 \end{bmatrix}$$
+
+In $A\mathbf{x} = \mathbf{b}$, the unknown $\mathbf{x}$ is the
+starting point and $\mathbf{b}$ is the destination. Can you complete
+`solve2(a, b)` so it returns the starting point for any invertible
+2×2 matrix `a` and destination `b`?
 
 ```python exec
 id: undoing-solve2
@@ -98,8 +122,8 @@ solve2([[1, 0], [0, 2]], (3, 4))
 ```
 
 ```hint
-Where did the point start, before $A$ moved it to $\mathbf{b}$? Undo
-$A$: `transform(inverse(a), b)`.
+The function `transform` takes a matrix and a point. If the point you
+have is the destination, which matrix takes you back?
 ```
 
 ```solution
@@ -110,29 +134,41 @@ def solve2(a, b):
 
 print(solve2([[2, 1], [5, 3]], (4, 9)))
 ---
-It prints $(3.0, -2.0)$. Check it by moving it forwards: $2(3) + 1(-2) = 4$ and
-$5(3) + 3(-2) = 9$. The next page does this for any number of unknowns,
-without an inverse at all.
+The solution prints `(3.0, -2.0)`. Applying the original matrix gives
+$2(3) + 1(-2) = 4$ and $5(3) + 3(-2) = 9$, so we're back at the
+destination. The second test starts from a different destination.
+Which of its coordinates should stay the same?
 ```
 
 ## Products and determinants
 
-**5.** $\det(A) = 5$ and $\det(B) = 3$. What is $\det(AB)$? And if
-$\det(AB) = 0$, must both determinants be 0?
+**5.** Suppose $\det(A) = 5$ and $\det(B) = 3$. What is $\det(AB)$?
+
+For a different pair of matrices, the product has determinant zero.
+Must both matrices have determinant zero?
 
 <details class="dl-answer"><summary>answer</summary>
 
-It is 15. Doing $B$ then $A$ scales areas by 3 and then by 5. And no,
-one zero is enough. If either move flattens the picture, the other
-cannot undo that, whichever comes first.
+Applying $B$ multiplies the area by 3. Applying $A$ multiplies it by
+5 again, so the combined factor is 15.
+
+In general, $\det(AB) = \det(A)\det(B)$. One zero factor is enough.
+For example, a turn followed by a collapse still leaves us with zero
+area, even though the turn has determinant 1.
 
 </details>
 
-**6.** Two matrices, both with determinant $0.0001$:
-$A = \begin{bmatrix} 0.01 & 0 \\ 0 & 0.01 \end{bmatrix}$ and
-$B = \begin{bmatrix} 1 & 1 \\ 1 & 1.0001 \end{bmatrix}$. Undo each one on
-a point, then nudge the point by $0.0001$ and undo it again. Which
-answer moves more?
+**6.** A measurement of the final $y$ coordinate is off by just
+$0.0001$. How much could that change our estimate of where the
+point started?
+
+In exact arithmetic, `A` and `B` below both have determinant $0.0001$.
+One shrinks the picture evenly. The other's columns point in almost
+the same direction. Which would you expect to be more sensitive to
+the measurement error?
+
+The first line of output is for `B` and the second for `A`. Each shows
+two possible starting points, before and after the change to $y$.
 
 ```python exec
 id: undoing-ill-conditioned
@@ -144,26 +180,32 @@ print(transform(inverse(A), (0.02, 0.02)), transform(inverse(A), (0.02, 0.0201))
 
 <details class="dl-answer"><summary>why</summary>
 
-With $B$, a change in the fourth decimal place moves the answer from
-about $(1, 1)$ to about $(0, 2)$, a whole unit. With $A$, the answer
-moves only 100 times the nudge, because $A$ shrinks everything evenly.
-$B$'s columns point in nearly the same direction, so it squashes the
-plane almost flat, and undoing it means pulling apart two directions
-that are almost one. A matrix like $B$ is *ill-conditioned*. It has an
-inverse, but tiny changes in its input, such as rounding, make large
-changes in the answer.
+- With `B`, we go from about $(1, 1)$ to $(0, 2)$. One coordinate
+  falls by about 1 and the other rises by about 1.
+- With `A`, we go from $(2, 2)$ to $(2, 2.01)$. Only the second
+  coordinate changes, by $0.01$.
+
+The inverse of `A` multiplies both coordinates by 100. That scales up
+the measurement and the error together.
+
+With `B`, two quite different starting points can end up very close
+together. A small change relative to the measured position can mean
+a large change relative to the starting position. We call this
+problem *ill-conditioned*. The determinant alone didn't tell us
+how sensitive the answer would be.
 
 </details>
 
 ## Your world
 
-**7.** Each world asks whether a move can be undone.
+**7.** There's room below the starter code to test your idea.
+Which part of the output would you use to explain your choice?
 
 <div class="dl-world" data-world="starships">
 
-Two ships each record their manoeuvre as one matrix. Ship A's is
-`[[2, 1], [1, 1]]` and ship B's is `[[2, 1], [4, 2]]`. Which ship can fly
-back along its path, and what does the other one's matrix do to it?
+A display uses two different matrices to draw the same ship. In
+which view could we recover the original outline from the transformed
+points? What would the other view look like?
 
 ```python exec
 id: undoing-world--starships
@@ -173,7 +215,9 @@ ship_b = [[2, 1], [4, 2]]
 ```
 
 ```hint
-Find both determinants. Then draw each ship after its manoeuvre.
+Compare the two rows of `ship_b`. What does their relationship tell
+you about the new coordinates? You can use `draw_shapes` to compare
+the outlines.
 ```
 
 ```solution
@@ -183,20 +227,24 @@ ship_b = [[2, 1], [4, 2]]
 print(det(ship_a), det(ship_b))
 draw_shapes([ship, transform_all(ship_a, ship), transform_all(ship_b, ship)])
 ---
-Ship A's determinant is 1. The manoeuvre leans and stretches the ship
-but keeps its area, and `inverse` undoes it. Ship B's is 0. Every point
-lands on the line $y = 2x$, and the ship becomes a streak with no width.
-Its second row is twice its first, and that always makes the
-determinant 0.
+The cell prints `1 0`. Ship A changes shape and keeps its area, so
+we can use the inverse to recover the outline.
+
+For ship B, the second row is twice the first. Every new $y$ is twice
+the new $x$, so all seven corners lie on the line $y = 2x$. The plot
+shows a line segment where we had a ship.
 ```
 
 </div>
 
 <div class="dl-world" data-world="space-scenes">
 
-A telescope's camera stretches the sky. Every picture is 1.5 times as
-wide as it should be, and 0.8 times as tall. Which matrix undoes it, and what is its
-determinant?
+A round planet looks oval in a telescope image. The camera makes
+everything 1.5 times as wide and 0.8 times as tall. Which matrix
+would restore the planet's original shape **and** size?
+
+How could the determinants of the camera matrix and your correction
+help you check the result?
 
 ```python exec
 id: undoing-world--space-scenes
@@ -204,7 +252,9 @@ camera = [[1.5, 0], [0, 0.8]]
 ```
 
 ```hint
-`inverse(camera)`, and `det` of both.
+Imagine a planet 10 units across in both directions. The image is
+15 units wide and 8 high. What would bring each measurement back
+to 10?
 ```
 
 ```solution
@@ -212,19 +262,26 @@ camera = [[1.5, 0], [0, 0.8]]
 print(inverse(camera))
 print(det(camera), det(inverse(camera)))
 ---
-Rounded, the inverse is `[[0.667, 0], [0, 1.25]]`. It divides the width
-by 1.5 and stretches the height by 1.25. The determinants are 1.2 and
-about 0.833, which multiply to 1. The camera grows areas by 1.2, and
-the fix shrinks them back.
+The correction multiplies widths by $2/3$ and heights by $5/4$.
+Its rows are $[2/3, 0]$ and $[0, 5/4]$. The first printout gives
+decimal approximations.
+
+The camera multiplies area by $6/5$ and the correction by $5/6$.
+Their product is 1. This checks the area, but a picture can have the
+right area and still be the wrong shape. Here both dimensions return
+to 10 in the example from the hint.
 ```
 
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
-A mirror undoes itself. Flip a sprite twice, and it is back where it
-started. Which of these are their own inverse: the mirror left to
-right, the quarter turn, the half turn, and the swap of x and y?
+A sprite editor has four buttons. One mirrors the picture left to
+right, two turn it through different angles and one swaps $x$ and $y$.
+Which buttons could also serve as their own Undo button?
+
+You could follow a single pixel through two presses or test what
+happens to the whole picture with matrix multiplication.
 
 ```python exec
 id: undoing-world--pixel-art
@@ -237,8 +294,8 @@ moves = {
 ```
 
 ```hint
-A matrix is its own inverse when multiplying it by itself gives the
-identity.
+One pixel might stay put by chance. Which matrix would tell you
+that **every** pixel returns to its starting point after two presses?
 ```
 
 ```solution
@@ -251,45 +308,54 @@ moves = {
 for name in moves:
     print(name, multiply(moves[name], moves[name]) == [[1, 0], [0, 1]])
 ---
-The mirror, the half turn and the swap are their own inverses. The
-quarter turn is not, since two quarter turns make a half turn. Every
-flip undoes itself, and so does the half turn, because two half turns
-make a whole turn.
+The mirror, half turn and swap all give `True`. The mirror changes
+the sign of $x$ twice. Two half turns make a full turn, and swapping
+twice puts both coordinates back where they started.
+
+The quarter turn gives `False`. Two presses make a half turn, so a
+pixel at $(1, 0)$ ends up at $(-1, 0)$.
 ```
 
 </div>
 
 ## From earlier
 
-**8.** From *Matrix multiplication*. $(AB)^{-1}$ undoes "$B$, then $A$".
-Is it $A^{-1}B^{-1}$ or $B^{-1}A^{-1}$?
+**8.** Both $A$ and $B$ have inverses. The product $AB$ applies $B$
+first, then $A$. Which product takes us back, $A^{-1}B^{-1}$ or
+$B^{-1}A^{-1}$?
 
 <details class="dl-answer"><summary>answer</summary>
 
-It is $B^{-1}A^{-1}$. To undo putting on socks and then shoes, you
-take off the shoes first. The last move is the first to be undone. Try it in a cell
-with two of your own matrices.
+We undo the last move first. To apply $A^{-1}$ first we put it on
+the right, so $(AB)^{-1} = B^{-1}A^{-1}$.
+
+You can check by multiplying. In $B^{-1}A^{-1}AB$, the middle pair
+gives the identity. That leaves $B^{-1}B$, also the identity.
 
 </details>
 
-**9.** From *what a matrix does to a picture*. The columns of `turn` are
-where "right" and "up" go. What are the columns of `inverse(turn)`?
+**9.** The anticlockwise quarter turn from the lesson was
+`turn = [[0, -1], [1, 0]]`. Without using the inverse formula, where
+would the reverse turn send “right” and “up”? What does that tell
+us about the columns of `inverse(turn)`?
 
 <details class="dl-answer"><summary>answer</summary>
 
-They are $(0, -1)$ and $(1, 0)$. These are where "right" and "up" go
-when the F is turned back, a quarter turn clockwise. Reading columns works for inverses too.
+A clockwise quarter turn sends $(1, 0)$ to $(0, -1)$ and $(0, 1)$
+to $(1, 0)$. Those are the two columns, so the rows are `[0, 1]`
+and `[-1, 0]`.
 
 </details>
 
-**10.** From *Reading an error message*. `inverse([[2, 4], [1, 2]])`
-raises your own `ValueError`. Without the `if d == 0` check, what error
-would Python raise, and where?
+**10.** The worked version of `inverse([[2, 4], [1, 2]])` raises a
+`ValueError`. Without the `if d == 0` check, where would Python
+stop, and what would the error message tell us?
 
 <details class="dl-answer"><summary>answer</summary>
 
-A `ZeroDivisionError`, on the line that divides by `d`. That error is true
-but less helpful. It says only that a division failed. Your `ValueError`
-says the matrix flattens the plane, which is the cause.
+Here `d` holds the determinant, which is zero. The first division,
+`m[1][1] / d`, would raise `ZeroDivisionError`. That tells us which
+operation failed. The earlier `ValueError` explains why this matrix
+has no inverse, so we know what to look for in the matrix itself.
 
 </details>
