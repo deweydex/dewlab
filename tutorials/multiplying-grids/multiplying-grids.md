@@ -1,7 +1,7 @@
 ---
 title: "Matrix multiplication: rows times columns"
 year: "2026-2027"
-version: 2026.09.26.2
+version: 2026.12.17.1
 worlds:
   pixel-art: Pictures made of small squares, the way a screen draws them.
   starships: Starships, and the structures they are built from.
@@ -21,8 +21,12 @@ covers:
 
 # Matrix multiplication: rows times columns
 
-On the last page, one matrix moved the F. Here are two moves, one after
-the other. First a shear, and then a quarter turn.
+Can one matrix do the work of two? Let's lean the F with a *shear*,
+then rotate it a quarter turn anticlockwise. If we can combine the
+moves, four numbers will describe what happens to every corner.
+
+The shear adds $y$ to $x$, so the corner $(1, 2)$ moves to $(3, 2)$.
+The turn takes $(x, y)$ to $(-y, x)$. Where will that corner land?
 
 ```python exec
 id: one-move-after-another-1
@@ -35,16 +39,20 @@ leaned_then_turned = transform_all(turn, leaned)
 draw_shapes([F, leaned, leaned_then_turned])
 ```
 
-Is there one matrix that does both moves at once? If there is, a
-program could store a whole sequence of moves as four numbers, however
-long the sequence. That is how a game moves a character through a turn,
-a lean and a shrink in one step.
+The plot shows the three outlines together. To follow just that corner,
+you can add `print(F[2], leaned[2], leaned_then_turned[2])` to the cell.
+The three pairs should read `(1, 2) (3, 2) (-2, 3)`.
+
+If we turn first, the corner goes to $(-2, 1)$. A sketch or a quick
+calculation will tell you whether the shear can still take it to
+$(-2, 3)$. We'll compare the two orders further down the page.
 
 ## One move after another
 
-The last page gave a way to find any matrix. Decide where "right",
-$(1, 0)$, and "up", $(0, 1)$, go, and write those in as its columns. So
-follow those two points through both moves.
+Two points give us the columns of the combined matrix. The first
+column tells us where “right”, $(1, 0)$, ends up. The second tells us
+where “up”, $(0, 1)$, ends up. In each nested call below, Python
+applies the shear first.
 
 ```python exec
 id: one-move-after-another-2
@@ -55,18 +63,19 @@ print("up ends at", up)
 ```
 
 ```predict
-Where will "right", $(1, 0)$, end up after the shear and then the turn?
+Which pair do you expect on the first line, after `right ends at`?
 
 - (0, 1)
-  - The shear leaves the bottom edge alone, and the turn sends right to up.
+  - With y equal to zero, the shear leaves x alone. The turn takes right to up.
 - (1, 1)
-  - The shear moves it, then the turn moves it again.
+  - This is where right lands if we turn first and shear second.
 - (-1, 1)
-  - Both moves act on it.
+  - This pair belongs to the second line. It tells us where up went.
 ```
 
-"Right" ends at $(0, 1)$ and "up" at $(-1, 1)$. Written in as columns,
-that is the one matrix for both moves.
+The first line gives us $(0, 1)$ and the second gives us $(-1, 1)$.
+How would you arrange those **columns** in a Python list of rows?
+Here's a way to check the result against all ten corners of the F.
 
 ```python exec
 id: one-move-after-another-3
@@ -74,27 +83,28 @@ both = [[0, -1], [1, 1]]
 print(transform_all(both, F) == leaned_then_turned)
 ```
 
-It is. The matrix that does "$S$, then $T$" is called the *product* of
-the two, written $TS$: the move that happens first is written on the
-right, next to the point it acts on, the way $f(g(x))$ does $g$ first.
-Finding it by following two points works every time. The next section
-turns it into a rule that needs no points at all.
+The comparison prints `True`. Let's call the shear $S$ and the turn $T$.
+Their **matrix product** $TS$ does both moves. For a point $p$ written
+as a column, $T(Sp)$ shows why the first move goes on the right.
+$S$ acts on $p$, then $T$ acts on the result.
 
 ## Where the rule comes from
 
-Follow "up" again. The shear sends it to its second column, $(1, 1)$.
-Then the turn acts on $(1, 1)$: its new x is the turn's first row paired
-with $(1, 1)$, $0 \times 1 + (-1) \times 1 = -1$, and its new y is the
-second row paired with it, $1 \times 1 + 0 \times 1 = 1$. So every entry
-of $TS$ is one row of $T$ paired with one column of $S$: multiply the
-matching numbers, and add.
+Where did the $-1$ at the top right of $TS$ come from? The shear sends
+“up” to $(1, 1)$, the second column of $S$. To find the new $x$, the
+turn uses its first row, $[0, -1]$.
 
-That pairing is the *dot product*. For two lists of the same length, it
-multiplies each pair and adds up the results. The dot product of
-$[1, 2, 3]$ and $[4, 5, 6]$ is $1 \times 4 + 2 \times 5 + 3 \times 6 =
-32$. You met it in
-[Comprehensions, grids and aliasing](tutorial:comprehensions-and-grids).
-`zip` pairs two lists position by position:
+$$0 \times 1 + (-1) \times 1 = -1$$
+
+The second row gives the new $y$, $1 \times 1 + 0 \times 1 = 1$.
+That's how one column of $S$ gives us a whole column of $TS$.
+
+Each calculation is a [dot product](tutorial:the-dot-product). We
+multiply matching entries and add the results. For $[1, 2, 3]$ and
+$[4, 5, 6]$ that gives $1 \times 4 + 2 \times 5 + 3 \times 6 = 32$.
+
+Python's `zip` pairs the entries for us. Let's see what happens if we
+leave out the 6.
 
 ```python exec
 id: the-dot-product-first-1
@@ -106,18 +116,25 @@ print(list(zip([1, 2, 3], [4, 5])))
 What will the second line print, when one list is shorter?
 
 - [(1, 4), (2, 5), (3, None)]
-  - Python adds None for the missing number.
+  - Padding the list would keep three pairs. Here, zip only makes complete pairs.
 - [(1, 4), (2, 5)]
-  - zip stops when the shorter list runs out.
+  - Once the second list runs out, there is nothing to pair with 3.
 - An error
-  - The lists do not match.
+  - By default, zip allows lists of different lengths.
 ```
 
-`zip` stops at the end of the shorter list, without a word. A dot
-product built on `zip` would give an answer for lists that do not match,
-and the answer would look exactly like a right one. So `dot` should
-check the lengths first. Can you write it? It comes with you to the
-later pages, with `multiply` below.
+The second line has just two pairs. That would give us a plausible
+total of $1 \times 4 + 2 \times 5 = 14$, quietly leaving out the 3.
+
+Let's give our toolkit a way to catch that mistake. You can try `dot`
+on its own before completing `multiply` in the same cell.
+
+- `dot(a, b)` should return the sum of the products for equal lengths.
+  If the lengths differ, `raise ValueError("lengths do not match")`
+  stops the calculation and tells us why.
+- `multiply(a, b)` should return a new matrix. Each row of `a` gives us
+  one row of the result, with a dot product for each column of `b`.
+  We'll use non-empty rectangular grids throughout.
 
 ```python exec
 id: matrix-dot-multiply
@@ -161,10 +178,12 @@ multiply([[1, 2, 3]], [[1], [0], [2]])
 ```
 
 ```hint
-For `dot`: check the lengths, then add up `x * y` for each pair from
-`zip(a, b)`. For `multiply`: the columns of `b` are the rows of
-`transpose(b)`, from the first page. Each entry of the result is `dot(row,
-column)`, one for each row of `a` and each column of `b`.
+For `dot`, a running total can start at zero. What does each pair from
+`zip(a, b)` add to it?
+
+For `multiply`, try one row first. The rows of `transpose(b)` are the
+columns you need. Once that first row of answers is complete, where
+will you start a fresh one?
 ```
 
 ```solution
@@ -191,9 +210,9 @@ def multiply(a, b):
         result.append(new_row)
     return result
 ---
-A list of lists stores rows, so a column of `b` is awkward to reach.
-`transpose` turns the columns into rows. `multiply(turn, shear)` gives
-`[[0, -1], [1, 1]]`, the matrix found by following the two points.
+The inner loop fills one row. The outer loop starts a new list for
+each row of `a`, so they stay separate. We could also calculate
+`transpose(b)` once before the loops and reuse those columns.
 ```
 
 ```python exec
@@ -201,12 +220,12 @@ id: where-the-rule-comes-from-1
 print(multiply(turn, shear))
 ```
 
-Here is the rule in symbols. The entry in row $i$, column $j$ of $AB$ is
-row $i$ of $A$ dotted with column $j$ of $B$.
+With both functions in place, `multiply(turn, shear)` should give
+`[[0, -1], [1, 1]]`, the matrix we found by following two points.
 
-$$c_{ij} = \sum_{k} a_{ik} \, b_{kj}$$
-
-Here it is on bigger numbers.
+In the next example, the first row of `A` is `[1, 2]` and the first
+column of `B` is `[5, 1]`. Their dot product gives the top left entry.
+What number do you expect directly below it?
 
 ```python exec
 id: multiplying-two-grids-3
@@ -215,19 +234,25 @@ B = [[5, 0], [1, -1]]
 print(multiply(A, B))
 ```
 
-![Matrix A times matrix B equals AB. The first row of A is shaded, the
-first column of B is shaded, and the entry they produce in the top left of
-AB is shaded. Below, the working: one times five plus two times one equals
-seven.](row-times-column.svg)
+![The first row of A and first column of B give the top left entry of AB.
+One times five plus two times one gives seven. The rows of AB are 7 and
+minus 2, then 19 and minus 4.](row-times-column.svg)
 
-One row and one column make one entry, and the entry goes where that
-row and that column meet. The picture shows why the shapes must agree:
-a row and a column can only pair up if they have the same length.
+For the 19 we keep the same column and move down a row in `A`.
+That gives $3 \times 5 + 4 \times 1 = 19$.
+
+Here's how to read the rule for any entry of $C = AB$. Choose row $i$
+of $A$ and column $j$ of $B$. Each has $n$ entries.
+
+$$c_{ij} = \sum_{k=1}^{n} a_{ik} \, b_{kj}$$
+
+The $\sum$ means “add up”. As $k$ goes from 1 to $n$, we move across
+the row and down the column together, multiplying each pair.
 
 ## Order matters
 
-With numbers, $3 \times 5 = 5 \times 3$. Is a shear then a turn the same
-as a turn then a shear?
+Let's return to the corner $(1, 2)$. Shearing and then turning took it
+to $(-2, 3)$. If we turn first, the shear acts on $(-2, 1)$ instead.
 
 ```python exec
 id: order-matters-1
@@ -237,25 +262,28 @@ draw_shapes([F, transform_all(multiply(turn, shear), F), transform_all(multiply(
 ```
 
 ```predict
-Will the two products be the same?
+Will the matrices on the two printed lines be equal?
 
 - Yes
-  - The same two moves, so the same result.
+  - Swapping two numbers keeps their product the same. Compare the first columns here.
 - No
-  - Leaning and then turning leans along a different edge from turning and then leaning.
+  - The shear uses the height of the point, and the turn can change that height.
 ```
 
-The matrices are different, and so are the pictures. Lean the F and then
-turn it, and it leans one way. Turn it first and then lean it, and the
-lean acts on the turned F, along a different edge. For matrices, $AB$
-and $BA$ are usually different, so the order of writing them matters.
-$TS$ means $S$ first.
+After the turn, the height is 1. Adding it to $-2$ takes the corner
+to $(-1, 1)$. That one corner is enough to show that $TS$ and $ST$
+give different results.
+
+Some pairs of moves do give the same result in either order. To look
+for one, you could replace `shear` in this cell with a matrix that
+doubles both coordinates. What if it doubles only $x$?
 
 ## Every corner at once
 
-`transform_all` moves one point at a time. Multiplication can move them
-all together. Put the F's corners side by side as the columns of one
-matrix, with the x's along the top row and the y's along the bottom.
+So far, `transform_all` has worked through a list of points. We can
+also give each corner its own column in a matrix, with $x$ above $y$.
+This time we're applying just the turn. Look for $(1, 2)$ in the third
+column and follow it into the second printout.
 
 ```python exec
 id: every-corner-at-once-1
@@ -265,15 +293,17 @@ moved = multiply(turn, corners)
 print(moved)
 ```
 
-`corners` is 2×10, with one column for each corner. `multiply(turn,
-corners)` is 2×10 too, and each of its columns is one corner, moved. The
-graphics pages later in the course use this layout, so that one
-multiplication moves every corner of a shape.
+The third column now reads $(-2, 1)$. All ten corners fit in the
+$2 \times 10$ result. The two rows come from `turn` and the ten columns
+come from `corners`.
 
-That needs the shapes to fit. An $m \times n$ matrix times an $n \times
-p$ matrix makes an $m \times p$ one. The two inner numbers must match.
-They are the columns of the first matrix and the rows of the second. What happens if
-they do not?
+In general, an $m \times n$ matrix times an $n \times p$ matrix gives
+an $m \times p$ matrix. The two inner numbers must match because a row
+on the left and a column on the right need the same number of entries.
+
+One of these calls should raise `ValueError`. Which one? To see what
+the first call returns, you can put `print(multiply(turn, flat))` in
+its place.
 
 ```python exec
 id: every-corner-at-once-2
@@ -282,16 +312,18 @@ multiply(turn, flat)
 multiply(flat, turn)
 ```
 
-The first works: 2×2 times 2×3 makes 2×3. The second, 2×3 times 2×2,
-stops with your `ValueError`: a row of `flat` has three numbers, and a
-column of `turn` has two. Without the length check in `dot`, `zip` would
-have paired the first two numbers of each row, and quietly thrown the
-third away.
+The first product works. A $2 \times 2$ matrix times a $2 \times 3$
+matrix gives a $2 \times 3$ result. The original cell doesn't print it.
+
+In the second call, a row of `flat` has three numbers and a column of
+`turn` has two. This is the mismatch we wanted `dot` to catch. If both
+calls run, it's worth checking what `dot` does with that third number.
 
 ## The matrix that does nothing
 
-Which matrix leaves every point where it is? It must send "right" to
-$(1, 0)$ and "up" to $(0, 1)$, so those are its columns.
+Suppose we're building up a sequence of moves in a loop. Before the
+first move, every point should still be where it started. Where would
+that put “right” and “up” in the two columns of our starting matrix?
 
 ```python exec
 id: the-matrix-that-does-nothing-1
@@ -300,21 +332,23 @@ print(multiply(I, turn) == turn, multiply(turn, I) == turn)
 print(transform_all(I, F) == F)
 ```
 
-This is the *identity matrix*: ones down the diagonal from top left to
-bottom right, zeros everywhere else, written $I$. Doing nothing and
-then turning is turning, in either order. Every square size has one:
-$I_3$ has three ones down its diagonal.
+The first `print` checks both orders. The second checks the whole F.
+All three comparisons give `True`. This starting matrix is called the
+**identity matrix**, written $I$. There's one for every square size,
+with ones down the main diagonal and zeros everywhere else.
 
 ## Your world
 
-A sequence of moves from the world you chose, made into one matrix.
+The cell in each world sets up the moves. There's room to add your
+calculation and choose how to check it, with a point, a plot or both.
 
 <div class="dl-world" data-world="pixel-art">
 
-On the practice page for the first page, transposing and then mirroring
-a grid turned it a quarter. Here are the same two flips as matrices on
-points: `swap` swaps x and y, and `mirror` mirrors left to right. What
-single matrix is "swap, then mirror"? And "mirror, then swap"?
+We can turn a picture with two reflections. On these axes, `swap`
+exchanges $x$ and $y$, and `mirror` changes the sign of $x$.
+
+Which order gives a clockwise quarter turn? You could track the point
+$(1, 0)$ or try both products on the F.
 
 ```python exec
 id: multiply-your-world--pixel-art
@@ -323,8 +357,8 @@ mirror = [[-1, 0], [0, 1]]
 ```
 
 ```hint
-"swap, then mirror" is `multiply(mirror, swap)`. The move that happens
-first is written on the right. Read the columns of the answer to name it.
+A clockwise quarter turn takes “right” to “down”. Which column of
+each product tells you where “right” went?
 ```
 
 ```solution
@@ -337,19 +371,25 @@ mirror = [[-1, 0], [0, 1]]
 print(multiply(mirror, swap), multiply(swap, mirror))
 draw_shapes([F, transform_all(multiply(mirror, swap), F)])
 ---
-`[[0, -1], [1, 0]]`, the quarter turn anticlockwise, and `[[0, 1], [-1,
-0]]`, the quarter turn clockwise. Two flips make a turn, and the order
-decides its direction. (On the grid, the turn looked clockwise, because
-a grid counts its rows downwards and points count upwards.)
+The first product, `[[0, -1], [1, 0]]`, swaps and then mirrors.
+It sends $(1, 0)$ up, the anticlockwise turn shown in the plot.
+Mirroring first gives `[[0, 1], [-1, 0]]` and sends $(1, 0)$ down,
+a clockwise turn.
+
+The same swap and mirror can look different on a pixel grid. Row
+numbers increase down the screen, while $y$ increases upwards here.
 ```
 
 </div>
 
 <div class="dl-world" data-world="starships">
 
-A ship docks in three moves. It turns 90°, shrinks to half size as it
-flies off, and leans for speed with a shear. Can you make the one matrix
-for all three, in that order, and check it on the ship?
+As the ship flies away, we'd like its outline to turn 90° anticlockwise,
+shrink to half size and then lean. Can we combine all three moves in
+one matrix and check it against the three separate moves?
+
+Try tracking the nose at $(0, 4)$ and the corner at $(1, 1)$.
+Will the lean affect both?
 
 ```python exec
 id: multiply-your-world--starships
@@ -360,8 +400,9 @@ lean = [[1, 0.3], [0, 1]]
 ```
 
 ```hint
-The first move is written on the right: `multiply(lean, multiply(shrink,
-turn))`. Check it against `transform_all` applied three times.
+Which matrix goes next to the point? Once you've combined the turn
+and the change of size, there's one more move to apply. You can use
+`transform_all` to check each stage separately.
 ```
 
 ```solution
@@ -379,17 +420,24 @@ one_by_one = transform_all(lean, transform_all(shrink, transform_all(turn, ship)
 print(transform_all(all_three, ship) == one_by_one)
 draw_shapes([ship, one_by_one])
 ---
-`[[0.15, -0.5], [0.5, 0.0]]`, and the two ways agree. Three moves become four
-numbers. A game with 1,000 ships can find each ship's matrix once, and
-move all its corners with it, however many moves went into it.
+The product is `[[0.15, -0.5], [0.5, 0.0]]`. The comparison prints
+`True` because the two methods agree on all seven points.
+
+After turning and shrinking, the nose is at $(-2, 0)$. The lean adds
+$0.3y$ to $x$, so the nose stays put. The other corner reaches
+$(-0.5, 0.5)$ before the lean and $(-0.35, 0.5)$ afterwards. If we
+checked only the nose, we could leave out the shear and never notice.
 ```
 
 </div>
 
 <div class="dl-world" data-world="space-scenes">
 
-The sky turns about 15° an hour. Multiply the one-hour turn by itself
-six times. Is the result the six-hour turn, a quarter turn?
+On this star map, the sky turns 15° anticlockwise about the centre
+each hour. After six hours, how far round should a star have moved?
+
+Let's build the six-hour matrix from six copies of `one_hour` and
+compare it with a single turn through the angle you expect.
 
 ```python exec
 id: multiply-your-world--space-scenes
@@ -407,8 +455,9 @@ one_hour = turn_by(15)
 ```
 
 ```hint
-Start from the identity, `[[1, 0], [0, 1]]`, and multiply by `one_hour`
-six times in a loop. Round the entries to see them clearly.
+The identity matrix represents zero hours. Each pass through a loop
+can add one more hour. You could print the entries before and after
+rounding them to six decimal places.
 ```
 
 ```solution
@@ -430,24 +479,29 @@ for hour in range(6):
     six_hours = multiply(one_hour, six_hours)
 print([[round(value, 6) for value in row] for row in six_hours])
 ---
-`[[0.0, -1.0], [1.0, 0.0]]`, the quarter turn, up to rounding. Turning
-by 15° six times is turning by 90°. For turns, multiplying the matrices
-adds the angles. So two turns can be done in either order, because
-15 + 90 and 90 + 15 are the same turn. For most pairs of moves, the
-order does matter.
+Six turns of 15° make one turn of 90°. The rounded entries are
+`[[0.0, -1.0], [1.0, 0.0]]`. You can compare them with `turn_by(90)`
+rounded the same way. Python stores approximations to the sines and
+cosines, so a value close to zero can show up in place of zero.
+
+For two turns about the same centre we add the angles. A 15° turn
+and a 90° turn give 105° in either order.
 ```
 
 </div>
 
 ## Looking back
 
-On this page the rule for multiplying came out of doing one move after
-another. Can you say, in your own words, why an entry of $AB$ is a row
-of $A$ with a column of $B$, and not a row with a row?
+If you were explaining the 19 in our diagram to someone else, how
+would you show them which numbers to pair?
 
-A challenge: the shear `[[1, 1], [0, 1]]` leans the F. Multiply it by
-itself. What does `multiply(shear, shear)` do? And the shear ten times?
-Predict each before you run it.
+For a final challenge, imagine applying the same shear twice. Predict
+the matrix the cell will print, then use it to work out where $(1, 2)$
+lands. Can you find a rule for ten passes, or any number of passes,
+without multiplying all the matrices out?
+
+This cell uses a shorter `dot` for matching lengths. Both matrices
+here are $2 \times 2$.
 
 ```python challenge
 def dot(a, b):
@@ -463,8 +517,8 @@ shear = [[1, 1], [0, 1]]
 print(multiply(shear, shear))
 ```
 
-The next page, [Undoing it](tutorial:undoing-it), asks whether a
-move can always be undone.
+In [Inverse matrices](tutorial:undoing-it) we'll look for a move
+that takes the F back to where it started.
 
 ## Where to read more
 
@@ -476,8 +530,8 @@ as this page. Ten minutes.
 
 Grant Sanderson (3Blue1Brown) (2017). *But What Is a Neural Network? |
 Deep Learning, Chapter 1.* <https://www.youtube.com/watch?v=aircAruvnKk>.
-A forward pass through a network is the matrix multiplication from this
-page, applied over and over.
+In the network shown here, each layer uses a matrix product to
+combine its inputs, adds a bias and applies a function to the result.
 
 Strang, G. (2016). *Introduction to Linear Algebra* (5th ed.).
 Wellesley-Cambridge Press. The standard textbook, for the proofs behind

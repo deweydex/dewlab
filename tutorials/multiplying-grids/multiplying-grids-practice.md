@@ -2,7 +2,7 @@
 title: "Matrix multiplication: rows times columns — Practice"
 practice_for: multiplying-grids
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.17.1
 worlds:
   pixel-art: Pictures made of small squares, the way a screen draws them.
   starships: Starships, and the structures they are built from.
@@ -11,44 +11,52 @@ worlds:
 
 # Matrix multiplication: rows times columns — Practice
 
-Problems on dot products, shapes and products, and three from earlier
-pages. Find each answer by hand before you run anything. Your own
-`dot`, `multiply` and the functions from the earlier pages are already
-loaded.
+How much can we tell about a product without working out every entry?
+Sometimes the sizes of the matrices settle the question. Sometimes
+one number is enough.
+
+You can work on paper or try ideas in the cells. The toolkit uses
+your saved functions where available and fills in any gaps with the
+reference versions.
 
 ## Dot products
+
+In the first cell, one pair contributes nothing to the total. Which
+number could you change without changing the answer?
 
 ```python exec
 id: dot-1
 print(dot([2, -3, 1], [4, 0, -2]))
 ```
 
-**1.** Find `dot([1, 2, 3], [1, 2, 3])`. What does the dot product
-of a list with itself tell you?
+**1.** What does `dot([1, 2, 3], [1, 2, 3])` calculate? You could try
+a second list of your own, paired with itself, to look for a pattern.
 
 <details class="dl-answer"><summary>answer</summary>
 
-It is $1 + 4 + 9 = 14$, the sum of the squares. Its square root is the length
-of the arrow from $(0, 0, 0)$ to $(1, 2, 3)$, its *magnitude*, so a
-dot product with itself measures how long a vector is.
+Each number meets itself, giving $1^2 + 2^2 + 3^2 = 14$. For an arrow
+from the origin to $(1, 2, 3)$, that sum is the **square** of its
+length. The length itself, also called the *magnitude*, is $\sqrt{14}$.
 
 </details>
 
-**2.** Find `dot([1, 1], [1, -1])`. Draw the two arrows from
-$(0, 0)$. What do you notice?
+**2.** What do you get for `dot([1, 1], [1, -1])`? A sketch of both
+arrows starting at $(0, 0)$ gives us another way to look at the result.
+What angle do they make?
 
 <details class="dl-answer"><summary>answer</summary>
 
-$1 - 1 = 0$, and the two arrows are at right angles. Two vectors whose
-dot product is 0 are *orthogonal*. For arrows in a plane or in space,
-that means at right angles.
+The two products cancel, giving $1 - 1 = 0$. The arrows meet at 90°.
+Vectors with a dot product of zero are called *orthogonal*. For two
+non-zero arrows, that means they're at right angles.
 
 </details>
 
 ## Shapes first
 
-**3.** For each pair, can the left be multiplied by the right? If so,
-what shape is the result?
+**3.** Each size gives the number of rows first, then the number of
+columns. Which pairs can we multiply in the order shown, and what
+size would each result be?
 
 | Left | Right |
 |---|---|
@@ -59,12 +67,10 @@ what shape is the result?
 
 <details class="dl-answer"><summary>answer</summary>
 
-- 2×3 by 3×4: yes, 2×4. The inner numbers match. The outer ones give
-  the shape.
-- 3×2 by 3×2: no. Two columns on the left, three rows on the right.
-- 4×1 by 1×3: yes, 4×3. The 7 numbers you start with make 12 entries.
-- 1×4 by 4×1: yes, 1×1. This single number is the dot product, written
-  as a matrix.
+- 2×3 by 3×4 gives a 2×4 matrix. Each dot product uses three pairs.
+- 3×2 by 3×2 has no product. A row of two entries meets a column of three.
+- 4×1 by 1×3 gives a 4×3 matrix. Each of the 12 entries uses just one pair.
+- 1×4 by 4×1 gives a 1×1 matrix. All four pairs contribute to a single entry.
 
 </details>
 
@@ -80,45 +86,60 @@ print(multiply(A, B))
 ```predict
 type: number
 
-What is the bottom-right entry of the product, row 2 of `A` dotted with
-column 2 of `B`? It is the last number printed.
+What number will appear last in the output? It comes from row 2 of
+`A` and column 2 of `B`.
 ```
 
-**4.** Find the top-left and bottom-right entries of `multiply(A, B)`
-by hand.
+**4.** The top right and bottom left entries use different rows and
+columns. Could you reconstruct either one from `A` and `B`? Then
+check which of the four entries would change if `A[0][0]` went from
+`2` to `3`.
 
 <details class="dl-answer"><summary>answer</summary>
 
-Top left: $2(1) + 0(0) + 1(3) = 5$. Bottom right: $-1(4) + 3(-2) + 2(1)
-= -8$. The whole product is `[[5, 9], [5, -8]]`.
+The top right comes from $2(4) + 0(-2) + 1(1) = 9$.
+The bottom left comes from $-1(1) + 3(0) + 2(3) = 5$.
+
+For the prediction, the bottom right is $-1(4) + 3(-2) + 2(1) = -8$.
+The original product is `[[5, 9], [5, -8]]`.
+
+Changing the first entry of `A` affects only the top row of the
+product. It adds one extra copy of the first row of `B`, so the top
+row becomes `[6, 13]`. The bottom row stays `[5, -8]`.
 
 </details>
 
-**5.** A layer of a neural network calculates $\mathbf{y} = W\mathbf{x} +
-\mathbf{b}$, with $W = \begin{bmatrix} 0.2 & 0.8 \\ -0.5 & 0.3 \\ 0.1 &
-0.6 \end{bmatrix}$, $\mathbf{x} = \begin{bmatrix} 1 \\ 2 \end{bmatrix}$
-and $\mathbf{b} = \begin{bmatrix} 0.1 \\ -0.2 \\ 0.3 \end{bmatrix}$. What
-is $\mathbf{y}$?
+**5.** How can two inputs give us three outputs? In this example
+from a neural network, each row of $W$ gives two *weights*. They
+tell us how much of each input to include in one output. We then
+add a fixed amount, called a *bias*, to each result.
 
-<details class="dl-hint"><summary>stuck? here are some steps</summary>
+The inputs are in $\mathbf{x}$ and the biases are in $\mathbf{b}$.
 
-1. $W$ is 3×2 and $\mathbf{x}$ is 2×1. What shape is $W\mathbf{x}$?
-2. Each entry is one row of $W$ dotted with $[1, 2]$.
-3. Then add $\mathbf{b}$, entry by entry, as in matrix addition on the
-   first page.
+$$W = \begin{bmatrix} 0.2 & 0.8 \\ -0.5 & 0.3 \\ 0.1 & 0.6 \end{bmatrix}$$
 
-**Think about:** $\mathbf{x}$ has 2 entries and $\mathbf{b}$ has 3. Why
-is that not a problem?
+$$\mathbf{x} = \begin{bmatrix} 1 \\ 2 \end{bmatrix} \qquad \mathbf{b} = \begin{bmatrix} 0.1 \\ -0.2 \\ 0.3 \end{bmatrix}$$
+
+What are the three values of $\mathbf{y} = W\mathbf{x} + \mathbf{b}$?
+
+<details class="dl-hint"><summary>one way to start</summary>
+
+The first row gives $0.2 \times 1 + 0.8 \times 2$. Which entry of
+$\mathbf{b}$ goes with that result? You can follow the same steps
+for the other two rows.
 
 </details>
 
 <details class="dl-answer"><summary>answer</summary>
 
-$W\mathbf{x} = \begin{bmatrix} 1.8 \\ 0.1 \\ 1.3 \end{bmatrix}$, so
-$\mathbf{y} = \begin{bmatrix} 1.9 \\ -0.1 \\ 1.6 \end{bmatrix}$. Only the
-inner numbers must agree: the columns of $W$ and the length of
-$\mathbf{x}$. $\mathbf{b}$ matches the output, which can have a
-different length.
+The first pair of weights gives $1.8$. Adding the first bias gives
+$1.8 + 0.1 = 1.9$. In the second row, the bias is negative, so
+$0.1 + (-0.2) = -0.1$.
+
+$$W\mathbf{x} = \begin{bmatrix} 1.8 \\ 0.1 \\ 1.3 \end{bmatrix} \qquad \mathbf{y} = \begin{bmatrix} 1.9 \\ -0.1 \\ 1.6 \end{bmatrix}$$
+
+Each row needs two inputs, and there are three rows. That's why we
+need three biases.
 
 </details>
 
@@ -132,21 +153,32 @@ print("RS =", multiply(R, S))
 print("SR =", multiply(S, R))
 ```
 
-**6.** Are `RS` and `SR` the same? And is $(AB)C$ always the same as
-$A(BC)$?
+**6.** Which single entry would you use to show that $RS$ and $SR$
+differ?
+
+Now let's keep the order and change the brackets. You could add
+`print(multiply(multiply(R, S), R))` to the cell. How would you
+check whether $R(SR)$ gives the same result as $(RS)R$?
 
 <details class="dl-answer"><summary>answer</summary>
 
-`RS` is `[[7, -2], [19, -4]]` and `SR` is `[[5, 10], [-2, -2]]`. They
-differ in every entry. But the grouping never matters. $(AB)C =
-A(BC)$, because both do $C$ first, then $B$, then $A$. Multiplication is
-*associative*. That is why a chain of moves can be multiplied into one
-matrix ahead of time, in any grouping.
+The top left entry is 7 in $RS$ and 5 in $SR$. That settles the
+question about order.
+
+For the other grouping, `multiply(R, multiply(S, R))` gives
+`[[1, 6], [7, 22]]`, as does `multiply(multiply(R, S), R)`.
+
+Both groupings apply $R$ first, then $S$, then $R$ again. In general,
+when the sizes fit, $(AB)C = A(BC)$. This property is called
+*associativity*. We can choose which pair to multiply first while
+keeping the matrices in the same order.
 
 </details>
 
-**7.** Can you write `identity(n)`, which builds the $n \times n$
-identity matrix?
+**7.** Let's build `identity(n)` to return the identity matrix for any
+positive whole number `n`. What pattern should `print(identity(3))`
+show? The last test uses `R` from the cell above, so that cell needs
+to run first.
 
 ```python exec
 id: multiply-identity
@@ -165,8 +197,8 @@ multiply(identity(2), R) == R
 ```
 
 ```hint
-Row `i` has a 1 in position `i` and 0 everywhere else. For each `j`,
-that is `1 if i == j else 0`.
+Imagine filling row `i` one place at a time. At which column `j`
+does the diagonal pass through that row?
 ```
 
 ```solution
@@ -177,41 +209,54 @@ def identity(n):
 
 print(identity(3))
 ---
-The outer comprehension makes a row for each `i`. The inner one fills
-it with a number for each `j`.
+The outer comprehension makes one row for each `i`. In that row,
+`i == j` picks out the diagonal. For `identity(3)` we get
+`[[1, 0, 0], [0, 1, 0], [0, 0, 1]]`. Multiplying `R` by the 2×2
+identity leaves `R` unchanged.
 ```
 
-**8.** $A$ is $m \times n$ and $B$ is $n \times m$, so both $AB$ and $BA$
-exist. Are they the same shape?
+**8.** The matrices in problem 4 were 2×3 and 3×2. If we swap them,
+will we still get a 2×2 product? More generally, suppose $A$ is
+$m \times n$ and $B$ is $n \times m$. When do $AB$ and $BA$ have
+the same shape?
 
 <details class="dl-answer"><summary>answer</summary>
 
-$AB$ is $m \times m$ and $BA$ is $n \times n$. Unless $m = n$, they
-cannot be equal. You can tell without looking at a single entry.
+Swapping those two gives a 3×3 product. In general, $AB$ is
+$m \times m$ and $BA$ is $n \times n$. Their shapes match exactly
+when $m = n$. As we saw with $R$ and $S$, having the same shape
+doesn't guarantee the same entries.
 
 </details>
 
-**9.** Why does multiplication need only the inner numbers to match,
-when addition needs the whole shape to?
+**9.** We can multiply the two matrices in problem 4. What would
+go wrong if we tried to add them instead?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Multiplication pairs a row of the left matrix with a column of the
-right, and a dot product needs only its two lists to be the same length.
-The most useful products have different shapes: a 2×2 move times a
-2×10 matrix of corners, or a layer's weights times a column of inputs.
+Addition pairs entries in the same position. The third column of
+$A$ has no partner in $B$, and the third row of $B$ has no partner
+in $A$.
+
+For multiplication, each row of $A$ pairs with each column of $B$.
+Both have three entries, so we can take their dot product.
 
 </details>
 
 ## Your world
 
-**10.** A product from the world you chose.
+**10.** Each cell sets up a scene. You can add your calculations
+below the starter code and use the result to explain what changes.
 
 <div class="dl-world" data-world="pixel-art">
 
-A sprite is made twice as wide, and then turned a quarter. Is that the
-same as turning it first, and then making it twice as wide? Predict,
-then check with `multiply`.
+Our sprite, a small picture in a game, starts out square with its
+edges parallel to the axes. We'd like to turn it 90° anticlockwise
+and make it twice as tall as it is wide. The only stretch we have,
+`wide`, doubles horizontal distances.
+
+Which move should come first? A sketch might help you decide before
+you compare the products with `multiply`.
 
 ```python exec
 id: multiply-world--pixel-art
@@ -220,8 +265,8 @@ turn = [[0, -1], [1, 0]]
 ```
 
 ```hint
-"wide, then turn" is `multiply(turn, wide)`. Compare it with
-`multiply(wide, turn)`.
+The first column tells us where a horizontal step of one unit ends
+up. How long should that step be after both moves?
 ```
 
 ```solution
@@ -230,20 +275,24 @@ turn = [[0, -1], [1, 0]]
 print(multiply(turn, wide))
 print(multiply(wide, turn))
 ---
-The two products are `[[0, -1], [2, 0]]` and `[[0, -2], [1, 0]]`. If you
-widen and then turn, the sprite is tall. If you turn and then widen, it
-is wide. A stretch in one direction and a turn give a different picture
-in each order.
+Widening first gives `[[0, -1], [2, 0]]`. A horizontal step of one
+unit becomes a vertical step of two units, so the turned sprite is
+twice as tall as it is wide.
+
+Turning first gives `[[0, -2], [1, 0]]`. This time the stretch acts
+on the turned picture, making it twice as wide as it is tall.
 ```
 
 </div>
 
 <div class="dl-world" data-world="starships">
 
-A space station's ring is drawn as a circle of points. Squashing it to
-half height makes an ellipse, the way a ring looks seen at an angle.
-Then the view turns 90°. Can you make the one matrix for "squash, then
-turn", and say what shape the ring becomes?
+Twelve points mark a circular ring on a space station. To suggest a
+tilted view, we halve its height, then turn the view 90° anticlockwise.
+
+Which diameter of the ring will be longer now, horizontal or vertical?
+You could check your prediction by applying a single matrix to all
+twelve points and drawing the result.
 
 ```python exec
 id: multiply-world--starships
@@ -255,8 +304,9 @@ turn = [[0, -1], [1, 0]]
 ```
 
 ```hint
-Put the first move on the right, as in `multiply(turn, squash)`. Draw the
-ring and the moved ring with `draw_shapes`.
+The points $(1, 0)$ and $(0, 1)$ mark the right and top of the original
+ring. Where do they land? `draw_shapes` can show the two outlines
+on the same axes.
 ```
 
 ```solution
@@ -269,19 +319,21 @@ both = multiply(turn, squash)
 print(both)
 draw_shapes([ring, transform_all(both, ring)])
 ---
-The matrix is `[[0, -0.5], [1, 0]]`. The squash makes the ring wider
-than tall, and the turn stands it up, taller than wide. Its second
-column, where "up" goes, has length a half. That is the squash, carried
-through the turn.
+The product `[[0, -0.5], [1, 0.0]]` sends $(1, 0)$ to $(0, 1)$ and
+$(0, 1)$ to $(-0.5, 0)$. The vertical diameter is now 2 units and
+the horizontal one is 1. The twelve points lie on an ellipse, and
+the plot joins them with straight lines.
 ```
 
 </div>
 
 <div class="dl-world" data-world="space-scenes">
 
-A planet goes round its star once every 12 time steps, turning 30° each
-step. Starting from $(1, 0)$, where is it after 3 steps? Build the
-3-step matrix by multiplying the one-step matrix by itself.
+In this model a planet moves 30° anticlockwise round its star at
+each step. It starts at $(1, 0)$ and the star is at the origin.
+
+Where would you mark the planet after three steps? Let's check by
+combining three copies of `step` and applying the result to $(1, 0)$.
 
 ```python exec
 id: multiply-world--space-scenes
@@ -292,8 +344,9 @@ step = [[math.cos(angle), -math.sin(angle)], [math.sin(angle), math.cos(angle)]]
 ```
 
 ```hint
-`multiply(step, multiply(step, step))` is three steps. Then use
-`transform` on `(1, 0)`, and round the answer.
+Two copies of `step` take us through 60°. After one more step,
+`transform` can give us the new coordinates. What do you see if
+you print them before rounding?
 ```
 
 ```solution
@@ -305,47 +358,61 @@ three_steps = multiply(step, multiply(step, step))
 x, y = transform(three_steps, (1, 0))
 print(round(x, 6), round(y, 6))
 ---
-The planet is at $(0, 1)$, a quarter of the way round. Three 30° turns
-make one 90° turn.
-A simulation that moves a planet with the same small matrix at every
-step builds up the orbit the same way, one multiplication at a time.
+The solution prints `0.0 1.0`. Three 30° turns give a 90° turn, so the
+planet is at $(0, 1)$, a quarter of the way round. Before rounding,
+the first coordinate may be close to zero because Python uses
+approximations for the sines and cosines.
+
+How many more steps would bring the planet back to its starting point?
 ```
 
 </div>
 
 ## From earlier
 
-**11.** From *Matrices: adding, scaling and transposing*. Is the
-transpose of a product the product of the transposes, in the same
-order? Try it on `R` and `S`.
+**11.** Transposing swaps rows and columns. Does transposing $RS$
+give the same result as multiplying the transposes in the original
+order? You can use `R` and `S` from problem 6 to test the idea.
 
 <details class="dl-answer"><summary>answer</summary>
 
-No. $(RS)^T = S^T R^T$, the other way round. `transpose(multiply(R, S))`
-equals `multiply(transpose(S), transpose(R))`. A row of $R$ with a
-column of $S$ becomes, after transposing, a row of $S^T$ with a column
-of $R^T$.
+The top right of $(RS)^T$ is 19. The top right of $R^T S^T$ is
+$1(1) + 3(-1) = -2$. Reversing the order gives the rule that works.
+
+$$(RS)^T = S^T R^T$$
+
+The 19 came from row 2 of $R$ and column 1 of $S$. After transposing,
+those same numbers are in column 2 of $R^T$ and row 1 of $S^T$.
+That's why `multiply(transpose(S), transpose(R))` puts the 19 in
+the right place.
 
 </details>
 
-**12.** From *what a matrix does to a picture*. Every matrix sends
-$(0, 0)$ to $(0, 0)$. Does every product of matrices too?
+**12.** Could we move the origin $(0, 0)$ to $(1, 0)$ by combining
+two of our 2×2 matrices?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Yes. The product is two moves, and each leaves $(0, 0)$ where it is.
+Each row of the first matrix gives $a \times 0 + b \times 0 = 0$,
+whatever its entries $a$ and $b$. The second matrix receives $(0, 0)$
+and leaves it there too. No sequence of these moves can shift the origin.
 
 </details>
 
-**13.** From *Repeating steps with loops*. To multiply two 3×3 matrices,
-how many multiplications of single numbers does `multiply` do? And for
-two 100×100 matrices?
+**13.** For two 3×3 matrices, how many individual multiplications
+does `multiply` perform across all its calls to `dot`? What about
+two 100×100 matrices? How does the count change if we double the
+number of rows and columns in both matrices?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Each of the 9 entries is a dot product of 3 pairs, so 27. For 100×100, it
-is $100 \times 100 \times 100 = 1{,}000{,}000$. Double the size and the
-work goes up eight times, which is why the NumPy page at the end of the
-series times one.
+There are nine entries in the 3×3 result. Each needs three
+multiplications, giving 27 in all. For two 100×100 matrices we get
+$100 \times 100 \times 100 = 1{,}000{,}000$.
+
+Doubling both dimensions gives four times as many entries, with
+twice as many multiplications per entry. That's eight times as many
+multiplications. It doesn't tell us exactly how long the program
+will take.
 
 </details>
