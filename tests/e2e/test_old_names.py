@@ -64,7 +64,7 @@ OLD_NOTEBOOK = """{
 }"""
 
 
-def test_saved_notebooks_notes_and_settings_move_to_their_new_keys(page, notebook_url):
+def test_saved_notebooks_notes_and_settings_move_to_their_new_keys(page, notebook_url):  # noqa: F811 - the imported fixture
     _fresh(page, notebook_url)
     page.evaluate("""(saved) => {
         localStorage.setItem("dewmini:notebooks:v1", saved);
@@ -88,7 +88,7 @@ def test_saved_notebooks_notes_and_settings_move_to_their_new_keys(page, noteboo
     assert size.strip() == "19px"
 
 
-def test_an_old_key_stays_where_the_new_one_already_holds_something_else(page, notebook_url):
+def test_an_old_key_stays_where_the_new_one_already_holds_something_else(page, notebook_url):  # noqa: F811 - the imported fixture
     """Two copies that disagree: the new one is what the Notebook shows,
     and the old one is left where it is rather than lost."""
     _fresh(page, notebook_url)
@@ -105,7 +105,7 @@ def test_an_old_key_stays_where_the_new_one_already_holds_something_else(page, n
     assert kept == ["old notes", "new notes", None]
 
 
-def test_the_workspaces_sites_move_to_their_new_key(page, workspace_url):
+def test_the_workspaces_sites_move_to_their_new_key(page, workspace_url):  # noqa: F811 - the imported fixture
     _fresh(page, workspace_url)
     page.evaluate("""() => localStorage.setItem("dewminiweb:sites:v1", JSON.stringify({
         activeId: "site-old",
@@ -118,7 +118,7 @@ def test_the_workspaces_sites_move_to_their_new_key(page, workspace_url):
     assert saved == [None, "<h1>Still here</h1>"]
 
 
-def test_files_in_browser_storage_move_to_the_new_folder(page, notebook_url):
+def test_files_in_browser_storage_move_to_the_new_folder(page, notebook_url):  # noqa: F811 - the imported fixture
     """Where most readers' files are: a folder in the browser's own storage,
     which Python sees at /mnt/notebook, as it saw the old one at
     /mnt/dewmini."""
@@ -151,7 +151,7 @@ def test_files_in_browser_storage_move_to_the_new_folder(page, notebook_url):
     assert "dewmini" not in folders and "notebook" in folders, folders
 
 
-def test_files_kept_in_indexeddb_move_to_the_new_database(page, notebook_url):
+def test_files_kept_in_indexeddb_move_to_the_new_database(page, notebook_url):  # noqa: F811 - the imported fixture
     """A browser where the Notebook cannot use the browser-storage folder
     keeps files in IndexedDB instead, in a database named after the folder
     Python mounts it at. The folder is taken away here so the Notebook
@@ -189,7 +189,7 @@ def test_files_kept_in_indexeddb_move_to_the_new_database(page, notebook_url):
     assert "/mnt/dewmini" not in names and "/mnt/notebook" in names, names
 
 
-def test_the_chosen_folder_is_remembered_under_the_new_name(page, notebook_url):
+def test_the_chosen_folder_is_remembered_under_the_new_name(page, notebook_url):  # noqa: F811 - the imported fixture
     """The database that remembers a folder the reader chose on their own
     computer moves whole. A headless browser cannot choose a folder, so
     the entry planted here is a plain value beside where the handle goes."""
