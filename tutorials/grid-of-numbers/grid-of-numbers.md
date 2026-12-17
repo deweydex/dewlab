@@ -1,7 +1,7 @@
 ---
 title: "Matrices: adding, scaling and transposing a grid of numbers"
 year: "2026-2027"
-version: 2026.09.26.2
+version: 2026.12.17.1
 worlds:
   pixel-art: Pictures made of small squares, the way a screen draws them.
   photos: Photographs, and the filters that change them.
@@ -21,7 +21,12 @@ covers:
 
 ## A grid that draws a picture
 
-Here is a grid of numbers. What do you think it will draw?
+A grid of numbers can hold a drawing or a photograph. If we halve
+every number, one picture can get lighter and the other darker.
+
+Let’s start with ink, as in [A canvas of numbers](tutorial:a-canvas-of-numbers).
+Here we’ll draw one character per square, from a space for no ink
+(0) to an `@` for the most ink (9).
 
 ```python exec
 id: nine-numbers-that-draw-a-picture-1
@@ -43,31 +48,44 @@ for row in pixels:
 What will the picture be?
 
 - A diamond
-  - The 9s are widest in the middle row.
+  - The rows grow from one 9 to three, then five, and shrink again.
 - A cross
-  - The middle row and the middle column are full of 9s.
+  - The middle row and column are full of 9s. Where else do 9s appear?
 - A square with a hole
-  - The 0s are all round the edge.
+  - Which number sits at the very centre of the grid?
 ```
 
-A diamond. Each number says how dark one square is: 0 is blank and 9 is
-solid. `ramp` is a string used as a lookup table, from light to dark:
-`ramp[value]` turns a number into a character. The last line builds one
-row of text: `ramp[value] for value in row` makes one character for each
-number, like a list comprehension from
-[Comprehensions, grids and aliasing](tutorial:comprehensions-and-grids),
-and `"".join(...)` glues them into one string.
+Which four 9s could we change to 0 to leave a cross just one
+square thick?
 
-Every picture on a screen works this way. It is a grid of numbers, with
-a rule that turns each number into something you can see. A photograph is a
-bigger grid with a longer ramp, from 0 for black to 255 for white.
+<details class="dl-answer"><summary>Finding the four squares</summary>
 
-A *matrix* is a grid of numbers in rows and columns. `pixels` has 5
-*rows* and 5 *columns*, so it is a 5×5 matrix. The number of rows always
-comes first. In maths, the number in row $i$ and column $j$ is written
-$a_{ij}$, counting from 1. Python counts from 0, and the row comes first:
-`pixels[row][column]`. So $a_{11}$ is `pixels[0][0]`, the top-left
-corner.
+The middle row and column already form the cross. In the second and
+fourth rows, we can replace `[0, 9, 9, 9, 0]` with `[0, 0, 9, 0, 0]`.
+
+We’ll use the diamond again. To keep it, we can make a copy with
+`cross = [row[:] for row in pixels]` before the loop, change rows
+1 and 3 of `cross` in Python and draw it with `for row in cross:`.
+
+</details>
+
+<details class="dl-answer"><summary>How the last line draws a row</summary>
+
+`ramp` is a string of ten characters. For each number in a row,
+`ramp[value]` picks one character. The space is at position 0 and
+the `@` is at position 9. Then `"".join(...)` puts the characters
+together with nothing between them.
+
+</details>
+
+A *matrix* is a rectangular grid of numbers. Its *shape* tells us
+how many *rows* run across it and how many *columns* run down it,
+in that order. Our diamond has 5 rows and 5 columns, so its shape
+is 5×5.
+
+In maths we’ll write $a_{ij}$ for the entry in row $i$, column $j$,
+counting from 1. Python counts from 0. So the top left entry,
+$a_{11}$, is `pixels[0][0]`.
 
 ```python exec
 id: nine-numbers-that-draw-a-picture-2
@@ -81,24 +99,30 @@ type: number
 What will the last line print?
 ```
 
-This page does three things to pictures: makes them darker, lays one
-over another, and flips them corner to corner. Each is a matrix
-operation, and you write each one yourself, so you can watch the
-arithmetic happen. Later pages use them again, and a library called
-NumPy does each one in a single line. NumPy comes at the end of the
-series.
+`pixels[1][3]` picks out the second row and the fourth column.
+That’s $a_{24}$. In the diamond we find a 9 there. What would we
+find in the cross?
 
-## Darker: scaling a grid
+## Darker? Scaling a grid
 
-To make a picture darker, make every number bigger. A *scalar* is a
-single number used with a matrix, and *scalar multiplication* multiplies
-every entry by it:
+Halving 8 units of ink leaves 4, so the square gets lighter.
+In a greyscale photo, each number measures the brightness of
+one *pixel*, a single square of the picture. Here 0 means black
+and 255 means white. If a pixel goes from 200 to 100, which
+end of the scale does it move towards?
+
+We can try both ideas with the same operation. A *scalar* is a
+single number, such as $0.5$. Multiplying every entry of a matrix
+by the same number is called *scalar multiplication*.
 
 $$k\begin{bmatrix} a & b \\ c & d \end{bmatrix} = \begin{bmatrix} ka & kb \\ kc & kd \end{bmatrix}$$
 
-Can you write `scale(k, m)`? It returns a new matrix, and leaves `m`
-as it was. The functions you write in this cell and the others marked
-as a toolkit come with you to the later pages of the series.
+How could we write `scale(k, m)` so it returns a new matrix and
+leaves `m` available for comparison? For example, `scale(0.5, [[8, 2]])`
+should give us `[[4.0, 1.0]]`.
+
+This is the first of three functions we’ll write for our matrix
+toolkit. We’ll use them again on later pages.
 
 ```python exec
 id: grid-scale
@@ -123,8 +147,9 @@ scale(3, pixels) == [[3 * v for v in row] for row in pixels]
 ```
 
 ```hint
-One new row for each row of `m`, and in it, `k * value` for each value.
-A nested loop builds it, or a comprehension inside a comprehension.
+For one row we need `k * value` for each number in that row. A
+loop or a [comprehension](tutorial:comprehensions-and-grids) can
+build that list. How could we repeat the process for each row?
 ```
 
 ```solution
@@ -138,13 +163,12 @@ def scale(k, m):
         result.append(new_row)
     return result
 ---
-A new list for every row, so `m` is left alone. Changing `m` in place
-would change the picture it came from, the aliasing trap from
-Comprehensions, grids and aliasing.
+We make a new list for each row. That leaves the original picture
+available if we want to try a different scale.
 ```
 
-The diamond's 9s are already the darkest character in `ramp`. What
-happens when the loop draws `scale(2, pixels)`?
+Before we halve the ink in the diamond, let’s see how far the
+scale goes. Doubling the ink takes each 9 to 18.
 
 ```python exec
 id: darker-scaling-a-grid-1
@@ -157,20 +181,22 @@ for row in darker:
 What will happen?
 
 - A darker diamond
-  - Twice the numbers, twice the darkness.
+  - The numbers have doubled. How many symbols can we draw?
 - The same diamond
-  - It is as dark as it can be already.
+  - The diamond already uses the last character in the string.
 - An error
-  - Something about 18 does not fit.
+  - Where would `ramp[18]` have to look in a string of ten characters?
 ```
 
-An `IndexError`: `string index out of range`. The 9s became 18s, and
-`ramp` has only ten characters, `ramp[0]` to `ramp[9]`. `scale` did
-exactly what it should, and the matrix is fine. The picture has a limit.
-A matrix does not know what its numbers mean. The rule that draws it
-does. `show` below draws a grid with that limit built in. It draws
-anything past 9 as 9 and anything below 0 as 0, and it rounds
-fractions.
+The drawing stops with `IndexError: string index out of range`.
+The calculation has already finished. We can check by adding
+`print(darker[0])` just before the loop and running the cell again.
+The first row contains the 18 we expected, but the last character
+we can look up is `ramp[9]`.
+
+The next function, `show`, rounds each value to a whole number,
+then uses 0 for anything below 0 and 9 for anything above 9.
+That gives us a character for every value we’ve calculated.
 
 ```python exec
 id: grid-show
@@ -195,16 +221,21 @@ print()
 show(scale(0.5, pixels))
 ```
 
-Doubling the diamond changes nothing you can see, because it was
-already at the limit, and halving it makes it paler. The matrix still
-holds 18s, so scaling it down again gives the diamond back. A saved
-photo is different. Its values stop at white, so any detail brighter
-than white is lost.
+The doubled diamond looks the same. Both 9 and 18 appear as `@`.
+In the paler diamond, half of 9 is 4.5. Python’s `round` takes a
+tie like this to the nearest even integer, here 4. That gives us
+`=`. In our photo, halving 200 gives us 100, closer to black.
+
+Does `show` change the numbers it draws? To check, we can add
+`pair = [[9, 18]]`, `show(pair)` and `print(pair)` on separate
+lines in the cell above. Which output would we need to keep if
+we wanted to halve the original values later?
 
 ## Overlay: adding two grids
 
-To lay one picture over another, add them. *Matrix addition* adds the
-numbers in the same position:
+Could we give the diamond a frame? One way is to add the ink in
+each square of the frame to the ink in the matching square of the
+diamond. That’s *matrix addition*.
 
 $$\begin{bmatrix} a & b \\ c & d \end{bmatrix} + \begin{bmatrix} e & f \\ g & h \end{bmatrix} = \begin{bmatrix} a+e & b+f \\ c+g & d+h \end{bmatrix}$$
 
@@ -222,12 +253,18 @@ frame = [
 show(frame)
 ```
 
-Can you write `add(a, b)`? Two pictures of different sizes cannot be
-laid one over the other, so if the shapes do not match, `add` should
-stop with an error that says so. The line `raise ValueError("a
-message")` stops a function at once with a `ValueError` and your
-message. [Reading an error message](tutorial:reading-an-error-message)
-has more.
+Where the top of the diamond meets the frame, we’ll have 9 + 5.
+What number should we store there? Which character will `show` use?
+
+For `add(a, b)`, every entry needs a partner. We’ll work with
+non-empty rectangular grids. If their shapes match, we want a new
+matrix of sums. If they differ, what message would help someone
+work out why?
+
+A line such as `raise ValueError("the grids have different shapes")`
+stops the function and supplies our explanation.
+[Reading an error message](tutorial:reading-an-error-message)
+shows where to find it.
 
 ```python exec
 id: grid-add
@@ -259,9 +296,9 @@ add(pixels, frame)[0]
 ```
 
 ```hint
-Check the shapes first, before any loop. `len(a) == len(b)` checks the
-rows, and `len(a[0]) == len(b[0])` checks the columns. Then build one
-new row for each `i`, with `a[i][j] + b[i][j]` for each `j`.
+`len(a)` counts the rows. How could we use `len(a[0])` to check
+the other dimension? Once both dimensions match, we can add
+`a[i][j]` and `b[i][j]` at each position.
 ```
 
 ```solution
@@ -280,10 +317,9 @@ def add(a, b):
         result.append(new_row)
     return result
 ---
-The check comes before the loops. Without it, `add(pixels, small)`
-fails deep inside a loop, with an `IndexError` about a position that
-does not exist. `add(small, pixels)` quietly adds only the corner the
-two share.
+Imagine adding a 2×2 grid to a 3×3 grid. A loop over the 3×3 grid
+would run out of partners. A loop over the 2×2 grid would finish
+without warning us that five numbers had been left out.
 ```
 
 ```python exec
@@ -291,8 +327,8 @@ id: overlay-adding-two-grids-4
 show(add(pixels, frame))
 ```
 
-Where the diamond meets the frame, 9 and 5 make 14, and `show` draws it
-as 9. Now try two matrices of different shapes.
+The sum at the top is 14, which `show` displays as `@`. The next
+cell deliberately pairs the diamond with a smaller grid.
 
 ```python exec
 id: overlay-adding-two-grids-2
@@ -300,11 +336,10 @@ small = [[1, 1], [1, 1]]
 add(pixels, small)
 ```
 
-This cell is meant to fail, with your own message. The *shape* of a
-matrix is its number of rows and its number of columns. Addition works
-only on matrices of the same shape.
+A `ValueError` with your message tells us the shape check worked.
 
-Does the order of adding matter? For numbers, $3 + 5 = 5 + 3$.
+Now we can swap the order of the two pictures. For numbers,
+$3 + 5 = 5 + 3$. Here’s a way to test the whole grid.
 
 ```python exec
 id: overlay-adding-two-grids-3
@@ -317,16 +352,18 @@ Will the two overlays be the same?
 - True
   - Each position adds the same two numbers, in either order.
 - False
-  - Laying a picture on top is not the same as laying it underneath.
+  - Here the pictures share their ink. What sum do we get at the top in each order?
 ```
 
 ## Corner to corner: the transpose
 
-The last operation has no arithmetic in it. The numbers only move. The
-*transpose* of a matrix swaps its rows and columns, so row $i$, column
-$j$ of the new matrix is row $j$, column $i$ of the old one. It is
-written $A^T$. The diamond looks the same either way round, so here is a
-picture that does not.
+This time we’ll move numbers to new positions. The *transpose*
+of a matrix $A$, written $A^T$, turns each row into a column.
+The entry at row $i$, column $j$ moves to row $j$, column $i$.
+
+Imagine testing our function on the diamond and seeing exactly
+the same picture. Could we tell whether the function worked?
+Let’s try a shape that gives us more evidence.
 
 ```python exec
 id: corner-to-corner-the-transpose-1
@@ -340,8 +377,9 @@ flag = [
 show(flag)
 ```
 
-An F, 5 rows by 4 columns. Can you write `transpose(m)`? Its result has
-one row for each column of `m`.
+The F has 5 rows and 4 columns. How many rows will its transpose
+have, and what will the first one look like? We can use those
+predictions to test `transpose(m)`.
 
 ```python exec
 id: grid-transpose
@@ -366,9 +404,9 @@ transpose(flag)
 ```
 
 ```hint
-The first row of the result is the first number of every row of `m`:
-`[row[0] for row in m]`. The second is `[row[1] for row in m]`. How many
-of those rows are there?
+To build the first row of the result, we can collect the first
+entry of each row with `[row[0] for row in m]`. For the next
+row we’d use `row[1]`. How far should the index go?
 ```
 
 ```solution
@@ -391,13 +429,13 @@ id: corner-to-corner-the-transpose-3
 show(transpose(flag))
 ```
 
-The F lies on its back, flipped corner to corner. The top-left square
-stays where it is, and every other square swaps places across the line
-from the top-left corner to the bottom-right. It is a mirror across that
-diagonal, not a turn.
+The first column of five 9s now runs across the top. The entries
+at `flag[0][0]`, `flag[1][1]` and every other position where the
+two indices agree all keep their places.
 
-The diamond does not change when it is flipped this way. A matrix that
-equals its own transpose is *symmetric*.
+A matrix that equals its own transpose is *symmetric*. We expect
+one `True` and one `False` below. If `transpose` simply returned
+`m` unchanged, which line would reveal the mistake?
 
 ```python exec
 id: corner-to-corner-the-transpose-2
@@ -407,14 +445,18 @@ print(transpose(flag) == flag)
 
 ## Your turn
 
-A picture from the world you chose, and the three operations on it.
+The next challenge brings together `scale`, `add` and `transpose`.
 
 <div class="dl-world" data-world="pixel-art">
 
-Here is a sprite, 7 squares wide. Can you make a ghost of it, half as
-dark? Then can you lay it over its own transpose, and check whether the
-overlay is symmetric? Before you run it, guess whether a picture added
-to its own transpose is always symmetric.
+A *sprite* is a small picture we might use in a game. This one
+fits in a 7×7 grid.
+
+1. What would the sprite look like with half as much ink?
+2. Starting again with the original sprite, how could we add it
+   to its transpose? Is the result symmetric?
+3. Could you design a square sprite for which that sum loses its
+   symmetry, or explain why every attempt must fail?
 
 ```python exec
 id: grid-your-world--pixel-art
@@ -431,8 +473,9 @@ show(sprite)
 ```
 
 ```hint
-`scale(0.5, sprite)` is the ghost. `add(sprite, transpose(sprite))` is the
-overlay, and `transpose(overlay) == overlay` checks it.
+Which function changes the amount of ink? For the second picture,
+we can give the sum a name, `overlay`. What would comparing
+`transpose(overlay)` with `overlay` tell us?
 ```
 
 ```solution
@@ -453,22 +496,29 @@ overlay = add(sprite, transpose(sprite))
 show(overlay)
 print(transpose(overlay) == overlay)
 ---
-Always. Position $(i, j)$ of the overlay is $a_{ij} + a_{ji}$, and
-position $(j, i)$ is $a_{ji} + a_{ij}$: the same two numbers, added the
-other way round. So any matrix plus its transpose is symmetric. The
-sprite has to be square. A 5×7 sprite and its 7×5 transpose are not the
-same shape, and `add` says so.
+For a square sprite the overlay is always symmetric. At $(i,j)$
+we have $a_{ij}+a_{ji}$. At $(j,i)$ we have the same two numbers
+in reverse order.
+
+The 5×4 letter F and its 4×5 transpose have different shapes,
+so we couldn’t form that sum with the F.
 ```
 
 </div>
 
 <div class="dl-world" data-world="photos">
 
-The file `grace-hopper.csv` is a photograph of Grace Hopper, a pioneer
-of programming languages, as 70 rows of 60 numbers from 0 (black) to 255
-(white). This cell loads it and draws it. Can you make a darker copy,
-flip it corner to corner, and fade it into a *gradient*, a grid that
-goes smoothly from dark on the left to light on the right?
+The next cell draws a portrait of Grace Hopper, a pioneer of
+programming languages, from 70 rows of 60 numbers. Here 0 means
+black and 255 means white. The cell also makes a *gradient*, a
+grid that changes smoothly from black on the left to white on
+the right. We can see it by adding `draw(gradient)`.
+
+1. Does halving the values make the portrait paler or darker?
+   We can use `draw` to check the prediction we made earlier.
+2. If we transpose the original, how many rows will we have?
+3. How could we mix equal amounts of the original portrait and the
+   gradient while keeping every value between 0 and 255?
 
 ```python exec
 id: grid-your-world--photos
@@ -492,9 +542,9 @@ draw(photo)
 ```
 
 ```hint
-Darker means smaller numbers here, since 0 is black: `scale(0.5,
-photo)`. For the fade, halve each picture and add them, so that the
-result stays between 0 and 255.
+How would you mix a pixel of 200 with a pixel of 100 to get
+150? Which two functions in our toolkit could do the same for
+the whole picture?
 ```
 
 ```solution
@@ -520,25 +570,30 @@ draw(scale(0.5, photo))
 draw(transpose(photo))
 draw(add(scale(0.5, photo), scale(0.5, gradient)))
 ---
-In a photograph, 0 is black and 255 is white, the other way round from
-the diamond's ramp, so darker is `scale(0.5, photo)`. The transpose lays
-her on her side, 60 rows by 70, with the top-left corner where it was.
-The fade is an average. It adds half of each picture, which is how a
-photo editor mixes two layers. Adding them whole would push the bright
-parts past 255, and `imshow` would draw all of it as white.
+The portrait gets darker because each pixel is now half as
+bright on our scale. The transpose has 60 rows and 70 columns.
+In the last picture, each average lies between the two original
+values, so it stays in range. How does the picture change if
+the portrait contributes three quarters and the gradient one
+quarter?
 ```
 
 </div>
 
 ## Looking back
 
-Scaling past 9 broke the drawing and not the matrix. Can you say, for
-one of the three operations on this page, what it does to the numbers,
-and separately what it does to the picture?
+Can you find two grids that look the same when we draw them
+with `show` but look different after we halve their values?
 
-A challenge: subtract a picture from a copy of itself moved one square
-to the right. Where the picture stays the same from one square to the
-next, the difference is 0. What do the other squares draw?
+For a final challenge, imagine sliding a copy of the diamond one
+square to the right. Where would the two pictures disagree?
+
+In the Notebook we can compare each number with its neighbour to
+the left. For the first square of each row, let’s imagine a blank
+square just outside the picture, with a value of 0. What outline
+appears if we keep the absolute differences, so both a rise of 9
+and a drop of 9 give us 9? If the outline looks incomplete, what
+would we see one square beyond the right edge?
 
 ```python challenge
 pixels = [
@@ -552,17 +607,16 @@ pixels = [
 # Draw the absolute values: what do the non-zero squares outline?
 ```
 
-The next page, [what a matrix does to a
-picture](tutorial:what-a-matrix-does-to-a-picture), uses a 2×2 matrix in
-a new way, as an instruction that moves every point of a picture.
+So far a matrix has held a picture. On the next page,
+[What a matrix does to a picture](tutorial:what-a-matrix-does-to-a-picture),
+a 2×2 matrix tells us where to move each point of the F.
 
 ## Where to read more
 
 Grant Sanderson (3Blue1Brown) (2016). *Essence of Linear Algebra, Chapter
 1: Vectors, What Even Are They?*
-<https://www.youtube.com/watch?v=fNk_zzaMoSs>. The geometric picture
-underneath the grids on this page, and the start of a series worth the
-whole hour.
+<https://www.youtube.com/watch?v=fNk_zzaMoSs>. This introduces the
+geometry behind the transformations on the next page.
 
 Downey, A. B. (2015). *Think Python: How to Think Like a Computer
 Scientist* (2nd ed.). Green Tea Press.
@@ -574,6 +628,5 @@ Comprehensions.* <https://docs.python.org/3/tutorial/datastructures.html>.
 The pattern behind every nested loop on this page, as its own topic.
 
 Sam Levey (2024). *The Matrix Transpose: Visual Intuition.*
-<https://www.youtube.com/watch?v=wjYpzkQoyD8>. Turning a grid sideways
-looks like bookkeeping. This shows what the transpose means, and why it
-matters later. About twenty-six minutes.
+<https://www.youtube.com/watch?v=wjYpzkQoyD8>. This video follows the
+entries of a matrix as its rows become columns.
