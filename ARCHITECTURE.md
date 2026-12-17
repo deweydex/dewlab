@@ -189,18 +189,19 @@ Everything is in `localStorage` unless the table says otherwise.
 | `dewlab:course`, `dewlab:toolkit-mode` | The course being followed; whose toolkit to load |
 | `dewlab:texture` | Appearance settings, shared with the Notebook and the Workspace |
 | `dewlab:editor:token` | An author's GitHub token |
-| `dewmini:notebooks:v1`, `dewmini:notes` | The Notebook's cells and notes |
-| `dewminiweb:sites:v1` | The Workspace's sites |
-| IndexedDB `dewmini-fs`; browser storage folder `dewmini`, at `/mnt/dewmini` | The Notebook's files |
+| `notebook:notebooks:v1`, `notebook:notes` | The Notebook's cells and notes |
+| `workspace:sites:v1` | The Workspace's sites |
+| IndexedDB `notebook-fs`; browser storage folder `notebook`, at `/mnt/notebook` | The Notebook's files |
 
-The other `dewlab:` and `dewmini:` keys hold settings.
+The other `dewlab:` and `notebook:` keys hold settings.
 
-*dewmini* and *dewmini web* were the Notebook's and the Workspace's first
-names. The keys above, the folder names and two file formats keep them: the
-header of a `.py` the Notebook saves (`# dewmini export`) and the key a
-`.ipynb` cell's own information sits under (`IPYNB_METADATA_KEY`). **Keep
-those names.** Students' saved work is stored under them, and their files and
-code carry them.
+Until December 2026 the Notebook and the Workspace were called *dewmini* and
+*dewmini web*, and kept all of this under those names. `compose/old-names.js`
+moves a browser's work to the new names the first time each page opens, and
+deletes nothing old until its copy is in place. It goes once every student has
+opened both pages since (`planning/TODO.md`). Files saved then keep the old
+name inside them, so the Notebook still reads a `.py` that begins
+`# dewmini export` and a `.ipynb` whose cells keep their kind under `dewmini`.
 
 ### Downloads
 

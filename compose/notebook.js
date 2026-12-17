@@ -12,9 +12,9 @@ import {
 // The pre-tabs key: one notebook, stored as a bare array of cells. Still read
 // once, by migrateLegacyCells() below, so a reader who left work here before
 // tabs existed finds it again afterwards.
-const LEGACY_CELLS_KEY = "dewmini:cells:v1";
-const NOTEBOOKS_KEY = "dewmini:notebooks:v1";
-const NOTES_KEY = "dewmini:notes";
+const LEGACY_CELLS_KEY = "notebook:cells:v1";
+const NOTEBOOKS_KEY = "notebook:notebooks:v1";
+const NOTES_KEY = "notebook:notes";
 
 // Beyond the curriculum's numpy/pandas/matplotlib baseline (DECISIONS.md
 // "Core libraries"), the Notebook also loads sqlite3 (an unvendored stdlib
@@ -27,9 +27,9 @@ const DM_PACKAGES = ["numpy", "pandas", "matplotlib", "sqlite3", "Pillow"];
 const CELL_TYPES = { PYTHON: "python", TEXT: "text", WEB: "web", SQL: "sql", JAVASCRIPT: "javascript" };
 
 const CELL_TYPE_TOGGLES = [
-  { type: CELL_TYPES.WEB, dm: "celltype-web", key: "dewmini:celltype-web", defaultOn: false },
-  { type: CELL_TYPES.SQL, dm: "celltype-sql", key: "dewmini:celltype-sql", defaultOn: true },
-  { type: CELL_TYPES.JAVASCRIPT, dm: "celltype-javascript", key: "dewmini:celltype-javascript", defaultOn: true },
+  { type: CELL_TYPES.WEB, dm: "celltype-web", key: "notebook:celltype-web", defaultOn: false },
+  { type: CELL_TYPES.SQL, dm: "celltype-sql", key: "notebook:celltype-sql", defaultOn: true },
+  { type: CELL_TYPES.JAVASCRIPT, dm: "celltype-javascript", key: "notebook:celltype-javascript", defaultOn: true },
 ];
 
 let enabledCellTypes = new Set([CELL_TYPES.PYTHON, CELL_TYPES.TEXT]);
@@ -2525,10 +2525,11 @@ function splitWebExport(text) {
 // The first line of the header block below. parsePyCells() matches this
 // exact opening to tell the Notebook's own header from a leading comment a
 // file written elsewhere came with — a licence notice, say, which must
-// be kept. Change one and change the other. It names the Notebook by its
-// old name, and keeps it: a .py a reader saved before the rename must still
-// lose its header when it comes back in.
-const PY_HEADER_OPENING = "# dewmini export";
+// be kept. Change one and change the other. A .py saved before December
+// 2026 opens with the Notebook's first name instead; it is still the
+// Notebook's own header, and is still discarded.
+const PY_HEADER_OPENING = "# dewlab Notebook export";
+const PY_HEADER_OPENINGS = [PY_HEADER_OPENING, "# dewmini export"];
 
 function cellsToPercentText(cellList, { bare = false } = {}) {
   // A lone Python cell writes as a plain script, no `# %%` marker, when
@@ -2769,10 +2770,12 @@ function unfenceFromIpynb(source) {
   return match ? match[2] : source;
 }
 
-// The key a cell's own information sits under in a .ipynb. It is the
-// Notebook's old name, and it stays: the .ipynb files readers have already
-// saved carry it, and a file saved last year must still open.
-const IPYNB_METADATA_KEY = "dewmini";
+// The key a cell's own information sits under in a .ipynb. A file saved
+// before December 2026 has it under the Notebook's first name, which is
+// still read, so that file's SQL, JavaScript and web cells come back as
+// themselves.
+const IPYNB_METADATA_KEY = "dewlab";
+const IPYNB_METADATA_KEYS = [IPYNB_METADATA_KEY, "dewmini"];
 
 function ipynbCellMetadata(cell) {
   const ours = {
@@ -3321,9 +3324,9 @@ function initVariablesSection() {
   document.getElementById("dm-variables-refresh")?.addEventListener("click", () => refreshVariables());
 }
 
-const PRACTICE_INDEX_KEY = "dewmini:practice-index";
-const PRACTICE_ORDER_KEY = "dewmini:practice-order";
-const PRACTICE_SHUFFLE_KEY = "dewmini:practice-shuffle";
+const PRACTICE_INDEX_KEY = "notebook:practice-index";
+const PRACTICE_ORDER_KEY = "notebook:practice-order";
+const PRACTICE_SHUFFLE_KEY = "notebook:practice-shuffle";
 let practiceBank = null;
 
 async function loadPracticeBank() {
@@ -3576,7 +3579,7 @@ function parseIpynbCells(text) {
   if (!Array.isArray(notebook.cells)) throw new Error("that file has no cells array");
   return notebook.cells.map((c) => {
     const output = c.cell_type === "code" ? htmlForIpynbOutputs(c.outputs) : "";
-    const ours = (c.metadata && c.metadata[IPYNB_METADATA_KEY]) || {};
+    const ours = IPYNB_METADATA_KEYS.map((key) => c.metadata && c.metadata[key]).find(Boolean) || {};
     const source = Array.isArray(c.source) ? c.source.join("") : c.source || "";
     const kind = c.cell_type === "markdown" && IPYNB_FENCED_KINDS[ours.type] ? ours.type : null;
     if (kind) {
@@ -3639,7 +3642,7 @@ function parsePyCells(text) {
   let buffer = [];
   const isOwnHeader = (lines) => {
     const first = lines.find((line) => line.trim());
-    return first !== undefined && first.trim().startsWith(PY_HEADER_OPENING);
+    return first !== undefined && PY_HEADER_OPENINGS.some((opening) => first.trim().startsWith(opening));
   };
   const flush = () => {
     if (currentType === null && isOwnHeader(buffer)) { buffer = []; return; }
@@ -4193,7 +4196,7 @@ function wirePanel(panel, toggle, closeBtn, conflicts = [], onOpen = null) {
   });
 }
 
-const SIDEBAR_KEY = "dewlab:dewmini:sidebar";
+const SIDEBAR_KEY = "dewlab:notebook:sidebar";
 
 function saveSidebarState() {
   const openOn = (ids) => ids.find((id) => {
@@ -4464,14 +4467,14 @@ const EDITOR_KEY_MAP = { density: "density", cursor: "cursor", gutter: "gutter",
 
 function loadEditorPrefs() {
   try {
-    return { ...EDITOR_DEFAULTS, ...JSON.parse(localStorage.getItem("dewmini:editor") || "{}") };
+    return { ...EDITOR_DEFAULTS, ...JSON.parse(localStorage.getItem("notebook:editor") || "{}") };
   } catch {
     return { ...EDITOR_DEFAULTS };
   }
 }
 
 function saveEditorPrefs(state) {
-  try { localStorage.setItem("dewmini:editor", JSON.stringify(state)); } catch {}
+  try { localStorage.setItem("notebook:editor", JSON.stringify(state)); } catch {}
 }
 
 function applyEditorPrefs(state) {
@@ -4540,8 +4543,8 @@ function maybeHighlightExample() {
   const btn = document.getElementById("dm-show-example");
   if (!btn) return;
   try {
-    if (localStorage.getItem("dewmini:visited") === "1") return;
-    localStorage.setItem("dewmini:visited", "1");
+    if (localStorage.getItem("notebook:visited") === "1") return;
+    localStorage.setItem("notebook:visited", "1");
   } catch {
     return;
   }
@@ -4615,7 +4618,7 @@ function initCellTypeSettings() {
   sync();
 }
 
-const RUN_STATS_KEY = "dewmini:show-run-stats";
+const RUN_STATS_KEY = "notebook:show-run-stats";
 
 function initRunStatsSetting() {
   let show = true;

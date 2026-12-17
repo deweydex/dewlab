@@ -83,7 +83,7 @@ def test_the_notebook_opens_it_beside_what_is_there(browser, base_url, site_dir,
     try:
         tab.goto(notebook_url)
         # A tab of the reader's own, already named after the page.
-        tab.evaluate("""() => localStorage.setItem('dewmini:notebooks:v1', JSON.stringify({
+        tab.evaluate("""() => localStorage.setItem('notebook:notebooks:v1', JSON.stringify({
             active: 'nb-mine', notebooks: [{id: 'nb-mine', name: 'a-challenge', view: 'cells',
               cells: [{id: 'c1', type: 'python', content: 'my own work'}]}]}))""")
         # A fresh load, so the Notebook reads what was just stored.
@@ -91,7 +91,7 @@ def test_the_notebook_opens_it_beside_what_is_there(browser, base_url, site_dir,
         tab.goto(url)
         tab.wait_for_selector(".dm-toolbar")
         tab.wait_for_function("!location.hash")
-        saved = tab.evaluate("JSON.parse(localStorage.getItem('dewmini:notebooks:v1'))")
+        saved = tab.evaluate("JSON.parse(localStorage.getItem('notebook:notebooks:v1'))")
         names = [nb["name"] for nb in saved["notebooks"]]
         assert names == ["a-challenge", "a-challenge 2"]
         assert saved["notebooks"][0]["cells"][0]["content"] == "my own work"
@@ -102,7 +102,7 @@ def test_the_notebook_opens_it_beside_what_is_there(browser, base_url, site_dir,
         tab.goto(url)
         tab.wait_for_selector(".dm-toolbar")
         tab.wait_for_function("!location.hash")
-        saved = tab.evaluate("JSON.parse(localStorage.getItem('dewmini:notebooks:v1'))")
+        saved = tab.evaluate("JSON.parse(localStorage.getItem('notebook:notebooks:v1'))")
         assert [nb["name"] for nb in saved["notebooks"]] == ["a-challenge", "a-challenge 2"]
     finally:
         context.close()
@@ -115,7 +115,7 @@ def test_the_workspace_opens_it_as_a_site_of_its_own(browser, base_url, site_dir
     try:
         tab.goto(url)
         tab.wait_for_function("!location.hash")
-        saved = tab.evaluate("JSON.parse(localStorage.getItem('dewminiweb:sites:v1'))")
+        saved = tab.evaluate("JSON.parse(localStorage.getItem('workspace:sites:v1'))")
         site = next(s for s in saved["sites"] if s["name"] == "a-challenge")
         assert site["html"] == '<p id="total">0</p>'
         assert site["js"] == 'document.getElementById("total").textContent = 5;'
@@ -123,7 +123,7 @@ def test_the_workspace_opens_it_as_a_site_of_its_own(browser, base_url, site_dir
         assert len(saved["sites"]) == 2  # the Workspace's own first site, and this
         tab.goto(url)
         tab.wait_for_function("!location.hash")
-        saved = tab.evaluate("JSON.parse(localStorage.getItem('dewminiweb:sites:v1'))")
+        saved = tab.evaluate("JSON.parse(localStorage.getItem('workspace:sites:v1'))")
         assert [s["name"] for s in saved["sites"]].count("a-challenge") == 1
     finally:
         context.close()

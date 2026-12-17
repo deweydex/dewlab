@@ -180,7 +180,7 @@ def test_undo_after_switching_sites_cannot_bring_back_the_other_sites_code(page)
 
     assert "Site one's own" not in _html_pane_text(page)
     saved = page.evaluate(
-        "JSON.parse(localStorage.getItem('dewminiweb:sites:v1')).sites.map(s => s.html)"
+        "JSON.parse(localStorage.getItem('workspace:sites:v1')).sites.map(s => s.html)"
     )
     assert "Site one's own" not in saved[1]
 
@@ -233,7 +233,7 @@ def test_delete_removes_the_site_on_screen_even_if_the_saved_open_id_is_stale(
 ):
     page.wait_for_timeout(400)  # let the first visit's own save land first
     page.evaluate(
-        """localStorage.setItem('dewminiweb:sites:v1', JSON.stringify({
+        """localStorage.setItem('workspace:sites:v1', JSON.stringify({
             active: 'gone',
             sites: [
                 {id: 'a', name: 'Shown', html: '', css: '', js: ''},

@@ -2,7 +2,7 @@
 import { createCodeEditor, setEditorTheme } from "../assets/vendor/codemirror.bundle.js";
 import { mountSitePreview } from "../assets/site-relay.js";
 
-const KEY = "dewminiweb:sites:v1";
+const KEY = "workspace:sites:v1";
 
 const STARTER = {
   html: "<h1>Hello</h1>\n<p>Change this text, and watch the preview.</p>\n",

@@ -65,7 +65,7 @@ Run the tests for what you changed. A browser file is in `tests/e2e/`.
 | Highlights, notes, words | `test_highlight_*.py`, `test_my_notes.py`, `test_my_words.py` |
 | Panels, styles, page layout | `test_page_smoke.py`, `test_reference_panel.py`, `test_dismissible_panels.py`, `test_panel_resize_drag.py`, `test_contrast.py` |
 | The page editor | `test_inpage_editor.py`, `test_inpage_editor_blocks.py` |
-| The Notebook or the Workspace | `test_notebook.py`, `test_workspace.py`, `test_notebook_widgets.py` |
+| The Notebook or the Workspace | `test_notebook.py`, `test_workspace.py`, `test_notebook_widgets.py`, `test_old_names.py` |
 | The topic map, downloads, datasets | `test_map.py`, `test_downloads.py`, `test_loading_data.py` |
 
 [`tests/MANUAL_CHECKLIST.md`](tests/MANUAL_CHECKLIST.md) covers what no test

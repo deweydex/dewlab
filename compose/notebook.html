@@ -8,6 +8,9 @@
 
 <script src="../coi-serviceworker.js"></script>
 
+<!-- Moves work saved under the old names, before anything reads it. -->
+<script src="old-names.js"></script>
+
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 
@@ -30,7 +33,7 @@
     if (s.link) r.style.setProperty("--dl-link", s.link);
   } catch (e) { /* private mode, blocked storage */ }
   try {
-    var e = JSON.parse(localStorage.getItem("dewmini:editor") || "{}");
+    var e = JSON.parse(localStorage.getItem("notebook:editor") || "{}");
     if (e.codeSize) r.style.setProperty("--dm-code-size", e.codeSize + "px");
     if (e.density) r.setAttribute("data-dm-density", e.density);
     if (e.cursor) r.setAttribute("data-dm-cursor", e.cursor);

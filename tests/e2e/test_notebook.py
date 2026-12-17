@@ -58,8 +58,8 @@ def notebook_page(page, notebook_url):
     page.goto(notebook_url)
     page.evaluate("""() => {
         localStorage.clear();
-        localStorage.setItem('dewmini:celltype-web', 'on');
-        localStorage.setItem('dewmini:celltype-sql', 'on');
+        localStorage.setItem('notebook:celltype-web', 'on');
+        localStorage.setItem('notebook:celltype-sql', 'on');
     }""")
     page.goto(notebook_url)
     # The toolbar, not #cells-container: an empty notebook's cell
@@ -117,9 +117,11 @@ def test_notebooks_survive_a_reload(notebook_page, notebook_url):
 
 
 def test_work_saved_before_tabs_is_migrated(page, notebook_url):
-    """loadSavedState()'s one-way migration off the old single-notebook key
-    (`dewmini:cells:v1`) — written against that real legacy shape, since the
-    risk here is a mismatch with what the migration actually expects."""
+    """loadSavedState()'s one-way migration off the old single-notebook key,
+    written against that real legacy shape, since the risk here is a
+    mismatch with what the migration actually expects. Seeded under the
+    Notebook's first name (`dewmini:cells:v1`), as a browser that has kept
+    it since has it, so old-names.js renames it on the way."""
     page.goto(notebook_url)
     page.evaluate("""() => {
       localStorage.clear();
@@ -188,8 +190,8 @@ def test_both_rails_drag_wider_and_the_notebook_gives_up_the_room(browser, noteb
     notebook_page.goto(notebook_url)
     notebook_page.evaluate("""() => {
         localStorage.clear();
-        localStorage.setItem('dewmini:celltype-web', 'on');
-        localStorage.setItem('dewmini:celltype-sql', 'on');
+        localStorage.setItem('notebook:celltype-web', 'on');
+        localStorage.setItem('notebook:celltype-sql', 'on');
     }""")
     notebook_page.goto(notebook_url)
     notebook_page.wait_for_selector(".dm-toolbar")
@@ -746,7 +748,7 @@ def test_old_html_and_css_cells_migrate_to_web_cells_on_load(notebook_page):
     unresolved."""
     notebook_page.evaluate(
         """() => {
-            localStorage.setItem("dewmini:notebooks:v1", JSON.stringify({
+            localStorage.setItem("notebook:notebooks:v1", JSON.stringify({
                 active: "nb-1",
                 notebooks: [{
                     id: "nb-1", name: "Notebook",
@@ -1241,7 +1243,33 @@ def test_exporting_twice_does_not_grow_the_notebook(notebook_page, tmp_path):
     import_file(notebook_page, second)
 
     assert cell_kinds_and_text(notebook_page) == after_one
-    assert second.read_text().count("dewmini export") == 1
+    assert second.read_text().count("dewlab Notebook export") == 1
+
+
+def test_files_saved_under_the_notebooks_first_name_still_open_as_they_were(notebook_page, tmp_path):
+    """Until December 2026 a .py began `# dewmini export` and a .ipynb kept
+    each cell's kind under `dewmini`. Files saved then live on readers'
+    computers for years, so both are still read: the header is still
+    discarded, and a SQL cell still comes back as a SQL cell."""
+    old_py = tmp_path / "old.py"
+    old_py.write_text(
+        "# dewmini export — 2026-10-01\n"
+        "# Saved from the Notebook.\n"
+        "\n"
+        "# %%\n"
+        "print('from october')\n"
+    )
+    import_file(notebook_page, old_py)
+    cells = cell_kinds_and_text(notebook_page)
+    assert cells == [("python", "print('from october')")], cells
+
+    old_ipynb = write_ipynb(tmp_path / "old.ipynb", [{
+        "cell_type": "markdown", "metadata": {"dewmini": {"type": "sql"}},
+        "source": ["```sql\n", "SELECT 1\n", "```"],
+    }])
+    import_file(notebook_page, old_ipynb)
+    expect(notebook_page.locator(".dm-cell-sql")).to_have_count(1)
+    expect(notebook_page.locator(".dm-cell-sql .cm-content")).to_contain_text("SELECT 1")
 
 
 def test_a_leading_comment_from_another_file_is_kept(notebook_page, tmp_path):
@@ -1284,7 +1312,7 @@ def test_a_workspace_file_can_be_imported(notebook_page):
     was unreachable from the first."""
     add_python_cell(
         notebook_page,
-        'open("/mnt/dewmini/shapes.py", "w").write("def area(side):\\n    return side * side\\n")\n'
+        'open("/mnt/notebook/shapes.py", "w").write("def area(side):\\n    return side * side\\n")\n'
         "import shapes\n"
         "shapes.area(4)",
     )
@@ -1300,7 +1328,7 @@ def test_an_edited_import_is_reported_and_can_be_re_read(notebook_page):
     environment also does not do)."""
     add_python_cell(
         notebook_page,
-        'open("/mnt/dewmini/tools.py", "w").write("def double(n):\\n    return n + n\\n")\n'
+        'open("/mnt/notebook/tools.py", "w").write("def double(n):\\n    return n + n\\n")\n'
         "import tools\n"
         "tools.double(5)",
     )
@@ -1310,7 +1338,7 @@ def test_an_edited_import_is_reported_and_can_be_re_read(notebook_page):
     # before a file editor exists.
     add_python_cell(
         notebook_page,
-        'open("/mnt/dewmini/tools.py", "w").write("def double(n):\\n    return n * 2 + 100\\n")\n'
+        'open("/mnt/notebook/tools.py", "w").write("def double(n):\\n    return n * 2 + 100\\n")\n'
         '"edited"',
     )
     run_first_cell_and_wait(notebook_page, 1)
@@ -1670,7 +1698,7 @@ def test_sql_javascript_and_web_cells_survive_a_download(notebook_page, tmp_path
         compile(written.read_text(), str(written), "exec")
     else:
         cells = json.loads(written.read_text())["cells"]
-        assert [cell["metadata"]["dewmini"]["type"] for cell in cells] == ["sql", "javascript", "web"]
+        assert [cell["metadata"]["dewlab"]["type"] for cell in cells] == ["sql", "javascript", "web"]
         # Jupyter, Colab and GitHub show these as code that does not run.
         assert "".join(cells[0]["source"]).startswith("```sql\n")
 
@@ -2391,7 +2419,7 @@ def test_a_dataset_on_a_site_tab_says_why_it_adds_no_cell(notebook_page):
     notebook_page.locator(".dm-dataset button").first.click()
     assert notebook_page.locator("#dm-status").inner_text().strip()
     site_cells = notebook_page.evaluate(
-        "() => JSON.parse(localStorage.getItem('dewmini:notebooks:v1'))"
+        "() => JSON.parse(localStorage.getItem('notebook:notebooks:v1'))"
         ".notebooks.find(nb => nb.view === 'site').cells.length")
     assert site_cells == 0
 

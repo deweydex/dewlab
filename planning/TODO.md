@@ -26,6 +26,13 @@ when it is no longer wanted.
       and in the Notebook it clears the output. Should one of them be renamed?
 - [ ] Should a tutorial with `status: draft` show in a local build? It does not
       today.
+- [ ] Summer 2027: delete `compose/old-names.js`, the `<script>` tag that
+      loads it in `compose/notebook.html` and `compose/workspace.html`,
+      `oldNamesMoved()` in `compose/notebook-fs.js` and
+      `tests/e2e/test_old_names.py`. They move work saved under the
+      Notebook's first name (dewmini) to its new one, and by then every
+      student will have opened the Notebook since. Keep reading the old
+      `.py` header and `.ipynb` key: files on readers' computers last longer.
 - [ ] The published `notebook.zip` starts Python from the internet the first
       time, because `deploy.yml` does not fetch Pyodide; the Notebook page and
       `docs/NOTEBOOK_AND_WORKSPACE.md` say so. To make it work with no internet
