@@ -1,7 +1,7 @@
 ---
 title: "Systems of equations: solving them with matrices"
 year: "2026-2027"
-version: 2026.09.26.2
+version: 2026.12.17.1
 worlds:
   photos: Photographs, and the filters that change them.
   starships: Starships, and the structures they are built from.
@@ -25,7 +25,9 @@ covers:
 
 # Systems of equations: solving them with matrices
 
-Here are two straight lines. Where do they cross?
+Where do these two lines cross? The graph gives us an estimate.
+Let's see how to get an exact answer, then try changing one equation.
+A small change can leave us with no crossing at all.
 
 ```python exec
 id: solving-systems-opening
@@ -41,31 +43,34 @@ plt.gca().set_aspect("equal")
 plt.legend()
 ```
 
-Each line is an equation. The point where they cross makes both
-equations true at once. A set of equations that must all be true at
-the same time, for the same unknowns, is a *system of equations*.
+Every point on a line makes its equation true. At a crossing, the
+same pair of numbers works in both equations. When we look for values
+that satisfy several equations at once, we're solving a *system of
+equations*.
 
-On this page we:
-
-- solve a system with two unknowns, using the inverse from the last page
-- see why some systems have no solution, and some have too many
-- solve a system with three unknowns, one row at a time
-- write `eliminate`, which does that for any number of unknowns
+You could start by reading a point from the graph or by trying values
+of $x$ in $y = x - 1$ and checking them against the other line.
 
 ## Two lines that cross
 
-The lines seem to cross at $(2, 1)$. Here is the system:
+Here are the two equations from the graph.
 
 $$\begin{cases} 2x + 3y = 7 \\ x - y = 1 \end{cases}$$
 
-The left-hand sides are a matrix at work. Take $A = \begin{bmatrix} 2 & 3
-\\ 1 & -1 \end{bmatrix}$. It moves the point $(x, y)$ to $(2x + 3y, x -
-y)$. The numbers in $A$, in front of the unknowns, are the
-*coefficients*. So the system asks which point $A$ moves to $(7, 1)$.
-We write it as $A\mathbf{x} = \mathbf{b}$.
+The numbers multiplying $x$ and $y$ are called *coefficients*.
+In the first equation they're 2 and 3. In the second they're 1 and
+$-1$. Putting each pair in a row gives us a matrix.
 
-The last page ended with that question. Given where a point landed,
-where did it start? Undo $A$, and move $(7, 1)$ back.
+$$A = \begin{bmatrix} 2 & 3 \\ 1 & -1 \end{bmatrix}$$
+
+Applying $A$ to $(x, y)$ gives $(2x + 3y, x - y)$. So we're looking
+for a starting point that lands at $(7, 1)$. That's a problem we can
+tackle with an [inverse matrix](tutorial:undoing-it).
+
+In the shorthand $A\mathbf{x} = \mathbf{b}$, the column $\mathbf{x}$
+holds our two unknowns and $\mathbf{b}$ holds the target values 7 and 1.
+The cell below uses the inverse to find the coordinates. You can
+compare the pair it prints with your estimate from the graph.
 
 ```python exec
 id: two-lines-that-cross-1
@@ -73,23 +78,29 @@ A = [[2, 3], [1, -1]]
 print(transform(inverse(A), (7, 1)))
 ```
 
-It prints `(2.0, 1.0)`. So $x = 2$ and $y = 1$, and the picture agrees.
-Put them back in to check: $2(2) + 3(1) = 7$, and $2 - 1 = 1$.
+```predict
+How many starting points does this matrix send to $(7, 1)$?
+
+- One
+  - The two lines cross once. The pair Python prints gives the coordinates of that crossing.
+- None
+  - That would mean no pair satisfies both equations. Try the printed pair in each one.
+- Infinitely many
+  - Two equations can describe the same line. Here the lines slope in different directions.
+```
+
+The cell prints `(2.0, 1.0)`. The first equation gives
+$2(2) + 3(1) = 7$ and the second gives $2 - 1 = 1$. The inverse
+takes us back to just one starting point.
 
 ## Lines that never meet
 
-Change the second equation to $4x + 6y = 5$.
+Let's keep $2x + 3y = 7$ and replace the second equation with
+$4x + 6y = 5$. Doubling the left side of the first equation gives
+the left side of the second. What would doubling the right side give?
 
-```predict
-How many points will the two lines share?
-
-- One
-  - Two different lines cross once.
-- None
-  - The lines might never meet.
-- Infinitely many
-  - The lines might be the same line.
-```
+The cell draws the lines, prints the determinant and tries to find an
+inverse. We're expecting an error on that last step.
 
 ```python exec
 id: lines-that-never-meet-1
@@ -107,36 +118,47 @@ print(det(B))
 print(inverse(B))
 ```
 
-The lines are parallel, so no point is on both, and the system has no
-solution. `det(B)` is 0, and `inverse` raises your `ValueError`.
+The lines are parallel. Doubling 7 gives 14, so the second equation
+asks for 5 where the first one requires 14. No point can satisfy both.
 
-On the last page, a matrix with determinant 0 flattened the F onto a
-line. $B$ does the same to the whole plane. It moves $(x, y)$ to $(2x +
-3y, 4x + 6y)$, and the second number is always twice the first. So $B$
-only ever lands on points like $(1, 2)$, $(3.5, 7)$ or $(7, 14)$.
+Python prints `0` for the determinant of `B`, then `inverse(B)` raises
+a `ValueError`. Does a zero determinant always mean there's no solution?
 
-- $(7, 5)$ is not on that line. No point lands there, so there is no
-  solution.
-- $(7, 14)$ is on the line. A whole line of points lands there, so
-  there are infinitely many solutions. The two equations are then
-  $2x + 3y = 7$ and $4x + 6y = 14$, which is the same line drawn twice.
+In the second `plt.plot` line, you could change `5` to `14` in both
+the calculation and the label. Leave `B` as it is. How many lines can
+you see now, and what happens to the error?
 
-A determinant of 0 always means one of these two cases. A determinant
-that is not 0 means exactly one solution.
+<details class="dl-answer"><summary>Why the same error can mean two different things</summary>
+
+The second equation is now $4x + 6y = 14$. It's the first equation
+doubled, so the two plots lie on top of each other. Both $(2, 1)$ and
+$(-1, 3)$ work, as does every other point on the line.
+
+Think of `B` as a move. Its second row is twice its first, so the
+second coordinate of every destination is twice the first. We can't
+reach $(7, 5)$ at all. We can reach $(7, 14)$ from infinitely many
+starting points.
+
+Changing the target leaves the matrix alone. There's still no inverse
+to take us back to a **unique** starting point.
+
+</details>
 
 ## Three unknowns, row by row
 
-Here is a system with three unknowns:
+How could we find three numbers that satisfy all three equations below?
 
 $$\begin{cases} x + y + z = 6 \\ 2x - y + z = 3 \\ x + 2y - z = 2 \end{cases}$$
 
-Each equation is now a flat surface in space, and we want the point
-where all three meet. Our `inverse` only works for 2×2 matrices. There
-is a 3×3 formula, but it is long, and for 4×4 it is longer still. So we
-use a method that needs no inverse at all.
+In three dimensions each of these equations describes a plane, a flat
+surface. We're looking for the point the three planes share. Our
+`inverse` function handles 2×2 matrices. Let's try an approach that
+works one equation at a time.
 
-First, write the system as an *augmented matrix*. It holds the
-coefficients, with the right-hand sides added as one more column.
+The first row below, `[1, 1, 1, 6]`, records $x + y + z = 6$.
+The first three entries are the coefficients of $x$, $y$ and $z$ in
+that order. The extra column on the right makes this an *augmented
+matrix*. Which row represents $2x - y + z = 3$?
 
 ```python exec
 id: three-unknowns-row-by-row-1
@@ -145,19 +167,23 @@ for row in M:
     print(row)
 ```
 
-A *row operation* changes the rows but keeps the same solution. There
-are three:
+The second row begins with 2. Subtracting twice the first equation
+from the second clears out $x$. We do the same arithmetic on the right,
+so the last entry becomes $3 - 2 \times 6 = -9$. The new equation is
+$-3y - z = -9$.
 
-1. swap two rows
-2. multiply a row by a number that is not 0
-3. add a multiple of one row to another row
+We still have the first equation, so adding it back twice would
+recover the original second equation. That's why this *row operation*
+keeps exactly the same solutions. We can also swap two rows or
+multiply a whole row by a non-zero number.
 
-The plan is to put zeros in the bottom-left corner, one column at a
-time. Then the last row has only one unknown in it.
+The next cell has five lines in the wrong order. The aim is to clear
+$x$ from rows 2 and 3, then clear $y$ from row 3. Can you arrange the
+lines to do that and print the three resulting rows?
 
-The lines in the cell below do this, but they are shuffled.
-Can you put them in an order that works? Run the cell as it is first,
-and read the error.
+On a fresh run, Python stops at `row3` before it has a value. You can
+start with that error or trace which names each line needs. Remember
+that the first row in Python is `M[0]`.
 
 ```python exec
 id: three-unknowns-row-by-row-2
@@ -169,8 +195,9 @@ row1 = M[0]
 ```
 
 ```hint
-A line can only use a name that an earlier line made. `row3` is made
-twice. Which of the two lines has to come first?
+Two lines assign a value to `row3`. One uses only `M`. What needs
+to be ready before the other can run? The `range(4)` in each list
+comprehension includes the right-hand side.
 ```
 
 ```solution
@@ -180,14 +207,13 @@ row3 = [M[2][k] - M[0][k] for k in range(4)]
 row3 = [3 * row3[k] + row2[k] for k in range(4)]
 print(row1, row2, row3, sep="\n")
 ---
-Here is one answer. Yours may be different and work too. `row1` can go
-anywhere before the `print`. The `row2` line subtracts 2 × row 1 from
-row 2, and the first `row3` line subtracts row 1 from row 3. That clears
-$x$ from both. Then row 3 has 1 in front of $y$ and row 2 has $-3$, so
-3 × row 3 plus row 2 clears $y$ from row 3.
+After the two subtractions, the coefficients of $y$ are $-3$ in
+row 2 and 1 in row 3. Three times the third row plus the second row cancels
+$y$. The assignment `row1 = M[0]` can go anywhere before the print
+statement because the calculations use `M` directly.
 ```
 
-When the lines are in order, the cell prints:
+With the lines in order, the output should look like this.
 
 ```
 [1, 1, 1, 6]
@@ -195,21 +221,21 @@ When the lines are in order, the cell prints:
 [0, 0, -7, -21]
 ```
 
-Each row starts with more zeros than the row above it. The zeros make a
-staircase, and a matrix in this shape is in *row echelon form*.
+The first non-zero entry steps to the right as we go down the rows.
+This arrangement is called *row echelon form*.
 
-Each line makes a new list, and `M` never changes. That is on purpose.
-If a line changed `M`, running the cell a second time would subtract
-2 × row 1 from a row that had already lost it once.
+The list comprehensions build new rows. `row1 = M[0]` gives the
+original first row another name, but we never edit that row. So `M`
+still holds the original equations for us to check later.
 
 ## Back substitution
 
-The last row now has one unknown: $-7z = -21$. Start there, and climb
-back up the staircase. This is *back substitution*.
+The bottom row now says $-7z = -21$. Once we know $z$, the middle
+row, $-3y - z = -9$, has just one unknown left. The top row then
+gives us $x$. Working upwards like this is *back substitution*.
 
-1. Solve the last row for $z$.
-2. Row 2 is $-3y - z = -9$. Put in your $z$, and solve for $y$.
-3. Put $y$ and $z$ into row 1, and solve for $x$.
+You can use the cell to assign values to `z`, `y` and `x` in that
+order. To see the answer in the original order, add `print(x, y, z)`.
 
 ```python exec
 id: back-substitution-1
@@ -223,8 +249,8 @@ x
 ```
 
 ```hint
-Once you know $z$, row 2 is one equation in one unknown:
-$-3y = -9 + z$.
+Adding $z$ to both sides of the middle equation leaves
+$-3y = -9 + z$. Which part needs brackets when you divide by $-3$?
 ```
 
 ```solution
@@ -233,29 +259,33 @@ y = (-9 + z) / -3
 x = 6 - y - z
 print(x, y, z)
 ---
-It prints `1.0 2.0 3.0`. Each row has one new unknown, because the row
-below it has already been solved.
+The output is `1.0 2.0 3.0`. We found $z$ first and printed it last.
+The brackets in `(-9 + z) / -3` make sure the whole sum is divided
+by $-3$.
 ```
 
 ## Elimination for any size
 
-Clearing the columns and then back substitution together make *Gaussian
-elimination*. The steps are the same, whatever the size.
+Clearing the entries below the diagonal and then working back up is
+called *Gaussian elimination*. Let's turn the repeated steps into a
+loop. We'll use systems with as many equations as unknowns. For
+`n` equations, each row has `n` coefficients and one extra value.
 
-1. Look at column 0. Use row 0 to put a 0 in that column of every row
-   below it.
-2. Look at column 1. Use row 1 to put a 0 in that column of every row
-   below it.
-3. Continue until the last column before the right-hand sides.
+Suppose a column starts with 2 and the entry below it is 1. Subtracting
+half the first row from the second clears that 1. The 2 we divided by
+is called the *pivot*.
 
-To clear a row, subtract row `col` times a *factor*. The factor is the
-number you want to clear, divided by the number on the staircase:
-`rows[r][col] / rows[col][col]`.
+In column `col`, the loop needs to do two things.
 
-One problem can happen. If the number on the staircase is 0, there is
-nothing to divide by. Then swap in a lower row that has a number there.
+1. Find a non-zero pivot. If `rows[col][col]` is zero, look below it
+   for a row with a non-zero entry in that column. Swap it in. If there's no such row, skip this column.
+2. For each lower row `r`, work out the factor
+   `rows[r][col] / rows[col][col]`. Subtract that many copies of the
+   pivot row from row `r`, including the last entry.
 
-Can you write `eliminate(M)`? It comes with you to the later pages.
+Can you complete `eliminate(M)` so it returns the new rows and leaves
+`M` unchanged? The first test uses the equations we've just solved.
+The third needs a row swap.
 
 ```python exec
 id: systems-eliminate
@@ -302,11 +332,13 @@ eliminate([[0, 1, 2], [1, 1, 3]])
 ```
 
 ```hint
-For step 2, loop `r` over the rows below: `range(col + 1, len(rows))`.
-Find the factor, then make the new row with a comprehension:
-`[a - factor * b for a, b in zip(rows[r], rows[col])]`. For step 1,
-a `while` loop can move down the column until it finds a number that
-is not 0.
+You could start with a case where the pivot is already in place.
+`range(col + 1, len(rows))` visits the rows below it. Pairing a lower
+row with the pivot row using `zip` lets you subtract the same multiple
+at each position.
+
+For the swap, a `while` loop can search down the column. How will it
+stop if every remaining entry is zero?
 ```
 
 ```solution
@@ -332,21 +364,36 @@ def eliminate(M):
 
 print(eliminate([[1, 1, 1, 6], [2, -1, 1, 3], [1, 2, -1, 2]]))
 ---
-Here is one answer. Yours may be different and work too. The last row
-is `[0.0, 0.0, -2.333…, -7.0]`, not `[0, 0, -7, -21]`. This loop divides
-where the cell above multiplied by 3, so the row is a third as big. It
-is the same equation, and it gives the same $z$. When a whole column is
-0 below the staircase, `continue` moves to the next column.
+Here `pivot` stores the index of the row we're considering. If the
+search reaches `n`, there are no rows left to try and `continue` moves
+to the next column. Otherwise, the swap puts the chosen row in place.
+The list comprehension then subtracts a multiple of that row from
+each row below it.
 ```
 
-The first line copies each row, so `eliminate` never changes `M`. With
-`rows = M`, both names would point to the same list, as on
-[Comprehensions, grids and aliasing](tutorial:comprehensions-and-grids).
+The first test ends with `[0.0, 0.0, -2.3333333333333335, -7.0]`
+in the worked version. The coefficient of $z$ is approximately $-7/3$.
+Multiplying the equation by 3 gives the earlier $-7z = -21$, apart
+from rounding.
 
-Here is back substitution as a loop. It works from the last row up, and
-`solve` runs both halves. It raises a `ValueError` when a number on the
-staircase is 0, or so close to 0 that only rounding makes it different.
-Then the system has no solution, or infinitely many.
+Before using `solve`, run the cell with your completed `eliminate`
+function. If the loop still contains just `...`, it returns an unchanged
+copy and the next calculation can give a misleading answer. Comparing
+with the worked version leaves your code in place.
+
+<details class="dl-answer"><summary>Why make a copy?</summary>
+
+`rows = [list(row) for row in M]` copies the rows into a new list.
+With `rows = M`, swapping or replacing rows would change the original
+system too. This is the [aliasing](tutorial:comprehensions-and-grids)
+we met when working with grids.
+
+</details>
+
+The next cell defines `back_substitute` and `solve`. The loop starts
+at the bottom. In each row, `known` is the sum of the terms we've
+already worked out. We subtract it from the right-hand side, then
+divide by the diagonal entry to find the next unknown.
 
 ```python exec
 id: systems-solve
@@ -368,6 +415,10 @@ def solve(M):
     return back_substitute(eliminate(M))
 ```
 
+The first two calls below revisit the three planes and the two
+crossing lines. The last call uses the parallel lines. What do you
+expect to see before the last call raises an error?
+
 ```python exec
 id: elimination-for-any-size-1
 print(solve(M))
@@ -375,18 +426,23 @@ print(solve([[2, 3, 7], [1, -1, 1]]))
 print(solve([[2, 3, 7], [4, 6, 5]]))
 ```
 
-The first two lines print `[1.0, 2.0, 3.0]` and `[2.0, 1.0]`. The third
-raises the `ValueError`, because those are the parallel lines.
+With the worked functions, the first two lines are `[1.0, 2.0, 3.0]`
+and `[2.0, 1.0]`. The last call raises `ValueError`. Try changing the
+final 5 to 14. The same message appears, even though we now have
+infinitely many solutions.
+
+This solver treats a diagonal entry smaller than $10^{-12}$ in
+absolute value as zero. That's a practical limit of this code.
+A tiny non-zero entry can also trigger the error. To understand a
+particular case, we can look at the equations and the rows returned
+by `eliminate`.
 
 ## Checking your work
 
-The real test of an answer is whether it makes the original equations
-true. We mean the equations as they were before any row operation
-changed them.
-
-1. Put your answer into each of the three original left-hand sides:
-   $x + y + z$, $2x - y + z$ and $x + 2y - z$.
-2. Do you get the right-hand sides, 6, 3 and 2?
+A proposed answer has to work in **every original equation**. In the
+empty cell you could use `x, y, z = solve(M)` or try a triple of your
+own. What do $x + y + z$, $2x - y + z$ and $x + 2y - z$ give you?
+We're looking for 6, 3 and 2, in that order.
 
 ```python exec
 id: checking-your-work-1
@@ -396,30 +452,33 @@ id: checking-your-work-1
 x, y, z = solve(M)
 print(x + y + z, 2 * x - y + z, x + 2 * y - z)
 ---
-It prints `6.0 3.0 2.0`. `multiply` does the same check in one line:
-`multiply([[1, 1, 1], [2, -1, 1], [1, 2, -1]], [[x], [y], [z]])`.
+The output is `6.0 3.0 2.0`. To see why all three checks matter, try
+adding 1 to $x$ and subtracting 1 from $y$. The first total stays at
+6. What happens to the other two?
 ```
 
-The same method works for four unknowns, or forty. Computers solve
-large systems with a form of elimination, not with an inverse. For a
-large matrix, finding the inverse takes much more work, and it can make
-rounding errors worse.
+For a larger system we can still check the result one equation at
+a time. When the arithmetic involves decimals, a small rounding
+difference may appear in those totals.
 
 ## Your world
 
-A system of equations from the world you chose.
+The starter cell gives you the data. You can add your equations,
+solve them and choose a way to check what the numbers mean.
 
 <div class="dl-world" data-world="photos">
 
-A photo filter mixes the red, green and blue of every pixel. This one
-warms the picture:
+A photo filter mixes the red, green and blue values of a pixel.
+Each row of `warm` gives the recipe for one new channel.
 
-- new red is 1.2 × red + 0.1 × green
-- new green is 0.1 × red + green + 0.1 × blue
-- new blue is 0.1 × green + 0.8 × blue
+- Red becomes $1.2r + 0.1g$.
+- Green becomes $0.1r + g + 0.1b$.
+- Blue becomes $0.1g + 0.8b$.
 
-After the filter, one pixel reads red 192, green 144 and blue 84. What
-colour was it before?
+The filtered pixel is `[192, 144, 84]`. What were the original
+values of $r$, $g$ and $b$? For this pixel we're assuming the filter
+kept the exact results, without rounding or cutting off values above
+255.
 
 ```python exec
 id: solving-your-world--photos
@@ -428,8 +487,9 @@ after = [192, 144, 84]
 ```
 
 ```hint
-Add `after` as a fourth column to each row of `warm`, then use `solve`.
-Round each answer to a whole number.
+The first equation is $1.2r + 0.1g = 192$. Where does the zero go
+in that row if the columns are red, green and blue? Each row needs
+just one value from `after` at the end.
 ```
 
 ```solution
@@ -440,24 +500,24 @@ after = [192, 144, 84]
 M = [warm[i] + [after[i]] for i in range(3)]
 print([round(v) for v in solve(M)])
 ---
-It prints `[150, 120, 90]`, a light brown. Undoing a filter means
-solving one small system for each pixel. A photo with 1,000,000 pixels
-needs 1,000,000 of them, all with the same coefficients.
+The solution prints `[150, 120, 90]`. Applying the filter again gives
+$1.2(150) + 0.1(120) = 192$ for red. The green and blue calculations
+give 144 and 84. On another pixel, if the filter stored both 270
+and 300 as 255, what information would that lose?
 ```
 
 </div>
 
 <div class="dl-world" data-world="starships">
 
-A ship has three thrusters. Each second of firing changes its sideways
-speed, its forward speed and its spin:
+In this model, each thruster changes the ship's sideways motion,
+forward motion and spin. The three numbers in each tuple give the
+changes from one second of firing, in that order. A negative spin
+means a turn in the opposite direction.
 
-- thruster 1: sideways 2, forward 0, spin 1
-- thruster 2: sideways 0, forward 3, spin −1
-- thruster 3: sideways 1, forward 1, spin 0
-
-The pilot needs a change of sideways 4, forward 7 and spin −0.5. How
-long should each thruster fire?
+The target is 4 sideways, 7 forwards and $-0.5$ for spin. How many
+seconds should each thruster fire? We can use fractions of a second,
+but a negative firing time wouldn't be possible.
 
 ```python exec
 id: solving-your-world--starships
@@ -466,10 +526,9 @@ wanted = [4, 7, -0.5]
 ```
 
 ```hint
-Each thruster is a column, as on
-[what a matrix does to a picture](tutorial:what-a-matrix-does-to-a-picture).
-Row 0 of the augmented matrix holds the three sideways numbers and then
-the 4.
+Each thruster gives us a [column](tutorial:what-a-matrix-does-to-a-picture).
+The sideways changes give us the first row, `[2, 0, 1, 4]`. Which
+entries from the tuples describe forward motion?
 ```
 
 ```solution
@@ -480,20 +539,23 @@ wanted = [4, 7, -0.5]
 M = [[t[i] for t in thrusters] + [wanted[i]] for i in range(3)]
 print([round(v, 6) for v in solve(M)])
 ---
-It prints `[1.5, 2.0, 1.0]`. Thruster 1 fires for 1.5 seconds,
-thruster 2 for 2 and thruster 3 for 1. Check the spin:
-$1.5 - 2 + 0 = -0.5$.
+The output `[1.5, 2.0, 1.0]` gives the firing times in seconds.
+The sideways change is $2(1.5) + 1 = 4$ and the forward change is
+$3(2) + 1 = 7$. The first two thrusters spin the ship in opposite
+directions, giving $1.5 - 2 = -0.5$.
 ```
 
 </div>
 
 <div class="dl-world" data-world="space-scenes">
 
-A comet is seen three times, at $(1, 3.5)$, $(3, 3.5)$ and $(5, 7.5)$.
-Near the Sun, its path is close to a curve $y = ax^2 + bx + c$. Each
-sighting gives one equation in $a$, $b$ and $c$. For example, the first
-gives $a + b + c = 3.5$. Can you find the curve, and draw it through
-the three points?
+Three sightings of a comet are marked on a chart. Let's model this
+part of its path with a quadratic curve, $y = ax^2 + bx + c$.
+The first sighting, $(1, 3.5)$, gives $a + b + c = 3.5$.
+
+Can you find $a$, $b$ and $c$ and plot the curve with the three
+points? The first two sightings have the same height. Where would
+you expect the curve to be at $x = 2$, halfway between them?
 
 ```python exec
 id: solving-your-world--space-scenes
@@ -501,7 +563,9 @@ sightings = [(1, 3.5), (3, 3.5), (5, 7.5)]
 ```
 
 ```hint
-The row for the sighting $(x, y)$ is `[x ** 2, x, 1, y]`.
+At $x = 3$, the equation is $9a + 3b + c = 3.5$. Which numbers
+belong in the row for $a$, $b$, $c$ and the right-hand side?
+For the plot, you can reuse `plt` from the opening cell.
 ```
 
 ```solution
@@ -517,23 +581,31 @@ plt.figure()
 plt.plot(xs, [a * x ** 2 + b * x + c for x in xs])
 plt.plot([x for x, y in sightings], [y for x, y in sightings], "o")
 ---
-It prints `0.5 -2.0 5.0`, so the curve is $y = 0.5x^2 - 2x + 5$.
-Three points fix a curve of this kind, in the same way that two points
-fix a straight line.
+The output is `0.5 -2.0 5.0`, giving $y = 0.5x^2 - 2x + 5$.
+At $x = 2$ the curve dips to $y = 3$, below both sightings.
+
+Because the three sightings have different $x$ values, only one
+choice of $a$, $b$ and $c$ fits all three. A fourth sighting would
+let us test the model against a point we didn't use to build it.
 ```
 
 </div>
 
 ## Looking back
 
-A system with two unknowns is two lines. Can you draw the three cases,
-one solution, none and infinitely many, and say what the determinant
-is in each?
+Suppose the coefficient matrix of two lines has determinant zero.
+How would you use the right-hand sides to tell whether the lines
+are distinct or lie on top of each other?
 
-A challenge: make a system with 10 unknowns, where you choose the
-answer first. Pick 10 numbers, make random coefficients, and find each
-right-hand side from your numbers. Does `solve` find your numbers
-again?
+For a final challenge, let's build a system with ten unknowns and a
+solution we know in advance. The starter chooses ten numbers and ten
+rows of coefficients at random. You could also choose your own numbers.
+
+How could a dot product give you the right-hand side for each row?
+Once you've built the augmented matrix, compare the result of `solve`
+with `answer`. Small rounding differences are possible. Random rows
+can also give a system without a unique solution. This shorter solver
+can then divide by zero.
 
 ```python challenge
 import random
@@ -570,25 +642,23 @@ coefficients = [[random.randint(-9, 9) for j in range(10)] for i in range(10)]
 # Find each right-hand side from answer, build M, and solve it.
 ```
 
-The next page, [Everything you built, in one line each](tutorial:matrices-in-numpy),
-checks all of this against NumPy.
+In [Matrices with NumPy](tutorial:matrices-in-numpy) we'll compare
+our functions with a Python library that can solve a system in one call.
 
 ## Where to read more
 
 Grant Sanderson (3Blue1Brown) (2016). *Essence of Linear Algebra, Chapter 7:
 Inverse Matrices, Column Space and Null Space.*
-<https://www.youtube.com/watch?v=uQhTuRlWMxw>. Not about elimination directly,
-but the clearest picture there is of what a system of equations is asking,
-geometrically, and of what goes wrong when the determinant is zero.
+<https://www.youtube.com/watch?v=uQhTuRlWMxw>. A geometric view of
+which points a matrix can reach when its determinant is zero.
 
 Kalid Azad (BetterExplained). *Linear Algebra Guide.*
-<https://betterexplained.com/articles/linear-algebra-guide/>. An intuition-first
-companion to the mechanical row operations in this tutorial.
+<https://betterexplained.com/articles/linear-algebra-guide/>. A way to
+picture what matrix operations do.
 
 Strang, G. (2016). *Introduction to Linear Algebra* (5th ed.).
-Wellesley-Cambridge Press. Chapter 2 covers Gaussian elimination as the
-central algorithm of the whole subject, which by the end of this series is a
-fair description of why it is here.
+Wellesley-Cambridge Press. Chapter 2 develops Gaussian elimination
+and explains why the row operations work.
 
 Random Noise (2026). *Solving Lights Out Puzzles: Light Chasing vs Linear
 Algebra.* <https://www.youtube.com/watch?v=rQtRK-AJOGg>. In the game
