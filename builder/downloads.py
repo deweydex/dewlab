@@ -604,7 +604,7 @@ if __name__ == "__main__":
 '''
 
 
-DEWMINI_ASSET_FILES = (
+NOTEBOOK_ASSET_FILES = (
     "pyodide-engine.js",
     "pyodide-worker.js",
     # Imported by both of the two above, so a bundle without it has an
@@ -618,10 +618,10 @@ DEWMINI_ASSET_FILES = (
     "cell-widgets.js",
     # Imported by both engine files: how input() waits for a typed line.
     "input-wait.js",
-    # Imported by dewmini.js for its Library search — the one idea of
+    # Imported by notebook.js for its Library search — the one idea of
     # word matching every search box shares.
     "search-words.js",
-    # Imported by dewmini.js and dewminiweb.js for a web cell's preview and
+    # Imported by notebook.js and workspace.js for a web cell's preview and
     # console. Without it neither page's script starts: the pages draw, and
     # none of their buttons does anything.
     "site-relay.js",
@@ -646,24 +646,14 @@ DEWMINI_ASSET_FILES = (
 )
 
 
-# compose/'s pages at their old addresses, from before dewmini and dewmini
-# web were renamed the Notebook and the Workspace: small hand-written
-# redirects rather than lines in courses/redirects.yaml, because they keep a
-# query string and a #hash, and because compose/ is copied wholesale rather
-# than written page by page (write_redirects() only sends an old address to
-# a page the build wrote).
-COMPOSE_REDIRECTS = ("dewmini.html", "dewminiweb.html")
-
-
-def write_dewmini_bundle() -> Path | None:
+def write_notebook_bundle() -> Path | None:
     """The downloadable Notebook (download/notebook/, zipped as
     download/notebook.zip): a folder a student or teacher can save and
     open with no internet at all, once assets/vendor/pyodide/ exists to
-    include. The Notebook's code is still called dewmini, hence this
-    function's name.
+    include.
 
-    It still needs a local server to open, though: dewmini.js imports
-    dewmini-fs.js and pyodide-engine.js with real `import` statements,
+    It still needs a local server to open, though: notebook.js imports
+    notebook-fs.js and pyodide-engine.js with real `import` statements,
     and a browser only allows that kind of cross-file import from
     http(s)://, never a file opened straight off disk. `index.html` below
     checks for this rather than assuming a downloader read a README first,
@@ -700,11 +690,7 @@ def write_dewmini_bundle() -> Path | None:
 
     pyodide_vendored = (cfg.ASSETS / "vendor" / "pyodide").is_dir()
 
-    # The two old-address redirects (compose/dewmini.html and
-    # compose/dewminiweb.html) are for bookmarks into the hosted site; a
-    # fresh download has none to keep.
-    shutil.copytree(cfg.COMPOSE, target / "compose",
-                    ignore=shutil.ignore_patterns(*COMPOSE_REDIRECTS))
+    shutil.copytree(cfg.COMPOSE, target / "compose")
     html = (target / "compose" / "notebook.html").read_text()
     # The note offering this download links to download/notebook.zip, which
     # the download does not contain, and its reader already has the copy.
@@ -718,10 +704,10 @@ def write_dewmini_bundle() -> Path | None:
         )
     (target / "compose" / "notebook.html").write_text(html)
 
-    for rel in DEWMINI_ASSET_FILES:
+    for rel in NOTEBOOK_ASSET_FILES:
         src = cfg.ASSETS / rel
         if not src.exists():
-            say(f"note: dewmini bundle is missing {src.relative_to(cfg.ROOT)}")
+            say(f"note: the Notebook download is missing {src.relative_to(cfg.ROOT)}")
             continue
         dest = target / "assets" / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -739,8 +725,8 @@ def write_dewmini_bundle() -> Path | None:
         shutil.copytree(cfg.ASSETS / "vendor" / "pyodide", target / "assets" / "vendor" / "pyodide")
     else:
         say("note: assets/vendor/pyodide/ not found (see "
-            "write_dewmini_bundle()'s docstring for the fetch command) — "
-            "the dewmini bundle will still boot Python from the CDN on "
+            "write_notebook_bundle()'s docstring for the fetch command) — "
+            "the Notebook download will still boot Python from the CDN on "
             "first run rather than fully offline")
 
     coi_src = cfg.ASSETS / "vendor" / "coi-serviceworker.js"

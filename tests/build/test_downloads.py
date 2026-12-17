@@ -329,7 +329,7 @@ class TestTheNotebookToKeep:
     """download/notebook/: the Notebook and the Workspace, copied so they
     open without the site. The build copies compose/ whole, but takes the
     files it needs from assets/ off a list kept by hand
-    (DEWMINI_ASSET_FILES), so a file the pages start to use and the list
+    (NOTEBOOK_ASSET_FILES), so a file the pages start to use and the list
     leaves out is missing only from the download. A missing script stops
     the page's own script from starting: the Notebook draws, and none of
     its buttons does anything."""
@@ -360,6 +360,15 @@ class TestTheNotebookToKeep:
                     pending.append(target)
         assert read > {p.resolve() for p in compose.glob("*.js")}, "the scan read no scripts"
         assert not missing, "\n".join(missing)
+
+    def test_it_opens_from_one_file_at_the_top_and_comes_zipped(self, repo_with_assets):
+        write(repo_with_assets, "Prose.\n")
+        b.build(standalone=True)
+        download = repo_with_assets / "site" / "download"
+        assert (download / "notebook" / "compose" / "notebook.html").is_file()
+        top = (download / "notebook" / "index.html").read_text()
+        assert 'window.location.replace("compose/notebook.html")' in top
+        assert (download / "notebook.zip").is_file()
 
     def test_its_page_offers_no_copy_of_itself(self, repo_with_assets):
         write(repo_with_assets, "Prose.\n")

@@ -1,4 +1,4 @@
-"""The merged run line, the "⋯" Run above/below menu, and Restart & run all, ported from dewmini.js's already-shipped versions onto tutorial pages' `.dl-cell`."""
+"""The merged run line, the "⋯" Run above/below menu, and Restart & run all, ported from notebook.js's already-shipped versions onto tutorial pages' `.dl-cell`."""
 
 from __future__ import annotations
 

@@ -1,10 +1,13 @@
 
 import * as engine from "../assets/pyodide-engine.js";
 
-const MOUNT_POINT = "/mnt/dewmini";
+// The folder Python works in. Until December 2026 it was /mnt/dewmini,
+// after the Notebook's first name; old-names.js moves files kept under
+// that name, and the database and folder below, to these.
+const MOUNT_POINT = "/mnt/notebook";
 const SYNC_DEBOUNCE_MS = 1500;
 
-const DB_NAME = "dewmini-fs";
+const DB_NAME = "notebook-fs";
 const DB_VERSION = 1;
 const STORE_NAME = "kv";
 const HANDLE_KEY = "native-dir-handle";
@@ -13,15 +16,26 @@ const HANDLE_KEY = "native-dir-handle";
 // engine.mountNative() — mapping Pyodide's mounted view directly onto
 // the origin's one shared OPFS root. Two tools doing that on the same
 // origin would see and could overwrite each other's files, invisibly,
-// the moment both existed. dewmini mounts its own named subdirectory of
+// the moment both existed. The Notebook mounts its own named subdirectory of
 // that shared root instead (see mountOpfsIfSupported() below) before handing
 // *that* handle to the same engine.mountNative() real-folder mounting
 // already uses — OPFS mounting and real-folder mounting are the same
 // operation as far as the engine is concerned, just with a different
 // handle source, so this needs no engine change at all.
-const OPFS_SUBDIR = "dewmini";
+const OPFS_SUBDIR = "notebook";
 
-function idbOpen() {
+// The one-time move of a reader's files from the Notebook's old names
+// (old-names.js), awaited before any of them is opened. Resolves to the
+// folder in browser storage to open: OPFS_SUBDIR, or the old one if the
+// move could not copy it. Remove with old-names.js.
+function oldNamesMoved() {
+  return typeof globalThis.dewlabMoveOldFiles === "function"
+    ? globalThis.dewlabMoveOldFiles()
+    : Promise.resolve({ browserFolder: OPFS_SUBDIR });
+}
+
+async function idbOpen() {
+  await oldNamesMoved();
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = () => {
@@ -88,13 +102,14 @@ export function configure(options = {}) {
 async function mountOpfsIfSupported() {
   if (!("storage" in navigator) || typeof navigator.storage.getDirectory !== "function") return false;
   try {
+    const { browserFolder } = await oldNamesMoved();
     const opfsRoot = await navigator.storage.getDirectory();
-    const dewminiDir = await opfsRoot.getDirectoryHandle(OPFS_SUBDIR, { create: true });
-    await engine.mountNative(MOUNT_POINT, dewminiDir);
+    const ownFolder = await opfsRoot.getDirectoryHandle(browserFolder || OPFS_SUBDIR, { create: true });
+    await engine.mountNative(MOUNT_POINT, ownFolder);
     setBackend("opfs");
     return true;
   } catch (err) {
-    console.warn("dewmini: OPFS mount failed, falling back to IndexedDB storage", err);
+    console.warn("Notebook: OPFS mount failed, falling back to IndexedDB storage", err);
     return false;
   }
 }
@@ -128,6 +143,7 @@ async function doInit() {
 }
 
 async function mountBestBackend() {
+  await oldNamesMoved();
   const storedHandle = await idbGet(HANDLE_KEY).catch(() => null);
   if (storedHandle) {
     try {
@@ -138,7 +154,7 @@ async function mountBestBackend() {
         return;
       }
     } catch (err) {
-      console.warn("dewmini: a previously chosen folder is no longer usable", err);
+      console.warn("Notebook: a previously chosen folder is no longer usable", err);
       await idbDelete(HANDLE_KEY).catch(() => {});
     }
   }
@@ -229,7 +245,7 @@ let syncTimer = null;
 function scheduleSync() {
   clearTimeout(syncTimer);
   syncTimer = setTimeout(() => {
-    engine.syncFs().catch((err) => console.warn("dewmini: filesystem sync failed", err));
+    engine.syncFs().catch((err) => console.warn("Notebook: filesystem sync failed", err));
   }, SYNC_DEBOUNCE_MS);
 }
 

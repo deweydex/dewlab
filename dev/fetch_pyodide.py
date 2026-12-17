@@ -8,9 +8,9 @@ Three uses:
   * it is the escape hatch if a school network turns out to block the CDN —
     this same directory is what gets committed under assets/ and pointed at
     with DEWLAB_PYODIDE_BASE;
-  * build.py's write_dewmini_bundle() points --out at assets/vendor/pyodide/
+  * build.py's write_notebook_bundle() points --out at assets/vendor/pyodide/
     instead, with --packages widened to include sqlite3 and Pillow, to make
-    the downloadable dewmini bundle work offline after its first run.
+    the downloadable Notebook bundle work offline after its first run.
 
 "Trimmed" means the core runtime plus only the wheels the baseline packages
 actually need, resolved from Pyodide's own lockfile — numpy/pandas/matplotlib

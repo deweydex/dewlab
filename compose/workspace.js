@@ -2,7 +2,7 @@
 import { createCodeEditor, setEditorTheme } from "../assets/vendor/codemirror.bundle.js";
 import { mountSitePreview } from "../assets/site-relay.js";
 
-const KEY = "dewminiweb:sites:v1";
+const KEY = "workspace:sites:v1";
 
 const STARTER = {
   html: "<h1>Hello</h1>\n<p>Change this text, and watch the preview.</p>\n",
@@ -224,7 +224,7 @@ newButton.addEventListener("click", () => {
   nameEl.select();
 });
 
-/* Two clicks to delete, the way dewmini settled on: the first arms the
+/* Two clicks to delete, the way the Notebook settled on: the first arms the
  * button and says so, the second within a few seconds does it. */
 let armedUntil = 0;
 const DELETE_LABEL = "Delete this site";
@@ -269,7 +269,7 @@ fileInput.addEventListener("change", async () => {
 });
 
 /* One file per pane, named after the site — the same naming
- * triggerDownload() (compose/dewmini.js) uses for its own exports. */
+ * triggerDownload() (compose/notebook.js) uses for its own exports. */
 function triggerDownload(filename, content) {
   const blob = new Blob([content], { type: "text/plain" });
   const url = URL.createObjectURL(blob);

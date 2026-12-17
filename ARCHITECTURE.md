@@ -22,7 +22,7 @@ dewlab has no server and no database.
 |---|---|---|
 | **Never rename a tutorial's id, a cell's id, or a key under [Saved in the Browser](#saved-in-the-browser)** | **Readers lose their saved work** | Nothing |
 | [Rebuild `assets/vendor/`](#vendored-files) after changing the runtime, a file it imports, or `vendor-src/` | Downloaded pages run the old code | CI: `standalone-bundle-is-current` |
-| Add every file in `assets/` that the Notebook or the Workspace uses to `DEWMINI_ASSET_FILES` in `builder/downloads.py` | None of the downloaded Notebook's buttons work | `tests/build/test_downloads.py` |
+| Add every file in `assets/` that the Notebook or the Workspace uses to `NOTEBOOK_ASSET_FILES` in `builder/downloads.py` | None of the downloaded Notebook's buttons work | `tests/build/test_downloads.py` |
 | Give each new call into Python [both paths](#a-page-in-the-browser) | The feature fails in a downloaded page | The browser tests that run both |
 | Give every test file a name no other folder in `tests/` uses | `python3 -m pytest` stops before the first test | Nothing: CI runs the folders apart |
 | Name a new Pyodide release in `assets/pyodide-setup.js`, and change the Python version in CI's `glossary-python` job to the one it ships | The glossary check runs a different Python from the pages | `tests/test_pyodide_source.py`, for a release named anywhere else; nothing for CI's Python |
@@ -56,7 +56,7 @@ is also the module a cell imports, and re-exports everything in
 | Text box, menu, slider | | `cell-widgets.js` | `text_input()` and the others in `__all__` |
 | Worlds | `world_spans()`, `place_worlds()` | `initWorlds()`, `applyWorld()` | |
 | Choose your project | `project_spans()`, `place_projects()` | `projects.js` | |
-| Challenge | `render_challenge()` | `initChallenges()`; `openChallengeFromAddress()` in `dewmini.js`; `takeChallengeFromAddress()` in `dewminiweb.js` | |
+| Challenge | `render_challenge()` | `initChallenges()`; `openChallengeFromAddress()` in `notebook.js`; `takeChallengeFromAddress()` in `workspace.js` | |
 | Site editor | `render_site_editor()` | `buildSiteEditors()`, `site-relay.js` | |
 | Full-stack cell | `render_app_cell()` | `buildAppCells()`, `queryRows()` | `_query_rows()` |
 | Toolkit | `toolkit_for()` | `loadToolkit()`, `renderToolkitLine()` | `_load_toolkit()` |
@@ -189,11 +189,19 @@ Everything is in `localStorage` unless the table says otherwise.
 | `dewlab:course`, `dewlab:toolkit-mode` | The course being followed; whose toolkit to load |
 | `dewlab:texture` | Appearance settings, shared with the Notebook and the Workspace |
 | `dewlab:editor:token` | An author's GitHub token |
-| `dewmini:notebooks:v1`, `dewmini:notes` | The Notebook's cells and notes |
-| `dewminiweb:sites:v1` | The Workspace's sites |
-| IndexedDB `dewmini-fs`; browser storage folder `dewmini`, at `/mnt/dewmini` | The Notebook's files |
+| `notebook:notebooks:v1`, `notebook:notes` | The Notebook's cells and notes |
+| `workspace:sites:v1` | The Workspace's sites |
+| IndexedDB `notebook-fs`; browser storage folder `notebook`, at `/mnt/notebook` | The Notebook's files |
 
-The other `dewlab:` and `dewmini:` keys hold settings.
+The other `dewlab:` and `notebook:` keys hold settings.
+
+Until December 2026 the Notebook and the Workspace were called *dewmini* and
+*dewmini web*, and kept all of this under those names. `compose/old-names.js`
+moves a browser's work to the new names the first time each page opens, and
+deletes nothing old until its copy is in place. It goes once every student has
+opened both pages since (`planning/TODO.md`). Files saved then keep the old
+name inside them, so the Notebook still reads a `.py` that begins
+`# dewmini export` and a `.ipynb` whose cells keep their kind under `dewmini`.
 
 ### Downloads
 
@@ -205,7 +213,7 @@ Pages' 1 GB limit. The reader's browser joins the pieces.
 | `shared/` | The runtime, styles, fonts and Python tools | `split_into_parts()` |
 | `parts/<id>.html` | One page, with a marker for each shared piece | `write_standalone()` |
 | `<name>.json` | The list of files in a series or a course | `write_archive_manifest()` |
-| `notebook/`, `notebook.zip` | The Notebook, with `serve.py` to open it | `write_dewmini_bundle()` |
+| `notebook/`, `notebook.zip` | The Notebook, with `serve.py` to open it | `write_notebook_bundle()` |
 
 ## The Page Editor
 
@@ -238,20 +246,16 @@ reads its text once.
 
 ## The Notebook and the Workspace
 
-In the code they are *dewmini* and *dewmini web*. **Keep those names, because
-saved work is stored under them.**
-
 | File | What it does |
 |---|---|
-| `compose/notebook.html`, `dewmini.js` | The Notebook: tabs, cells, the Workbench, the Library and Settings |
-| `compose/dewmini-fs.js` | Its files, in a folder on the computer or in browser storage |
+| `compose/notebook.html`, `notebook.js` | The Notebook: tabs, cells, the Workbench, the Library and Settings |
+| `compose/notebook-fs.js` | Its files, in a folder on the computer or in browser storage |
 | `assets/pyodide-engine.js` | Its Python and SQL, and a tutorial page's: one engine for both, in a Worker, or on the page where there is no Worker |
 | `assets/pyodide-setup.js` | Which Pyodide every page loads, the Python it runs as it starts, the Python files it writes beside the cells (`TOOLS_FILES`), and the loading of what a cell imports before it runs: shared with tutorial pages, the Worker and the Notebook's HTML download |
 | `compose/js-cell-engine.js` | Its JavaScript cells, in a sandboxed frame. They cannot be stopped |
 | `compose/data-catalogue.json`, `practice-bank.json` | What **Data** and **Practice** offer |
-| `compose/workspace.html`, `dewminiweb.js` | The Workspace: several sites, each with HTML, CSS and JavaScript |
+| `compose/workspace.html`, `workspace.js` | The Workspace: several sites, each with HTML, CSS and JavaScript |
 | `assets/site-relay.js` | The live preview and console, shared by the Workspace, the Notebook and a tutorial's site editor |
-| `compose/dewmini.html`, `dewminiweb.html` | Redirects from the old addresses, which keep the query and `#hash` |
 
 The Notebook's Reference lists every tutorial's terms, from
 `write_reference_index()`.

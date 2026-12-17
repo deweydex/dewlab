@@ -109,7 +109,7 @@ async def run_cell_report(
     """run_cell(), plus a JSON report of what the run amounted to — see
     `_report()`. Every page calls this one, through
     assets/pyodide-engine.js; `run_cell()` itself keeps returning a plain
-    boolean for the Notebook's HTML download (compose/dewmini.js), which
+    boolean for the Notebook's HTML download (compose/notebook.js), which
     starts its own Pyodide and reads it that way. A string rather than a
     dict so the same value crosses both the main-thread call and the
     Worker's postMessage unchanged."""

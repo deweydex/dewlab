@@ -14,7 +14,7 @@ import json
 import pytest
 
 from test_compare import _open, _serve
-from test_dewmini_workbench import add_python_cell, dewmini, dewmini_url  # noqa: F401
+from test_notebook import add_python_cell, notebook_page, notebook_url  # noqa: F401
 
 PAGE = "tutorials/asking.html"
 
@@ -175,15 +175,15 @@ def test_a_page_that_cannot_wait_says_so(browser, base_url, site_dir):
         context.close()
 
 
-def test_the_notebook_asks_the_same_way(dewmini):  # noqa: F811 - the imported fixture
-    dewmini.wait_for_function("window.crossOriginIsolated", timeout=30_000)
-    add_python_cell(dewmini, 'city = input("Which city? ")\nprint(city.upper())')
-    dewmini.locator(".dm-cell .dm-icon-run").first.click()
-    box = dewmini.locator(".dm-cell-output input.dl-stdin")
+def test_the_notebook_asks_the_same_way(notebook_page):  # noqa: F811 - the imported fixture
+    notebook_page.wait_for_function("window.crossOriginIsolated", timeout=30_000)
+    add_python_cell(notebook_page, 'city = input("Which city? ")\nprint(city.upper())')
+    notebook_page.locator(".dm-cell .dm-icon-run").first.click()
+    box = notebook_page.locator(".dm-cell-output input.dl-stdin")
     box.wait_for(timeout=240_000)
     box.fill("Cork")
     box.press("Enter")
-    dewmini.wait_for_function(
+    notebook_page.wait_for_function(
         "[...document.querySelectorAll('.dm-cell-output')]"
         ".some(o => o.textContent.includes('Which city? Cork') && o.textContent.includes('CORK'))",
         timeout=60_000,

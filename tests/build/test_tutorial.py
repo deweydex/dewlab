@@ -708,7 +708,7 @@ class TestNotesAndDatasets:
             b.build()
 
     def test_a_data_file_with_no_yaml_builds_and_says_where_it_came_from_is_unknown(self, repo, capsys):
-        # dewmini and the Notebook load files by name too, so every file is
+        # The Notebook loads files by name too, so every file is
         # checked, declared or not. Without its yaml a cell can still load it;
         # the page cannot say where it came from, and the Reference tab leaves it out.
         (repo / "data" / "stray.csv").write_text("a\n1\n")

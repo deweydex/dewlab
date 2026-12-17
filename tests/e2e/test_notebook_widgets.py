@@ -6,7 +6,7 @@ here through the Notebook's own engine."""
 
 from __future__ import annotations
 
-from test_dewmini_workbench import add_python_cell, dewmini, dewmini_url  # noqa: F401
+from test_notebook import add_python_cell, notebook_page, notebook_url  # noqa: F401
 
 OUTPUT = ".dm-cell-output"
 STRIP = ".dm-cell .dl-slider-strip"
@@ -23,48 +23,48 @@ def wait_for_output(page, text: str) -> None:
     )
 
 
-def test_what_a_reader_types_reaches_the_next_run(dewmini):  # noqa: F811 (a pytest fixture, imported)
-    add_python_cell(dewmini, 'name = text_input("Name", value="Ada", id="name")\nprint("hello", name.value)')
-    run_first_cell(dewmini)
-    wait_for_output(dewmini, "hello Ada")
+def test_what_a_reader_types_reaches_the_next_run(notebook_page):  # noqa: F811 (a pytest fixture, imported)
+    add_python_cell(notebook_page, 'name = text_input("Name", value="Ada", id="name")\nprint("hello", name.value)')
+    run_first_cell(notebook_page)
+    wait_for_output(notebook_page, "hello Ada")
 
-    dewmini.locator(f"{OUTPUT} input[type=text]").fill("Grace")
-    run_first_cell(dewmini)
-    wait_for_output(dewmini, "hello Grace")
+    notebook_page.locator(f"{OUTPUT} input[type=text]").fill("Grace")
+    run_first_cell(notebook_page)
+    wait_for_output(notebook_page, "hello Grace")
 
 
-def test_another_cell_reads_what_a_reader_typed(dewmini):  # noqa: F811
+def test_another_cell_reads_what_a_reader_typed(notebook_page):  # noqa: F811
     """Each change is posted to the Worker as it is typed
     (wireWorkerWidget() in assets/pyodide-engine.js), as on a tutorial
     page, so a second cell reads the box without the first running again."""
-    add_python_cell(dewmini, 'name = text_input("Name", value="Ada", id="name")')
-    add_python_cell(dewmini, 'print("hello", name.value)')
-    run_first_cell(dewmini)
-    dewmini.wait_for_selector(f"{OUTPUT} input[type=text]", timeout=120_000)
+    add_python_cell(notebook_page, 'name = text_input("Name", value="Ada", id="name")')
+    add_python_cell(notebook_page, 'print("hello", name.value)')
+    run_first_cell(notebook_page)
+    notebook_page.wait_for_selector(f"{OUTPUT} input[type=text]", timeout=120_000)
 
-    dewmini.locator(f"{OUTPUT} input[type=text]").fill("Grace")
-    dewmini.locator(".dm-cell .dm-icon-run").nth(1).click()
-    wait_for_output(dewmini, "hello Grace")
+    notebook_page.locator(f"{OUTPUT} input[type=text]").fill("Grace")
+    notebook_page.locator(".dm-cell .dm-icon-run").nth(1).click()
+    wait_for_output(notebook_page, "hello Grace")
 
 
-def test_a_slider_runs_its_cell_and_survives_a_redraw(dewmini):  # noqa: F811
-    add_python_cell(dewmini, 'amp = slider("Amp", 1, 5, value=2, id="amp")\nprint("amp is", amp.value)')
-    run_first_cell(dewmini)
-    wait_for_output(dewmini, "amp is 2")
-    assert dewmini.locator(f"{STRIP} input[type=range]").count() == 1
-    assert dewmini.locator(f"{OUTPUT} .dl-slider").count() == 0
+def test_a_slider_runs_its_cell_and_survives_a_redraw(notebook_page):  # noqa: F811
+    add_python_cell(notebook_page, 'amp = slider("Amp", 1, 5, value=2, id="amp")\nprint("amp is", amp.value)')
+    run_first_cell(notebook_page)
+    wait_for_output(notebook_page, "amp is 2")
+    assert notebook_page.locator(f"{STRIP} input[type=range]").count() == 1
+    assert notebook_page.locator(f"{OUTPUT} .dl-slider").count() == 0
 
-    dewmini.locator(f"{STRIP} input[type=range]").focus()
-    dewmini.keyboard.press("ArrowRight")
-    wait_for_output(dewmini, "amp is 3")
+    notebook_page.locator(f"{STRIP} input[type=range]").focus()
+    notebook_page.keyboard.press("ArrowRight")
+    wait_for_output(notebook_page, "amp is 3")
 
     # Switching tabs redraws the cell; its slider comes back where it was.
-    dewmini.click("#new-notebook")
-    dewmini.locator(".dm-tab").first.click()
-    dewmini.wait_for_selector(f"{STRIP} input[type=range]")
-    assert dewmini.locator(f"{STRIP} input[type=range]").input_value() == "3"
+    notebook_page.click("#new-notebook")
+    notebook_page.locator(".dm-tab").first.click()
+    notebook_page.wait_for_selector(f"{STRIP} input[type=range]")
+    assert notebook_page.locator(f"{STRIP} input[type=range]").input_value() == "3"
 
-    dewmini.locator(f"{STRIP} input[type=range]").focus()
-    dewmini.keyboard.press("ArrowRight")
-    wait_for_output(dewmini, "amp is 4")
-    assert dewmini.locator(f"{STRIP} input[type=range]").count() == 1
+    notebook_page.locator(f"{STRIP} input[type=range]").focus()
+    notebook_page.keyboard.press("ArrowRight")
+    wait_for_output(notebook_page, "amp is 4")
+    assert notebook_page.locator(f"{STRIP} input[type=range]").count() == 1

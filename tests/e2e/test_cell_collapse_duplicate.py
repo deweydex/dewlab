@@ -1,4 +1,4 @@
-"""Collapse and Duplicate, ported onto tutorial pages' `.dl-cell` from dewmini's cell anatomy."""
+"""Collapse and Duplicate, ported onto tutorial pages' `.dl-cell` from the Notebook's cell anatomy."""
 
 from __future__ import annotations
 

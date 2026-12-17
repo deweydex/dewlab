@@ -526,7 +526,7 @@ html[data-dl-panel-right] .dm-page .dl-crumbs {
   font-family: var(--dl-font-family);
   font-size: 0.95rem;
   line-height: var(--dm-code-line);
-  /* dewmini.js sizes it to its text (fitTextarea()), so there is nothing
+  /* notebook.js sizes it to its text (fitTextarea()), so there is nothing
      to scroll and nothing to drag. */
   resize: none;
   overflow: hidden;

@@ -77,7 +77,7 @@ things to try. If it is too easy, try the last problems on its practice page.
 
 ## Can I Write Python Without a Tutorial?
 
-Yes. [The Notebook](DEWMINI.md) is an empty page for your own code.
+Yes. [The Notebook](NOTEBOOK_AND_WORKSPACE.md) is an empty page for your own code.
 
 ## I Found a Mistake. What Do I Do?
 

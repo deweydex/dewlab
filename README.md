@@ -30,7 +30,7 @@ Learners can change and run code, practise with hints and worked answers, and
 adjust the page to suit how they read. Work is saved in the browser rather than
 in a dewlab account; learners can export copies to keep or share.
 
-The [Notebook and Workspace](docs/DEWMINI.md) provide space for independent
+The [Notebook and Workspace](docs/NOTEBOOK_AND_WORKSPACE.md) provide space for independent
 work. The [features page](https://deweydex.github.io/dewlab/features.html)
 describes the other tools.
 

@@ -85,7 +85,7 @@ def test_a_sql_cells_select_renders_as_a_table_and_a_python_cell_can_read_it(pag
     around it before it reaches Python is what makes _run_sql_cell() render
     this table, not anything in the fixture. The shared db is one
     connection, seeded once at boot, so a SQL cell's CREATE TABLE/INSERT is
-    visible to a Python cell on the same page, the same guarantee dewmini's
+    visible to a Python cell on the same page, the same guarantee the Notebook's
     own SQL cell type already gives."""
     output = run(page, "sql-basics")
     assert "<table" in output
@@ -120,7 +120,7 @@ def test_html_and_css_are_live_but_javascript_waits_for_the_run_button(page):
     through Playwright's own frame handle — proving the live rebuild reached
     the page a reader would actually see, not just the editor's own DOM.
     HTML/CSS are live, JavaScript is a program that runs when asked, the
-    same rule dewmini's own Site tab follows."""
+    same rule the Notebook's own Site tab follows."""
     hero = site_editor(page, "hero")
     css_pane = f"{hero} .dl-site-pane[data-lang='css'] .cm-content"
     page.click(css_pane)

@@ -26,11 +26,18 @@ when it is no longer wanted.
       and in the Notebook it clears the output. Should one of them be renamed?
 - [ ] Should a tutorial with `status: draft` show in a local build? It does not
       today.
-- [ ] The Notebook page says its downloadable copy runs offline, but
-      `deploy.yml` does not fetch Pyodide, so the published `notebook.zip`
-      starts Python from the internet. Fetch it in `deploy.yml` (about 30 MB
-      more, in the folder and again in the zip), or change the sentence in
-      `compose/notebook.html` and the paragraph in `docs/DEWMINI.md`.
+- [ ] Summer 2027: delete `compose/old-names.js`, the `<script>` tag that
+      loads it in `compose/notebook.html` and `compose/workspace.html`,
+      `oldNamesMoved()` in `compose/notebook-fs.js` and
+      `tests/e2e/test_old_names.py`. They move work saved under the
+      Notebook's first name (dewmini) to its new one, and by then every
+      student will have opened the Notebook since. Keep reading the old
+      `.py` header and `.ipynb` key: files on readers' computers last longer.
+- [ ] The published `notebook.zip` starts Python from the internet the first
+      time, because `deploy.yml` does not fetch Pyodide; the Notebook page and
+      `docs/NOTEBOOK_AND_WORKSPACE.md` say so. To make it work with no internet
+      at all, fetch Pyodide in `deploy.yml` (about 30 MB more, in the folder and
+      again in the zip), then change both sentences back.
 
 - [ ] `WA-LO12` (code generators): mark it out of scope, or write a page. The
       map already leaves it out.
@@ -93,6 +100,6 @@ when it is no longer wanted.
       is named once, in `assets/pyodide-setup.js`. In 314 `sqlite3` is part of
       Python, not a package to load, so the package lists in
       `assets/pyodide-engine.js`, `assets/tutorial-runtime.js` and
-      `compose/dewmini.js` change. The glossary check's pins and its Python
+      `compose/notebook.js` change. The glossary check's pins and its Python
       version move with it, and so do `SHIPPED` in `builder/pyodide.py` and
       the numpy and pandas pins in `requirements-dev.txt` (pandas 3).

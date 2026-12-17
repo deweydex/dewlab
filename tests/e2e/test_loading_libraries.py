@@ -13,7 +13,7 @@ from __future__ import annotations
 import pytest
 
 from test_compare import _open, _serve
-from test_dewmini_workbench import add_python_cell, dewmini_url  # noqa: F401 - dewmini_url is a fixture
+from test_notebook import add_python_cell, notebook_url  # noqa: F401 - notebook_url is a fixture
 
 PAGE = "tutorials/comparing.html"
 
@@ -56,16 +56,16 @@ class TestATutorialPage:
         assert "4" in run_code(tab, "print(2 + 2)")
 
 
-def test_the_notebook_loads_a_cells_imports_on_the_main_thread(browser, dewmini_url):  # noqa: F811
+def test_the_notebook_loads_a_cells_imports_on_the_main_thread(browser, notebook_url):  # noqa: F811
     context = browser.new_context()
     # Without a Worker, the engine runs Python on the page's own thread, as
     # it does on a page opened from disk.
     context.add_init_script("delete globalThis.Worker;")
     page = context.new_page()
     try:
-        page.goto(dewmini_url)
+        page.goto(notebook_url)
         page.evaluate("localStorage.clear()")
-        page.goto(dewmini_url)
+        page.goto(notebook_url)
         page.wait_for_selector(".dm-toolbar")
         add_python_cell(page, 'import mpmath\nprint("a third is", mpmath.mpf(1) / 3)')
         page.keyboard.press("Shift+Enter")

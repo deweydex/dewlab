@@ -2485,7 +2485,7 @@ def icon_button(css_class: str, icon: str, label: str, **attrs: str) -> str:
     """A button that can read as icon-only, label-only, or both, at the
     reader's own choice (Settings → "Cell buttons", `dewlab:button-labels`)
     — one shared shape for every cell-chrome button on both this page and
-    dewmini's own `iconButton()` (`compose/dewmini.js`), so a setting
+    the Notebook's own `iconButton()` (`compose/notebook.js`), so a setting
     flipped on one means the same thing on both. `icon` is markup already
     (an entity or a nested span), never escaped again here; `label` is
     plain text, escaped once. CSS hides whichever span the setting says
@@ -2687,7 +2687,7 @@ def render_site_editor(editor: SiteEditor, index: int) -> str:
     meaningful no-JavaScript fallback for a live preview the way
     `render_code_block()`'s escaped `<pre>` is one for a read-only
     example. A pane absent from `editor.panes` gets no box at all, unlike
-    dewmini's own Site tab, which always shows three regardless — most of
+    the Notebook's own Site tab, which always shows three regardless — most of
     dewstack's own web-authoring pages are HTML+CSS only, and an
     HTML-only page with two permanently empty boxes beside it would look
     broken rather than minimal.
@@ -2704,7 +2704,7 @@ def render_site_editor(editor: SiteEditor, index: int) -> str:
     asks a reader to "drag the preview narrower" needs a preview that can
     get narrower, and a fixed-width iframe alone cannot demonstrate that
     (found porting `media-queries` and three other `web-authoring`
-    tutorials that assume it; `dewminiweb.js` already carries the
+    tutorials that assume it; `workspace.js` already carries the
     identical control for its own workspace, wired here the same way).
 
     It steps by 1 rather than by 5, and its `<output>` is filled by the
@@ -4932,7 +4932,7 @@ def data_index() -> dict[str, dict]:
     dataset a page fetches live.
 
     Checked in both directions, for every file and not only the declared
-    ones, since dewmini and the Notebook load them by name too. A yaml
+    ones, since the Notebook loads them by name too. A yaml
     without its data file fails: it describes nothing. A data file without
     its yaml builds with a note and an empty entry, so a cell that loads it
     says only "Loaded <name>." and the page's Reference tab does not list it:
@@ -6783,7 +6783,7 @@ def build(clean: bool = False, standalone: bool = False) -> list[Path]:
 
     # The Notebook and the Workspace (compose/) are their own small folder
     # rather than more root-level files, so it copies wholesale like assets/
-    # does, COMPOSE_REDIRECTS included.
+    # does.
     if cfg.COMPOSE.is_dir():
         shutil.rmtree(cfg.OUT / "compose", ignore_errors=True)
         shutil.copytree(cfg.COMPOSE, cfg.OUT / "compose")
@@ -6815,10 +6815,10 @@ def build(clean: bool = False, standalone: bool = False) -> list[Path]:
                         ignore=shutil.ignore_patterns("README.md"))
 
     if standalone:
-        dewmini_bundle_dir = downloads.write_dewmini_bundle()
-        if dewmini_bundle_dir is not None:
-            written.append(dewmini_bundle_dir)
-            written.append(downloads.zip_directory(dewmini_bundle_dir, cfg.OUT / "download" / "notebook.zip"))
+        notebook_bundle_dir = downloads.write_notebook_bundle()
+        if notebook_bundle_dir is not None:
+            written.append(notebook_bundle_dir)
+            written.append(downloads.zip_directory(notebook_bundle_dir, cfg.OUT / "download" / "notebook.zip"))
 
     coi_src = cfg.ASSETS / "vendor" / "coi-serviceworker.js"
     if coi_src.exists():
@@ -6833,7 +6833,7 @@ def _reference_index_for_bundle(target: Path) -> None:
     """Copies the generated reference index into an offline bundle.
 
     It needs its own step because it is *generated* rather than checked
-    in: DEWMINI_ASSET_FILES names files copied out of the source
+    in: NOTEBOOK_ASSET_FILES names files copied out of the source
     `assets/`, and this one only exists under `OUT` once
     finding.write_reference_index() has run. Silently skipped when it isn't
     there — a build with no tutorials in it writes no index, and that

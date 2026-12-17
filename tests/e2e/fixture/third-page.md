@@ -22,7 +22,7 @@ so both kinds of arrow are exercised rather than only the reading-order one.
 
 It claims one outcome from each module — a maths one and a computing one —
 because the glossary beside it is the only glossary in this fixture, and
-dewmini's reference filters read subject and level off exactly these codes.
+the Notebook's reference filters read subject and level off exactly these codes.
 Without them the Library rail's filter rows would have nothing to draw.
 
 ## Where this came from

@@ -1,6 +1,6 @@
 /* The inside of the Web Worker that Python runs in, for tutorial pages
  * and the Notebook alike: pyodide-engine.js starts it and talks to it for
- * both (tutorial-runtime.js and compose/dewmini.js). A Worker
+ * both (tutorial-runtime.js and compose/notebook.js). A Worker
  * cannot touch the page, so everything arrives as a message naming what is
  * wanted ("run-cell", "hover-doc", "fs-write") and leaves as a message with
  * the answer. Two things cross without a message, as shared memory: the

@@ -437,7 +437,7 @@ class TestRunQuery:
 
 @needs_pandas
 class TestRunSqlCell:
-    """_run_sql_cell() — the dewmini SQL cell type's own internal
+    """_run_sql_cell() — the Notebook's SQL cell type's own internal
     plumbing, as opposed to run_query()'s public, one-statement API
     above."""
 

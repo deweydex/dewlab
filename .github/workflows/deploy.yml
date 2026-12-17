@@ -84,7 +84,7 @@ jobs:
           current=$((current - moved))
           echo "of which $current are current releases ($moved retired addresses left out)"
           # site/download/notebook/ is the Notebook's own offline-capable
-          # app bundle (write_dewmini_bundle() in build.py) — a standalone tool,
+          # app bundle (write_notebook_bundle() in build.py) — a standalone tool,
           # not a tutorial, so its own HTML files have no tutorial page to
           # match against and are excluded from this count the same way
           # series zips already are.

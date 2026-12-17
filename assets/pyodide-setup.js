@@ -5,7 +5,7 @@
  * Imported by the engine every page starts Python through
  * (pyodide-engine.js), the Worker it starts (pyodide-worker.js), the
  * tutorial runtime (tutorial-runtime.js), for the release it names, and
- * the Notebook itself (compose/dewmini.js), whose HTML download starts its
+ * the Notebook itself (compose/notebook.js), whose HTML download starts its
  * own Pyodide. It also names the Python files every one of them writes
  * beside a page's cells (TOOLS_FILES). build.py and dev/fetch_pyodide.py
  * read PYODIDE_VERSION out of this file (builder/pyodide.py), so a new
