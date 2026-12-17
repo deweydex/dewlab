@@ -26,11 +26,11 @@ when it is no longer wanted.
       and in the Notebook it clears the output. Should one of them be renamed?
 - [ ] Should a tutorial with `status: draft` show in a local build? It does not
       today.
-- [ ] The Notebook page says its downloadable copy runs offline, but
-      `deploy.yml` does not fetch Pyodide, so the published `notebook.zip`
-      starts Python from the internet. Fetch it in `deploy.yml` (about 30 MB
-      more, in the folder and again in the zip), or change the sentence in
-      `compose/notebook.html` and the paragraph in `docs/NOTEBOOK_AND_WORKSPACE.md`.
+- [ ] The published `notebook.zip` starts Python from the internet the first
+      time, because `deploy.yml` does not fetch Pyodide; the Notebook page and
+      `docs/NOTEBOOK_AND_WORKSPACE.md` say so. To make it work with no internet
+      at all, fetch Pyodide in `deploy.yml` (about 30 MB more, in the folder and
+      again in the zip), then change both sentences back.
 
 - [ ] `WA-LO12` (code generators): mark it out of scope, or write a page. The
       map already leaves it out.

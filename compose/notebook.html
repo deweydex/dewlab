@@ -46,7 +46,7 @@
   <div class="dl-chrome" id="dl-chrome">
     <header class="dl-masthead">
       <a class="dl-wordmark" href="../index.html">dewlab</a>
-      <span class="dl-crumbs">compose</span>
+      <span class="dl-crumbs">notebook</span>
       <div class="dm-masthead-actions">
         <button type="button" class="dm-library-toggle" id="dm-library-toggle"
                 aria-expanded="false" aria-controls="dm-library" aria-label="Library">
@@ -71,7 +71,8 @@
       <p class="dm-subtitle-note" id="dm-offline-note">
         Setting a classroom up somewhere with no reliable connection? A
         <a href="../download/notebook.zip">downloadable copy of the
-        Notebook itself</a> runs the same way, offline, once unzipped.
+        Notebook itself</a> runs from your own computer. It needs the
+        internet only the first time Python starts.
       </p>
     </div>
 
@@ -151,8 +152,8 @@
         write something in the first cell and the next one can use it.
       </p>
       <p class="dm-panel-note">
-        After the first cell, <strong>Python</strong> and <strong>Text</strong>
-        on the line between any two cells add another where you are looking.
+        After the first cell, the line between any two cells adds another
+        where you are looking: Python, Text, SQL or JavaScript.
         <strong>See an example</strong> above fills this with a short worked
         notebook, and <strong>Start with imports</strong> opens a cell with
         numpy, pandas and matplotlib ready.
@@ -222,7 +223,8 @@
     <p class="dm-panel-note">
       The seam between any two cells inserts a new one exactly there:
       before the first, after the last, or anywhere between. Choose
-      Python, Text, Web (HTML+CSS), SQL, or JavaScript. It's faint until
+      Python, Text, SQL or JavaScript, and Web (HTML+CSS) once you turn it
+      on under Cell types in Settings. It's faint until
       you hover or tap it, not invisible. Run a finger or a cursor down
       the page and you'll find every seam.
     </p>
@@ -269,11 +271,13 @@
   <section class="dm-panel-section">
     <h3>What a cell can call</h3>
     <p class="dm-panel-note">
-      The same small API dewlab tutorials use — <code>numpy</code>,
-      <code>pandas</code> and <code>matplotlib</code> are already imported.
-      The Notebook also loads <code>sqlite3</code> and <code>Pillow</code>, beyond
-      what a tutorial page carries by default, so <code>import sqlite3</code>
-      and image work are there when a cell reaches for them.
+      The same small API dewlab tutorials use. <code>numpy</code>,
+      <code>pandas</code>, <code>matplotlib</code>, <code>sqlite3</code> and
+      <code>Pillow</code> are loaded before your first cell runs, so
+      importing them is instant; a cell still has to import them, as in
+      <code>import numpy as np</code>. Other libraries Python has here,
+      such as <code>scipy</code> and <code>sympy</code>, load the first
+      time a cell imports them, which takes a few seconds.
     </p>
     <dl class="dm-help-list">
       <div class="dm-help-entry"><dt><code>show(*values, label=)</code></dt><dd>Display something mid-cell</dd></div>
@@ -302,7 +306,7 @@
       Python reads what they hold, and moving a slider runs its cell again.
       <code>button</code> and <code>image_input</code> need Python on the
       page's own thread, so they do not work here. Calling one tells you so.
-      They work in a downloaded copy.</p>
+      They work in the <code>.html</code> copy that Settings downloads.</p>
   </section>
 
   <section class="dm-panel-section">

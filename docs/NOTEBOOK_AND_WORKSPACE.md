@@ -84,8 +84,10 @@ means that the last run gave an error.
 
 ## What Python Can Do Here
 
-`numpy`, `pandas`, `matplotlib` and `sqlite3` are all here. `input()` shows a
-box for your answer. You can also use the functions that tutorials use:
+`numpy`, `pandas`, `matplotlib` and `sqlite3` are ready before your first cell
+runs, though a cell still imports them (`import numpy as np`). Other libraries,
+such as `scipy` and `sympy`, load the first time a cell imports them, which
+takes a few seconds. `input()` shows a box for your answer. You can also use the functions that tutorials use:
 
 | Function | What it does |
 |---|---|
@@ -168,7 +170,7 @@ download your notebook:
 |---|---|---|
 | **.ipynb** | Your code, your notes and your results. It opens in Jupyter and Colab too. | SQL, JavaScript and web cells show as code that does not run, without their results |
 | **.py** | Your code, as one file that other editors can open | Your results. SQL, JavaScript and web cells are comments in it. |
-| **.html** | A page that runs your Python when it opens. It needs the internet the first time. | Nobody can change the code in it. Other cells show as text. |
+| **.html** | A page that runs your Python and SQL when it opens. It needs the internet the first time. | Nobody can change the code in it. JavaScript and web cells show their code but do not run. |
 | **Print / Save as PDF** | Your code and your results, on paper | |
 
 **Load a .ipynb or .py** opens a file in a new tab, so your other work is safe.

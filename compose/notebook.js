@@ -6,7 +6,7 @@ import * as jsEngine from "./js-cell-engine.js";
 import { mountSitePreview } from "../assets/site-relay.js";
 import { textMatches } from "../assets/search-words.js";
 import {
-  PYODIDE_CDN, NETWORK_PATCH_SOURCE, RESEED_GLOBALS_SOURCE, fetchTools,
+  PYODIDE_CDN, NETWORK_PATCH_SOURCE, RESEED_GLOBALS_SOURCE, SEED_SQL_DB_SOURCE, fetchTools,
 } from "../assets/pyodide-setup.js";
 
 // The pre-tabs key: one notebook, stored as a bare array of cells. Still read
@@ -2854,7 +2854,12 @@ async function downloadAsHtml() {
   updateStatus("Building the standalone file…");
   try {
     const toolsSources = await getToolsSources();
-    const cellsData = cells.map((c) => ({ id: c.id, type: c.type, content: c.content, style: c.style || "" }));
+    // A SQL cell carries the Python that runs it, the same call the
+    // Notebook makes (buildSqlCellCode()), so the copy runs it in place.
+    const cellsData = cells.map((c) => ({
+      id: c.id, type: c.type, content: c.content, style: c.style || "",
+      ...(c.type === CELL_TYPES.SQL ? { run: buildSqlCellCode(c.content) } : {}),
+    }));
     const name = getFilenameBase();
     const html = buildStandaloneHtml(toolsSources, cellsData, isDarkNow(), name);
     triggerDownload(`${name}.html`, html, "text/html");
@@ -2866,7 +2871,8 @@ async function downloadAsHtml() {
 
 /* The downloaded file starts its own Pyodide, with none of this page's code,
  * so it carries inline what it needs from assets/pyodide-setup.js: the
- * release, the Python tools, the reset that puts their names in place, the network
+ * release, the Python tools, the reset that puts their names in place, the
+ * database a SQL cell and a Python cell share (`db`), the network
  * patch, and loading each cell's imports before it runs. Without the patch,
  * a notebook that read a URL here fails with "unknown url type: https" in
  * the copy the reader sent to someone; without the imports, one that used
@@ -2890,8 +2896,16 @@ function buildStandaloneHtml(toolsSources, cellsData, dark, title) {
 const CELLS = ${JSON.stringify(cellsData)};
 const TOOLS_SRC = ${JSON.stringify(toolsSources)};
 const SEED = ${JSON.stringify(RESEED_GLOBALS_SOURCE)};
+const SEED_DB = ${JSON.stringify(SEED_SQL_DB_SOURCE)};
 const PACKAGES = ${JSON.stringify(DM_PACKAGES)};
 const NETWORK_PATCH = ${JSON.stringify(NETWORK_PATCH_SOURCE)};
+
+// Python and SQL cells run here. JavaScript and web cells need the
+// Notebook's own sandboxed frames, so this copy shows their code instead.
+const LABELS = {
+  python: "Python", sql: "SQL", text: "Text",
+  javascript: "JavaScript, not run in this copy", web: "Web, not shown in this copy",
+};
 
 async function main() {
   const statusEl = document.getElementById("status");
@@ -2903,25 +2917,27 @@ async function main() {
     wrap.className = "cell cell-" + cell.type;
     const head = document.createElement("div");
     head.className = "cell-head";
-    head.textContent = cell.type === "python" ? "Python" : "Text";
+    head.textContent = LABELS[cell.type] || "Text";
     wrap.appendChild(head);
 
-    if (cell.type === "python") {
-      const pre = document.createElement("pre");
-      pre.className = "code";
-      pre.textContent = cell.content;
-      wrap.appendChild(pre);
-      const out = document.createElement("div");
-      out.className = "output";
-      wrap.appendChild(out);
-      runnable.push({ cell, out });
-    } else {
+    if (cell.type === "text") {
       const body = document.createElement("div");
       body.className = "text-body";
-      body.textContent = cell.type === "web" && cell.style
+      body.textContent = cell.content;
+      wrap.appendChild(body);
+    } else {
+      const pre = document.createElement("pre");
+      pre.className = "code";
+      pre.textContent = cell.type === "web" && cell.style
         ? cell.content + "\\n\\n<style>\\n" + cell.style + "\\n</style>"
         : cell.content;
-      wrap.appendChild(body);
+      wrap.appendChild(pre);
+      if (cell.type === "python" || cell.type === "sql") {
+        const out = document.createElement("div");
+        out.className = "output";
+        wrap.appendChild(out);
+        runnable.push({ cell, out, source: cell.run || cell.content });
+      }
     }
     container.appendChild(wrap);
   }
@@ -2943,13 +2959,14 @@ async function main() {
     const tools = pyodide.pyimport("tutorial_tools");
     tools.configure("");
     await pyodide.runPythonAsync(SEED);
+    await pyodide.runPythonAsync(SEED_DB);
 
     statusEl.textContent = "Running…";
-    for (const { cell, out } of runnable) {
+    for (const { cell, out, source } of runnable) {
       // As loadImportedPackages() does in the Notebook: a library this
       // cannot fetch is left for the cell's own import to report.
-      try { await pyodide.loadPackagesFromImports(cell.content); } catch (e) {}
-      await tools.run_cell(cell.id, out, cell.content);
+      try { await pyodide.loadPackagesFromImports(source); } catch (e) {}
+      await tools.run_cell(cell.id, out, source);
     }
     statusEl.textContent = "Ready — this is a read-only copy; edit the source cell in the Notebook to change it.";
   } catch (err) {

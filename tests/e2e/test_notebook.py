@@ -49,10 +49,10 @@ def notebook_url(site_dir, base_url) -> str:
 
 @pytest.fixture
 def notebook_page(page, notebook_url):
-    """Web and SQL cells default off; seeded on here since most of this
-    suite is testing something else and would otherwise have to turn each
-    on for itself (the default-off behaviour gets its own tests below,
-    against a page that skips this fixture). Storage is cleared before the
+    """Web cells default off, and a reader can turn SQL off; both are
+    seeded on here since most of this suite is testing something else and
+    would otherwise have to turn each on for itself (the defaults get their
+    own tests below, against a page that skips this fixture). Storage is cleared before the
     real load, not after — clearing after the Notebook has already read it would
     leave the page showing state this then thinks is gone."""
     page.goto(notebook_url)
@@ -1379,12 +1379,44 @@ def test_a_printed_output_reaches_the_exported_ipynb(notebook_page, tmp_path):
     assert "forty two" in "".join(outputs[0]["text"])
 
 
+def _download_html(notebook_page, site_dir, name):
+    """The .html download, written beside the site so its server serves it."""
+    _open_panel(notebook_page, "#dl-settings-toggle")
+    with notebook_page.expect_download() as caught:
+        notebook_page.click("#download-html")
+    (site_dir / name).write_text(Path(caught.value.path()).read_text())
+
+
+def _open_downloaded(notebook_page, site_dir, base_url, name):
+    """Opens a downloaded .html. The file asks the CDN for Pyodide, so its
+    requests are answered here from the copy staged beside the site."""
+    staged = site_dir / "pyodide"
+
+    def from_staged(route):
+        file = route.request.url.removeprefix(pyodide_cdn()).split("?")[0]
+        if not (staged / file).is_file():
+            route.fulfill(status=404, body=f"not staged: {file}")
+            return
+        kind = "application/wasm" if file.endswith(".wasm") else (
+            mimetypes.guess_type(file)[0] or "application/octet-stream")
+        route.fulfill(path=str(staged / file), headers={
+            "Access-Control-Allow-Origin": "*", "Content-Type": kind,
+        })
+
+    reader = notebook_page.context.new_page()
+    reader.route(pyodide_cdn() + "**", from_staged)
+    reader.goto(f"{base_url}/{name}")
+    status = reader.locator("body")
+    expect(status).to_contain_text(re.compile("Ready|failed to load"), timeout=180_000)
+    assert "failed to load" not in status.inner_text(), status.inner_text()[:600]
+    return reader
+
+
 def test_the_html_download_runs_on_its_own(notebook_page, tmp_path, site_dir, base_url):
     """`downloadAsHtml()` writes a file that starts its own Pyodide and
     writes the Python tools itself (`TOOLS_SRC`, every file in TOOLS_FILES),
-    apart from everything else that loads them. The file asks the CDN for
-    Pyodide, so its requests are answered here from the copy staged beside
-    the site, and it runs from the site's own server."""
+    apart from everything else that loads them, and runs from the site's
+    own server."""
     add_python_cell(notebook_page, (
         "import pandas as pd\n"
         "import dewlab_tools, tutorial_tools\n"
@@ -1392,35 +1424,38 @@ def test_the_html_download_runs_on_its_own(notebook_page, tmp_path, site_dir, ba
         "print('one show:', tutorial_tools.show is dewlab_tools.show)\n"
         "print('compare:', callable(tutorial_tools.compare))"
     ))
-    _open_panel(notebook_page, "#dl-settings-toggle")
-    with notebook_page.expect_download() as caught:
-        notebook_page.click("#download-html")
-    (site_dir / "downloaded-notebook.html").write_text(Path(caught.value.path()).read_text())
-
-    staged = site_dir / "pyodide"
-
-    def from_staged(route):
-        name = route.request.url.removeprefix(pyodide_cdn()).split("?")[0]
-        if not (staged / name).is_file():
-            route.fulfill(status=404, body=f"not staged: {name}")
-            return
-        kind = "application/wasm" if name.endswith(".wasm") else (
-            mimetypes.guess_type(name)[0] or "application/octet-stream")
-        route.fulfill(path=str(staged / name), headers={
-            "Access-Control-Allow-Origin": "*", "Content-Type": kind,
-        })
-
-    reader = notebook_page.context.new_page()
-    reader.route(pyodide_cdn() + "**", from_staged)
-    reader.goto(f"{base_url}/downloaded-notebook.html")
-    status = reader.locator("body")
-    expect(status).to_contain_text(re.compile("Ready|failed to load"), timeout=180_000)
-    assert "failed to load" not in status.inner_text(), status.inner_text()[:600]
+    _download_html(notebook_page, site_dir, "downloaded-notebook.html")
+    reader = _open_downloaded(notebook_page, site_dir, base_url, "downloaded-notebook.html")
 
     output = reader.locator(".output").first
     expect(output.locator("table")).to_contain_text("Mars")
     expect(output).to_contain_text("one show: True")
     expect(output).to_contain_text("compare: True")
+    reader.close()
+
+
+def test_the_html_download_runs_sql_cells_against_the_same_db(notebook_page, site_dir, base_url):
+    """The copy once labelled a SQL cell "Text", never ran it, and had no
+    `db`, so a Python cell that read the table stopped with a NameError.
+    Each kind is labelled by what it is, SQL runs, and the code of the two
+    kinds the copy cannot run is still there to read."""
+    add_sql_cell(notebook_page, "CREATE TABLE moons (planet TEXT, count INTEGER);\n"
+                                "INSERT INTO moons VALUES ('Mars', 2);\n"
+                                "SELECT * FROM moons")
+    add_python_cell(notebook_page, "print('rows:', db.execute('SELECT count FROM moons').fetchall())")
+    notebook_page.locator(".dm-insert-btn", has_text="JS").last.click()
+    notebook_page.locator(".dm-cell-javascript .cm-content").last.click()
+    notebook_page.keyboard.insert_text("console.log('from js')")
+    _download_html(notebook_page, site_dir, "downloaded-sql.html")
+    reader = _open_downloaded(notebook_page, site_dir, base_url, "downloaded-sql.html")
+
+    heads = reader.locator(".cell-head").all_inner_texts()
+    assert [h.lower() for h in heads] == ["sql", "python", "javascript, not run in this copy"], heads
+    outputs = reader.locator(".output")
+    expect(outputs.nth(0).locator("table")).to_contain_text("Mars")
+    expect(outputs.nth(1)).to_contain_text("rows: [(2,)]")
+    assert outputs.count() == 2, "a JavaScript cell got an output it cannot fill"
+    expect(reader.locator(".cell-javascript .code")).to_contain_text("console.log('from js')")
     reader.close()
 
 
