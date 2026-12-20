@@ -1,7 +1,7 @@
 ---
 title: "Perspective projection: dividing by depth"
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.20.1
 worlds:
   starships: Starships, and the structures they are built from.
   space-scenes: Stars, planets and the paths they take across the sky.
@@ -15,32 +15,25 @@ covers:
 
 # Perspective projection: dividing by depth
 
-Every picture on a screen is flat. Most of the things in a picture are
-not. A game, a film's special effects and a 3D chart all start with
-points that have a ***depth***, a distance in front of you. They all
-end as pixels on a flat screen, and a pixel has no depth at all.
-Somewhere in between, every point loses its third number.
+Two rows of fence posts run along a straight road. The posts are
+all the same height and the road stays the same width. How could
+we draw it so that it looks as if it stretches into the distance?
 
-This tutorial is about the rule that takes that number away. You might
-expect something complicated. It is one division. By the end you will
-have drawn a road of fence posts with that one division, and you will
-have seen why it works. The next tutorial uses the same division to
-move a camera and to make a ball go round in a circle.
-
-Keep three things in mind as you go:
-
-- Every cell on this page is yours to change. Change a number, run it
-  again, and see what happens.
-- A cell that gives an error has told you something about a line, not
-  about you. One of the questions below is *meant* to go wrong.
-- If a word is new, it is in bold the first time it appears, and the
-  Reference panel, on the left, has all of them.
+Let's try it with a camera that stays in one place. We'll use the
+same rule to compare a starship with a model, estimate how large
+the Sun and Moon look or draw a photograph on a wall.
 
 ## A road of posts
 
-Here are twelve fence posts, six on each side of a road. They are all
-the same height, and they run away from you into the distance. Let's
-run the cell before reading on.
+Imagine looking straight down the road. We'll put the camera at
+$(0, 0, 0)$ and describe each point with three numbers.
+
+- $x$ tells us how far right or left it is. Positive is right.
+- $y$ tells us how far up or down it is. Positive is up.
+- $z$ is the ***depth***, how far ahead it is along the road.
+
+The cell draws six pairs of posts. Before you run it, where would
+you expect the tallest pair in the picture to be?
 
 ```python exec
 id: a-road-of-posts-1
@@ -60,59 +53,84 @@ plt.ylim(-1, 1)
 plt.gca().set_aspect("equal")
 ```
 
-Here is what each part of the cell does:
+The tallest posts in the picture are out at the sides. Towards the
+middle, the tops get lower and the feet get higher.
 
-- `project(x, y, z)` takes three numbers and returns two. It is the
-  whole rule, and it is two divisions.
-- `depth` takes the values 2, 3, 4, 6, 9, 14: six posts on each side, each
-  one further away than the last.
-- `side` is $-1.5$ for the left-hand posts and $1.5$ for the right-hand
-  ones.
-- Each post is a line from its foot at $y = -1$ to its top at $y = 1$.
+In the outer loop, `depth` sets how far along the road we are.
+For each depth the inner loop draws a post on the left at $x = -1.5$
+and one on the right at $x = 1.5$. Every post runs from $y = -1$
+to $y = 1$, so each is two units tall.
 
-So every post is built the same way. The only thing that changes from
-post to post is `depth`. Yet the far posts are drawn smaller. They are
-drawn closer to the centre. Their bottoms sit higher up the picture,
-the way the far end of a real road does. Nothing in the cell says
-"make the far ones smaller". All `project` does is divide.
-
-Each point going in has three numbers. $x$ is how far to the right.
-$y$ is how far up. $z$, called `depth` in the cell, is how far in front
-of you. What comes out has two numbers, because the picture is flat:
+The change in the picture comes from `project`. It turns three
+coordinates into two screen coordinates by dividing both $x$ and
+$y$ by the same depth.
 
 $$x' = \frac{x}{z}, \qquad y' = \frac{y}{z}$$
 
-Read $x'$ as "the new $x$": where the point lands on the screen. Let's
-do one by hand. The top of the nearest right-hand post is at
-$(1.5, 1, 2)$. So:
+We read $x'$ as “x prime”. It tells us where the point lands
+horizontally on the screen. The centre of the picture is $(0, 0)$.
+
+Let's follow the top of the nearest post on the right. It starts
+at $(1.5, 1, 2)$, so `project` gives us
 
 $$x' = \frac{1.5}{2} = 0.75, \qquad y' = \frac{1}{2} = 0.5$$
 
-Find that post in the picture: the tall one on the right, with its top
-at $0.5$. Now the top of the furthest right-hand post, at
-$(1.5, 1, 14)$: $x' = 1.5 / 14 \approx 0.11$ and $y' = 1 / 14 \approx 0.07$.
-It is small, and close to the middle. The post is the same, but it is
-seven times further away, so it is drawn seven times smaller.
+The foot is at $(0.75, -0.5)$ on the screen. That makes the
+drawn post one unit tall.
+
+On the same side of the road, the furthest post has its top at
+$(1.5, 1, 14)$. On screen that's about $(0.11, 0.07)$. At seven
+times the depth, the post is one seventh as tall in the picture.
 
 ### Your turn
 
-What happens to the posts if you double every depth? What about a post
-at depth 1, or at depth 0.5? And where would a post at depth 0 land?
-Try that last one too. It gives an error on purpose.
+For a comparison, you can copy the drawing code from `plt.figure`
+through to `set_aspect` into the empty cell. The first cell needs
+to have run so that `project` and `plt` are available. Keep both
+axes fixed from −1 to 1 so the scale stays the same.
+
+Choose a change to investigate.
+
+- **Further away.** Double every depth in the list. Where should
+  the top of the nearest right-hand post land now?
+- **Closer.** Add depths `1` and `0.5` to the list. If the new
+  posts seem to be missing, try printing `project(1.5, 1, 1)`
+  and comparing its first number with the limits of the picture.
 
 ```python exec
 id: a-road-of-posts-2
-hint: Copy the loop from the cell above and change the list of depths. Depth 0 is a division by zero, and Python says so.
+hint: Keep the lines that set xlim and ylim. For a check on the right, the new x coordinate is 1.5 divided by the depth.
 ```
+
+<details class="dl-answer"><summary>Checking the edges of the picture</summary>
+
+Doubling the depth from 2 to 4 halves both screen coordinates.
+The top moves to $(0.375, 0.25)$.
+
+At depth 1 the two posts land at $x' = -1.5$ and $x' = 1.5$.
+At depth 0.5 they're even further out, at $-3$ and $3$.
+Both pairs are outside the picture. If you widen the horizontal
+limits to −4 and 4, which parts of the posts can you see?
+
+</details>
+
+For a separate test, you can add `print(project(1, 1, 0))` to
+the end of the cell. At zero depth Python raises `ZeroDivisionError`.
+What happens if you replace the zero with `-1`?
+
+Python can still calculate a pair of numbers for a point behind
+the camera. We have to decide which points to draw.
 
 ## Why dividing works
 
-Why divide, rather than subtract, or anything else? A side view answers
-it. Imagine standing at the left edge of the next picture, looking to
-the right along $z$. The screen is a sheet of glass standing one unit
-in front of your eye. Light from a point behind the glass travels in a
-straight line to your eye. You see the point at the place where that
-line crosses the glass.
+Why does dividing by depth put the posts in the right places?
+Imagine a sheet of glass one unit in front of your eye. If you
+traced the scene on the glass, where would you put a dot for a
+point four units ahead and two units up?
+
+This time we're looking at the scene from the side. The horizontal
+axis now shows depth, so `point = (4, 2)` means $(z, y)$. The dashed
+line is the glass. The cell uses `plt` from the road example.
 
 ```python exec
 id: why-dividing-works-1
@@ -131,39 +149,34 @@ plt.ylabel("y (up)")
 plt.legend()
 ```
 
-The line of sight crosses the glass at $y = 0.5$. And $0.5$ is $2 / 4$:
-the point's height divided by its depth. That is not a coincidence.
-Here is why, in three small steps:
+The line of sight rises two units in four units across. At the
+glass we've gone a quarter of the way across, so we've also gone
+a quarter of the way up. The dot is at height 0.5.
 
-1. Two triangles share this picture. A big one runs from your eye out
-   to the point: base $4$, height $2$. A small one runs from your eye
-   out to the glass: base $1$, height $y'$.
-2. They are the same shape. One is a bigger copy of the other. Two
-   triangles like that are called ***similar triangles***, and in
-   similar triangles the matching sides are in the same ratio.
-3. So the small triangle's height divided by its base equals the big
-   triangle's height divided by its base:
+To see the two triangles, imagine dropping a vertical line from
+the point to the horizontal axis. That gives a right-angled
+triangle with base 4 and height 2. The glass cuts off a smaller
+triangle with base 1 and height $y'$.
+
+These are ***similar triangles***. They have the same angles, so
+the ratio of height to base is the same in both.
 
 $$\frac{y'}{1} = \frac{y}{z} = \frac{2}{4}$$
 
-Look at the same scene from above instead of from the side, and the
-same picture gives $x'$. This is the whole rule. Its name is the
-***perspective divide***. Perspective is the word for the way far
-things look smaller, and this divide causes it. Painters
-found this in the early 1400s, and every picture since then
-that looks "right" uses it, whether the painter knew the
-arithmetic or not.
+A view from above gives the same argument for $x'$. Finding the
+screen position of a point in space is called ***projecting*** it.
+In this camera model, dividing both coordinates by the depth is
+the ***perspective divide***.
 
-When we turn a point that has a depth into a point on a flat screen,
-we are ***projecting*** it. The word comes from a projector, which
-throws a picture onto a screen. This division is the projection that
-every camera does, whether it is a real camera or a few lines of code.
+The code for the dot on the glass assumes the glass is one unit away.
+On paper, imagine moving the glass twice as far from the eye.
+The small triangle now has twice the base and twice the height,
+so the dot would be at height 1.
 
-One thing in the picture was a choice: the glass stands one unit away.
-Stand it two units away and everything on it is drawn twice as big.
-That is what a zoom lens does. We return to that in [Field of
-view](tutorial:the-fourth-number#field-of-view), in the fourth tutorial
-of this series.
+The practice page explores this change, and [Field of view](tutorial:the-fourth-number#field-of-view)
+looks at how much of a scene fits in the picture.
+
+For the question below, the glass is back at **one unit**.
 
 ```question
 id: why-dividing-works-2
@@ -182,9 +195,9 @@ A post 2 units tall stands at depth 8. How tall is it on the screen?
 
 <details class="dl-answer"><summary>the same in NumPy</summary>
 
-[NumPy](tutorial:matrices-in-numpy) divides a whole column of numbers at
-once. Put every post end in one array, one row each, and one line
-projects them all:
+With [NumPy](tutorial:matrices-in-numpy) we can put the foot and top
+of each post in separate rows of an array. This version projects
+all 24 points together.
 
 ```python
 import numpy as np
@@ -195,22 +208,34 @@ screen = ends[:, :2] / ends[:, 2:3]
 print(screen[:4])
 ```
 
-`ends[:, :2]` is the first two columns, $x$ and $y$, and `ends[:, 2:3]`
-is the depth column. Dividing one by the other divides each row by its
-own depth. The first four rows are the two nearest posts, at
-$(\pm 0.75, \pm 0.5)$.
+`ends[:, :2]` gives the $x$ and $y$ columns. The slice `ends[:, 2:3]`
+keeps the depths in a single column so each row is divided by its
+own depth.
+
+The first two rows printed are the foot and top of the nearest
+left-hand post. The next two describe the right-hand post. Both
+tops have $y' = 0.5$. Only the sign of $x'$ changes across the road.
 
 </details>
 
 ## Your world
 
-The same division, in the world you chose.
+Which comparison would you like to try? Each world uses a screen
+one unit from the camera.
 
 <div class="dl-world" data-world="starships">
 
-A starship is 100 metres long. You hold a model of it, 1 metre long,
-0.6 metres from your eye. The real ship flies straight away from you.
-How far away is it when it looks exactly as long as the model?
+A model starship has a wingspan of 1 metre. The full-sized ship
+has a wingspan of 100 metres. We see both ships head-on, with
+each pair of wingtips at the same depth.
+
+The model is 0.6 metres in front of the camera. How far ahead
+would the full-sized ship need to be for the two wingspans to
+look the same on screen?
+
+The cell prints the model's width on screen. You can try another
+call to `drawn_length` for the ship or work backwards from the
+model's result.
 
 ```python exec
 id: point-your-world--starships
@@ -222,9 +247,9 @@ print(drawn_length(1, 0.6))
 ```
 
 ```hint
-The model is drawn `drawn_length(1, 0.6)` long. Try the ship at depths
-of 10, 20, 30 and so on, and look for the same number. Or solve
-$100 / d = 1 / 0.6$ for $d$.
+The ship is 100 times as wide. If we multiply the width by 100,
+what change to the depth would keep the result of the division
+the same?
 ```
 
 ```solution
@@ -236,19 +261,29 @@ print(drawn_length(1, 0.6))
 for depth in range(10, 101, 10):
     print(depth, round(drawn_length(100, depth), 3))
 ---
-The model is drawn about 1.667 long, and so is the ship at 60 metres:
-$100 / 60 = 1 / 0.6$. The ship is 100 times longer, so it has to be 100
-times further away, $100 \times 0.6 = 60$ metres. A film uses this with
-models, and the camera cannot tell the difference.
+The model's width on screen is about 1.667 units. In the loop the
+line `60 1.667` gives us a match to three decimal places. We can
+check it without rounding. Both the width and depth have been
+multiplied by 100, so $100 / 60 = 1 / 0.6$.
+
+The full-sized ship needs to be 60 metres ahead. From the width
+on screen alone, we couldn't tell which ship we were looking at.
 ```
 
 </div>
 
 <div class="dl-world" data-world="space-scenes">
 
-The Moon is 1,737 km in radius and about 384,400 km away. The Sun is
-696,000 km in radius and about 149,600,000 km away. Which one looks
-bigger in the sky?
+The Sun is much larger than the Moon and much further away.
+How do those two effects combine?
+
+For a first estimate, imagine each as a flat disc facing us.
+We'll compare their radii on screen. The cell gives approximate
+radii and distances from Earth, all in kilometres.
+
+Once you've made a prediction, add two `print` lines to the cell.
+For each disc, divide its radius by its distance. Which result
+is larger, and by how much?
 
 ```python exec
 id: point-your-world--space-scenes
@@ -260,15 +295,16 @@ sun_radius, sun_distance = 696000, 149600000
 Which looks bigger from the Earth?
 
 - The Sun, by a lot
-  - The Sun is 400 times wider than the Moon.
+  - The Sun is about 400 times as wide. What part does distance play?
 - About the same
-  - The Sun is also much further away.
+  - A larger radius and a greater distance pull the result in opposite directions.
 - The Moon, by a lot
-  - The Moon is much closer.
+  - The Moon is closer. How does its radius compare with the Sun's?
 ```
 
 ```hint
-The drawn size is the real size divided by the depth, as for the posts.
+For the Moon, try `print(moon_radius / moon_distance)`.
+Keep at least five decimal places when comparing the results.
 ```
 
 ```solution
@@ -277,21 +313,29 @@ sun_radius, sun_distance = 696000, 149600000
 print(round(moon_radius / moon_distance, 5))
 print(round(sun_radius / sun_distance, 5))
 ---
-They are 0.00452 and 0.00465, only about 3% apart. The Sun is about 400
-times wider than the Moon, and about 400 times further away, so the
-division cancels it out. The Moon's distance changes by about a tenth
-over a month. So in an eclipse the Moon sometimes covers the Sun
-completely, and sometimes leaves a thin ring of it showing.
+The first line gives `0.00452` for the Moon and the second gives
+`0.00465` for the Sun. With these distances the Sun's disc looks
+about 3% wider. Both discs take up almost the same width in the sky.
+
+For a closer look, try reducing `moon_distance` by 5% while keeping
+the radii fixed. Would the larger number still belong to the Sun?
 ```
 
 </div>
 
 <div class="dl-world" data-world="photos">
 
-A photo hangs on a wall to your right, and the wall runs away from
-you. The photo is 1 unit tall, from $y = -0.5$ to $y = 0.5$. Its near
-edge is at depth 2 and its far edge at depth 4, both at $x = 1.5$. What
-shape is it on the screen?
+A rectangular photograph hangs on a wall to your right. Its two
+vertical edges are the same height. One is twice as far along
+the wall as the other.
+
+Both edges are at $x = 1.5$ and run from $y = -0.5$ to $y = 0.5$.
+The near edge is at depth 2 and the far edge at depth 4.
+
+The cell lists the four corners in order. After predicting the
+shape, you can add a loop to print the result of `project(x, y, z)`
+for each corner. Try sketching those four points or joining them
+in Python. Which edge is nearer the centre of the picture?
 
 ```python exec
 id: point-your-world--photos
@@ -309,16 +353,18 @@ corners = [(1.5, -0.5, 2), (1.5, 0.5, 2), (1.5, 0.5, 4), (1.5, -0.5, 4)]
 What shape does the photo make on the screen?
 
 - A rectangle, as on the wall
-  - The photo is a rectangle.
+  - Both edges have the same height on the wall. Their depths are different.
 - A shape with a short far edge
-  - The far edge is twice as far away.
+  - Compare the heights after dividing by 2 and by 4.
 - A shape with a short near edge
-  - The near edge is closer to the middle of the picture.
+  - The near edge has the smaller depth. What does dividing by that depth do?
 ```
 
 ```hint
-Project each corner, then draw the four screen points with `plt.fill`,
-as in the first cell of the page.
+A loop can start with `for x, y, z in corners:`. Each call to
+`project` gives a pair of screen coordinates. For a filled shape,
+`plt.fill` takes a list of the horizontal coordinates and a list
+of the vertical ones, both in the same corner order.
 ```
 
 ```solution
@@ -338,28 +384,34 @@ plt.xlim(-1, 1)
 plt.ylim(-1, 1)
 plt.gca().set_aspect("equal")
 ---
-The near edge runs from $-0.25$ to $0.25$, and the far edge from
-$-0.125$ to $0.125$, half as tall. The photo is drawn as a shape that
-narrows away from you. That is also why a photo of a tall building,
-taken from the ground, seems to lean back. Its top is further away, so
-it is drawn smaller.
+The near edge is on the right at $x' = 0.75$. It runs from
+$-0.25$ to $0.25$, so its height is 0.5. The far edge is closer to
+the centre at $x' = 0.375$. It runs from $-0.125$ to $0.125$, so
+it's half as tall.
+
+The two vertical edges stay parallel. The top and bottom slope
+towards one another as the photograph recedes.
 ```
 
 </div>
 
 ## Reflection
 
-One division gives a flat picture depth. Where did the division
-come from, when you saw the side view with the glass in it? Was it what
-you expected, or had you assumed something more complicated was
-happening inside a game?
+Suppose a post looks half as tall as another one. It might be
+twice as far along the road. What else could explain the picture?
+You could try to make two different posts land on exactly the
+same pair of screen points.
 
-So far the eye has stayed in one place, and nothing has moved. [3D
-animation: a camera and a ball in orbit](tutorial:a-ball-in-orbit)
-moves the camera, and then sends a ball round in a circle, with
-the same division doing all the work.
+In [3D animation: a camera and a ball in orbit](tutorial:a-ball-in-orbit)
+we'll move the camera. Then we'll need to work out each point's
+depth from the camera's new position.
 
 ## Where to read more
+
+NASA's [Moon facts](https://science.nasa.gov/moon/facts/) and
+[Sun facts](https://science.nasa.gov/sun/facts/) give sizes and
+distances for comparison. The figures there are rounded a little
+differently from the ones in the cell.
 
 O'Flaherty-Chan, G. (2026). *Divide by depth for instant 3D.*
 <https://gabrieloc.com/2026/09/15/perspective.html>. This series grew
