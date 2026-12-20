@@ -2,7 +2,7 @@
 title: "Matrices: adding, scaling and transposing a grid of numbers — Practice"
 practice_for: grid-of-numbers
 year: "2026-2027"
-version: 2026.10.10.1
+version: 2026.12.17.1
 worlds:
   pixel-art: Pictures made of small squares, the way a screen draws them.
   photos: Photographs, and the filters that change them.
@@ -11,10 +11,10 @@ datasets: [grace-hopper]
 
 # Matrices: adding, scaling and transposing a grid of numbers — Practice
 
-Problems on reading, adding, scaling and transposing matrices, and three
-from earlier pages. Work each one out by hand first, even the arithmetic
-ones, then check it in a cell. Your own `add`, `scale`, `transpose` and
-`show` from the tutorial are already loaded on this page.
+Which changes to a picture can we undo? We’ll start with a single
+entry in a grid and work up to turning a letter or making a
+photographic negative. We can use `add`, `scale`, `transpose`
+and `show` from the lesson.
 
 ## Reading a matrix
 
@@ -24,24 +24,27 @@ A = [[4, 7, -2], [1, 0, 6], [-3, 5, 8]]
 print(A)
 ```
 
-**1.** What are the dimensions of `A`? And what are $a_{12}$, $a_{23}$
-and $a_{32}$?
+**1.** What shape is `A`, and which numbers are in positions
+$a_{12}$, $a_{23}$ and $a_{32}$? Adding `print(A[1][2])` to
+the cell lets us check one of the three.
 
 <details class="dl-answer"><summary>answer</summary>
 
-`A` is 3×3. $a_{12} = 7$, $a_{23} = 6$ and $a_{32} = 5$, which in Python
-are `A[0][1]`, `A[1][2]` and `A[2][1]`. Maths counts from 1 and Python
-from 0. Mixing the two is the commonest mistake here.
+`A` has 3 rows and 3 columns. We count from 1 in the maths here
+and from 0 in Python. So `A[1][2]` gives us $a_{23} = 6$.
+The other two entries are $a_{12} = 7$ and $a_{32} = 5$.
 
 </details>
 
-**2.** Write the second row of `A` as a list, and then the third column.
+**2.** How would we write the second row and the third column as
+two lists? There’s one position they share.
 
 <details class="dl-answer"><summary>answer</summary>
 
-The second row is `A[1]`, `[1, 0, 6]`. The third column is `[-2, 6, 8]`:
-a list of lists has no shortcut for a column, so we collect it one row at
-a time, `[row[2] for row in A]`.
+The second row, `A[1]`, is `[1, 0, 6]`. To get the third column,
+we can take the third number from each row. The expression
+`[row[2] for row in A]` gives us `[-2, 6, 8]`. The 6 is the last
+number in our row and the middle number in our column.
 
 </details>
 
@@ -54,19 +57,23 @@ Y = [[-1, 2, 0], [1, -3, 2]]
 print(add(X, Y))
 ```
 
-**3.** Calculate $2X - Y$ by hand, then $X - 2Y$. Are they the same?
+**3.** Would $2X - Y$ and $X - 2Y$ give the same result for these
+two matrices? How many entries do we need to check to decide?
 
 <details class="dl-answer"><summary>answer</summary>
 
-$2X - Y = \begin{bmatrix} 5 & -2 & -2 \\ 5 & 5 & 6 \end{bmatrix}$ and
-$X - 2Y = \begin{bmatrix} 4 & -4 & -1 \\ 1 & 7 & 0 \end{bmatrix}$. There
-is no reason for them to agree, any more than $2(3) - 5$ and $3 - 2(5)$
-do.
+One difference is enough. In the top left we get
+$2(2) - (-1) = 5$ in the first calculation and $2 - 2(-1) = 4$
+in the second. Here are the full results for comparison.
+
+$$2X - Y = \begin{bmatrix} 5 & -2 & -2 \\ 5 & 5 & 6 \end{bmatrix}$$
+
+$$X - 2Y = \begin{bmatrix} 4 & -4 & -1 \\ 1 & 7 & 0 \end{bmatrix}$$
 
 </details>
 
-**4.** Can you write `subtract(a, b)` with no loop at all, using only
-`add` and `scale`?
+**4.** How could we build `subtract(a, b)` from `add` and `scale`?
+Both functions already work through the rows for us.
 
 ```python exec
 id: grid-subtract
@@ -85,8 +92,8 @@ subtract([[1, 2]], [[3, 5]])
 ```
 
 ```hint
-Subtracting `b` is the same as adding minus `b`. Which scalar turns `b`
-into minus `b`?
+Subtracting 3 has the same effect as adding $-3$. What could we
+multiply every entry of `b` by to change its sign?
 ```
 
 ```solution
@@ -97,23 +104,35 @@ def subtract(a, b):
 
 print(subtract(X, Y))
 ---
-One line, built from two operations you already trust, and it inherits
-`add`'s shape check for free.
+We can check our subtraction by adding `Y` back. Does
+`add(subtract(X, Y), Y) == X` give us `True`?
 ```
 
-**5.** A layer of a neural network updates its weights with
-$W_{\text{new}} = W_{\text{old}} - \alpha G$, where $\alpha = 0.1$. With
-$W_{\text{old}} = \begin{bmatrix} 0.5 & -0.3 \\ 1.2 & 0.8 \end{bmatrix}$
-and $G = \begin{bmatrix} 0.4 & -0.2 \\ 0.6 & 1.0 \end{bmatrix}$, what is
-$W_{\text{new}}$?
+**5.** When a neural network learns, it adjusts numbers called
+*weights*. Here’s one way to update a grid of weights $W$.
+
+$$W_{\text{new}} = W_{\text{old}} - \alpha G$$
+
+How does the error change when we adjust the weights? The
+*gradient* $G$ points in the direction where the error increases
+most steeply. We’ll take a small step the other way, using
+$\alpha = 0.1$.
+
+$$W_{\text{old}} = \begin{bmatrix} 0.5 & -0.3 \\ 1.2 & 0.8 \end{bmatrix}$$
+
+$$G = \begin{bmatrix} 0.4 & -0.2 \\ 0.6 & 1.0 \end{bmatrix}$$
+
+What are the new weights? Will they all get smaller?
 
 <details class="dl-answer"><summary>answer</summary>
 
-$\alpha G = \begin{bmatrix} 0.04 & -0.02 \\ 0.06 & 0.10 \end{bmatrix}$, so
-$W_{\text{new}} = \begin{bmatrix} 0.46 & -0.28 \\ 1.14 & 0.70
-\end{bmatrix}$. Each weight moves a small step against its entry in $G$:
-one `scale` and one subtraction, repeated millions of times, is how a
-network is trained.
+$$\alpha G = \begin{bmatrix} 0.04 & -0.02 \\ 0.06 & 0.10 \end{bmatrix}$$
+
+$$W_{\text{new}} = \begin{bmatrix} 0.46 & -0.28 \\ 1.14 & 0.70 \end{bmatrix}$$
+
+The top right weight increases. Subtracting $-0.02$ from $-0.3$
+gives us $-0.28$. [A kernel that learns](tutorial:a-kernel-that-learns)
+explores how changing weights affects a picture.
 
 </details>
 
@@ -131,36 +150,46 @@ print(transpose(Q) == P)
 Will `transpose(Q)` be the same as `P`?
 
 - True
-  - Q has the shape of P turned sideways.
+  - The shapes match. Which numbers would be in the first row?
 - False
   - The shape is right, but the numbers are in different places.
 ```
 
-**6.** Can Python add `P` and `Q`? If not, what shape would `Q` need to be?
+**6.** Both grids hold six numbers. After the first run, we can
+add two lines to the cell, `print(P + Q)` and then `print(add(P, Q))`.
+What do the two ways of adding do with those numbers?
 
 <details class="dl-answer"><summary>answer</summary>
 
-No: `P` is 3×2 and `Q` is 2×3, and addition needs the same shape. The
-same number of entries is not enough. And `transpose(Q)` is 3×2, but
-it is `[[1, 4], [2, 5], [3, 6]]`, not `P`: the right shape with the
-numbers in other places.
+Python joins the two lists in `P + Q`. We get three rows of
+two numbers followed by two rows of three. Our `add` function raises `ValueError` because
+it needs a partner for every entry. `P` is 3×2 and `Q` is 2×3.
+
+Transposing `Q` gives it the right shape for addition. Its first
+row is now `[1, 4]`, while `P` starts with `[1, 2]`. How could we
+rearrange the six numbers in `Q` so that `transpose(Q) == P`?
 
 </details>
 
-**7.** If $M$ is 4×7, what shape is $M^T$? And what does the transpose of
-an *upper-triangular* matrix look like, one with zeros everywhere below
-the diagonal?
+**7.** If $M$ has 4 rows and 7 columns, what shape is $M^T$?
+
+Now imagine a square matrix with zeros everywhere below the
+diagonal from top left to bottom right. We call this an
+*upper triangular* matrix. Where do those zeros go when we
+transpose it?
 
 <details class="dl-answer"><summary>answer</summary>
 
-7×4: the transpose swaps the two dimensions. The zeros below the
-diagonal move above it, so the transpose is *lower-triangular*. The
-diagonal itself never moves.
+$M^T$ is 7×4. Each of the seven columns becomes a row.
+
+In the square matrix the zeros below the diagonal move above it.
+The result is *lower triangular*. Each entry on the diagonal stays
+in place because its row and column numbers are the same.
 
 </details>
 
-**8.** Can you write `is_symmetric(m)`, which says whether a matrix is its
-own transpose?
+**8.** A symmetric matrix equals its own transpose. How could we
+test for that in `is_symmetric(m)`? Would a single entry count?
 
 ```python exec
 id: grid-is-symmetric
@@ -187,46 +216,59 @@ def is_symmetric(m):
 
 print(is_symmetric([[2, -3], [-3, 5]]))
 ---
-A 1×3 matrix is never symmetric. Its transpose is 3×1, a different
-shape, so `==` is `False` at once. Only a square matrix can be symmetric.
+A 1×1 matrix such as `[[7]]` is symmetric. A 1×3 matrix becomes
+3×1, so the shapes alone tell us the two grids must differ.
+Only square matrices can be symmetric.
 ```
 
-**9.** Is scaling and then transposing the same as transposing and then
-scaling?
+**9.** Does it matter whether we double every entry before or
+after we transpose a matrix? We could start by following the 7
+in `A`, then try to explain what happens for any scale factor.
 
 <details class="dl-answer"><summary>answer</summary>
 
-Yes. Scaling multiplies each entry on its own, and transposing only
-moves entries. Neither one combines two entries, so the order cannot
-matter. Matrix multiplication does combine entries, and there the order
-matters. It comes two pages later.
+Either way, the 7 in row 1, column 2 becomes a 14 in row 2,
+column 1. Scaling by $k$ changes the value to $k a_{ij}$.
+Transposing moves it to row $j$, column $i$. We get the same
+value in the same place in either order.
 
 </details>
 
-**10.** An image classifier sorts pictures into Cat, Dog and Bird. Its
-*confusion matrix* has the true label as rows and the classifier's
-answer as columns, in that order:
-$C = \begin{bmatrix} 850 & 30 & 20 \\ 15 & 920 & 25 \\ 10 & 20 & 970
-\end{bmatrix}$. How many dogs were called birds, and what share of all
-the answers were right?
+**10.** A program tries to identify the animal in each photo.
+This *confusion matrix* counts how often it got each answer.
+The rows tell us the actual animal. The columns tell us what
+the program predicted. Both run in the order Cat, Dog, Bird.
+
+$$C = \begin{bmatrix} 850 & 30 & 20 \\ 15 & 920 & 25 \\ 10 & 20 & 970 \end{bmatrix}$$
+
+How many dogs did the program mistake for birds? How often did
+it make the reverse mistake? What percentage of its predictions
+were correct overall?
 
 <details class="dl-answer"><summary>answer</summary>
 
-25, in row 2 (Dog), column 3 (Bird). The diagonal holds the right
-answers: $\frac{850 + 920 + 970}{2860} = \frac{2740}{2860} \approx
-95.8\%$. A matrix can store data without ever being added or multiplied.
+The Dog row and Bird column meet at 25. In the Bird row, the
+Dog column tells us that the program mistook 20 birds for dogs.
+
+On the diagonal the prediction matches the animal. The three
+rows contain 900, 960 and 1,000 photos, so our accuracy is
+
+$$\frac{850 + 920 + 970}{900 + 960 + 1{,}000} = \frac{2{,}740}{2{,}860} \approx 95.8\%.$$
+
+If we accidentally read the rows as predictions, which of our
+three answers would still be right?
 
 </details>
 
 ## Your world
 
-**11.** New operations from the three you have.
+**11.** Can we undo a change to a picture?
 
 <div class="dl-world" data-world="pixel-art">
 
-`mirror(m)` reverses each row, a mirror left to right. Transposing and
-mirroring are both flips. What do you get if you transpose the F and then
-mirror it? And mirror it, then transpose?
+`mirror(m)` reverses each row, swapping left and right. In
+`mirror(transpose(flag))` the transpose happens first. Where do
+you expect the long upright stroke of the F to end up?
 
 ```python exec
 id: grid-world--pixel-art
@@ -251,25 +293,30 @@ show(mirror(transpose(flag)))
 What does transposing and then mirroring do to the F?
 
 - A quarter turn clockwise
-  - Two flips across lines that meet at an angle make a turn.
+  - The upright stroke now runs along the top. The original top bar points down on the right.
 - A half turn
-  - Two flips, twice as far.
+  - A half turn would leave the long stroke upright. Where is it in the output?
 - A mirror image of the F
-  - Two flips are still a flip.
+  - A left-to-right reflection would keep five rows. How many do we see here?
 ```
+
+To try the same two operations in reverse order, we can add
+`show(transpose(mirror(flag)))` to the cell. Which way does
+the original F turn this time?
 
 <details class="dl-answer"><summary>why</summary>
 
-A quarter turn clockwise. Mirroring first and then transposing turns it
-a quarter anticlockwise. Two flips across lines that meet at 45° make a
-turn of 90°, and the order decides which way it turns. The page after
-next looks at this closely.
+Transposing and then mirroring turns the F a quarter turn
+clockwise. Its long upright stroke now runs along the top.
+Mirroring first gives a quarter turn anticlockwise, with
+the long stroke along the bottom. One turn undoes the other.
 
 </details>
 
-Now a second operation. A *negative* swaps light and dark: 9 becomes 0,
-and 0 becomes 9. Can you write `negative(picture)` with `add` and
-`scale`, and no loop of your own? Then try it on the F.
+Another way to change the F is to make a *negative*. Each ink
+value $v$ becomes $9 - v$. How could we use `add` and `scale`
+to make this work for both the F and a single row such as
+`[[0, 9, 4]]`? What would a second negative do?
 
 ```python exec
 id: grid-world-negative--pixel-art
@@ -288,8 +335,9 @@ negative(negative(flag)) == flag
 ```
 
 ```hint
-9 - v is the same as 9 plus minus v. Which picture, the same size as
-`picture`, is all 9s? Then add minus `picture` to it.
+A row of three 9s would fit our small example. How could we make
+a grid of 9s the same shape as `picture`, then use the idea from
+`subtract`?
 ```
 
 ```solution
@@ -301,19 +349,29 @@ def negative(picture):
 
 show(negative(flag))
 ---
-The picture of nines has to be the same shape as the one it is added to,
-so the solution builds one to fit. The F comes out dark on a light
-background. Making the negative of a negative gives back the first
-picture.
+The single row becomes `[[9, 0, 5]]`. In the F, the squares that
+held 9 units of ink are now blank, and the empty ones fill with
+ink. A second negative restores every value since $9 - (9 - v) = v$.
 ```
 
 </div>
 
 <div class="dl-world" data-world="photos">
 
-A photographic *negative* swaps light and dark: 0 becomes 255, and 255
-becomes 0. Can you make the negative of the portrait with `add` and
-`scale`, and no loop of your own?
+In a photographic *negative*, black becomes white and white
+becomes black. Each brightness value $v$ becomes $255 - v$.
+
+The grid called `white` fits the portrait. How could we use `add`
+and `scale` to make `negative(picture)` work for a photo of any
+size, even a single row such as `[[0, 255, 100]]`?
+
+Once we’ve defined the function, we can add either line below
+it, starting at the left margin.
+
+- `print(negative([[0, 255, 100]]))` lets us check three values.
+- `plt.imshow(negative(photo), cmap="gray", vmin=0, vmax=255)` shows the negative on the original brightness scale.
+
+What would a second negative do?
 
 ```python exec
 id: grid-world--photos
@@ -335,9 +393,10 @@ negative(photo)[0][:3]
 ```
 
 ```hint
-255 − v is the white picture plus minus the photo: `add(white, scale(-1,
-picture))`. For a picture of another size, `white` would need to match
-it.
+Inside the function, `[255] * len(picture[0])` makes one white
+row of the right width. A comprehension can make a fresh one
+for each row of `picture`. How could we subtract the picture
+from that grid?
 ```
 
 ```solution
@@ -357,18 +416,21 @@ def negative(picture):
 plt.imshow(negative(photo), cmap="gray", vmin=0, vmax=255)
 plt.axis("off")
 ---
-The white picture has to be the same shape as the one it is added to,
-so the solution builds one to fit. `[[255] * 60 for i in range(70)]`
-makes 70 separate rows. `[[255] * 60] * 70` would make one row shared 70
-times, the aliasing trap. It would do no harm here only because `add`
-never changes its inputs.
+The single row becomes `[[255, 0, 155]]`. The function builds a
+new white grid to fit each picture. The 70×60 grid in the starter
+would only fit pictures the same size as the portrait.
+
+A second negative gives us $255 - (255 - v) = v$ at every position.
+We can check the whole portrait with
+`print(negative(negative(photo)) == photo)`.
 ```
 
 </div>
 
 ## From earlier
 
-**12.** From *Comprehensions, grids and aliasing*. What does this print?
+**12.** We’d like to change one square in a 3×3 grid. Here’s one
+way we might try it.
 
 ```python exec
 id: grid-from-earlier-aliasing
@@ -381,41 +443,43 @@ print(grid)
 What will it print?
 
 - [[5, 0, 0], [0, 0, 0], [0, 0, 0]]
-  - Only the first row's first number was changed.
+  - How many separate rows did the outer `* 3` create?
 - [[5, 0, 0], [5, 0, 0], [5, 0, 0]]
-  - The three rows are one row, three times.
+  - All three positions refer to the same row.
 ```
 
 <details class="dl-answer"><summary>why</summary>
 
-`[[5, 0, 0], [5, 0, 0], [5, 0, 0]]`. `* 3` copies the reference to one
-list three times, so there is one row with three names. This is why the
-tutorial's functions build a new list for every row.
+All three rows start with 5. The outer `* 3` gives us three
+references to the same list. This is called *aliasing*.
+How does the output change if we start with
+`grid = [[0] * 3 for _ in range(3)]` instead?
 
 </details>
 
-**13.** From *Reading an error message*. Drawing `scale(2, pixels)` with
-the ten-character `ramp` raised `IndexError: string index out of
-range`. Which line would the traceback point to, and why is the error
-true but not the whole story?
+**13.** In the [scaling example](tutorial:grid-of-numbers#darker-scaling-a-grid),
+doubling the ink led to an `IndexError`. Did the calculation
+fail, or did the drawing fail? What could we print in that cell
+to tell the difference?
 
 <details class="dl-answer"><summary>answer</summary>
 
-The line `ramp[value]`, where 18 is past the last character. The error
-is true, because there is no `ramp[18]`. But the cause is earlier, in
-`scale`, which made numbers larger than the picture can draw. A
-traceback points to where Python noticed the problem. The mistake may
-be on an earlier line.
+Adding `print(darker[0])` before the loop shows `[0, 0, 18, 0, 0]`.
+The doubling worked. The traceback points to the line that looks
+up `ramp[value]`. There’s no character at position 18 in a string
+of length 10. Our `show` function would display an `@` for both
+9 and 18, so the drawing alone would hide the difference.
 
 </details>
 
-**14.** From *Repeating steps with loops*. How many times does the
-inner line run when `add` adds two 70×60 pictures?
+**14.** How many additions does `add` make when it combines two
+70×60 photos? If we double both the height and the width of
+each photo, will we need twice as many additions?
 
 <details class="dl-answer"><summary>answer</summary>
 
-$70 \times 60 = 4{,}200$ times, once for every position. A photo
-1,000 pixels square needs 1,000,000 additions. The NumPy page at the end
-of the series shows a faster way.
+One addition per position gives us $70 \times 60 = 4{,}200$.
+Twice as many rows with twice as many entries in each gives
+$140 \times 120 = 16{,}800$ additions, four times as many.
 
 </details>
