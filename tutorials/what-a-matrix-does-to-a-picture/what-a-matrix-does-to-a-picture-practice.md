@@ -2,7 +2,7 @@
 title: "Matrix transformations: what a matrix does to a picture — Practice"
 practice_for: what-a-matrix-does-to-a-picture
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.17.1
 worlds:
   pixel-art: Pictures made of small squares, the way a screen draws them.
   starships: Starships, and the structures they are built from.
@@ -11,10 +11,13 @@ worlds:
 
 # Matrix transformations: what a matrix does to a picture — Practice
 
-Before you run anything, predict the picture from the matrix, or the
-matrix from the picture. The prediction is the practice, and the plot
-checks it. Your own `transform`, `transform_all` and `draw_shapes`
-are already loaded, and so are the functions from the page before.
+How much of a picture can we predict from just one column of
+a matrix? We’ll try a few moves on the letter F, then design
+one of our own.
+
+The toolkit brings in `transform`, `transform_all` and `draw_shapes`.
+This first cell sets up `F` for the rest of the page. We can
+change `m` here whenever we want to check a prediction.
 
 ```python exec
 id: reading-1
@@ -25,52 +28,70 @@ draw_shapes([F, transform_all(m, F)])
 
 ## Reading the columns
 
-**1.** Where does $\begin{bmatrix} 3 & 0 \\ 0 & 3 \end{bmatrix}$ send
-$(1, 0)$ and $(0, 1)$? What does it do to the F?
+**1.** The first matrix is $\begin{bmatrix}3 & 0 \\ 0 & 3\end{bmatrix}$.
+Where do $(1, 0)$ and $(0, 1)$ go? If we traced the new F on
+squared paper, how would its width, height and area compare
+with the original?
 
 <details class="dl-answer"><summary>answer</summary>
 
-$(1, 0) \to (3, 0)$ and $(0, 1) \to (0, 3)$, read from the two columns.
-Both directions grow by the same amount, a *uniform scaling*: the F
-three times as big, the same shape.
+The columns give us $(1, 0) \to (3, 0)$ and $(0, 1) \to (0, 3)$.
+The F is three times as wide and three times as tall. This is
+*uniform scaling*, a change by the same factor in every direction.
+
+Each unit square now covers a 3×3 square, so the area is nine
+times as large.
 
 </details>
 
-**2.** Where does $\begin{bmatrix} -1 & 0 \\ 0 & 1 \end{bmatrix}$ send
-$(1, 0)$ and $(0, 1)$, and which way does the F face afterwards?
+**2.** Suppose we replace `m` with `[[-1, 0], [0, 1]]`.
+Which of our two steps, right or up, changes direction?
+Where will the arms of the F point?
 
 <details class="dl-answer"><summary>answer</summary>
 
-$(1, 0) \to (-1, 0)$, and $(0, 1)$ stays put. Every x changes sign and
-every y stays, so the F is mirrored left to right. Its arms point left.
+A step right becomes a step left, $(1, 0) \to (-1, 0)$.
+A step up stays the same. Each point $(x, y)$ goes to $(-x, y)$,
+so we see a reflection across the vertical axis. The arms point left.
 
 </details>
 
-**3.** What matrix turns every point 180° about $(0, 0)$?
+**3.** A half turn about $(0, 0)$ would also leave the arms pointing
+left. Which matrix would do that, and how could we tell the two
+pictures apart?
 
-<details class="dl-hint"><summary>stuck? here are some steps</summary>
+<details class="dl-hint"><summary>Following two steps</summary>
 
-1. A half turn sends $(1, 0)$ to the point opposite it. Which point?
-2. And $(0, 1)$?
-3. Those two answers are the two columns, in order.
-
-**Think about:** a half turn is the same as scaling by $-1$ in every
-direction. Does your matrix agree?
+If we turn through 180°, where does a step to the right end up?
+We can use that pair as the first column. Following a step up
+through the same turn gives us the second column.
 
 </details>
 
 <details class="dl-answer"><summary>answer</summary>
 
-$\begin{bmatrix} -1 & 0 \\ 0 & -1 \end{bmatrix}$. It sends $(1, 0)$ to
-$(-1, 0)$ and $(0, 1)$ to $(0, -1)$. Every corner of the F moves to the
-other side of the origin. The F is upside down with its arms pointing
-left. This is a half turn, not a flip, because turning the page gets you
-there.
+The half turn sends $(1, 0)$ to $(-1, 0)$ and $(0, 1)$ to $(0, -1)$.
+That gives us $\begin{bmatrix}-1 & 0 \\ 0 & -1\end{bmatrix}$.
+
+The origin stays fixed. The corner $(0, 5)$ ends up at $(0, -5)$.
+In the reflection it stayed at $(0, 5)$, so that one corner
+distinguishes the two moves.
 
 </details>
 
-**4.** Can you write the matrix that does each of these, and check it on
-the F?
+**4.** How could we change each matrix to give us the move
+described below? They all start as the identity, so the two
+outlines overlap at first.
+
+- `twice_as_tall` doubles $y$ and leaves $x$ alone.
+- `lean_left` keeps each point at its original height and moves
+  it left by half that height.
+- `half_turn` turns the F through 180° about the origin.
+- `swap_x_and_y` sends $(x, y)$ to $(y, x)$.
+
+We can start with any of the four. The last line draws the
+result for `lean_left`. Replacing that name lets us see each
+of the other moves.
 
 ```python exec
 id: matrix-four-moves
@@ -90,9 +111,9 @@ transform(swap_x_and_y, (1, 2))
 ```
 
 ```hint
-For each, decide where "right", $(1, 0)$, and "up", $(0, 1)$, should
-go, and write those in as the two columns. Leaning left, the bottom stays
-and the top slides left, so "up" goes to something like $(-0.5, 1)$.
+For the lean, the bottom edge stays put. That gives us the
+first column. A point two units up should move one unit left.
+How far left should a point one unit up move?
 ```
 
 ```solution
@@ -103,71 +124,92 @@ swap_x_and_y = [[0, 1], [1, 0]]
 
 draw_shapes([F, transform_all(lean_left, F)])
 ---
-Any negative number in the top-right corner leans the F left, and a
-half is one choice. The swap is the flip across the line $y = x$. It is
-the transpose from the page before, done to points.
+For `lean_left` the point $(0, 2)$ goes to $(-1, 2)$.
+The entry `-0.5` controls the amount of lean. What happens
+if we change it to `-1`, then to `0.5`?
+
+Swapping $x$ and $y$ reflects the F across $y = x$.
+The point $(1, 1)$ stays put. A point such as $(1, 2)$
+makes the swap easier to see.
 ```
 
 ## Matrix and picture
 
-**5.** What does $\begin{bmatrix} 1 & 0 \\ 0.5 & 1 \end{bmatrix}$ do to
-the F? Predict, then draw it.
+**5.** The matrix $\begin{bmatrix}1 & 0 \\ 0.5 & 1\end{bmatrix}$
+puts the extra half in the second row. Which edge of the F
+stays fixed? We can check by trying `m = [[1, 0], [0.5, 1]]`
+in the first cell.
 
 <details class="dl-answer"><summary>answer</summary>
 
-$(1, 0) \to (1, 0.5)$ and $(0, 1)$ stays. The left edge stays where it
-is, and each point rises by half its distance to the right, so the F's
-arms tilt upwards. It is a shear in the other direction from the
-tutorial's. There, the extra number was in the first row, and the x's
-moved. Here it is in the second row, and the y's move.
+The rule is $(x, y) \to (x, y + 0.5x)$. Along the left edge
+$x$ is zero, so every point there stays put. At the other
+end of the top arm, $(3, 5)$ rises to $(3, 6.5)$. This shear
+tilts the arms upwards.
 
 </details>
 
-**6.** Is there a matrix that sends every corner of the F to $(0, 0)$?
+**6.** How could we make all ten corners land on the origin?
+Would we be able to tell from the result that we started with an F?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Yes, $\begin{bmatrix} 0 & 0 \\ 0 & 0 \end{bmatrix}$, the *zero matrix*.
-Both columns are $(0, 0)$, so "right" and "up" land on the origin, and
-every other point is built from those two. Some matrices flatten a
-picture onto a line. This one flattens it to a point. The page after
-next asks which matrices can be undone, and this one cannot.
+With the *zero matrix* $\begin{bmatrix}0 & 0 \\ 0 & 0\end{bmatrix}$
+both coordinates always come out as zero. The new outline is
+a single dot. A square or a triangle would give us the same dot.
+The list still has ten entries for the F, but we’ve lost the
+original positions.
 
 </details>
 
-**7.** Two matrices both send $(1, 0)$ to $(2, 0)$. Must they be the same
-matrix?
+**7.** Two matrices both send $(1, 0)$ to $(2, 0)$. Could they
+give us different pictures? One way to settle this is to
+design a pair and find a corner where they disagree.
 
 <details class="dl-answer"><summary>answer</summary>
 
-No. That fixes only the first column. $\begin{bmatrix} 2 & 0 \\ 0 & 1
-\end{bmatrix}$ and $\begin{bmatrix} 2 & 5 \\ 0 & 3 \end{bmatrix}$ both do
-it, and differ everywhere else. To know a matrix, you need to know where
-both "right" and "up" go.
+We know only the first column. For example, both
+
+$$\begin{bmatrix}2 & 0 \\ 0 & 1\end{bmatrix}
+\qquad \text{and} \qquad
+\begin{bmatrix}2 & 5 \\ 0 & 3\end{bmatrix}$$
+
+send $(1, 0)$ to $(2, 0)$. The first leaves $(0, 5)$ in place.
+The second sends it to $(25, 15)$. Knowing where $(0, 1)$
+lands would tell us the second column too.
 
 </details>
 
-**8.** Why does every 2×2 matrix send $(0, 0)$ to $(0, 0)$? What kind of
-move would need more than a 2×2 matrix?
+**8.** Could a 2×2 matrix move every corner of the F two units
+right without changing its size or shape? The first corner
+gives us a way to test any proposal.
 
 <details class="dl-answer"><summary>answer</summary>
 
-$(a \times 0 + b \times 0, \; c \times 0 + d \times 0)$ is $(0, 0)$ for
-any $a$, $b$, $c$ and $d$. So no 2×2 matrix can slide a picture across
-the page, a *translation*. The graphics pages later in the course add a
-third number to every point to make that possible.
+The first corner would need to go from $(0, 0)$ to $(2, 0)$.
+Yet every 2×2 matrix we give `transform` sends it to
+
+$$(a \times 0 + b \times 0,\; c \times 0 + d \times 0) = (0, 0).$$
+
+Moving every point by the same amount in the same direction is
+a *translation*. We could add 2 to each $x$ directly. Later,
+in [Computer Graphics](tutorial:the-fourth-number), we’ll use
+a fourth coordinate to include translations in a matrix when
+we work in three dimensions.
 
 </details>
 
 ## Your world
 
-**9.** A move in the world you chose.
+**9.** Let’s choose one point to follow as we change a picture.
+Its new position can help us check the matrix we design.
 
 <div class="dl-world" data-world="pixel-art">
 
-Italic letters lean. Can you find the matrix that turns the F into an
-italic F, leaning right, with its bottom edge where it was and its top
-shifted one square right?
+How could we give the F a slant, as in *italic* lettering?
+The bottom edge should stay put and the top should shift
+one unit to the right, with every point keeping its height.
+What should happen halfway up?
 
 ```python exec
 id: matrix-world--pixel-art
@@ -181,26 +223,33 @@ transform(italic, (3, 0))
 ```
 
 ```hint
-The top of the F is at height 5 and should move right by 1. So each
-point moves right by a fifth of its height: "up" goes to $(0.2, 1)$.
+The top is five units above the bottom. If the sideways shift
+grows evenly from zero to one, how much of that shift do we
+get for each unit we go up?
 ```
 
 ```solution
 italic = [[1, 0.2], [0, 1]]
 draw_shapes([F, transform_all(italic, F)])
 ---
-A shear. Fonts make italics roughly this way. A well-made italic font is
-drawn letter by letter, because a shear makes the curved letters look
-stretched.
+This shear adds a fifth of the height to $x$. At height 5
+the shift is one unit, and at height 2.5 it’s half a unit.
+The second test point, $(3, 0)$, lies on the horizontal axis
+so it stays in place, even though it isn’t a corner of the F.
 ```
 
 </div>
 
 <div class="dl-world" data-world="starships">
 
-A ship flying away from the camera looks smaller and smaller. Can you
-draw the ship at full size, half size and a quarter size, each with one
-matrix?
+A ship flying away from us looks smaller as it goes. Let’s draw
+three outlines on the same axes, one at the original size, one
+at half the width and height, and one at a quarter of both.
+Where should the nose at $(0, 4)$ end up in each?
+
+The starter gives us the outline. We can add our matrices below
+it and use `draw_shapes` with a list containing `ship` and both
+results from `transform_all`.
 
 ```python exec
 id: matrix-world--starships
@@ -208,8 +257,9 @@ ship = [(0, 4), (1, 1), (2, -1), (1, -0.5), (-1, -0.5), (-2, -1), (-1, 1)]
 ```
 
 ```hint
-A uniform scaling by $k$ is $\begin{bmatrix} k & 0 \\ 0 & k
-\end{bmatrix}$.
+For a uniform scaling, a step right stays horizontal and a step
+up stays vertical. If both steps now have length 0.5, which
+two columns will give us the half-size ship?
 ```
 
 ```solution
@@ -218,19 +268,24 @@ half = [[0.5, 0], [0, 0.5]]
 quarter = [[0.25, 0], [0, 0.25]]
 draw_shapes([ship, transform_all(half, ship), transform_all(quarter, ship)])
 ---
-Every ship shrinks towards $(0, 0)$, so the smaller ones sit inside the
-bigger, around the origin, not off in the distance. Making a thing
-smaller as it goes away is only half of perspective. The graphics pages
-divide by the distance to do the rest.
+The nose goes to $(0, 2)$ and $(0, 1)$. Both copies shrink
+towards the origin, so the outlines fit inside one another.
+We chose the sizes here. In [Perspective projection](tutorial:a-point-on-the-screen)
+we’ll work out how large an object appears from its depth.
 ```
 
 </div>
 
 <div class="dl-world" data-world="space-scenes">
 
-Orion is in the skies of both hemispheres, and seen from the southern
-one it is upside down compared with the northern view. Which matrix turns a star map upside down, without making it
-a mirror image?
+Imagine turning a printed star map through half a turn on
+the table. The points below sketch Orion, with the middle
+star of the belt at the origin. How could we make
+`upside_down` turn the map that way?
+
+Reflecting the map across the horizontal axis would also put
+Betelgeuse, the first star at $(-3, 5)$, below the belt.
+Which side of the vertical axis should it be on after a turn?
 
 ```python exec
 id: matrix-world--space-scenes
@@ -245,8 +300,8 @@ transform(upside_down, (1, 2))
 ```
 
 ```hint
-Upside down but not mirrored is a half turn. Where does it send "right"
-and "up"?
+After a half turn, a step to the right points left. What happens
+to a step up? Those two directions give us the columns.
 ```
 
 ```solution
@@ -254,33 +309,40 @@ orion = [(-3, 5), (3, 4.5), (1, 0.5), (0, 0), (-1, -0.5), (-2.5, -5), (3, -5.5)]
 upside_down = [[-1, 0], [0, -1]]
 draw_shapes([orion, transform_all(upside_down, orion)], closed=False)
 ---
-A half turn, $\begin{bmatrix} -1 & 0 \\ 0 & -1 \end{bmatrix}$. The flip
-$\begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}$ would also put
-Betelgeuse at the bottom, but as a mirror image, which no sky shows:
-from the south you are looking at the same stars from the other side of
-the Earth, turned, not reflected. (The positions are a sketch of
-Orion's shape, not measured ones.)
+The half turn changes both signs, so the matrix is
+$\begin{bmatrix}-1 & 0 \\ 0 & -1\end{bmatrix}$. Betelgeuse
+moves to $(3, -5)$, on the right. Reflecting across the
+horizontal axis would send it to $(-3, -5)$, still on the
+left. The star at the origin stays in place either way.
 ```
 
 </div>
 
 ## From earlier
 
-**10.** From *Matrices: adding, scaling and transposing*. `scale(3, m)`
-multiplies every entry of a matrix by 3. What does
-`scale(3, [[1, 0], [0, 1]])` do to the F, used as a transformation?
+**10.** In [the grid lesson](tutorial:grid-of-numbers), `scale`
+multiplied every entry of a matrix by the same number. Suppose
+we use `m = scale(3, [[1, 0], [0, 1]])` in the first cell.
+Which of our earlier pictures will we see again?
+
+We could also try `draw_shapes([F, scale(3, F)])`. Would
+scaling the coordinates directly give us the same outline?
 
 <details class="dl-answer"><summary>answer</summary>
 
-It is `[[3, 0], [0, 3]]`, problem 1's uniform scaling, which makes the
-F three times as big. Scaling the do-nothing matrix makes the matrix that scales
-pictures.
+Scaling the identity gives us `[[3, 0], [0, 3]]`, the matrix
+in problem 1. Applying it to $(x, y)$ gives $(3x, 3y)$.
+
+Scaling `F` directly gives the same coordinates. Python stores
+the new points as lists, such as `[3, 6]`, while `transform`
+returns pairs like `(3, 6)`. The drawing function can use either.
 
 </details>
 
-**11.** From *Comprehensions, grids and aliasing*. `transform_all` is one
-line: `[transform(m, point) for point in shape]`. Can you write it as a
-loop with `append` instead?
+**11.** In `transform_all`, the comprehension
+`[transform(m, point) for point in shape]` builds a list.
+How could we write it as a loop with `append`, keeping the
+corners in the same order?
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -292,20 +354,22 @@ def transform_all(m, shape):
     return result
 ```
 
-The comprehension says the same thing in one line. It makes a new list,
-with one moved point for each point of the shape.
+Each trip through the loop adds one transformed point to the end
+of `result`. The order matters because `draw_shapes` joins each
+point to the next.
 
 </details>
 
-**12.** From *Writing your own functions*. `transform(m, point)` returns a
-new point. Why not change the point where it is, as `point[0] = ...`?
+**12.** Our function returns a new point. If `point` is `(1, 2)`,
+what would happen if we tried `point[0] = 3` instead? Why is it
+useful to keep the original point?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Each point is a tuple. A tuple is a group of values in round brackets,
-like `(3, 1)`, and it cannot be changed after it is made. So Python would
-raise a `TypeError`. Returning a new point is also safer. It leaves the
-original F alone, so the playground can draw the before and the after
-side by side.
+`(1, 2)` is a *tuple*, an ordered collection whose entries
+we can’t replace. Python raises a `TypeError` when we try
+that assignment. By returning a new pair, we keep the
+original corners available to draw both outlines on the
+same axes.
 
 </details>

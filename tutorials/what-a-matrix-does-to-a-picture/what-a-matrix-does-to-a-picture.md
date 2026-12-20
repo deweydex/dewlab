@@ -1,7 +1,7 @@
 ---
 title: "Matrix transformations: what a matrix does to a picture"
 year: "2026-2027"
-version: 2026.09.26.2
+version: 2026.12.17.1
 worlds:
   pixel-art: Pictures made of small squares, the way a screen draws them.
   starships: Starships, and the structures they are built from.
@@ -20,9 +20,15 @@ covers:
 
 # Matrix transformations: what a matrix does to a picture
 
-On the last page, a matrix was a picture. On this one, a small matrix is
-an instruction that moves every point of a picture to a new place. Here
-is the picture. It is an F, drawn as the corners of its outline.
+How could we make a letter twice as wide without making it any
+taller? In [the last lesson](tutorial:grid-of-numbers) a matrix
+held a picture. This time we’ll list the corners of an F and
+use a 2×2 matrix to tell each corner where to go.
+
+We used to count rows downwards and columns to the right.
+Here we’re plotting points $(x, y)$. From the *origin* $(0, 0)$,
+positive $x$ takes us right and positive $y$ takes us up.
+Negative values take us left or down.
 
 ```python exec
 id: where-does-a-point-go-1
@@ -30,24 +36,34 @@ F = [(0, 0), (1, 0), (1, 2), (2, 2), (2, 3), (1, 3), (1, 4), (3, 4), (3, 5), (0,
 print(len(F), "corners")
 ```
 
-An F is useful because it is lopsided. Turn it, flip it or lean it, and
-you can tell which. A square looks the same after a quarter turn or a
-flip, so it would hide half of what a matrix does.
+The cell counts the corners. We’ll draw the F by joining them
+in order. The bottom edge runs from `(0, 0)` to `(1, 0)`.
+Where should that second corner go if we double the width?
 
 ## Where does a point go?
 
-A 2×2 matrix $\begin{bmatrix} a & b \\ c & d \end{bmatrix}$ moves the
-point $(x, y)$ to
+The second corner goes to $(2, 0)$. The third, $(1, 2)$, is
+one unit to the right and two up. It moves to $(2, 2)$.
 
-$$(ax + by, \; cx + dy)$$
+We can describe this stretch with a *transformation matrix*.
 
-The first row of the matrix makes the new $x$, and the second row the
-new $y$. With `stretch = [[2, 0], [0, 1]]`, the point $(1, 2)$ goes to
-$(2 \times 1 + 0 \times 2, \; 0 \times 1 + 1 \times 2) = (2, 2)$.
+$$\begin{bmatrix}2 & 0 \\ 0 & 1\end{bmatrix}$$
 
-Can you write `transform(m, point)`? `transform_all` below it uses
-`transform` on every corner of a shape. Both come with you to the later
-pages.
+The first row gives us the new horizontal coordinate,
+$2x + 0y$. The second gives us the new vertical coordinate,
+$0x + 1y$. For the third corner that works out as
+
+$$ (2 \times 1 + 0 \times 2,\; 0 \times 1 + 1 \times 2) = (2, 2). $$
+
+Changing the four numbers lets us make other moves. With
+$\begin{bmatrix}a & b \\ c & d\end{bmatrix}$ the new point is
+
+$$(ax + by,\; cx + dy).$$
+
+How could we make `transform(m, point)` return that pair for
+any 2×2 matrix `m`? The second function, `transform_all`, is
+ready to apply our rule to each corner. Both functions will
+be part of our toolkit on later pages.
 
 ```python exec
 id: matrix-move
@@ -84,9 +100,10 @@ transform_all([[1, 0], [0, -1]], [(1, 1), (2, 3)])
 ```
 
 ```hint
-`x, y = point` takes the point apart. The new x is `m[0][0] * x + m[0][1]
-* y`: the first row of `m`, times x and y. The new y uses the second
-row. Give them back together as `(new_x, new_y)`.
+`x, y = point` gives us the two original coordinates. The first
+row, `m[0]`, gives us `new_x = m[0][0] * x + m[0][1] * y`.
+Which row will we need for `new_y`? We can return both values
+together as `(new_x, new_y)`.
 ```
 
 ```solution
@@ -102,13 +119,15 @@ def transform_all(m, shape):
     """Every corner of shape, moved by m."""
     return [transform(m, point) for point in shape]
 ---
-Each row of the matrix is paired with the point. The first entry is
-multiplied by x, the second by y, and the two are added. The page after
-next gives this pairing a name.
+Each coordinate is a [dot product](tutorial:the-dot-product).
+We multiply the first entry of a row by $x$ and the second by
+$y$, then add the results. Keeping `new_x` separate means we
+still have the original $x$ when we work out `new_y`.
 ```
 
-`draw_shapes` draws shapes on one pair of axes, each closed up into an
-outline, with the axes through $(0, 0)$ marked in grey.
+The next cell defines `draw_shapes`. It joins each list of
+points into an outline, connecting the last point back to the
+first. We’ll see the picture when we call it in the playground.
 
 ```python exec
 id: matrix-draw
@@ -133,9 +152,10 @@ def draw_shapes(shapes, closed=True):
 
 ## A playground
 
-One cell, one matrix. It draws the F in blue and the moved F in orange.
-Change `m`, run it again, and watch what happens. Before each run, say
-what you expect.
+Let’s compare the original F with its stretched outline on
+the same axes. The grey lines meet at the origin. The first
+outline is the original, in blue. The second, in orange, may
+cover parts of it. Which edges still line up?
 
 ```python exec
 id: a-playground-1
@@ -143,7 +163,14 @@ m = [[2, 0], [0, 1]]
 draw_shapes([F, transform_all(m, F)])
 ```
 
-Try these five, one at a time:
+One way to check a corner is to add `print(transform(m, (1, 2)))`
+to the cell. The picture shows the whole change, while the
+coordinates tell us exactly where that corner went.
+
+Which move would you like to try next? We can replace `m` with
+any matrix in the table and run the cell again. For a *shear*,
+imagine sliding the pages of a book sideways, each page a
+little further than the one below.
 
 | Name | `m` |
 |---|---|
@@ -153,6 +180,12 @@ Try these five, one at a time:
 | shear | `[[1, 1], [0, 1]]` |
 | flip | `[[1, 0], [0, -1]]` |
 
+We can tell which way the F turns by following its bottom edge.
+The next cell uses `[:3]` to print the first three corners
+after the turn. They start at `(0, 0)`, `(1, 0)` and `(1, 2)`.
+Before we run it, we could work out the three new pairs. Then
+we can compare the direction we choose with the numbers we see.
+
 ```python exec
 id: a-playground-2
 turn = [[0, -1], [1, 0]]
@@ -160,32 +193,39 @@ print(transform_all(turn, F)[:3])
 ```
 
 ```predict
-`turn` moves $(1, 0)$ to $(0, 1)$. Which way will the F face?
+What turn would those three pairs describe?
 
 - Turned a quarter anticlockwise, lying on its back with its arms up
-  - (1, 0) points right and (0, 1) points up, so right turns into up.
+  - The bottom edge went from pointing right to pointing up.
 - Turned a quarter clockwise
-  - Turns in maths go the way a clock does.
+  - A clockwise quarter turn would send (1, 0) to (0, -1). Where did it land?
 - Upside down
-  - Turning moves the top of the F to the bottom.
+  - A half turn would send (1, 0) to (-1, 0). Which way would the bottom edge point then?
 ```
 
-`turn` turns the F a quarter turn anticlockwise, about $(0, 0)$. The
-stretch doubles its width, and the squash halves its height. The shear
-leaves the bottom edge where it is and slides every point sideways by
-its height, so the F leans. The flip turns it upside down across the x
-axis, like a reflection in a lake, and its arms still point right. A
-matrix read this way is a *transformation matrix*.
+The output is `[(0, 0), (0, 1), (-2, 1)]`. The bottom edge now
+points up, and the next edge goes two units left. That’s a quarter
+turn anticlockwise about the origin. To see the whole letter, we
+can add `draw_shapes([F, transform_all(turn, F)])` to the cell.
 
-Every one of them leaves $(0, 0)$ where it is: $a \times 0 + b \times 0$
-is 0 whatever the numbers. A 2×2 matrix can stretch, turn, lean and
-flip, but it cannot slide a picture across the page. That needs one more
-idea, on the graphics pages later in the course.
+<details class="dl-answer"><summary>What to look for in the other moves</summary>
+
+The stretch doubles the width. The squash halves the height.
+The shear adds $y$ to $x$, so the bottom edge stays put and
+the top moves five units right. The flip changes the sign of
+$y$. It reflects the F across the horizontal axis, leaving
+its arms pointing right.
+
+</details>
+
+All five moves keep the origin fixed. Could we choose four
+numbers that would move it one unit to the right?
 
 ## Read the columns
 
-Look at `turn`'s two columns: $(0, 1)$ and $(-1, 0)$. Now move the two
-simplest points there are, one step right and one step up.
+The rows help us calculate a new point. The columns give us
+a way to design a move. Let’s follow two points, each one step
+from the origin, $(1, 0)$ to the right and $(0, 1)$ straight up.
 
 ```python exec
 id: read-the-columns-1
@@ -193,18 +233,28 @@ for name, m in [("turn", [[0, -1], [1, 0]]), ("shear", [[1, 1], [0, 1]])]:
     print(name, transform(m, (1, 0)), transform(m, (0, 1)))
 ```
 
-The first column of a matrix is where $(1, 0)$ lands, and the second
-column is where $(0, 1)$ lands. That is true of every 2×2 matrix, since
-$a \times 1 + b \times 0 = a$ and $c \times 1 + d \times 0 = c$. And
-those two points decide everything else: $(3, 2)$ is three steps right
-and two up, so it lands at three of the first column plus two of the
-second. So to design a matrix, decide where you want "right" and "up" to
-go, and write them in as its columns.
+For the turn we get `(0, 1)` and `(-1, 0)`. Reading down the
+first column of `turn` gives us the first pair. Reading down
+the second gives us the other. Does the shear follow the same
+pattern?
+
+In the rule $(ax + by,\; cx + dy)$, putting in $(1, 0)$ leaves
+$(a, c)$. Putting in $(0, 1)$ leaves $(b, d)$. So we can choose
+where “right” and “up” should go and use those pairs as the
+columns of our matrix.
+
+For example, the corner $(1, 2)$ is one step right and two up.
+After the turn, one step right becomes one up and each step up
+becomes one left. That accounts for the $(-2, 1)$ we saw earlier.
 
 ## A matching game
 
-Four matrices, and four pictures they made. Which made which? Decide
-from the pictures before you look at the numbers.
+The four plots are labelled A to D. Can we name the move in
+each one by following the bottom edge and the arms of the F?
+
+To see where one corner goes in all four pictures, we could add
+`print(name, transform(mysteries[name], (1, 2)))` inside the
+loop, lined up with `moved = ...`.
 
 ```python exec
 id: a-matching-game-1
@@ -234,15 +284,21 @@ type: fill-in-the-blank
 - Picture D was made by a {shrink to half size|shear upwards|quarter turn clockwise|mirror left to right}.
 ```
 
-Now the other way round. Here is a picture, made by a hidden matrix. The bottom
-edge of this F has not moved, and the top has slid to the right. Which
-matrix did it?
+Now we have the original F and a list of new corners called
+`mystery`. Can we recover the matrix that connects them? The
+points are in the same order in both lists.
 
 ```python exec
 id: guess-the-matrix-1
 mystery = [(0, 0), (1, 0), (2, 2), (3, 2), (3.5, 3), (2.5, 3), (3, 4), (5, 4), (5.5, 5), (2.5, 5)]
 draw_shapes([F, mystery])
 ```
+
+The starting guess is the *identity matrix*. It leaves every
+point where it is. We can change `your_guess` and use the
+comparison below to check all ten corners at once. If it prints
+`False`, comparing one pair of corners may help us decide
+which number to change.
 
 ```python exec
 id: guess-the-matrix-2
@@ -255,9 +311,9 @@ transform_all(your_guess, F)
 ```
 
 ```hint
-Read the columns. Where did $(1, 0)$, the corner one step right of the
-origin, go? And the top corner $(0, 5)$ went to $(2.5, 5)$, so where
-would $(0, 1)$ go, a fifth of the way up?
+The bottom edge tells us where $(1, 0)$ went. That gives us the
+first column. The last corner went from $(0, 5)$ to $(2.5, 5)$.
+What would one step up give us, instead of five?
 ```
 
 ```solution
@@ -268,21 +324,27 @@ mystery = [(0, 0), (1, 0), (2, 2), (3, 2), (3.5, 3), (2.5, 3), (3, 4), (5, 4), (
 your_guess = [[1, 0.5], [0, 1]]
 print(transform_all(your_guess, F) == mystery)
 ---
-$(1, 0)$ stayed where it was, so the first column is $(1, 0)$. $(0, 5)$
-went to $(2.5, 5)$, so $(0, 1)$ goes to $(0.5, 1)$, the second column.
-It is a shear by a half. Each point slides right by half its height.
+The first column is $(1, 0)$ because that corner stayed put.
+Dividing both coordinates of $(2.5, 5)$ by 5 gives us the
+second column, $(0.5, 1)$. This shear moves the top of the F
+2.5 units right and a point at height 2 just one unit right.
 ```
 
 ## Your world
 
-A shape from the world you chose, and a matrix to move it.
+We can now design a move and test it by following one point
+whose destination we know.
 
 <div class="dl-world" data-world="pixel-art">
 
-On the last page, `transpose` flipped a picture corner to corner. Is
-there a matrix that does the same to the F's points? Which matrix swaps
-each point's x and y? Can you find it, and a matrix that mirrors the F
-left to right?
+Transposing the pixel grid exchanged rows and columns. Here we
+can exchange $x$ and $y$. The two flips may look different
+because the rows ran down the screen and $y$ increases upwards.
+
+Can we make `swap` exchange the coordinates of each corner
+and `mirror` reflect the F across the vertical axis? Both start
+as the identity, so at first the outlines in each plot overlap
+completely.
 
 ```python exec
 id: matrix-your-world--pixel-art
@@ -298,9 +360,10 @@ transform(mirror, (1, 2))
 ```
 
 ```hint
-Read the columns. Swapping x and y sends $(1, 0)$ to $(0, 1)$ and $(0,
-1)$ to $(1, 0)$. A mirror left to right sends $(1, 0)$ to $(-1, 0)$ and
-leaves $(0, 1)$ alone.
+Where should $(1, 0)$ and $(0, 1)$ land in each picture?
+Swapping the coordinates exchanges those two points. For
+the mirror, a step up stays a step up. What happens to a
+step right?
 ```
 
 ```solution
@@ -312,22 +375,37 @@ mirror = [[-1, 0], [0, 1]]
 draw_shapes([F, transform_all(swap, F)])
 draw_shapes([F, transform_all(mirror, F)])
 ---
-`swap` is a flip across the line $y = x$: the transpose from the last
-page, done to points instead of to a grid. Pixels are counted from the
-top-left and points from the bottom-left, so the grid's flip and the
-points' flip look like mirror images of each other, but both flip
-across a diagonal.
+The corner $(1, 2)$ goes to $(2, 1)$ with `swap` and to
+$(-1, 2)$ with `mirror`. The first reflection fixes every
+point on the diagonal $y = x$. The second fixes every point
+on the vertical axis $x = 0$. Which corners of the F stay
+put in both pictures?
 ```
 
 </div>
 
 <div class="dl-world" data-world="starships">
 
-A starship is drawn nose up. To steer it, it turns about its centre. A
-turn by an angle $\theta$ anticlockwise is the matrix
-$\begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta
-\end{bmatrix}$. Can you write `turn_by(degrees)`, and turn the ship 30°,
-then 90°?
+The nose of this ship is at $(0, 4)$. Where will it point
+after a 30° turn anticlockwise about the origin? How about
+a 90° turn from the same starting position?
+
+For an angle $\theta$, the matrix for an anticlockwise turn is
+
+$$\begin{bmatrix}\cos\theta & -\sin\theta \\ \sin\theta & \cos\theta\end{bmatrix}.$$
+
+The cosine and sine of the angle give the new $x$ and $y$
+of a point that started one step to the right. That’s our
+first column. The nose is four steps up from the origin,
+so which column will tell us where it goes?
+
+Can we make `turn_by(degrees)` return this matrix? Python’s
+`math.cos` and `math.sin` use *radians*, another unit for angles.
+`angle = math.radians(degrees)` converts the input for us.
+
+The starter defines the ship and the function. To see a turn,
+we can add `draw_shapes([ship, transform_all(turn_by(30), ship)])`
+below the function, then change 30 to 90.
 
 ```python exec
 id: matrix-your-world--starships
@@ -347,9 +425,10 @@ def turn_by(degrees):
 ```
 
 ```hint
-`math.radians(degrees)` changes degrees to the unit `math.cos` and
-`math.sin` use. The first column is where $(1, 0)$ goes after the turn:
-$(\cos\theta, \sin\theta)$.
+The first row is `[math.cos(angle), -math.sin(angle)]`.
+The nose starts at $(0, 4)$, so only the second column
+contributes to its new position. What should that column
+look like for a 90° turn to the left?
 ```
 
 ```solution
@@ -371,21 +450,39 @@ draw_shapes([ship,
              transform_all(turn_by(30), ship),
              transform_all(turn_by(90), ship)])
 ---
-At 90°, $\cos$ is 0 and $\sin$ is 1, so `turn_by(90)` is the `turn` from
-the playground, apart from a tiny rounding error: `math.cos` of a
-quarter turn comes out as about $6 \times 10^{-17}$, not exactly 0.
-The first column is where "right" goes, $(\cos\theta, \sin\theta)$, a
-point a distance 1 from the centre at angle $\theta$.
+The three outlines show the original ship and two turns of
+that same ship. At 30° the nose is near $(-2, 3.46)$.
+At 90° it’s at $(-4, 0)$, pointing left.
+
+In Python, `math.cos(math.radians(90))` is about
+$6 \times 10^{-17}$. That tiny rounding difference explains
+why the second coordinate of the nose may be close to zero
+even when the plotted point looks exactly on the axis.
 ```
 
 </div>
 
 <div class="dl-world" data-world="space-scenes">
 
-The seven bright stars of the Plough, in degrees from the pole star,
-drawn as they stand at one moment in the night. The sky turns about
-the pole star, anticlockwise as you face north, about 15° every hour.
-Can you draw where the Plough is 6 hours later, and 12 hours later?
+Imagine facing north and sketching the Plough. In this model
+we place the Pole Star at the origin and turn the sketch
+anticlockwise by about 15° for each hour that passes.
+
+The starter draws the seven stars of the Plough. Megrez appears
+twice to complete the bowl. With `closed=False` we avoid drawing
+an extra line back to the tip of the handle.
+
+Where would the handle be after 6 hours and after 12 hours?
+Both turns start from the original `plough`. For an
+anticlockwise turn through an angle $\theta$, `turn_by(degrees)` should return
+
+$$\begin{bmatrix}\cos\theta & -\sin\theta \\ \sin\theta & \cos\theta\end{bmatrix}.$$
+
+Python’s `math.cos` and `math.sin` take angles in radians.
+We can convert the angle with `math.radians(degrees)`. Once
+`turn_by` works, how could we use `transform_all` to make a
+new list of points called `later`? We can compare the two
+positions with `draw_shapes([plough, later, pole_star], closed=False)`.
 
 ```python exec
 id: matrix-your-world--space-scenes
@@ -404,9 +501,10 @@ def turn_by(degrees):
 ```
 
 ```hint
-15° an hour for 6 hours is 90°. A turn by an angle $\theta$ is
-$\begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta
-\end{bmatrix}$, with the angle in radians from `math.radians`.
+Six hours gives us six lots of 15°. With
+`angle = math.radians(degrees)`, the first row is
+`[math.cos(angle), -math.sin(angle)]`. To check the second,
+where would a quarter turn send $(1, 0)$ and $(0, 1)$?
 ```
 
 ```solution
@@ -431,26 +529,33 @@ draw_shapes([plough,
              transform_all(turn_by(180), plough),
              pole_star], closed=False)
 ---
-Six hours turns it a quarter, and twelve hours turn it half way round.
-Twelve hours later, the Plough is on the other side of the pole star,
-upside down. The shape never changes, because a turn changes no
-distances. The two stars at the end of the bowl, Merak and Dubhe, always
-point at the pole star. The line from Merak through Dubhe, made five
-times as long, reaches it. (The sky turns 360° in just under 24
-hours, so 15° an hour is close, not exact.)
+Six hours gives a quarter turn and twelve hours a half turn.
+Alkaid, at the tip of the handle, starts at $(-18.4, -36.3)$.
+After six hours it’s at $(36.3, -18.4)$ and after twelve
+at $(18.4, 36.3)$, to the precision of the sketch.
+
+The stars keep their distances from one another. We could
+check this by following a pair of stars at the edge of the
+bowl, such as Merak and Dubhe, through all three positions.
 ```
 
 </div>
 
 ## Looking back
 
-On this page the same four numbers were a picture's instruction, and
-their columns said where "right" and "up" go. Can you say why every
-matrix on this page left the point $(0, 0)$ exactly where it was?
+Both rows give zero when $x$ and $y$ are zero. Sliding every
+point one unit right would have to move the origin too, so no
+2×2 matrix acting on $(x, y)$ can do that.
 
-A challenge: a matrix that flattens the F onto a line, so every point
-lands on the line $y = x$. What do its columns have to be? And once it
-is flat, could any matrix bring the F back?
+What if we wanted to flatten the F onto the line $y = x$?
+In the Notebook, we can change `flatten` and look for pairs
+whose two coordinates agree. Can you find two different
+matrices that do this without sending every corner to the
+same point?
+
+Could another 2×2 matrix turn the line back into the original F?
+Every point on that line is a multiple of $(1, 1)$. Where can
+all those multiples go?
 
 ```python challenge
 F = [(0, 0), (1, 0), (1, 2), (2, 2), (2, 3), (1, 3), (1, 4), (3, 4), (3, 5), (0, 5)]
@@ -473,8 +578,8 @@ then a turn. Is there one matrix that does both?
 
 Grant Sanderson (3Blue1Brown) (2016). *Essence of Linear Algebra, Chapter
 3: Linear Transformations and Matrices.*
-<https://www.youtube.com/watch?v=kYB8IZa5AuE>. The columns-as-landing-
-places idea on this page, animated far better than a static plot can.
+<https://www.youtube.com/watch?v=kYB8IZa5AuE>. The animation follows
+two unit steps as the whole grid moves.
 
 Hughes, J. F., van Dam, A., McGuire, M., Sklar, D. F., Foley, J. D.,
 Feiner, S. K. and Akeley, K. (2013). *Computer Graphics: Principles and
