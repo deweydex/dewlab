@@ -1,14 +1,18 @@
 ---
 title: "Running Python in a cell"
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.16.1
 ---
 
 # Running Python in a cell
 
-Here is something this course builds. Press **Run**, and it throws 100,000
-darts at a square, one at a time, and uses the ones that land inside a
-circle to estimate π. You do not need to read the code yet.
+Would you trust an estimate of π based on ten darts? What if we threw
+100,000?
+
+The box below is a *cell*, a place where we can edit and run Python.
+This cell simulates darts landing at random on a square board. For
+a first run, all we need is the **Run** button. Five estimates will
+appear below the code. How do they compare with π, about 3.14159?
 
 ```python exec
 id: a-trailer-1
@@ -24,28 +28,25 @@ for dart in range(1, 100001):
         print(dart, "darts: pi is about", 4 * inside / dart)
 ```
 
-What happens to the estimate as the darts go up? Run it again. Are the
-numbers the same? You will build this yourself in
-[Monte Carlo simulation: estimating π with random darts](tutorial:counting-darts),
-and find out why more darts help, and how much.
+The first estimate uses ten darts. The second includes those same ten
+and another ninety. Does each new estimate get closer to π? A second
+run gives us another set of results to compare.
 
-This course is Computational Methods. It uses Python on problems too
-big, or too tedious, to do by hand. It turns pictures with matrices, writes text from
-the words of a book, simulates chance and queues, and races algorithms.
-On most pages the tasks come in worlds, and you choose one on each page:
-photos and filters, sprites, starships and space scenes; living systems,
-queues and the way things spread; mazes, maps, collections and puzzles.
-The page remembers your choice.
-
-Everything runs in the box above. The box is called a *cell*. This page is about how cells
-work, and what to do when one does not do what you expect.
+How can a square board tell us about π? Imagine drawing an arc from
+the top left corner of the square to the bottom right, with the bottom
+left corner as the centre. The program counts how many darts land
+inside this quarter-circle. In [Estimating π with random darts](tutorial:counting-darts)
+we’ll explore why multiplying that fraction of the darts by four
+gives us an estimate of π.
 
 ## How a cell works
 
-To run a cell, press its **Run** button, or hold Ctrl and press Enter.
-Everything runs in this browser, on the computer in front of you. Nothing
-installs, and nothing you type leaves it. What will appear under this
-cell?
+Python runs in the browser, so there’s nothing to install. Holding
+Ctrl and pressing Enter with the cursor in a cell also runs it.
+
+The next cell has two lines. The first uses `print` to display a message.
+The second is a calculation. In Python, `2 ** 10` means two to the
+power of ten.
 
 ```python exec
 id: first-run
@@ -54,36 +55,38 @@ print("Running Python in a cell")
 ```
 
 ```predict
-What will the last line under the cell be?
+What will the last line of output be?
 
 - 1024
-  - The last line is worked out, and its value is shown.
+  - Dewlab shows the result of the calculation on the last line.
 - 2 ** 10
-  - Python shows the line as it is written.
+  - What would we put around `2 ** 10` to display it as text?
 - Nothing
-  - Only `print()` shows anything.
+  - Only the first line calls `print`. What does Dewlab do with
+    the calculation on the line below?
 ```
 
-The area under a cell shows two kinds of thing:
+An *expression* is a piece of code with a value, such as `2 + 3`.
+Here the cell ends with the expression `2 ** 10`, so Dewlab shows
+its value, `1024`, after the printed message.
 
-- anything the code prints with `print()`;
-- the value of the last line, if that line is an expression.
+What if we want to use the result later? We can replace the last line
+with `total = 2 ** 10` and run the cell again. The message still
+appears. Where did the number go?
 
-An *expression* is a piece of code that has a value, such as `2 ** 10`,
-which is 2 to the power of 10. Some lines are instructions instead. An
-instruction, such as `total = 5`, does a job, but has no value to show.
-Change the last line to `total = 2 ** 10`, and run it again. Only the printed
-line appears.
+<details class="dl-answer"><summary>One way to check</summary>
 
-The arithmetic operators, including `//` and `%`, which later pages use a
-great deal, are in
-[Algorithms, pseudocode and your first Python](tutorial:first-steps#a-few-more-things-python-can-do).
-It is worth reading that section before the next page.
+We’ve given the result the name `total`. If we add `total` on a line
+of its own at the end and run the cell, we’ll see `1024` again.
+
+In a longer program, `print(total)` lets us see the value at the point
+where we’re using it, even if more code follows.
+
+</details>
 
 ## Reading code that is not a cell
 
-Not every piece of code on a page is meant to be run. A block like this
-one is there to be read:
+Some examples are here to read. This one adds three numbers.
 
 ```python
 total = 0
@@ -91,20 +94,31 @@ for value in [1, 2, 3]:
     total = total + value
 ```
 
-How can you tell the difference? Look for the **Run** button. A block with
-no Run button is an *illustration*: code for you to read. It is real code,
-and you are welcome to copy it into a cell to try it.
+There’s no **Run** button beside this *illustration*. We can still
+try the code by copying it into a cell. Which line could we add to
+show the total? There’s a space to try this in
+[practice question 8](tutorial:first-steps-cm-practice#8-an-illustration-made-to-show-something).
+
+If we only want to remove the output, **Reset** keeps our code.
+Before using **Clear**, it’s worth copying any edits we’d like to keep.
 
 {{include: setup/when-a-cell-does-not-do-what-you-expect.md}}
 
 ## Looking back
 
-The trailer gives a different estimate every time it runs. Is it still an
-answer? What would make you trust it more?
+We can test the dart simulation against a result we know from a
+picture. What if we replace the arc with a straight line from the top
+left corner to the bottom right? What fraction of the square lies
+below that line?
 
-A challenge: change the dart game to find the chance that a dart lands
-below the line from one corner of the square to the other, where
-`x + y <= 1`. Before you run it, what should the chance be?
+In the starter below, `x` measures how far across the square a dart
+lands and `y` measures how far up. Both start at 0 and go up to 1.
+On the diagonal, `x + y` equals 1. A dart lands on or below it when
+`x + y <= 1`. So far the program throws the darts but leaves the count
+at zero.
+
+The starter opens in the Notebook. How could we adapt the two lines
+that count darts in the first cell?
 
 ```python challenge
 import random
@@ -118,42 +132,59 @@ for dart in range(darts):
 print(below / darts)
 ```
 
+<details class="dl-hint"><summary>Where could the count change?</summary>
+
+In the first cell, the line beginning with `if` decides whether to add
+one to `inside`. Here we want to add one to `below`. Which condition
+would make that happen?
+
+</details>
+
+<details class="dl-answer"><summary>Comparing the result with the picture</summary>
+
+The diagonal cuts the square into two equal triangles, so we expect
+about half the darts to land below it. A result like `0.498` makes
+sense. If every run gives exactly zero, where in the loop does
+`below` change?
+
+</details>
+
 ## Where to go next
 
-This page is about the cells. The Python inside them comes from eight
-Programming Foundations pages, which come next in this series. You may be
-doing them in your programming class at the same time. The later pages in
-this course use all eight:
+The next page asks [what Python makes of `2 ^ 3`](tutorial:powers-in-python).
+If you’d like to try a few calculations first, there’s a
+[table of arithmetic operators](tutorial:first-steps#a-few-more-things-python-can-do)
+with examples we can run.
 
-1. [Variables, data types and text](tutorial:storing-and-computing):
-   giving a value a name, and putting numbers into text.
-2. [Making decisions with if, elif and else](tutorial:making-decisions):
-   choosing what to do with `if`.
-3. [Reading an error message](tutorial:reading-an-error-message): what
-   Python is telling you when a cell stops.
-4. [Repeating steps with loops](tutorial:repeating-yourself): `for`,
-   `while`, and a loop inside a loop.
-5. [Writing your own functions](tutorial:writing-your-own-functions):
-   `def` and `return`. Nearly every matrix page asks you to write one.
-6. [Lists and looping over them](tutorial:lists-and-sequences): many
-   values under one name, and a loop that visits each one.
-7. [Comprehensions, grids and aliasing](tutorial:comprehensions-and-grids):
-   a loop on one line, and a grid stored as a list of lists.
-8. [Dictionaries: looking things up by name](tutorial:looking-things-up-by-name):
-   the tool behind the text-generation pages.
+If you’ve already met some Python, the dart program can help you choose
+where to start.
+
+- **How do we keep count?** [Variables](tutorial:storing-and-computing)
+  let us name a value. [Division](tutorial:dividing-in-python) turns our
+  count into a fraction of all the darts.
+- **Which darts count?** [Decisions](tutorial:making-decisions) let us
+  test a condition. [The equals sign](tutorial:equals-three-ways) shows
+  how `=` gives a name a value and `==` compares two values.
+- **What happens on each throw?** [Loops](tutorial:repeating-yourself)
+  repeat the steps. [Starting a total](tutorial:a-total-that-starts-again)
+  explores why `inside = 0` comes before the loop.
+- **How could we compare several runs?** A [function](tutorial:writing-your-own-functions)
+  can give us one estimate per call. A [list](tutorial:lists-and-sequences)
+  can keep the estimates together.
+
+[Reading an error message](tutorial:reading-an-error-message) can help
+whenever a cell stops unexpectedly. When we start making pictures,
+we’ll use [grids](tutorial:comprehensions-and-grids) and investigate
+[what happens when two names refer to one list](tutorial:two-names-one-list).
+Later we’ll use [dictionaries](tutorial:looking-things-up-by-name) to
+keep track of which words follow one another in a book.
 
 ## Where to read more
 
-Everything here is covered elsewhere too, often in a form that will suit you
-better than this one.
-
-Python Software Foundation. *The Python Tutorial*, section 3.1, "Using
-Python as a Calculator". <https://docs.python.org/3/tutorial/introduction.html>.
-This is the official guide to a first program. It covers printing,
-arithmetic, and the difference between an instruction and an expression,
-for anyone who wants to see the same ideas a second way.
+Python Software Foundation. *The Python Tutorial*, section 3.1, “Using
+Python as a Calculator”. <https://docs.python.org/3/tutorial/introduction.html>.
+The examples show how Python handles arithmetic and text.
 
 Khan Academy. *Intro to Python Fundamentals*.
-<https://www.khanacademy.org/computing/intro-to-python-fundamentals>. This
-is a slower course on the same first ideas, with its own practice
-problems.
+<https://www.khanacademy.org/computing/intro-to-python-fundamentals>.
+This course offers more practice with calculations and short programs.

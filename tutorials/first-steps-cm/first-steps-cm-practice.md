@@ -2,16 +2,20 @@
 title: "Running Python in a cell — Practice"
 practice_for: first-steps-cm
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.16.1
 ---
 
 # Running Python in a cell — Practice
 
-These short problems are about two things that confuse people in their first hour:
-what a cell shows you, and the order cells run in. Try each one before you
-open anything under it.
+A cell can finish with nothing on the screen and still change what
+happens in the next cell. How could we tell? We’ll start by comparing two ways to
+display a result. In question 6, we’ll see what Python remembers
+when we run two cells in a different order.
 
 ## 1. Two things under one cell
+
+Both lines of code contain quotation marks. Where do you expect to see quotes
+in the output?
 
 ```python exec
 id: what-a-cell-shows-1
@@ -19,22 +23,21 @@ print("printed")
 "the value of the last line"
 ```
 
-The cell shows two things. Where does each one come from? Delete the last
-line and run it again. What changes?
+What changes if we take out the last line and run the cell again?
 
-<details class="dl-answer"><summary>answer</summary>
+<details class="dl-answer"><summary>Where the quotes come from</summary>
 
-`printed` comes from the `print()`. The text in quotes comes from the last
-line, because that line is an expression. A cell shows the value of its
-last line, if the line has a value. Delete the last line, and only the
-printed text is left. Delete the `print()` line, and only the value is
-left.
+`print` displays the word `printed` without quotes. On the next line,
+Dewlab shows the value of the final expression. Here that value is
+text, so Dewlab shows it in quotes. Without the last line, we see
+only `printed`.
 
 </details>
 
-## 2. Four cells
+## 2. Four versions of one cell {#2-four-cells}
 
-What does each of these cells show?
+Which of these would show a `5`? We can try each version in the same
+cell, replacing the previous code each time.
 
 - (a) `2 + 3`
 - (b) `print(2 + 3)`
@@ -46,13 +49,13 @@ id: four-cells-1
 2 + 3
 ```
 
-<details class="dl-answer"><summary>answer</summary>
+<details class="dl-answer"><summary>What happened in (c)?</summary>
 
-(a) `5`. (b) `5`. (c) Nothing at all. (d) `5`.
+We see `5` in (a), (b) and (d). In (c), Python works out the sum
+and gives the result the name `x`. The assignment produces no
+output. In (d), the extra line lets us see the value of `x`.
 
-Look closely at (c). A line with `=` is an instruction, so it has no value
-to show. A cell that ends with an instruction looks as if it did nothing.
-It did the work, but it has nothing to show you.
+What could we add to (c) to display twice that value?
 
 </details>
 
@@ -69,49 +72,61 @@ print("two")
 What will the last line under the cell be?
 
 - 7
-  - The value of the last line comes after everything printed.
+  - Dewlab shows the value of `3 + 4` after the two printed lines.
 - two
-  - Printed lines are what a cell shows.
+  - That’s the last word we print. Does the cell end there?
 - one
-  - The first thing the cell does is the last thing it shows.
+  - Which of the two calls to `print` runs first?
 ```
 
-<details class="dl-answer"><summary>why</summary>
+<details class="dl-answer"><summary>What if we move the calculation?</summary>
 
-`one`, then `two`, then `7`. Printed lines appear in the order they
-happen, and the value of the last line comes at the end. Python shows only
-the value of the *last* line. `1 + 1` on the second line would show nothing.
-
-</details>
-
-## 4. Different every time
-
-Run the trailer at the top of the tutorial page twice. Why are the numbers
-different? Is either of them wrong?
-
-<details class="dl-answer"><summary>answer</summary>
-
-Each run throws different random darts, so each estimate is a little
-different. Neither is wrong. Both are estimates, and with more darts, they
-land closer together, and closer to 3.14159…. [Monte Carlo simulation](tutorial:counting-darts)
-shows how close they get, and how fast.
+The output is `one`, then `two`, then `7`. If we move `3 + 4`
+between the two calls to `print`, the calculation still happens,
+but the `7` disappears. How could we make `7` appear between the
+two words?
 
 </details>
 
-## 5. Clear is not undo
+## 4. Different every time?
 
-Run a cell, change it, then press **Clear** (↻). What comes back?
+In one run of the [dart simulation](tutorial:first-steps-cm), we got
+`3.1416` after 10,000 darts and `3.13784` after 100,000. Which is
+closer to π, about `3.14159`?
 
-<details class="dl-answer"><summary>answer</summary>
+What happens in your runs? We could compare the last two estimates
+each time, or look for a pair of earlier estimates where more darts
+took us further from π.
 
-You get the code the page started with. The version you had a minute
-ago is gone. If you want to keep something, copy it somewhere else
-before you press Clear. **Reset** (↺) is different. It clears the
-output and leaves your code alone.
+<details class="dl-answer"><summary>What can one run tell us?</summary>
+
+The estimate after 10,000 darts is closer. A single run can come
+very close by chance. Over many runs, the estimates with more darts
+tend to be closer to π.
+
+Which would you trust more, one very close estimate or a method
+that comes close more often? We can test that idea in
+[Estimating π with random darts](tutorial:counting-darts#more-darts-better-on-average).
+
+</details>
+
+## 5. What do Reset and Clear do? {#5-clear-is-not-undo}
+
+Suppose we want to remove the output and keep the code we wrote.
+Which button would we use?
+
+<details class="dl-answer"><summary>Keeping our edits</summary>
+
+**Reset** (↺) removes the output and keeps our code. **Clear** (↻)
+asks whether to put the starter code back. If we agree, we lose our
+edits to that cell. It’s worth copying anything we want to keep first.
 
 </details>
 
 ## 6. Two cells in order
+
+What happens if we run the **second** cell first? Where would
+Python find a value for `total`?
 
 ```python exec
 id: two-cells-in-order-1
@@ -123,33 +138,39 @@ id: two-cells-in-order-2
 total + 5
 ```
 
-Does the second cell work? What if it runs before the first?
+Now we can run the first cell and then the second. What changes if
+we edit `10` to `20` but run only the second cell again?
 
-<details class="dl-answer"><summary>answer</summary>
+<details class="dl-answer"><summary>Which value does Python remember?</summary>
 
-It shows 15, if the first cell has been run. The cells on a page share one
-workspace, so a name made in one can be used in every cell after it. If
-the second runs first, it stops with a `NameError`. The order you *ran*
-the cells in matters, not the order they appear on the page.
+If `total` has no value yet, the second cell reports a `NameError`.
+Once we’ve run `total = 10`, the second cell shows `15`.
+
+Editing the first cell leaves the value in memory at `10`. We’ll
+still get `15` until we run the edited first cell. Then the next
+run of the second cell gives `25`.
+
+If you’ve already tried question 8, you might have seen a different
+result at the start. Which line there also gives `total` a value?
 
 </details>
 
-## 7. Which blocks run
+## 7. Which blocks run?
 
-How can you tell whether a block of code on a page can be run?
+How can we tell whether a block of code can run where it is?
 
-<details class="dl-answer"><summary>answer</summary>
+<details class="dl-answer"><summary>What to look for</summary>
 
-It has a Run button. A block without one is an illustration, for reading.
-Apart from that, the two look alike, on purpose. The code in an
-illustration is real, and you are welcome to copy it into a cell to try
-it.
+A cell has a **Run** button. An illustration shows code we can read
+or copy into a cell, as in the next problem.
 
 </details>
 
 ## 8. An illustration, made to show something
 
-Can you copy this illustration into the cell, and make it show the total?
+What total do you expect from the loop below? We can copy the code
+into the cell beneath it. What could we add after the loop to
+display the total?
 
 ```python
 total = 0
@@ -168,14 +189,15 @@ for value in [1, 2, 3]:
     total = total + value
 total
 ---
-`total` on its own as the last line shows 6, and so does `print(total)`.
-Without one of them, the code runs correctly and shows nothing: problem
-2 again.
+The total is 6. The last line is outside the loop, so we see the
+total once all three numbers have been added. What would we see
+if we put `print(total)` inside the loop instead?
 ```
 
 ## 9. Minutes in a week
 
-Can you write a cell that shows how many minutes there are in a week?
+How many minutes are there in a week? Could someone reading your
+calculation tell what each number stands for?
 
 ```python exec
 id: minutes-in-a-week-1
@@ -185,6 +207,7 @@ id: minutes-in-a-week-1
 ```solution
 7 * 24 * 60
 ---
-10080. Writing out the multiplication, and not only the answer, lets the
-next reader see where the number came from.
+Seven days, 24 hours in each day and 60 minutes in each hour give
+us 10,080 minutes. How would the calculation change if we wanted
+to count only the minutes from Monday to Friday, inclusive?
 ```
