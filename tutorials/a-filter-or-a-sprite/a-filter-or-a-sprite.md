@@ -1,7 +1,7 @@
 ---
 title: "Make it: a photo filter, or a sprite that moves"
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.20.1
 worlds:
   photos: Photographs, and the filters that change them.
   pixel-art: Pictures made of small squares, the way a screen draws them.
@@ -12,18 +12,19 @@ datasets: [grace-hopper]
 
 # Make it: a photo filter, or a sprite that moves
 
-This series added and scaled grids, moved shapes with matrices, joined
-two moves into one, undid them, and solved systems. Now you make
-something with a matrix you design yourself. In the photos world, it
-is a filter that changes every pixel's colour. In the other worlds, it
-is a shape that moves, drawn one frame at a time.
+Can we change a picture with a matrix and then get the original back?
+
+Choose a project that interests you. It might be a new tint for a
+portrait, a jumping sprite, a ship coming in to dock or a moon in
+orbit. The numbers behind the picture will help us test the undo.
 
 ## A first step
 
-Every world starts the same way, with one matrix applied again and again.
-This cell turns a small arrow by the same matrix eight times, and draws
-each frame a little further to the right. Change `step`, and run it
-again.
+Let's start with an arrow pointing up. Each step turns it 45°
+anticlockwise. The loop draws the arrow **before** it turns it.
+
+Which way will the eighth arrow point? You could sketch the first
+few directions before running the cell.
 
 ```python exec
 id: a-first-step-1
@@ -47,28 +48,48 @@ for k in range(8):
 plt.gca().set_aspect("equal")
 ```
 
-`frame @ step.T` moves every corner at once, as on the NumPy page. Try
-a `step` that shrinks as well as turns, or one with determinant 0.
+The first drawing shows the starting position. By the eighth
+drawing the arrow has turned seven times, so it points up and to
+the right. What would you expect to see if you changed `range(8)`
+to `range(9)`?
+
+Each row of `frame` holds the coordinates of one corner.
+`frame @ step.T` turns all the corners together. Since the points are
+rows, we use the transpose `step.T` on the right.
+Adding `[3 * k, 0]` spaces out the drawings. Only `shape` gets
+that shift, so it has no effect on the next turn.
 
 ## Make it yours
 
-For your world, make:
+In your chosen world, start with an effect you'd like to see.
+You can adapt an example or design your own matrix.
 
-1. **The thing itself**: a filter, or a shape that moves.
-2. **One matrix you designed**, with its determinant. Say in a sentence
-   what the determinant tells you about your matrix.
-3. **The undo.** Use the inverse to put everything back, and check that
-   it worked. If your matrix cannot be undone, show what happens,
-   and say why.
-4. **One surprise**: something your matrix did that you did not expect.
+- **Show the change.** Put the original and your version side by
+  side, or show several stages of a movement.
+- **Explain one matrix.** For a matrix called `step`, you can
+  find the determinant with `np.linalg.det(step)`. What does it
+  tell you about your design? For a 2D move, a determinant of
+  2 or −2 means the area doubles. For a colour filter, the matrix
+  acts on the colours and leaves the picture's dimensions alone.
+- **Test the undo.** Keep the original numbers. If the determinant
+  is non-zero, try reversing one step with `np.linalg.inv`.
+  You can compare the result with your starting values using
+  `np.allclose`. It allows for small rounding differences.
+  If the determinant is zero, there's no inverse that works for
+  every input. Can you find two different inputs that give the
+  same output?
 
 <div class="dl-world" data-world="photos">
 
-A colour filter is a 3×3 matrix that takes each pixel's red, green and
-blue and mixes them into new ones. This cell gives the photograph of
-Grace Hopper three equal colour channels, then tones it with the
-classic sepia filter. Design your own filter: warmer, colder, a night
-vision green, or something else.
+The picture on the left is a greyscale version of James S. Davis's
+portrait of Grace Hopper. Each pixel starts with the same value for
+red, green and blue. On the right, a sepia filter gives the portrait
+a warm brown tint.
+
+Each row of `sepia` mixes the three input values to make one output
+value. The first row makes red, the second green and the third blue.
+For a cooler tint, which row would you change first? You could also
+try a filter that leaves the portrait grey but changes its brightness.
 
 ```python exec
 id: make-it-yours-1--photos
@@ -90,19 +111,39 @@ plt.axis("off")
 plt.imshow(np.clip(np.hstack([photo, toned]) / 255, 0, 1))
 ```
 
-The sepia filter's determinant is about 0.00000012. That is not 0, so
-it has an inverse, but its rows point in nearly the same direction.
-Does undoing it restore the photo, or only rounding noise? Remember too
-that a screen cuts every value above 255.
+The starter prints a determinant of about `1.21e-7`, or 0.000000121.
+The filter has an inverse, but its rows are almost scaled copies of
+one another. The inverse can magnify small changes in the colours.
+
+The largest red value in `toned` is about 345 with this filter.
+The last line divides by 255 and limits the result to the range
+0 to 1 for display.
+`toned` keeps the full values. Does it matter which version we
+use to undo the filter?
+
+<details class="dl-hint"><summary>Comparing two versions of the portrait</summary>
+
+The filter acts on the right, so you can apply its inverse with
+`toned @ np.linalg.inv(sepia).T`. Compare the result with `photo`.
+
+Now try the same check with `np.clip(toned, 0, 255)` in place of
+`toned`. That keeps the original scale but cuts off values outside
+the display range. A pixel with a red value above 255 is a good
+place to look for a difference.
+
+</details>
 
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
-A sprite is a small picture made of squares. This cell draws one, a
-little space invader, as filled squares at its points. Make it move:
-walk, spin, squash when it lands, or flip to face the other way.
-Draw each frame beside the last.
+A sprite is a small picture we can move around a scene. Here each
+`X` marks the centre of a square. The minus sign in `(x, -y)` puts
+each new row below the last one.
+
+The cell draws one pose. You could make the sprite spin, stretch
+as it jumps or squash as it lands. For a mirror flip, try removing
+one `X` on the left first. The original sprite is symmetrical.
 
 ```python exec
 id: make-it-yours-1--pixel-art
@@ -126,17 +167,33 @@ plt.scatter(sprite[:, 0], sprite[:, 1], marker="s", s=150)
 plt.gca().set_aspect("equal")
 ```
 
-A squash when it lands could be `[[1.2, 0], [0, 0.8]]`. Is its
-determinant 1, and does that matter for a sprite?
+For a landing, one possibility is `np.array([[1.2, 0], [0, 0.8]])`.
+Imagine a rectangle joining four of the square centres. Would making it 20%
+wider and 20% shorter leave its area unchanged?
+
+<details class="dl-hint"><summary>Drawing a sequence of poses</summary>
+
+You could borrow the arrow loop, starting with `frame = sprite`.
+Use `plt.scatter` inside the loop to draw each pose. This sprite
+is nine columns wide, so try a wider gap than the arrow's three
+units. A wider figure can help too.
+
+The matrix moves the centres. The squares themselves keep the size
+set by `s=150`, so they may overlap or move apart.
+
+</details>
 
 </div>
 
 <div class="dl-world" data-world="starships">
 
-A ship docks by turning a little and moving closer each frame. One
-matrix that turns by 15° and shrinks by 0.9 does both, and its powers
-draw a spiral. Design your own manoeuvre, then fly it back out with the
-inverse.
+The code shifts the ship ten units to the right. Each step
+turns the whole drawing 15° anticlockwise about the origin and
+multiplies every distance from the origin by 0.9. The ship gets
+smaller as it spirals in.
+
+How would you change the approach? You could make the ship circle
+at a constant distance or change how tightly it spirals.
 
 ```python exec
 id: make-it-yours-1--starships
@@ -157,17 +214,30 @@ for k in range(0, 24, 3):
 plt.gca().set_aspect("equal")
 ```
 
-Each frame is the ship, moved out to $(10, 0)$ and then turned and
-shrunk $k$ times. What is the determinant of `step`, and what does it
-say happens to the ship's area each frame?
+The loop draws steps 0, 3, 6 and so on up to 21. The determinant
+of `step` tells you what to multiply the area by for **one** step.
+What fraction of the ship's area remains from one drawing to the next?
+
+<details class="dl-hint"><summary>Flying back to the previous drawing</summary>
+
+`np.linalg.matrix_power(step, k)` combines `k` steps. To go back
+from step 6 to step 3, how many times would you need to apply
+the inverse? At step 0 the coordinates to compare with are
+`ship + np.array([10, 0])`.
+
+</details>
 
 </div>
 
 <div class="dl-world" data-world="space-scenes">
 
-A moon goes round a planet, and the planet goes round a star. Each is
-a turn, repeated. This cell draws the planet's path. Add the moon. Its
-position is the planet's, plus its own small turn, going round faster.
+The dot marks the star. The line traces the path of a planet that
+turns 3° about the star at each step. Let's add a moon that travels
+around the moving planet.
+
+You can choose how far the moon is from the planet and how fast
+it goes round. For a target, suppose the moon makes 12 full turns
+in the planet's 120 steps. How many degrees does it turn per step?
 
 ```python exec
 id: make-it-yours-1--space-scenes
@@ -191,26 +261,44 @@ plt.plot([0], [0], "o", markersize=12)
 plt.gca().set_aspect("equal")
 ```
 
-The planet goes round once in 120 steps. If the moon goes round 12
-times in that time, how many degrees does it turn each step?
+The first point is the starting position. The last is at step 119,
+one step short of a full turn. You can include step 120 to see
+whether both paths close.
+
+<details class="dl-hint"><summary>Keeping the moon beside the planet</summary>
+
+An **offset** tells us where the moon is relative to the planet.
+For example, `[1, 0]` starts it one unit to the right. You can adapt
+the calculation for `planet` to turn this shorter vector. Here the
+matrix goes on the left of a single vector.
+
+At each step `k`, add the rotated offset to `planet[k]` to get the
+moon's position. To check the undo, subtract `planet[k]` first,
+then reverse the turn on the offset. Which distance should stay
+constant as the moon moves?
+
+</details>
 
 </div>
 
 ## If you want more
 
-- Put two of your matrices together into one with `@`, and check that
-  it does the same as doing them one after the other.
-- Find a matrix whose eighth power is the identity. What does your
-  animation do after eight frames?
-- Make a filter or a move with determinant 0 on purpose. What does it
-  do to the picture, and what does `np.linalg.inv` say about it?
-- Save your frames with `plt.savefig` and share them.
+- Do two changes in succession. Can you combine their matrices
+  with `@` to get the same result? Try reversing the order.
+- The arrow returns to its starting direction after eight turns.
+  Can you find a different matrix whose eighth power is the identity?
+  Check whether it brings every point back any sooner.
+- Try giving two rows of a matrix the same values. What information
+  does the new matrix lose? You could test it on a pair of points
+  or colours of your own.
 
 ## Show somebody
 
-Show what you made to somebody, or write a few lines for yourself:
+You could show someone your picture or keep a note for yourself.
+To save the whole figure, you can use your browser's image menu
+or take a screenshot.
 
-- What does your matrix do, in words, and what is its determinant?
-- Did the undo bring everything back exactly? If not, where did the
-  difference come from?
-- What surprised you, and can you now say why it happened?
+A single detail can help explain your design. You might follow one
+pixel as it changes colour or one corner as it turns. How did the
+result compare with what you expected? The numbers from your test
+can help you explain which changes you could undo.
