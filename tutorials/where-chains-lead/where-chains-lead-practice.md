@@ -2,83 +2,93 @@
 title: "Markov chains: where repeated steps settle — Practice"
 practice_for: where-chains-lead
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.20.1
 ---
 
 # Markov chains: where repeated steps settle — Practice
 
-You can check every stationary distribution on this page in two ways:
+When a row of probabilities looks steady, how can we check it?
+We can follow the changes step by step, or work out which row
+would stay the same after one more step.
 
-1. Multiply the state by the matrix many times, and watch it settle.
-2. Solve $\boldsymbol{\pi}P = \boldsymbol{\pi}$ directly, by hand as in
-   problem 3, or with your `solve` as in problem 9.
+We'll try both approaches with a bike station in problems 1 to 3. You can
+also start with the web pages in problem 5 or the words in problem 7.
+Problems 9 and 10 return to the bikes with two more ways to check.
 
-Try both at least once. They should always agree. Your own `multiply`,
-`solve` and the functions from the earlier pages are already loaded.
+For questions without a code cell, you can work on paper or choose
+**+ Code** under **Try something of your own** at the end of the page.
+The toolkit includes `multiply` and `solve`. If either is unfinished,
+you can select **Reference** above the first code cell.
 
 ## Transition matrices
 
-**1.** Each hour, a student either studies or *procrastinates* (delays the
-work). If they are studying, there is an 80% chance that they are
-still studying the next hour. If they are procrastinating, there is a
-60% chance that they start studying the next hour. Write the 2×2
-transition matrix, with studying as state 1.
+**1.** Suppose we check a bike hire station once an hour. We record
+**available** if there's at least one bike to hire and **empty** if
+there are none. Here's a model for the next check.
+
+- If a bike is available now, there's an 80% chance a bike will be
+  available in an hour.
+- If the station is empty now, there's a 60% chance a bike will be
+  available in an hour.
+
+How would you write the transition matrix? Use the same order,
+available then empty, for both rows and columns.
 
 <details class="dl-answer"><summary>answer</summary>
 
 $P = \begin{bmatrix} 0.8 & 0.2 \\ 0.6 & 0.4 \end{bmatrix}$
 
-- Row 1 is "studying now": 80% studying next hour, 20% procrastinating.
-- Row 2 is "procrastinating now": 60% studying next hour, 40% still
-  procrastinating.
-
-Both rows add up to 1, as the rows of every transition matrix must.
+The first column holds the two chances we're given. To complete
+each row we need the chance of an empty station. That's 20% if
+a bike is available now and 40% if the station is empty now.
 
 </details>
 
-**2.** Start from certainly procrastinating, `[[0, 1]]`. What is the
-state one hour later? What is it two hours later?
+**2.** The station is empty now, so we start with `[[0, 1]]`.
+What's the chance of finding a bike in an hour? How about in two
+hours? It may help to sketch both routes to a bike at the second check.
 
 <details class="dl-answer"><summary>answer</summary>
 
-After one hour: `[0.6, 0.4]`, a 60% chance of studying. This comes
-straight from row 2 of `P`.
+After one hour the second row of `P` gives us `[[0.6, 0.4]]`.
 
-After two hours: multiply that result by `P` again.
-$[0.6, 0.4] \cdot P = [0.6(0.8) + 0.4(0.6),\ 0.6(0.2) + 0.4(0.4)] = [0.72, 0.28]$.
+- A bike is available at both checks with probability $0.6 \times 0.8 = 0.48$.
+- The station is empty at the first check and has a bike at the second
+  with probability $0.4 \times 0.6 = 0.24$.
+
+That gives a 72% chance of finding a bike at the second check.
+The full row is `[[0.72, 0.28]]`.
 
 </details>
 
 ## Settling down
 
-**3.** Run the study chain for 20 to 30 steps, from any starting state.
-What does it settle on?
+**3.** Would it matter tomorrow morning whether the station was
+empty this morning? Try 24 steps from two different starting rows.
+How could you check the result with just one more multiplication?
 
-<details class="dl-hint"><summary>stuck? here are some steps</summary>
+<details class="dl-hint"><summary>Choosing a start and checking a row</summary>
 
-1. Start from any state vector you like. `[[1, 0]]` and `[[0.5, 0.5]]`
-   both work, because the starting point stops mattering.
-2. In a loop, calculate `multiply(state, P)` and store the result in
-   `state` again, many times.
-3. Print only the last few steps. Check that they have stopped changing,
-   to about four decimal places.
+You could start with `[[1, 0]]` for one run and `[[0, 1]]` for the
+other. At each step `state = multiply(state, P)` replaces the old
+probabilities with the new ones.
 
-**Think about:** does it matter whether you started from certainly
-studying, certainly procrastinating, or fifty-fifty?
-
-**Try this next:** solve $\boldsymbol{\pi}P = \boldsymbol{\pi}$ by hand for
-this chain. Write $\boldsymbol{\pi} = [p, 1 - p]$. The first entry of
-$\boldsymbol{\pi}P$ is $0.8p + 0.6(1 - p)$, and it must equal $p$. Solve
-that for $p$. Does it match what the loop settled on?
+For a check by hand, suppose the chance of finding a bike is $p$.
+The chance of an empty station is then $1-p$. What would have to
+be true for $0.8p + 0.6(1-p)$ to give us $p$ again?
 
 </details>
 
 <details class="dl-answer"><summary>answer</summary>
 
-$[0.75, 0.25]$. In the long run, the student spends 75% of the time
-studying, wherever they started.
+After 24 checks, both starts give about `[[0.75, 0.25]]`. In this
+model there's roughly a three in four chance of finding a bike.
 
-By hand: $0.8p + 0.6(1 - p) = p$ gives $0.6 = 0.8p$, so $p = 0.75$.
+For an exact check, $0.8p + 0.6(1-p) = p$ gives $0.6 = 0.8p$,
+so $p = 0.75$. One more step leaves $[0.75, 0.25]$ unchanged.
+
+The example below continues to 30 steps so we can compare it with
+problem 10. You can change `30` to `24` to check the day ahead.
 
 ```python
 P = [[0.8, 0.2], [0.6, 0.4]]
@@ -91,54 +101,51 @@ print(state)
 </details>
 
 **4.** A chain has $P = \begin{bmatrix} 1 & 0 \\ 0.3 & 0.7 \end{bmatrix}$.
-State 1 is *absorbing*. An absorbing state is a state that the chain
-never leaves once it gets there. Row 1 says there is a 0% chance of
-leaving state 1.
+The first row means that once we reach state 1, we stay there.
+We call this an *absorbing* state.
 
-Run this chain from `[[0, 1]]` for 1, 2, 5, 10 and 20 steps. What is
-happening to the numbers?
+Starting from `[[0, 1]]`, how likely are we to be in state 2 after
+1, 2, 5, 10 and 20 steps? You could follow the second entry by hand
+or adapt the loop in problem 3. Can a single journey reach state 1
+even while the second entry is above zero?
 
 <details class="dl-answer"><summary>answer</summary>
 
-They climb steadily towards `[1, 0]`. Rounded, they are `[0.3, 0.7]`,
-`[0.51, 0.49]`, `[0.83, 0.17]`, `[0.97, 0.03]` and `[0.999, 0.001]`.
+The chance of still being in state 2 falls. At the five checks it's
+about 70%, 49%, 16.8%, 2.8% and 0.08%. The chance of being in state 1
+rises by the same amount that the other falls.
 
-The chain never reaches `[1, 0]` exactly, in any number of steps. But it
-gets as close as you like. At every step in state 2, there is a 30%
-chance of moving into state 1 and staying there for ever. So in the end
-it is almost certain.
+A single journey could reach state 1 on the very first step. Across
+all possible journeys, there's still a chance of staying in state 2
+at every step so far. After $n$ steps that chance is $0.7^n$. It gets
+closer to zero without ever reaching zero in a finite number of steps.
 
-Sometimes an absorbing state is the whole reason for building a Markov
-chain. It models a process that matters only until it stops. One example
-is a customer who, in the end, cancels their subscription. Another
-is a gambler who keeps playing until all their money is gone.
+For example, we could use state 1 for a file that has finished
+downloading. Once it's complete we can stop checking.
 
 </details>
 
 ## Ranking pages
 
-**5.** Here are three pages:
+**5.** Suppose we follow one link at each step. When there's a
+choice, each link is equally likely.
 
 - D links only to E.
 - E links to D and to F.
 - F links only to D.
 
-Write the transition matrix, and find the stationary distribution.
+Which pages, if any, would you expect to tie for first place?
+Let's use D, E, F in that order to build the transition matrix
+and find a stationary distribution.
 
-<details class="dl-hint"><summary>stuck? here are some steps</summary>
+<details class="dl-hint"><summary>Following visits into a page</summary>
 
-1. Row D: D links only to E, so the whole chance of 1 goes in the "to E"
-   column.
-2. Row E: the chance is shared equally between "to D" and "to F".
-3. Row F: the whole chance of 1 goes in the "to D" column.
-4. When you have the matrix, run it from `[[1/3, 1/3, 1/3]]`, as the
-   tutorial's web example did.
+D sends every visitor to E, so its row is `[0, 1, 0]`. Where does
+each of the other pages send its visitors?
 
-**Think about:** F only ever leads back to D. What does that do to the
-time a random surfer spends on F, compared with D and E?
-
-**Try this next:** how would the ranking change if F linked to E, and
-not to D?
+One starting row for the loop is `[[1/3, 1/3, 1/3]]`. To check the
+result, look at the column for F. Which page sends visitors there,
+and what fraction of its visitors does it send?
 
 </details>
 
@@ -157,34 +164,50 @@ for _ in range(30):
 print(state)
 ```
 
-E and F each have only one page linking to them. E gets all of D's
-visitors, because D links only to E. F gets only half of E's visitors,
-because E shares its visitors between D and F. So F's long-run share is
-half of E's. F then sends every visitor on to D, so D collects visitors
-from both E and F.
+E receives every visit from D and none from anywhere else, so their
+steady shares must be equal. F receives half of E's share. That
+gives the ratio 2 to 2 to 1, or two fifths, two fifths and one fifth.
 
 </details>
 
-**6.** In the tutorial's three-page example, pages A and C both have two
-outgoing links. Yet A has the highest rank and C has the lowest. Why
-does the number of outgoing links not tell us a page's rank?
+**A change to try.** What if F linked only to E instead? Starting
+from `[[1/3, 1/3, 1/3]]`, compare steps 29 and 30. Would looking
+only at even steps give you the whole picture?
+
+<details class="dl-answer"><summary>What changes when F links to E?</summary>
+
+D and F now both lead to E. From E the next step always takes us
+back to D or F. The chance of being on E alternates between two
+thirds on odd steps and one third on even steps.
+
+Yet `[[0.25, 0.5, 0.25]]` stays unchanged if we start there. A
+stationary distribution can exist even when the probabilities
+from another start keep alternating.
+
+</details>
+
+**6.** In the lesson, A links to B and C, B links only to A, and
+C links to A and B. Both A and C offer two links. Why does A rank
+first and C last?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Rank depends on how many visitors a page receives, not on how many it
-sends out. The visitors a page receives depend on which pages link to
-it, and on how many other links those pages have.
+Only A sends visitors to C, and it sends half of them. A receives
+every visitor from B and half of those from C. That gives A twice
+C's share in the long run.
 
-Page A ranked highest because both other pages link to it. One of them,
-B, links to nothing else, so every visitor to B goes straight on to A.
-
-A page's outgoing links only share the visitors that the page
-already has. They do not change how many visitors the page has to share
-in the first place.
+Counting the links out of a page tells us very little on its own.
+Following those links further can tell us whether visitors are
+likely to come back.
 
 </details>
 
 ## Words and chains
+
+The next cell defines `build_chain`. Running it makes the function
+available. It returns the distinct words in alphabetical order, a
+dictionary of their row numbers and the table of probabilities. We can use
+`states, index, P = build_chain(text)` to name the three results.
 
 ```python exec
 id: words-1
@@ -201,11 +224,13 @@ def build_chain(text):
     return states, index, P
 ```
 
-**7.** Build a chain from `"red fish blue fish one fish two fish"`. Print
-the row for `"fish"`.
+**7.** In `"red fish blue fish one fish two fish"`, “fish” appears
+four times. How many times does it have a word after it?
 
-1. Why do three different words have a chance above zero?
-2. Are they equally likely?
+You can add a call to `build_chain` below the function, starting
+at the left margin, with the quoted text as its argument.
+What do you expect to see in `P[index["fish"]]`? Try printing it
+alongside `states` to see which words the numbers belong to.
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -214,48 +239,47 @@ states, index, P = build_chain("red fish blue fish one fish two fish")
 print(dict(zip(states, [round(v, 2) for v in P[index["fish"]]])))
 ```
 
-`"fish"` appears four times in the sentence. Three of those times, it is
-followed by another word: `"blue"`, `"one"` and `"two"`, once each. So
-the row shares its chance equally, $\frac{1}{3}$ each.
-
-The fourth `"fish"` is the last word in the sentence, with nothing after
-it. So it adds no pair to the row. The row is built from the other three
-pairs only.
+The three pairs start with “fish” and end with “blue”, “one” and
+“two”, once each. The last “fish” has no word after it, so it
+contributes no pair. Each of the three words gets a probability
+of $1/3$. The display rounds each one to `0.33`, which is why the
+printed numbers add up to only `0.99`.
 
 </details>
 
-**8.** Take the chain from problem 7, and a `generate` function like the
-one in the tutorial. Can `generate` ever produce the word `"red"`,
-except as the very first word?
+**8.** Suppose we pick each new word using the current word's row,
+as in the lesson. Could “red” ever appear after the first word?
+Which column could settle that without generating any text?
 
 <details class="dl-answer"><summary>answer</summary>
 
-No. `"red"` appears in the text only at the very start. Nothing in the
-text is ever followed by `"red"`. So no row of the matrix has a chance
-above zero of moving to `"red"`.
-
-A Markov chain can only make moves it has seen in its text. It cannot
-invent a new move, even one that would make the sentence sound more
-natural.
+The “red” column is all zeros. Nothing comes before “red” in the
+original text, so no word can lead to it in this table. We can
+still choose “red” as the starting word.
 
 </details>
 
 ## From earlier
 
-**9.** From *Solving systems*. For the study chain, write
-$\boldsymbol{\pi} = [p, q]$. The first column of
-$\boldsymbol{\pi}P = \boldsymbol{\pi}$ says $0.8p + 0.6q = p$, which is
-$-0.2p + 0.6q = 0$. The second column says $0.2p + 0.4q = q$. Together
-with $p + q = 1$, can you use `solve` to find $p$ and $q$? Why is the
-second column's equation no help?
+**9.** Back at the bike station, let $p$ be the probability of a
+bike being available and $q$ the probability of an empty station.
+For the row $[p,q]$ to stay the same after an hour, we need
+
+- $0.8p + 0.6q = p$ for a bike to be available
+- $0.2p + 0.4q = q$ for the station to be empty.
+
+Can you use `solve` to find the two probabilities? You'll need
+$p + q = 1$. Why is one of the first two equations enough to go
+with it?
 
 ```python exec
 id: chains-solve
 ```
 
 ```hint
-Move everything to the left. The second column's equation becomes
-$0.2p - 0.6q = 0$. Compare it with the first.
+The first equation becomes $-0.2p + 0.6q = 0$, so its row for
+`solve` is `[-0.2, 0.6, 0]`. What row gives a total probability
+of 1?
 ```
 
 ```solution
@@ -263,17 +287,18 @@ $0.2p - 0.6q = 0$. Compare it with the first.
 
 print(solve([[-0.2, 0.6, 0], [1, 1, 1]]))
 ---
-It prints `[0.7499999999999999, 0.25]`, which is 0.75 and 0.25 with
-rounding in the last decimal place. The loop in problem 3 settles on the
-same numbers. The second column's equation is the
-first one times $-1$, so the two together have determinant 0 and
-infinitely many solutions, every $[p, q]$ with $p = 3q$. The line
-$p + q = 1$ picks one of them.
+The answer is about `[0.75, 0.25]`, as in problem 3. You may see
+a small rounding difference in the last digit.
+
+The second equation becomes $0.2p - 0.6q = 0$. Multiplying the
+first equation by $-1$ gives exactly that. Both tell us $p = 3q$.
+The extra information that $p + q = 1$ lets us find a single pair.
 ```
 
-**10.** From *NumPy*. What does
-`np.linalg.matrix_power(np.array(P), 30)` look like for the study
-chain, and why are its two rows the same?
+**10.** Here NumPy calculates 30 steps for the bike station in one
+go. Before running the cell, which row would you read if you knew
+the station was empty at the start? Afterwards, try changing the
+power from `30` to `2`. How does that row compare with problem 2?
 
 ```python exec
 id: chains-matrix-power
@@ -285,10 +310,13 @@ print(np.round(np.linalg.matrix_power(np.array(P), 30), 4))
 
 <details class="dl-answer"><summary>answer</summary>
 
-Both rows are `[0.75 0.25]`. Row 1 is the state 30 hours after certainly
-studying, and row 2 is the state 30 hours after certainly
-procrastinating. After 30 steps the start no longer shows, so both rows
-are the stationary distribution.
+An empty station is the second state, so we want the second row.
+After 30 steps both rows display as `[0.75 0.25]`. At four decimal
+places we can no longer tell which start we used.
+
+After two steps the second row is `[0.72 0.28]`. The first is
+`[0.76 0.24]`. A bike being available at the start still makes a
+difference of four percentage points at the second check.
 
 </details>
 
