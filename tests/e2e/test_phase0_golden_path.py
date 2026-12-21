@@ -280,7 +280,7 @@ def test_a_text_box_and_a_dropdown_render_but_a_button_still_cannot(page):
     scope = output_selector("tools-widgets")
     assert page.locator(f"{scope} input[type=text]").count() == 1
     assert page.locator(f"{scope} select").count() == 1
-    assert "button() needs a page running Pyodide on the main thread" in page.inner_text(scope)
+    assert "button() can't be used here" in page.inner_text(scope)
 
 
 def test_a_typed_value_reaches_the_worker_and_the_next_run_reads_it(page):
