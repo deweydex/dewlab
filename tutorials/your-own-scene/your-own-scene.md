@@ -1,7 +1,7 @@
 ---
 title: "Make it: your own scene"
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.21.1
 worlds:
   starships: Starships, and the structures they are built from.
   space-scenes: Stars, planets and the paths they take across the sky.
@@ -10,49 +10,50 @@ worlds:
 
 # Make it: your own scene
 
-This series drew a road of posts with one division, sent a ball round
-in a circle, turned a cube with a matrix, and put a whole camera into
-one 4×4 matrix. Every picture on those pages was somebody else's shape.
-Now you build a scene of your own.
+What makes a shape recognisable when we turn it? A letter might
+be easy to read from the front and almost disappear from the side.
 
-It starts small, with one shape of your own drawn through a camera. Then
-three copies of it, placed with matrices. After that it can go as far
-as you like: a turntable, a camera that flies, or a picture where the
-near lines are drawn over the far ones.
+Let's design a **wireframe**, a drawing made of points joined by
+straight lines, and choose a view that shows what matters in it.
+One shape and a view you're happy with make a complete project.
+You can also build a scene from copies or take the camera through it.
 
 ## The tools
 
-This cell holds the tools from the four pages of the series, gathered
-in one place. Run it first. A shape is a pair, `(points, edges)`, as the
-cube was: three rows of $x$, $y$ and $z$, and a list of which corners
-to join.
+The first cell sets up the tools for the rest of the page. Once
+you've run it, you can go straight to the pyramid and come back to
+this list as you need it.
 
 ```python exec
 id: your-own-scene-tools
 {{include: setup/graphics/scene.py}}
 ```
 
-Here is what each tool does:
-
-- `translation`, `rotation_x`, `rotation_y`, `rotation_z` and `scaling`
-  make 4×4 matrices, as on the fourth page. The rotations take an angle
-  in radians, so use `math.radians(30)` for 30°.
-- `projection(fov)` is the camera's lens, with a field of view in
-  degrees.
-- `chain(a, b, c)` multiplies matrices into one. The last one acts
-  first, as always.
-- `place(shape, matrix)` makes a moved copy of a shape.
-- `combine([shape1, shape2])` puts several shapes into one.
-- `draw_wireframe(shape, camera)` draws a shape through a camera
-  matrix. It leaves out any edge that reaches behind the camera, so it
-  never divides by a depth of 0.
+- `translation` moves a shape and `scaling` changes its size.
+  `rotation_x`, `rotation_y` and `rotation_z` turn it about the axes
+  through the origin, $(0, 0, 0)$. The angles are in radians, so
+  `math.radians(30)` gives a turn of 30°.
+- `projection(60)` gives the camera a 60° field of view. A larger
+  angle takes in more of the scene.
+- `chain(a, b, c)` combines the matrices. They act from right to
+  left, starting with `c`.
+- `place(shape, matrix)` makes a copy with new positions for the
+  points. The same edges still join them.
+- `combine([shape1, shape2])` puts the points together and adjusts
+  the numbers in each pair so the edges still join the same corners.
+- `draw_wireframe(shape, camera)` draws the view. If either end of
+  an edge has a depth of less than 0.1 in the camera's view, the
+  whole edge is left out.
 
 ## A first step
 
-Here is a pyramid: a square base on the ground and one point on top.
-It has 5 corners and 8 edges. The camera matrix works from right to
-left. It turns the pyramid 30° on the spot, tips it 20° towards you so
-you look down on it, and moves it 7 units away and half a unit down.
+The pyramid has a square base and a tip. Python stores the shape
+as a pair, `(points, edges)`. Each **column** of the three rows
+gives one point's $x$, $y$ and $z$ coordinates.
+
+Counting from 0, the last column is point 4. Reading down gives
+$(0, 2, 0)$, the tip. The edge `(0, 4)` joins one corner of the
+base to that tip.
 
 ```python exec
 id: a-first-step-1
@@ -70,31 +71,34 @@ plt.figure(figsize=(4, 4))
 draw_wireframe(pyramid, camera)
 ```
 
-Change one corner's numbers and run it again. Then change the shape
-into something of your own: your initials, a house, a starship, a
-lighthouse. Draw it on squared paper first, and number the corners.
-The edges are easier to write once the corners have numbers.
+Once you've seen the pyramid, try changing the last value in the
+`y` row from `2` to `3`. Before running it again, pick out the edges you
+expect to change. Afterwards, see how the pairs account for
+which lines changed and which stayed put.
+
+The camera gives us another way to change the picture. Reading
+from the right, we turn the pyramid 30° about the $y$ axis, tilt
+it by −20° about $x$, then move it down half a unit and 7 units
+away before projecting it. A different tilt can reveal more of
+the base without changing a single point in `pyramid`.
 
 ## Make it yours
 
-There are three steps. The first is enough on its own. Go as far as
-the time you have allows.
+You could adapt the drawing in your world or start with a sketch
+of your own. On squared paper, it helps to number the corners from
+0 and write a pair of numbers beside each line. Each corner needs
+one entry in each of the three rows.
 
-1. **A wireframe of your own.** Your own points and edges, drawn
-   through `camera`.
-2. **A scene.** Three copies of your shape, each placed with its own
-   translation and rotation, drawn through one camera. Choose a field
-   of view that fits them all in.
-3. **Something more.** A turntable that spins the scene, a camera that
-   flies through it, or a picture where near edges are drawn darker and
-   thicker than far ones.
-
-Each world below has a shape to start from, if you want one.
+As you compare the picture with your sketch, look for a feature
+you wanted to stand out. If a line seems to be missing, a small
+turn can tell you whether it lines up with another edge.
 
 <div class="dl-world" data-world="starships">
 
-Here is a lighthouse. It is a tower that narrows as it rises, with a
-lamp room on top and a pointed roof. It has 13 corners and 24 edges.
+A lighthouse could guide a starship to a landing pad. Four corners
+mark the base of the tower, four more mark its narrower top and
+another four form the top of the lamp room. Point 12 is the tip
+of the roof.
 
 ```python exec
 id: make-it-yours-1--starships
@@ -114,16 +118,24 @@ plt.figure(figsize=(4, 4))
 draw_wireframe(lighthouse, camera)
 ```
 
-A harbour needs more than one light. Where would you put three of them
-along a coast, and how would you turn each one?
+For a steeper roof, try changing `5.4` to `6.4` in the `y` row.
+Which part of the beacon would you change to make it distinctive from a distance?
+You can test the design by increasing the `10` in `translation`
+to move the tower further away.
+
+For the three copies below, you can add
+`small = place(lighthouse, scaling(0.8))` before the loop
+to leave space between the copies.
 
 </div>
 
 <div class="dl-world" data-world="space-scenes">
 
-Here is a small solar system, with a star and two planets on their
-orbits. An orbit is a ring of 36 points, each joined to the next. A body is an
-octahedron, 6 corners and 12 edges, like two pyramids base to base.
+In this solar system the star and the planets share a shape.
+Each is an **octahedron**, like two square pyramids joined at the
+base. An orbit looks round from above, though we draw it with
+36 straight edges. At the last point, `(k + 1) % corners` takes
+us back to point 0 to close the ring.
 
 ```python exec
 id: make-it-yours-1--space-scenes
@@ -152,17 +164,28 @@ plt.figure(figsize=(4, 4))
 draw_wireframe(system, camera)
 ```
 
-The second planet was moved out 5 units and then turned 120° about the
-star, so it sits a third of the way round its orbit. Which matrices would a
-moon need, and in which order?
+The outer planet starts 5 units from the star along the positive
+$x$ axis. A turn of 120° takes it a third of the way round the
+orbit. Where would a 90° turn put it? Once you've tried it,
+compare the view with the tilt at −25° and at 0°. What happens
+to the two rings when we look at them edge on?
+
+For a further challenge, give the inner planet a moon. How could
+you vary the moon's angle while keeping it the same distance from
+the planet at `(3, 0, 0)`? The order of the moves matters here.
+
+For the three copies below, you can add
+`small = place(system, scaling(0.2))` before the loop
+to leave space between the copies.
 
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
-The F from the matrices series, given a depth. The front F and the
-back F are the same 10 corners, 1 unit apart, and 10 more edges join
-them. That makes 20 corners and 30 edges.
+Let's give a flat letter F some depth. Each pair in `outline` is
+a corner on a square grid. To **extrude** it, we make
+a second F one unit behind the first and join matching corners.
+We can see through the letter because we're drawing only the edges.
 
 ```python exec
 id: make-it-yours-1--pixel-art
@@ -187,16 +210,26 @@ plt.figure(figsize=(4, 4))
 draw_wireframe(letter_f, camera)
 ```
 
-Your initials are outlines too. Can you write the outline of each
-letter, extrude it, and place the letters side by side?
+With `extrude(outline, depth=2)`, which lines would you expect to
+grow longer in the picture? Try looking straight at the F as well
+by changing the 30° turn to 0°.
+
+For your own outline, a block letter like L or T has a single
+boundary to follow. The code joins the last point back to the
+first, so you only need to list the starting point once.
+
+For the three copies below, you can add
+`small = place(letter_f, scaling(0.5))` before the loop
+to leave space between the copies.
 
 </div>
 
 ### A scene of three copies
 
-`place` makes a moved copy, and `combine` puts the copies into one
-shape. This cell places three pyramids along a line, each turned a
-little more than the last:
+To explore how the order of two moves affects a scene, let's start
+with the pyramid from **A first step**. Running that cell first
+gives us `pyramid`. The loop below turns three copies through 0°,
+30° and 60° about the $y$ axis, then moves them into a row.
 
 ```python exec
 id: a-scene-of-three-copies-1
@@ -211,18 +244,35 @@ plt.figure(figsize=(4, 4))
 draw_wireframe(scene, camera)
 ```
 
-Each copy is turned first, about its own centre, and then moved along
-the line. Swap the order inside `chain`, and each one swings round the
-middle instead. Try a field of view of 30, and then 100. Which fits the
-scene best?
+Before swapping `turn` and `translation(x, 0, 0)` inside `chain`,
+predict which copies will move to a new position. Run the scene
+again and compare the bases. For the left copy the turn is zero.
+For the middle one the move is zero. What path does the centre of
+the right-hand base follow when we move it **before** we turn it?
+
+With the original order back in place, try `projection(30)` and
+`projection(100)`. One view cuts off part of the row. The other
+leaves room around it. Which angle would you choose to show all
+three shapes and still see the detail?
+
+To see your own design in the row, run its cell and replace
+`pyramid` in `place(pyramid, ...)` with your shape's name.
+If you used the scaling suggestion above, that name is `small`.
 
 ### Something more
 
+Each example below uses the three-copy scene. After a change to
+your shape, run its cell and then the copies cell again to update
+`scene` and `camera`. You can paste any one example into the empty
+cell below the three headings. For an animation, leave
+`FuncAnimation(...)` as the last line so Dewlab can display it.
+
 <details class="dl-hint"><summary>A turntable</summary>
 
-Turn the whole scene a little more in each frame. The turn goes last
-in `chain`, so it acts first, while the scene is still centred on the
-origin:
+The entire row turns about the $y$ axis through the origin.
+At what point in the turn will the three pyramids overlap
+in the picture? The rotation comes last in `chain` so it acts
+before we move the scene away from the camera.
 
 ```python
 from matplotlib.animation import FuncAnimation
@@ -239,16 +289,19 @@ def draw_step(step):
 FuncAnimation(figure, draw_step, frames=36, interval=80)
 ```
 
-`plt.cla()` clears the picture before each frame is drawn.
+`plt.cla()` clears the previous drawing. With 36 frames in a
+full turn, the angle changes by 10° each time.
 
 </details>
 
 <details class="dl-hint"><summary>A camera that flies</summary>
 
-A camera at `(x, y, z)` sees the world moved by `translation(-x, -y,
--z)`. To fly forwards, start the camera far back and bring it closer in
-each frame. When it passes a shape, `draw_wireframe` leaves out the
-edges behind it:
+For this example, include `from matplotlib.animation import FuncAnimation`
+as the first line in the empty cell, then paste the code below it.
+
+The camera starts at `(0, 1, -14)` and travels forward 0.4 units
+per frame. We get that view by moving the scene in the opposite
+direction. That's why the translation uses `-1` and `-z`.
 
 ```python
 figure = plt.figure(figsize=(4, 4))
@@ -263,17 +316,25 @@ def draw_step(step):
 FuncAnimation(figure, draw_step, frames=40, interval=80)
 ```
 
-Can you make the camera turn as it flies? A turn of the camera is the
-opposite turn of the world, placed just after the projection.
+With the pyramids, the last few frames are empty. Some lines
+pass out of the frame. Others disappear as soon as one end gets
+too close to the camera. Where would you stop the flight for a
+last look at the middle pyramid?
+
+As a further challenge, could you keep the left pyramid in view
+by turning the camera? A turn of the camera means an opposite
+turn of the scene, after `translation` and before `projection`.
 
 </details>
 
 <details class="dl-hint"><summary>Near lines in front</summary>
 
-A painter paints the far hills first and the near trees last, so the
-trees cover the hills. Drawing works the same way. Find each edge's
-depth, the average $w$ of its two ends, sort the edges from far to
-near, and draw the near ones darker and thicker:
+We can suggest distance by drawing nearby lines thicker and
+darker. For each edge, the code averages the depths ($w$) of
+its two ends. It draws the edges with the largest averages first.
+
+Try this with the original row of pyramids at 60°. Compare the
+front and back edges of one base with the ordinary wireframe.
 
 ```python
 def draw_by_depth(shape, camera, near=0.1):
@@ -297,9 +358,15 @@ plt.figure(figsize=(4, 4))
 draw_by_depth(scene, camera)
 ```
 
-Drawing far to near is the *painter's algorithm*. With lines it only
-changes which line is on top where two cross. With filled faces, it
-decides what hides what.
+Drawing from far to near is called the *painter's algorithm*.
+Here every line is black, so the thickness and shading give us
+clues to depth. The lines at the back still show through.
+An average for a whole edge can also be misleading at a crossing.
+
+This example has two limits. With no edges left to draw, `min`
+has no value to choose. It also checks only the start of each
+edge for `nearest`. On a different shape that can make `strength`
+greater than 1, outside the range allowed for opacity.
 
 </details>
 
@@ -309,25 +376,18 @@ id: something-more-1
 
 ## On your own, or in a group
 
-**On your own**, make one shape of your own, place three copies of it,
-and choose a camera. Then pick one thing from "Something more".
+**On your own**, you might show the same shape from two angles
+and choose the view that best brings out a feature of your design.
 
-**In a group**, each person makes one shape. Agree first on what one
-unit is, a metre say, and where the ground is, $y = 0$, so that the
-shapes fit together. Then one person puts them into one scene with
-`combine`, and one camera looks at it all. `combine` adds the number of
-corners already in the scene to every edge of the next shape, so the
-edges still join the right corners.
+**In a group**, you could each design one part of a scene. It
+helps to agree what one unit represents and where the ground is,
+say $y = 0$. Once the shapes have different names and their cells
+have run on the same page, `combine` can bring them together.
+A shared view will show whether the parts fit.
 
 ## Looking back
 
-Show your scene to somebody, or write a few lines for yourself:
-
-- Which step took you longest: the corners, the edges, or placing the
-  copies? Why do you think that was?
-- When you swapped the order of a turn and a move, what did you expect,
-  and what happened?
-- Where in your scene does the picture look least like the real thing?
-  What would it take to fix it?
-- If you worked in a group, what did you have to agree on before the
-  shapes fitted together?
+If you were showing someone your drawing, which decision would
+you point out? You could trace a line back to its two points,
+show how a change of view revealed a detail, or explain a
+surprise when you changed the order of two moves.
