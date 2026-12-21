@@ -10,6 +10,7 @@ is, where Python runs on the main thread.
 from __future__ import annotations
 
 import json
+import re
 
 import pytest
 
@@ -42,6 +43,22 @@ def wait_for_output(tab, text: str) -> None:
         f"document.querySelector({OUTPUT!r}).textContent.includes({text!r})",
         timeout=120_000,
     )
+
+
+@pytest.mark.parametrize("tab", ["main-thread"], indirect=True)
+def test_a_button_runs_its_function_in_a_downloaded_copy(tab):
+    """Only a copy can: the hosted page says so instead
+    (test_phase0_golden_path.py)."""
+    cell = ".dl-cell[data-cell-id='tools-widgets'] .dl-output"
+    tab.evaluate("dewlab.runCell('tools-widgets')")
+    tab.locator(f"{cell} button").wait_for(timeout=120_000)
+    # The button is the cell's last line, so its value is shown too: when
+    # that failed, the cell said "Running…" for good.
+    tab.locator(".dl-cell[data-cell-id='tools-widgets']").get_by_text(re.compile(r"Ran \d")).wait_for()
+    tab.locator(f"{cell} input[type=text]").fill("Ada")
+    tab.locator(f"{cell} button").click()
+    tab.locator(cell).get_by_text("Hello Ada").wait_for()
+    assert tab.locator(f"{cell} .dl-error").count() == 0
 
 
 def test_moving_the_slider_runs_the_cell_again(tab):

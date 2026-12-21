@@ -1128,11 +1128,17 @@ class TestWidgetsOnAWorkerPage:
         with pytest.raises(ValueError, match="high above low"):
             tt.slider("Backwards", 5, 0)
 
-    def test_button_and_image_input_still_say_why_they_cannot(self, worker_cell):
-        with pytest.raises(RuntimeError, match="main thread"):
+    def test_button_and_image_input_say_what_to_do_instead(self, worker_cell):
+        with pytest.raises(RuntimeError, match=r"^button\(\) can't be used here") as button:
             tt.button("Go")
-        with pytest.raises(RuntimeError, match="main thread"):
+        with pytest.raises(RuntimeError, match=r"^image_input\(\) can't be used here") as picture:
             tt.image_input()
+        assert "Run button" in str(button.value) and "slider()" in str(button.value)
+        for error in (button, picture):
+            text = str(error.value)
+            assert "open Settings and download this page as an .html file" in text
+            # The same words show in the Notebook, which is not a tutorial.
+            assert "tutorial" not in text and "Worker" not in text
 
 
 class TestAppCellQueriesCommit:

@@ -1066,6 +1066,10 @@ class _Widget:
 
     @property
     def value(self):
+        # A button holds nothing to read. Looking for its input would find
+        # JavaScript's null, which Pyodide gives as JsNull rather than None.
+        if self._kind == "button":
+            return None
         if self._kind == "image_input" or self._element is None:
             return _widget_values.get((self._cell_id, self._widget_id))
         control = self._element.querySelector("input, select")
@@ -1081,6 +1085,21 @@ def _remember(cell_id: str, widget_id: str, value) -> None:
     _widget_values[(cell_id, widget_id)] = value
 
 
+# Why each widget can't run in the Worker, and what a student can do there
+# instead. Shown on a tutorial page and in the Notebook alike.
+_NEEDS_A_COPY = {
+    "button": (
+        "Python runs in the background on this page, so a click can't reach it. "
+        "Press the cell's own Run button instead, or use slider(), which runs "
+        "its cell again each time you move it."
+    ),
+    "image_input": (
+        "Python runs in the background on this page, so it can't open a picture "
+        "you choose."
+    ),
+}
+
+
 def _require_dom_sink(kind: str) -> _CellContext:
     """For the two widgets that still need a live element on this side.
 
@@ -1094,9 +1113,9 @@ def _require_dom_sink(kind: str) -> _CellContext:
     cell = _require_cell()
     if isinstance(cell.sink, _MessageSink):
         raise RuntimeError(
-            f"{kind}() needs a page running Pyodide on the main thread — this "
-            "tutorial page runs it in a background Worker, and Worker code has "
-            "no direct access to the page to attach the widget to."
+            f"{kind}() can't be used here. {_NEEDS_A_COPY[kind]} "
+            f"To use {kind}(), open Settings and download this page as an "
+            ".html file: it works in that copy."
         )
     return cell
 
