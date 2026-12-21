@@ -1,7 +1,7 @@
 ---
 title: "Homogeneous coordinates and the projection matrix"
 year: "2026-2027"
-version: 2026.09.26.2
+version: 2026.12.21.1
 worlds:
   starships: Starships, and the structures they are built from.
   space-scenes: Stars, planets and the paths they take across the sky.
@@ -21,18 +21,19 @@ covers:
 
 # Homogeneous coordinates and the projection matrix
 
-[The rotation matrix: turning a cube in 3D](tutorial:turning-a-cube)
-used two kinds of step. A turn of the cube was a matrix. A move was
-not. `move` added a number to every coordinate, and no multiplication
-does that. This tutorial fixes that with a trick that
-looks like cheating. Then it uses the same trick to turn the
-perspective divide itself into a matrix. By the end, everything a
-camera does to a point is one multiplication and one division, which
-is exactly how a graphics card works.
+Imagine sliding a cube two units to the right. Every corner
+moves, but an arrow pointing from one corner to the next still
+points the same way. How could one matrix tell the difference
+between a position and a direction?
 
-Everything we need from the earlier tutorials in this series is
-gathered into one cell. Let's
-run it first:
+We'll add a fourth number to each column. That lets us combine
+a move with a turn. Later, the same row will tell us what to
+divide by to put each corner on screen.
+
+The first cell sets up the cube, the drawing tools and the matrix
+functions from [Turning a cube in 3D](tutorial:turning-a-cube).
+Running it makes them available to the cells below. The first
+picture comes after we've moved the cube.
 
 ```python exec
 id: a-move-no-matrix-can-make-1
@@ -41,9 +42,10 @@ id: a-move-no-matrix-can-make-1
 
 ## A move no matrix can make
 
-Is there a 3×3 matrix that shifts every point two units to the right?
-Think about the origin, $(0, 0, 0)$, before you try to build one.
-Whatever the matrix holds, every entry of it gets multiplied by a zero:
+For our slide to work, the origin $(0, 0, 0)$ would have to
+move to $(2, 0, 0)$. Let's try multiplying its column by a
+$3 \times 3$ matrix. Which entry of `any_matrix` could you
+change to get a 2 at the top of the result?
 
 ```python exec
 id: a-move-no-matrix-can-make-2
@@ -52,26 +54,20 @@ any_matrix = [[2, 7, 1], [-3, 5, 0], [4, 4, 4]]
 print(multiply(any_matrix, origin))
 ```
 
-Let's do the top row by hand: $2 \cdot 0 + 7 \cdot 0 + 1 \cdot 0 = 0$.
-The other two rows give 0 too. The origin cannot move. Every
-3×3 matrix leaves it where it is, so no 3×3 matrix can move
-everything.
+The cell prints `[[0], [0], [0]]`. In the top row we get
 
-This matters, because a ***scene***, everything the camera can see, is
-a long chain of moves and turns. For one car in a racing game:
+$$2 \cdot 0 + 7 \cdot 0 + 1 \cdot 0 = 0.$$
 
-1. Turn the wheel about its own axle.
-2. Move the wheel onto the car.
-3. Turn the car to face down the road.
-4. Move the car along the road.
-5. Turn and move the whole world so that the camera is at the origin,
-   looking along $z$.
+Whatever numbers we put in that row, each one gets multiplied
+by zero. The same goes for the other rows. A $3 \times 3$ matrix
+acting on these three coordinates always leaves the origin
+where it is.
 
-A ***graphics card***, the part of a computer that draws, wants to
-combine that whole chain into one matrix, calculate it once, and apply
-it once to every point. It cannot do that while a move is an addition
-and a turn is a multiplication. They are different kinds of step, and
-a chain of different kinds of step cannot be combined into one.
+Think of a wheel in a racing game. It turns about its axle, the
+car carries it along the road and the camera follows the car.
+Every point on the wheel goes through the same sequence of turns
+and moves. If we could combine them in one matrix, we could work
+it out once for the wheel and use it for all those points.
 
 ```question
 id: a-move-no-matrix-can-make-3
@@ -90,18 +86,30 @@ Which of these can a 3×3 matrix do to a cube centred on the origin?
 
 ## One more row
 
-Here is the trick. Give every point a fourth number, and make it 1. The
-cube gets a fourth row, all ones. Now a 4×4 matrix's last column gets
-multiplied by that 1 and added on:
+Let's write the origin as $(0, 0, 0, 1)$. The extra 1 gives
+the last column of a larger matrix something to multiply by.
+We call the fourth coordinate ***w***. Writing a point this way
+is an example of using ***homogeneous coordinates***.
 
-$$\begin{bmatrix} 1 & 0 & 0 & d_x \\ 0 & 1 & 0 & d_y \\ 0 & 0 & 1 & d_z \\ 0 & 0 & 0 & 1 \end{bmatrix}
-\begin{bmatrix} x \\ y \\ z \\ 1 \end{bmatrix} =
-\begin{bmatrix} x + d_x \\ y + d_y \\ z + d_z \\ 1 \end{bmatrix}$$
+A **translation** moves every point by the same amount. In this
+***translation matrix*** the last column tells us how far to
+move along each axis.
 
-Here is the top row: $1 \cdot x + 0 \cdot y + 0 \cdot z + d_x \cdot 1$.
-The $d_x$ gets in because it is multiplied by the 1 at the bottom. The
-last row, $0, 0, 0, 1$, puts the 1 back, so that the next matrix along
-can do the same.
+$$T = \begin{bmatrix} 1 & 0 & 0 & d_x \\ 0 & 1 & 0 & d_y \\ 0 & 0 & 1 & d_z \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+
+The top row gives $x + d_x w$. For a slide two units to the
+right, $d_x = 2$ and both other offsets are zero.
+
+- **A position.** The origin has $w = 1$. Its new $x$ coordinate
+  is $0 + 2 \times 1 = 2$.
+- **A direction.** A step to the right is $(1, 0, 0, 0)$.
+  With $w = 0$, its first coordinate stays $1 + 2 \times 0 = 1$.
+  Sliding the cube leaves the step between two corners unchanged.
+
+The last row keeps $w$ unchanged, ready for another move.
+In the next cell, `with_ones` gives each corner a fourth entry.
+This time we'll move the cube five units ahead, along positive
+$z$. Which of the two printed rows should change from `cube4`?
 
 ```python exec
 id: one-more-row-1
@@ -120,35 +128,29 @@ print("z row:  ", shifted[2])
 print("ones row:", shifted[3])
 ```
 
-The $z$ row has gone from $-1$ and $1$ to $4$ and $6$. The cube was
-pushed out five units by a multiplication, which could not be done a
-moment ago. The first three rows are an ordinary set of points again,
-so `draw` can have them:
+The depths change from $-1$ and $1$ to $4$ and $6$. The last
+row still contains eight ones. Each column now describes one
+corner in front of the camera.
+
+`shifted[:3]` gives `draw` the three rows it expects. Because
+every $w$ is still 1, we can read the positions straight from
+those rows.
 
 ```python exec
 id: one-more-row-2
 draw(shifted[:3])
 ```
 
-Here are three new words, for three things you have just seen:
-
-- A point written with an extra 1 on the end is in ***homogeneous
-  coordinates***. Homogeneous means "all of one kind", and with it,
-  moves and turns become one kind of step.
-- The fourth number is called ***w***. For now it stays at 1.
-- A matrix shaped like `translation` is a ***translation matrix***.
-  Translation is the graphics word for a move that keeps the shape and
-  the direction and only changes the position.
-
-Nothing four-dimensional is happening here. The fourth number is a
-trick for making addition look like multiplication.
-
 ### Your turn
 
-A turn needs to become 4×4 too, to sit in the same chain. Put the 3×3
-rotation in the top-left corner, a 1 in the bottom-right, and zeros in
-the rest. How might you write `rotation_y(angle)` that way, reusing
-`rotate_y` for the 3×3 part?
+To combine the move and the turn we need both matrices to have
+the same shape. The setup cell gives us `rotate_y(angle)`, a
+$3 \times 3$ rotation. How could we use it to build a
+function called `rotation_y(angle)` that returns a
+$4 \times 4$ matrix?
+
+The first three rows should turn the point without shifting it. The last row should leave $w$ alone. The cases below let
+you check the result at zero and at a quarter turn.
 
 ```python exec
 id: one-more-row-3
@@ -167,15 +169,29 @@ def rotation_y(angle):
     return rows + [[0, 0, 0, 1]]
 ```
 
+The next cell uses your definition of `rotation_y`. If you're
+using the worked solution, you can copy it into the cell above
+and run it there. **Compare with a solution** runs the example
+in a separate copy.
+
+What should Python print if a turn through zero leaves every
+corner where it started?
+
 ```python exec
 id: one-more-row-4
 print(multiply(rotation_y(0), cube4) == cube4)
 ```
 
+`True` means that the two lists agree. A function that always
+returns the identity matrix would also pass this test. That's
+a reason to try the quarter turn as well.
+
 ## Everything in one matrix
 
-Now a move and a turn are the same kind of thing, and the product of
-the two is a single matrix that does both:
+Let's turn the cube 30° on the spot and then move it five
+units ahead. In `place` the matrix nearest the points acts
+first, so the turn goes on the right. The result of applying
+`place` to `cube4` contains all eight new positions.
 
 ```python exec
 id: everything-in-one-matrix-1
@@ -183,11 +199,12 @@ place = multiply(translation(0, 0, 5), rotation_y(math.radians(30)))
 draw(multiply(place, cube4)[:3])
 ```
 
-That is the turned cube from the last tutorial, drawn with one
-multiplication instead of a `multiply` and then a `move`. The matrix
-nearest the points acts first, so `place` turns the cube on the spot
-and then pushes it out. Swap the two and you get the other picture
-from last time, the cube swung round the camera:
+The centre is now at $(0, 0, 5)$. What if we move the cube
+first and then turn it about the camera?
+
+The next cell uses 15° so the drawing fits. For a comparison
+at the same angle, you could try 15° above as well. Returning
+`place` to 30° afterwards will match the later pictures.
 
 ```python exec
 id: everything-in-one-matrix-2
@@ -195,47 +212,82 @@ swing = multiply(rotation_y(math.radians(15)), translation(0, 0, 5))
 draw(multiply(swing, cube4)[:3])
 ```
 
+The centre swings to the right because it's now five units
+from the axis when the turn begins.
+
 ### Your turn
 
-Sixty frames of `swing`, with a different angle in each, would carry
-the cube all the way round the camera. Could you draw four of those
-frames, at $0°$, $30°$, $60°$ and $90°$? `plt.subplots(1, 4)` and
-`plt.sca` are in the flip-book cells of the last tutorial if you want
-the shape of the loop. Before you run it, guess what the $90°$ frame
-will show.
+Try drawing four views of `swing` at 0°, 30°, 60° and 90°.
+You can start with `plt.subplots(1, 4)` and use `plt.sca(frame)`
+to choose where to draw each view, as in the
+[flip-book](tutorial:turning-a-cube#a-flip-book).
+
+Before running the loop, picture where the cube will be at
+90°. If you see lines across the middle of the picture, how
+could you check whether the cube really came back into view?
 
 ```python exec
 id: everything-in-one-matrix-3
-hint: Build swing inside the loop from the frame's own angle. At 90 degrees, expect lines cutting straight across the picture. Half the cube is behind the camera by then. What does dividing by a negative depth do to a point?
+hint: Build swing inside the loop. If points = multiply(swing, cube4), try printing points[2] before calling draw(points[:3]). Which depths are negative?
 ```
 
-The ball in [3D animation: a camera and a ball in
-orbit](tutorial:a-ball-in-orbit#a-ball-in-orbit) never went behind the
-camera, because its circle had its centre 5 units ahead. Which of the
-two matrices, `place` or `swing`, would you put a changing angle into
-to get the ball's orbit instead?
+<details class="dl-answer"><summary>Why the lines come back</summary>
+
+With the usual limits of −0.6 to 0.6, part of the cube is
+already outside the picture at 30°. At 60° the whole cube is
+off to the right. That frame is blank.
+
+At 90° the corners are still to our right, but four have depth
+1 and four have depth −1, apart from rounding. Dividing by a
+negative depth puts the corners behind us on the left of the
+drawing. The code joins them to corners on the right. Those
+crossing lines come from drawing edges through the camera's
+plane without first cutting them at a safe depth.
+
+</details>
+
+For a different orbit, imagine a point starting two units to
+the right of the origin. How could you make it circle a centre
+five units ahead, like the [ball in orbit](tutorial:a-ball-in-orbit#a-ball-in-orbit)?
+
+<details class="dl-hint"><summary>Choosing the centre of the orbit</summary>
+
+Try turning the point **before** moving the whole circle
+forward, as in `place`. A point at the origin would stay on
+the spin axis, so the starting offset matters.
+
+To follow the earlier ball exactly, start at $(2, -0.8, 0, 1)$.
+Use `rotation_y(-angle)` so the ball moves away from us first,
+then `translation(0, 0, 5)`. A quarter turn should give depth 7.
+
+</details>
 
 ## The divide as a matrix
 
-Dividing by $z$ is not a multiplication, so no matrix can do it. But a
-matrix can *arrange* for it. Here is the arrangement. After the
-multiplication, every point is divided by its own fourth number,
-$w$. So far $w$ has been 1 throughout, and dividing by 1 changes
-nothing. Now watch what this matrix does to $w$:
+A matrix can prepare the
+[perspective divide](tutorial:a-point-on-the-screen#why-dividing-works).
+The division itself is a separate step. Here's a
+***projection matrix*** that copies the depth into the fourth row
+of our result.
 
 $$P = \begin{bmatrix} 1 & 0 & 0 & 0 \\ 0 & 1 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 1 & 0 \end{bmatrix}$$
 
-The last row reads $0, 0, 1, 0$, so the new $w$ is $z$. Let's follow one
-point through, the corner $(2, 1, 4, 1)$:
+Let's follow the point $(2, 1, 4, 1)$.
 
-1. Multiply by $P$. The first three rows pass $x$, $y$ and $z$ through
-   unchanged, and the last row copies $z$ into $w$. The result is
-   $(2, 1, 4, 4)$.
-2. Divide everything by $w = 4$, to get $(0.5, 0.25, 1, 1)$.
+1. Multiplying by $P$ gives $(2, 1, 4, 4)$. The bottom row has
+   picked out the depth, so $w$ is now 4.
+2. Dividing all four entries by 4 gives $(0.5, 0.25, 1, 1)$.
+   We need only the first two for the drawing.
 
-The first two numbers are $2/4$ and $1/4$. That is the perspective
-divide, exactly as [Perspective projection: dividing by
-depth](tutorial:a-point-on-the-screen#why-dividing-works) had it.
+The two columns $(2, 1, 4, 4)$ and $(0.5, 0.25, 1, 1)$
+represent the same projected point. Scaling all four entries
+by the same non-zero factor leaves their ratios to $w$
+unchanged. When $w$ is zero we can't take those ratios.
+
+`divide_by_w` uses `zip` to pair each $x$ and $y$ with the
+$w$ from the same column. It returns just the two screen rows.
+The next cell compares this route with `project` on the same
+cube. Where would you look in the output to check corner 0?
 
 ```python exec
 id: the-divide-as-a-matrix-1
@@ -253,7 +305,12 @@ print(on_screen)
 print(project(shifted[:3]))
 ```
 
-The two agree, and the whole process now fits in one line:
+Both printouts start each row with `-0.25`. Corner 0 was at
+$(-1, -1, 4)$ after the move. Both methods divide its first
+two coordinates by 4.
+
+Now we can combine the projection with `place`, so the cube
+turns as well. Where does the division happen in the next cell?
 
 ```python exec
 id: the-divide-as-a-matrix-2
@@ -261,33 +318,28 @@ camera = multiply(simple_projection, place)
 draw_edges(divide_by_w(multiply(camera, cube4)))
 ```
 
-We build one matrix, `camera`, once, from a projection, a move and a
-turn. Then every point in the scene needs one multiplication and one
-divide.
-A matrix shaped like $P$ is a ***projection matrix***. The divide by
-$w$ afterwards is the perspective divide, under the name graphics
-people use for it. A graphics card is built around this
-arrangement. It multiplies millions of points by one 4×4 matrix, divides
-each by its $w$, and draws. That is why a game can draw a whole city
-sixty times a second. Each point is one multiplication and one divide,
-and a graphics card does thousands of those at the same time.
+The matrix `camera` combines the turn, the move and the
+projection for this cube. The call to `divide_by_w` still
+comes **after** the multiplication. Then `draw_edges` joins
+the corners on screen.
 
 ## Field of view
 
-The blog post this series follows ends with the projection matrix a
-graphics card is really given. It differs from `simple_projection` in
-two places.
+Suppose we want more of the scene to fit in the picture
+without moving the camera. We could widen the ***field of view***,
+the angle from one edge of the picture to the opposite edge
+as seen from the camera.
 
-The first is the pair of 1s at the top of the diagonal. They become a
-number $f$. Here the zoom lens from the first tutorial
-returns. A camera is described by its ***field of view***, the angle it
-can see from one edge of the picture to the other, and
+For our square picture we use the same scale $f$ across and up.
+At depth 1, the distance from the centre to one side of the
+view is the tangent of half the angle. To make that side land
+at 1 on screen, we use the reciprocal.
 
 $$f = \frac{1}{\tan(\text{fov} / 2)}$$
 
-A wide field of view gives a small $f$, and everything is drawn smaller
-to fit it in. A narrow one gives a large $f$, and everything is drawn
-bigger, like looking through a zoom lens.
+At 90° the scale is 1. Which of the other angles below would
+make the cube look bigger? `math.radians` converts the angle
+from degrees before `math.tan` takes the tangent.
 
 ```python exec
 id: field-of-view-1
@@ -296,17 +348,30 @@ for fov in [30, 60, 90, 120]:
     print(f"{fov} degrees: f = {f:.2f}")
 ```
 
-The second difference is the third row, which so far has just passed
-$z$ through. A graphics card needs to know, for every pixel, which of
-several surfaces is nearest, so that a wall in front hides the wall
-behind it. So it keeps a depth for each pixel, and it wants that depth
-as a number between $-1$ and $1$. The third row does the conversion. It
-uses two more numbers: the depths of the near plane and the ***far
-plane***, the nearest and the farthest anything is allowed to be. The
-near plane is the rule the orbit in [3D animation: a camera and a ball
-in orbit](tutorial:a-ball-in-orbit#through-the-camera) was missing.
+At 30° the scale is about 3.73. At 120° it's about 0.58.
+The wider view fits more in by drawing the cube smaller.
 
-$$P = \begin{bmatrix} f & 0 & 0 & 0 \\ 0 & f & 0 & 0 \\ 0 & 0 & \dfrac{\text{far} + \text{near}}{\text{far} - \text{near}} & \dfrac{-2 \cdot \text{far} \cdot \text{near}}{\text{far} - \text{near}} \\ 0 & 0 & 1 & 0 \end{bmatrix}$$
+There's another reason to change our projection. With
+`simple_projection`, dividing the third entry by the fourth
+gives $z/z = 1$ for every point ahead of us. If two surfaces
+cover the same part of the picture, we've lost the information
+that would tell us which is nearer.
+
+Let's keep a depth we can compare. The
+[near plane](tutorial:a-ball-in-orbit#through-the-camera)
+sets the closest depth we want to draw. The ***far plane*** sets
+the furthest. Our convention gives the near plane a converted
+depth of $-1$ and the far plane a converted depth of $1$.
+
+The new matrix uses $f$ in the first two rows and two numbers
+in the third, $a$ for `depth_scale` and $b$ for `depth_shift`.
+
+$$P = \begin{bmatrix} f & 0 & 0 & 0 \\ 0 & f & 0 & 0 \\ 0 & 0 & a & b \\ 0 & 0 & 1 & 0 \end{bmatrix}$$
+
+For a point at depth $z$ with $w = 1$, the last two entries
+become $az + b$ and $z$. The loop below divides the third
+entry by the fourth. How much does the result change when
+depth doubles from 1 to 2? How about from 10 to 20?
 
 ```python exec
 id: field-of-view-2
@@ -325,21 +390,29 @@ for depth in [1, 2, 5, 10, 20]:
     print(f"depth {depth:2} -> {z / w:.3f}")
 ```
 
-Reading the printout:
+Depths 1 and 20 give `-1.000` and `1.000`. The two doublings
+use very different amounts of the available range.
 
-- Depth 1, the near plane, comes out as exactly $-1$.
-- Depth 20, the far plane, comes out as exactly $1$.
-- Anything nearer than the near plane, or beyond the far plane, is
-  ***clipped***, which means removed before the divide. A point at
-  depth 0, right at the camera, is nearer than the near plane, so it is
-  always removed. That is how a renderer avoids ever dividing by a depth of zero.
-- The range is shared unevenly. Depths 1 to 2 use half of it, and 10
-  to 20 use a twentieth. Nearby things get the finest depth steps.
-  Near the camera, you would also most easily notice two surfaces,
-  one just behind the other, drawn in the wrong order.
+- From 1 to 2, the result goes from `-1.000` to `0.053`,
+  a change of about 1.053.
+- From 10 to 20, it goes from `0.895` to `1.000`,
+  a change of about 0.105.
 
-Here is the cube through two lenses, a wide one and a narrow one, with
-the screen's edges now at $-1$ and $1$:
+A renderer can use these depths to decide which surface to
+show. Cutting away the parts outside the view is another step,
+called ***clipping***. Our wireframe code draws all the edges.
+It doesn't clip them at the near or far plane, or hide one
+surface behind another.
+
+For a check, try adding `21` to the list of depths. The loop
+will print a value above 1. The matrix gives us information
+we could use to reject that point. It doesn't remove it.
+At depth zero, dividing by $w$ here would raise
+`ZeroDivisionError`.
+
+The next cell keeps the cube in the same place for both views.
+With the edges of the screen at −1 and 1, which view leaves
+more room for another cube?
 
 ```python exec
 id: field-of-view-3
@@ -351,31 +424,53 @@ for frame, fov in zip(frames, [100, 40]):
     frame.set_title(f"field of view {fov}°")
 ```
 
-The blog post's matrix has a $-1$ where ours has a $1$ in the last row,
-and a $w$ that is $-z$ rather than $z$. That is because its camera
-looks along the negative $z$ axis, which is what most graphics
-libraries do, and ours has looked along positive $z$ since the first
-tutorial. The arithmetic is the same either way. It also divides $f$ by
-the picture's width-to-height ratio in the top-left entry, so that a
-wide screen does not stretch a circle into an oval. Our pictures are
-square, so that ratio is 1 and the correction vanishes.
+The 100° view leaves more space around the cube. At 40° the
+same cube fills most of the picture.
+
+<details class="dl-answer"><summary>Comparing projection matrices in other examples</summary>
+
+Our camera looks along positive $z$, so we copy $z$ into $w$.
+For a camera looking along negative $z$, a point in front has
+a negative $z$ coordinate. You may see a last row that uses
+$-z$ for $w$ instead.
+
+You may also see the horizontal scale divided by the ratio of
+the picture's width to its height. That keeps a circle facing
+the camera round on a wide screen. Our square pictures have
+a ratio of 1.
+
+</details>
 
 ### Your turn
 
-A near plane very close to the camera is tempting, since nothing gets
-clipped. What does `projection(60, near=0.01, far=100)` do to the
-converted depths of 1, 2, 5, 10 and 20? Where has most of the range
-gone?
+Moving the near plane closer lets us include objects nearer
+the camera. What does that cost us at the far end of the view?
+
+Try the loop that prints converted depths with
+`projection(60, near=0.01, far=100)`. Compare the results for
+10 and 20 with the first run. For a closer look at which setting
+matters most, you could change just one limit at a time.
 
 ```python exec
 id: field-of-view-4
-hint: Copy the loop from the cell above and change near and far. Compare the converted depths of 10 and 20.
+hint: Copy the loop beginning with for depth in [1, 2, 5, 10, 20]. Change the call to projection inside that loop. The two-picture cell uses a different loop.
 ```
 
-<details class="dl-answer"><summary>the same in NumPy</summary>
+<details class="dl-answer"><summary>Checking the new limits</summary>
 
-In [NumPy](tutorial:matrices-in-numpy) the whole camera is three
-matrices joined with `@`, and the divide by $w$ is one line:
+In order, the five results are `0.980`, `0.990`, `0.996`,
+`0.998` and `0.999`. By depth 1 we've already used about 99%
+of the range from −1 to 1. Depths 10 and 20 now differ by
+only about 0.001. With limited precision, two distant surfaces
+close together can be harder to tell apart.
+
+</details>
+
+<details class="dl-answer"><summary>Projecting the cube in NumPy</summary>
+
+In [NumPy](tutorial:matrices-in-numpy) we can use `@` for
+matrix multiplication. Here `place` already combines a turn
+and a move. The code adds a 60° field of view.
 
 ```python
 import numpy as np
@@ -387,33 +482,43 @@ screen = out[:2] / out[3]
 print(out.shape, screen.shape)
 ```
 
-`out` has one column for each of the 8 corners and a row for each of
-$x$, $y$, $z$ and $w$, so its shape is `(4, 8)`. `out[:2] / out[3]`
-divides the first two rows by the $w$ row, every corner at once.
+The cell prints `(4, 8) (2, 8)`. There are eight corners in
+both arrays. The four rows of `out` hold the results of the
+matrix multiplication. Dividing the first two rows by the
+fourth gives two rows of screen coordinates.
 
 </details>
 
 ## Your world
 
-Placing copies with one matrix each, in the world you chose.
+How could we use one cube several times in the same picture?
+You can arrange parts of a starship or follow a planet round
+a star. Both challenges use `cube4`, `rotation_y` and the
+projection tools from this page.
 
 <div class="dl-world" data-world="starships">
 
-A castle wall has three towers in a row, 3 units apart. Each tower is a
-copy of the cube, placed with its own matrix. Can you make the three
-matrices, from `translation` and `rotation_y`, and draw all three
-towers through one camera? Turn the middle one 45°, so it faces you
-corner first.
+Three towers stand in a line across a starship's deck.
+We'll model each one with a cube. Their centres are three
+units apart at depth 10. The middle tower faces us corner first.
+
+Try drawing all three in one view. How could you turn just
+the middle tower through 45° while keeping its centre in line
+with the other two?
 
 ```python exec
 id: fourth-your-world--starships
 ```
 
 ```hint
-Each tower's matrix is `multiply(translation(x, 0, 10), rotation_y(angle))`:
-turn on the spot, then move out. Then draw
-`divide_by_w(multiply(multiply(projection(60, near=1, far=30), matrix), cube4))`
-with `draw_edges(..., limit=1)` for each.
+title: One lens for three towers
+Try `lens = projection(60, near=1, far=30)`. The three
+$x$ positions are −3, 0 and 3. For each tower, what order
+of turn and translation keeps its centre where you want it?
+
+You can combine `lens` with the tower's matrix, multiply
+by `cube4` and pass the result to `divide_by_w`. Calling
+`draw_edges` with `limit=1` keeps the same scale for all three.
 ```
 
 ```solution
@@ -452,32 +557,42 @@ for x, degrees in [(-3, 0), (0, 45), (3, 0)]:
     tower = multiply(translation(x, 0, 10), rotation_y(math.radians(degrees)))
     draw_edges(divide_by_w(multiply(multiply(lens, tower), cube4)), limit=1)
 ---
-Here is one answer. Yours may be different and work too. Three towers
-need three matrices and one lens. The middle tower was turned on the
-spot before it was moved, so it stays in line with the other two.
+The loop turns each tower about its own centre before moving
+it onto the deck. For the middle tower, the turn leaves the
+origin fixed. The translation then puts its centre at
+$(0, 0, 10)$. The same lens projects all three towers.
 ```
 
 </div>
 
 <div class="dl-world" data-world="space-scenes">
 
-A planet goes round a star at a distance of 4. Its matrix is "move out
-4, then turn about the star". Then the whole system is tipped 30°
-towards you, so you look down on the orbit, and moved 14 units in front
-of the camera. Can you draw the planet, a cube, at no turn, a quarter,
-a half and three quarters, all in one picture, with the star as a cube
-at the centre?
+A planet circles a star at a distance of four units. Let's
+use a cube for each body and draw the planet at four moments
+in one picture. It starts to the right of the star, then
+moves a quarter turn between drawings.
+
+You could start with the star at the origin and move the planet
+four units to the right before turning it about the $y$ axis.
+To see the orbit from above, tilt the whole system by −30°
+about $x$ and then move it 14 units ahead.
+
+Where would you expect the largest image of the planet to
+appear? Try drawing all four positions with the same lens.
 
 ```python exec
 id: fourth-your-world--space-scenes
 ```
 
 ```hint
-The planet's matrix is `multiply(system, multiply(rotation_y(angle),
-translation(4, 0, 0)))`, where `system` tips and moves the whole scene.
-The matrix nearest the points acts first, so the planet moves out, then
-turns about the star, then the whole system is tipped and moved.
-`rotation_x` is `rotate_x` made 4×4, as `rotation_y` was.
+title: Moving the system together
+You can build `rotation_x` from `rotate_x` in the same way
+you built `rotation_y`. Let `system` combine the tilt and
+the move forward. That's enough to place the star.
+
+For the planet, try `multiply(rotation_y(angle), translation(4, 0, 0))`
+first. Apply `system` to that result. A lens such as
+`projection(60, near=1, far=30)` can then project both bodies.
 ```
 
 ```solution
@@ -523,31 +638,33 @@ for turn in [0, 0.25, 0.5, 0.75]:
     planet = multiply(system, multiply(rotation_y(turn * 2 * math.pi), translation(4, 0, 0)))
     draw_edges(divide_by_w(multiply(multiply(lens, planet), cube4)), limit=1)
 ---
-The star is in the middle. With no turn the planet is on the right. At
-a quarter turn it has come round to the front, so it is drawn largest
-and lowest. At a half turn it is on the left, and at three quarters it
-is behind the star, small and high. Swap the turn and the move, and the
-planet would turn on the spot, 4 units out, instead of going round the
-star.
+The planet starts on the right. A quarter turn brings it to
+the near side. The tilt puts its centre two units below the
+star and the smaller depth makes it look largest here.
+
+At half a turn it's on the left. At three quarters it's on
+the far side, higher and smaller. The outlines overlap because
+we draw every edge, including those a solid star would hide.
+
+If you swap the planet's first move and turn, where will its
+centre be in each of the four drawings?
 ```
 
 </div>
 
 ## Reflection
 
-Four tutorials, and the whole of a camera fits in a 4×4 matrix and a
-divide. Which of the two tricks felt more like cheating: the row of
-ones that lets a matrix add, or the last row that lets a divide hide
-inside a multiplication? Both are ordinary matrix multiplication, which
-you built by hand out of the dot product in [Matrix multiplication: rows times columns](tutorial:multiplying-grids). Nothing new was added to the
-arithmetic. Only the meaning of the rows and columns
-changed.
+Suppose two points at different depths land on the same spot
+on screen. Which rows would you keep if you wanted to decide
+which point to draw? At what step does `divide_by_w` leave
+that information behind?
 
-A browser has all of this built in. CSS has a property called
-`perspective`, and it is this divide. [An orbit in pure
-CSS](tutorial:an-orbit-in-css), on the Web Authoring course, has the
-ball from the second tutorial of this series going round with no
-arithmetic written down at all.
+You can take the idea of
+[combining matrices](tutorial:multiplying-grids) into
+[Make it: your own scene](tutorial:your-own-scene).
+For a different way to explore perspective,
+[An orbit in pure CSS](tutorial:an-orbit-in-css) uses the
+browser's `perspective` property to show a ball circling a sun.
 
 ## Where to read more
 
@@ -563,12 +680,10 @@ near plane, the far plane and the field of view, one at a time.
 
 Grant Sanderson (3Blue1Brown) (2016). *Essence of Linear Algebra,
 Chapter 4: Matrix Multiplication as Composition.*
-<https://www.youtube.com/watch?v=XkY2DOUCWMU>. This video shows why a
-chain of matrices is one matrix. That is why a graphics card wants a
-move to be a multiplication.
+<https://www.youtube.com/watch?v=XkY2DOUCWMU>. This video shows how to combine a sequence of transformations
+by multiplying their matrices.
 
 Josh's Channel (2022). *In Video Games, The Player Never Moves.*
-<https://www.youtube.com/watch?v=wiYTxjJjfxs>. This video explains why a
-game moves the whole world instead of the camera, and why a move needs
-the extra number this page adds. The video ends with homogeneous coordinates. About
-nineteen minutes.
+<https://www.youtube.com/watch?v=wiYTxjJjfxs>. This video explores how moving
+the world relative to a player can give the impression of a moving
+camera. It ends with homogeneous coordinates.
