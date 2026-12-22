@@ -1,7 +1,7 @@
 ---
 title: "A Markov chain from a whole book: a dictionary of dictionaries"
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.22.1
 datasets: [the-time-machine, dracula, dubliners, irish-fairy-tales, treasure-island]
 covers:
   loading-a-real-book:
@@ -22,25 +22,23 @@ worlds:
 
 # A Markov chain from a whole book: a dictionary of dictionaries
 
-In "Words that follow words", a section of [Markov chains: where
-repeated steps
-settle](tutorial:where-chains-lead#words-that-follow-words), we built a
-Markov chain from one short text. It was a single sentence pattern, "it
-was the ___ of ___", repeated ten times. It had 60 words, and only 20
-different ones.
+Could we write a line that never appears in a book if every
+pair of neighbouring words has to come from that book?
 
-On this page we build the same kind of chain from a whole novel, H. G.
-Wells's *The Time Machine*. Then you build one from a book you choose. A
-whole book brings a real problem that the short text never had. The
-grid we used before gets far too big. We solve that with a new way of
-storing the chain.
+Let's try it with *The Time Machine* by H. G. Wells. We'll count
+which words follow each other, then use those counts to pick one
+word at a time. In this **Markov chain**, the current word alone
+determines the chances for the next one.
+
+You can then choose a book and see how far your chain gets before
+it writes something new.
 
 ## Loading a real book
 
-The book is already in dewlab's shared data folder. `load_text()` fetches
-it in the same way that `load_csv()` fetches a table. The difference is
-in what they return. `load_csv()` returns a table. `load_text()` returns
-one long string.
+`load_text` fetches a file from dewlab's shared data folder.
+`await` lets Python wait for it to arrive. We get one long string
+called `raw`. The first 300 characters give us a glimpse of what's
+in the file.
 
 ```python exec
 id: loading-a-real-book-1
@@ -49,14 +47,12 @@ print(len(raw), "characters")
 print(raw[:300])
 ```
 
-The text we just loaded holds more than *The Time Machine*. It comes from
-Project Gutenberg, a free online library. Project Gutenberg adds its own
-header to the top of every file, and a long licence to the bottom.
+The opening lines belong to Project Gutenberg, the online library
+that supplied the file. If we include the header and the licence,
+our chain can pick up phrases from them too.
 
-The header ends with a line of its own, a few lines further down the
-file: `*** START OF THIS PROJECT GUTENBERG EBOOK THE TIME MACHINE ***`.
-The novel is everything between that line and a matching `*** END OF...`
-line near the bottom. The next cell keeps only that part.
+Two lines beginning with `*** START OF` and `*** END OF` mark
+out the part we want to keep. Let's see what falls between them.
 
 ```python exec
 id: loading-a-real-book-2
@@ -69,8 +65,10 @@ print(len(book), "characters of real novel")
 print(book[:200])
 ```
 
-What do you expect the last 200 characters of `book` to be? Can you
-change the last line to `print(book[-200:])`, and see?
+The label in the output says “characters of real novel”.
+Which parts of a book would you include in that count?
+To check the other end, you can change the last line to
+`print(book[-200:])`.
 
 <details class="dl-answer"><summary>What each line does</summary>
 
@@ -78,14 +76,15 @@ change the last line to `print(book[-200:])`, and see?
    begins. `raw.find(end_marker)` does the same for the end line.
 2. `raw.index("\n", start)` looks for the first new line after `start`.
    That is the end of the start line itself.
-3. The slice from there to `end` is the novel. So `book` begins on the
-   line after the marker, and the marker text is left out.
-4. `.strip()` removes the empty lines left at each end.
+3. The slice starts at that newline and stops just before the end
+   marker. Both marker lines are left out.
+4. `.strip()` removes whitespace, including spaces and line breaks,
+   from both ends.
 
 </details>
 
-Is the licence text really gone? The words "Project Gutenberg" appear
-all through it.
+The licence mentions Project Gutenberg many times. Here's a
+test for that exact name in the text we've kept.
 
 ```python exec
 id: loading-a-real-book-3
@@ -99,14 +98,13 @@ What will the cell print?
 
 - True
 - False
-  - The cell cut off Project Gutenberg's header and its licence, so its
-    name should be gone.
+  - We left out the header and licence. Could the name also appear
+    somewhere between the markers?
 ```
 
-It prints `True`. So something called
-Project Gutenberg is still inside the novel. Where? `book.find("Project
-Gutenberg")` gives the position where the words first appear, and a
-slice from a little before that point shows the rest.
+A match tells us the name appears somewhere. To find out why,
+let's read the words around it. `find` gives the position of
+the first match, so `where - 60` takes us back 60 characters.
 
 ```python exec
 id: loading-a-real-book-4
@@ -115,20 +113,22 @@ print(where, "of", len(book), "characters")
 print(book[where - 60:])
 ```
 
-It is the very last line of `book`: *End of the Project Gutenberg EBook
-of The Time Machine, by H. G. Wells*. Project Gutenberg put that closing
-line before its END marker, not after it, so our slice kept it. Nothing
-is broken. The cell did exactly what we asked, and the marker was not
-quite where we assumed. So it is worth checking a cleaned text, not
-only trusting it. One line of 14 words makes no real difference to a
-chain built from more than 32,000 words, so we leave it in.
+The closing credit to Project Gutenberg comes *before* the end
+marker. That explains the `True`. The name alone couldn't tell us
+whether we'd kept the licence. We'll leave the credit in and see
+one effect of that decision in the practice.
 
 ## Too many words for a grid
 
-In *Words that follow words*, the chain was a transition matrix: a grid
-with one row and one column for every different word. Most of the grid
-held zeros. A grid worked there because the text had only 20 different
-words. How many different words does a whole novel have?
+In [Words that follow words](tutorial:where-chains-lead#words-that-follow-words),
+a short passage from Dickens gives us 20 different words. A grid
+with one row for each current word and one column for each possible
+next word needed just 400 cells.
+
+How big would that grid be for Wells? Here `split()` treats any
+run of whitespace as a separator. Each piece is a **token**.
+We'll call these tokens words, so `time`, `time,` and `Time`
+count as three different words.
 
 ```python exec
 id: too-many-words-for-a-grid-1
@@ -139,39 +139,32 @@ print(len(states), "distinct words")
 print(len(states) ** 2, "cells a dense grid would need")
 ```
 
-`book.split()` splits the book into words at every space and new line.
-`set(words)` keeps one copy of each different word, and `sorted()` puts
-them in order. `split()` splits only at spaces, so `"time"` and
-`"time,"` count as two different words.
+Of the 32,467 words, 6,991 are distinct. `set(words)` keeps one
+of each and `sorted` puts them in order.
 
-The book has 6,991 different words. A grid with a row and a column for
-each one needs 6,991 × 6,991 cells. That is more than 48 million cells,
-and almost all of them hold a zero. There is a zero for every pair of
-words that never sit next to each other anywhere in the book.
-
-A grid that size is too big for a browser tab to hold in memory. Worse,
-to build it, Python must write tens of millions of zeros before a single
-real count goes in.
-
-There is another way to write down the same chain. For each word, we
-keep a dictionary of only the words that really followed it somewhere in
-the book. A dictionary like this never has to store a zero.
+A **dense grid** has room for every possible pair, even a word
+followed by itself. That's 48,874,081 cells. Yet there are only
+32,466 places in the text where one word follows another, and
+some pairs occur many times. Almost the entire grid would hold
+zeros.
 
 ## A dictionary of dictionaries
 
-The chain is one big dictionary, and its keys are words. Each value is
-another dictionary. That inner dictionary holds every word that followed
-the key somewhere in the book, and how many times it did. A dictionary
-whose values are dictionaries is called a *dictionary of dictionaries*.
-
-For example, if the book held only "the cat sat on the mat", the chain
-would be:
+What if each row listed only the pairs we found? For a text as
+short as “the cat sat on the mat”, we could store all the counts
+like this.
 
 ```python
 {"the": {"cat": 1, "mat": 1}, "cat": {"sat": 1}, "sat": {"on": 1}, "on": {"the": 1}}
 ```
 
-Here is the chain for the whole book:
+The outer dictionary uses the current word as a **key**. Looking
+up `"the"` gives us an inner dictionary with two **followers**,
+`"cat"` and `"mat"`, each seen once. The word `"mat"` comes last
+and appears nowhere else, so it has no row of its own.
+
+Let's build the same structure for Wells and look up Weena,
+a character the Time Traveller meets in the future.
 
 ```python exec
 id: a-dictionary-of-dictionaries-1
@@ -184,15 +177,15 @@ print(len(next_words), "words have at least one dictionary of their own")
 print(len(next_words["Weena"]), "different words follow 'Weena' somewhere in the book")
 ```
 
-Weena is the only person in the far future whom the Time Traveller calls
-by name. Her name appears often enough to have many different words
-after it. Can you change `"Weena"` to `"the"`, and see how big a very
-common word's inner dictionary grows?
+The second number counts different followers. You can see the
+counts themselves by adding `print(next_words["Weena"])`.
+Which would change if we came across another “Weena was” in
+the text, the number of followers or the count for `"was"`?
 
 <details class="dl-answer"><summary>What each line of the loop does</summary>
 
-- `zip(words, words[1:])` pairs every word with the word after it. We met
-  `zip` in [Matrix multiplication: rows times
+- `zip(words, words[1:])` pairs every word with the word after it. Another example of
+  `zip` appears in [Matrix multiplication: rows times
   columns](tutorial:multiplying-grids). `words[1:]` is the same list with
   the first word left off, so the two lists are one step apart.
 - `next_words.setdefault(word, {})` gives `word` an empty inner
@@ -203,13 +196,18 @@ common word's inner dictionary grows?
 
 </details>
 
-The values in each inner dictionary are counts. Each one says how many
-times that word followed. They are not probabilities. In *Words that
-follow words*, we divided every row by its total to turn counts into
-probabilities before `random.choices()` could use them. With a
-dictionary we can skip that step, because `random.choices()` accepts
-plain counts as weights. It treats a count of 4 as four times as likely
-as a count of 1, just as it would with probabilities.
+Weena has 20 different followers across 24 pairs. Four of those
+pairs are “Weena was”, so the chance of choosing `"was"` after
+`"Weena"` is 4 in 24. A word seen once has a chance of 1 in 24.
+
+`random.choices` accepts the counts as **weights**. The first
+weight belongs to the first word in the list, and so on. The
+function returns a list even for one pick, so `[0]` takes the
+word out of that list.
+
+`generate` starts with one word and adds up to one more per step.
+The loop stops early if there's no entry for the current word.
+`_` tells us we have no use for the step number itself.
 
 ```python exec
 id: a-dictionary-of-dictionaries-2
@@ -231,41 +229,62 @@ def generate(start_word, steps):
 print(generate("Weena", 20))
 ```
 
-`random.seed(1)` fixes where the random choices start, so the cell
-gives the same sentence every time it runs. Seed 1 gives this:
+A **seed** sets the starting point for the random numbers.
+Running this cell again resets the seed, so with the same chain
+we get the same 21 words.
 
 > Weena was Weena would still remained one by their features, I left her to
 > speak of putrefaction and grew visible. “I
 
-Change the 1 to a 2, and run it again. Seed 2 gives this:
+For a comparison, try changing the seed to 2. Here's the start
+word followed by 20 more choices from the same chain.
 
 > Weena lay awake most of intense relief, I was free from which I thought
 > of increasing apprehensions drew her hands, and
 
-Every other seed gives another sentence. Every run mixes the same
-32,467 words, but only in the orders that really happen in this one
-book. Each pair of words next to each other in the output is a pair
-from the book. `for _ in range(steps)` repeats the loop `steps` times.
-The name `_` is the usual way to say "we do not need the loop variable".
+The run with seed 1 begins “Weena was Weena”. Both “Weena was” and
+“was Weena” occur in the book. Did Wells ever put the three
+words together?
+
+You can check by adding `print("Weena was Weena" in " ".join(words))`
+to the cell. Joining with spaces lets us find a phrase even if
+it ran across two lines. The result is `False`. Once the chain
+reaches `"was"`, it has lost track of how it got there.
 
 ## A chain from your book
 
-The cleaning above works for one book, because its two marker lines are
-typed out in full. Newer Project Gutenberg files write the markers a
-little differently, such as
-`*** START OF THE PROJECT GUTENBERG EBOOK DRACULA ***`. Every file still
-has a line that starts `*** START OF` and one that starts `*** END OF`.
+The five files use slightly different marker lines. For instance,
+the one in *Dracula* begins `*** START OF THE` where Wells's file
+has `*** START OF THIS`. The shorter beginnings `*** START OF`
+and `*** END OF` work across all five.
 
-Can you write `strip_gutenberg(raw)`, which keeps what is between the
-two marker lines of any Project Gutenberg file? And `chain_from(words)`,
-which builds a dictionary of dictionaries from any list of words? Keep
-your book's chain as `my_chain`.
+Here's a way to build and test your chain in stages.
+
+1. The cell loads your file into `mine`. Can you write
+   `strip_gutenberg(raw)` to return the text between the marker
+   lines? A look at either end can help you check the result.
+2. Let `chain_from(words)` return the nested counts. After both
+   definitions, save the result as
+   `my_chain = chain_from(strip_gutenberg(mine).split())`.
+   **Compare with a solution** checks the number of keys and the
+   number of different followers of your starting word.
+3. For the writing experiment, include `import random` in your cell
+   if you skipped the earlier example. You can copy `generate`
+   under a new name, replacing both uses of `next_words` with
+   `my_chain`.
+   Set `random.seed(1)` just before calling your function and
+   print the result for 20 steps.
+
+The comparison checks the counts. To test the opening phrase
+of your output, you can search for it in
+`" ".join(strip_gutenberg(mine).split())`. Try extending the
+phrase one word at a time until the match disappears.
 
 <div class="dl-world" data-world="the-time-machine">
 
-Try it on *The Time Machine*: how many different words follow
-`"Morlocks"`? With `random.seed(1)`, what does your chain write in 20
-words from `"Morlocks"`?
+Staying with *The Time Machine* lets us check the new function
+against `next_words`. This time start with `"Morlocks"`. Does
+the most frequent follower get picked first?
 
 ```python exec
 id: a-chain-from-your-book-1--the-time-machine
@@ -283,10 +302,13 @@ def chain_from(words):
 ```
 
 ```hint
-`raw.find("*** START OF")` finds the start line, whatever title follows
-it. The rest of `strip_gutenberg` is the cleaning cell above, with the
-two new searches. `chain_from` is the loop above, inside a function
-that returns the dictionary.
+`find` gives the position of a marker. Where does its line end?
+A search for `"\n"` starting at that position can help. For the
+counts, start with an empty dictionary inside `chain_from` and
+return it after the loop.
+
+To check the first choice, `print(my_chain["Morlocks"])`
+shows the followers and their weights.
 ```
 
 ```inputs
@@ -320,19 +342,20 @@ for _ in range(20):
     sentence.append(current)
 print(" ".join(sentence))
 ---
-The chain has the same 6,991 keys as `next_words`, and 24 different
-words follow `"Morlocks"`. With seed 1, the chain writes "Morlocks I
-would take for a huge variety of the Time Machine, I stoutly to my
-pocket, and grew visible. “I".
+The 6,991 keys match the earlier chain. There are 24 different
+followers of `"Morlocks"` in 28 pairs. The most frequent is
+`"had"` with four appearances, yet seed 1 gives “Morlocks I would”.
+The pair “Morlocks I” occurs once. The three words together
+are new.
 ```
 
 </div>
 
 <div class="dl-world" data-world="dracula">
 
-Try it on *Dracula*: how many different words does the book have? How
-many different words follow `"Count"`? With `random.seed(1)`, what does
-your chain write in 20 words from `"Count"`?
+In *Dracula*, start with `"Count"`. While you're looking at the
+followers, see what difference a comma makes to the count for
+the name Dracula.
 
 ```python exec
 id: a-chain-from-your-book-1--dracula
@@ -350,10 +373,13 @@ def chain_from(words):
 ```
 
 ```hint
-`raw.find("*** START OF")` finds the start line, whatever title follows
-it. The rest of `strip_gutenberg` is the cleaning cell above, with the
-two new searches. `chain_from` is the loop above, inside a function
-that returns the dictionary.
+`find` gives the position of a marker. Where does its line end?
+A search for `"\n"` starting at that position can help. For the
+counts, start with an empty dictionary inside `chain_from` and
+return it after the loop.
+
+To check the first choice, `print(my_chain["Count"])`
+shows the followers and their weights.
 ```
 
 ```inputs
@@ -387,20 +413,20 @@ for _ in range(20):
     sentence.append(current)
 print(" ".join(sentence))
 ---
-*Dracula* is about five times as long as *The Time Machine*: 161,321
-words, and 18,462 different ones. 66 different words follow `"Count"`.
-With seed 1, the chain writes "Count himself see us as though he said.
-“When I could take her power draw down soon as others. It seems".
+*Dracula* gives 18,462 keys and 66 different followers of
+`"Count"`. They include `"Dracula"` five times and `"Dracula,"`
+four times. Removing punctuation would bring those counts
+together. With the original text, seed 1 begins “Count himself
+see”. Both pairs occur in the book. The full trio doesn't.
 ```
 
 </div>
 
 <div class="dl-world" data-world="dubliners">
 
-Try it on *Dubliners*: how many different words does the book have? How
-many different words follow `"Gabriel"`, from the last story, *The
-Dead*? With `random.seed(1)`, what does your chain write in 20 words
-from `"Gabriel"`?
+Gabriel appears in *The Dead*, the last story in *Dubliners*.
+Starting with `"Gabriel"`, which entry does the chain look
+up for the third word? Does that entry belong to just one story?
 
 ```python exec
 id: a-chain-from-your-book-1--dubliners
@@ -418,10 +444,13 @@ def chain_from(words):
 ```
 
 ```hint
-`raw.find("*** START OF")` finds the start line, whatever title follows
-it. The rest of `strip_gutenberg` is the cleaning cell above, with the
-two new searches. `chain_from` is the loop above, inside a function
-that returns the dictionary.
+`find` gives the position of a marker. Where does its line end?
+A search for `"\n"` starting at that position can help. For the
+counts, start with an empty dictionary inside `chain_from` and
+return it after the loop.
+
+To check the first choice, `print(my_chain["Gabriel"])`
+shows the followers and their weights.
 ```
 
 ```inputs
@@ -455,19 +484,20 @@ for _ in range(20):
     sentence.append(current)
 print(" ".join(sentence))
 ---
-*Dubliners* has 67,559 words, and 11,949 different ones. 67 different
-words follow `"Gabriel"`. With seed 1, the chain writes "Gabriel had two
-cases?” “What do a smart moustache, praised the carman, he really had
-great Blackwhite, whose expression on the".
+The chain has 11,949 keys. There are 67 followers of `"Gabriel"`.
+Seed 1 begins “Gabriel had two”. After “Gabriel had”, the chain
+looks up `"had"` across the collection. It has no record of
+which story we're in. The three words together don't occur
+in the text.
 ```
 
 </div>
 
 <div class="dl-world" data-world="irish-fairy-tales">
 
-Try it on *Irish Fairy Tales*: how many different words does the book
-have? How many different words follow `"Fionn"`? With `random.seed(1)`,
-what does your chain write in 20 words from `"Fionn"`?
+For *Irish Fairy Tales*, start with `"Fionn"`. If the same word
+follows his name several times, how much weight does that word
+get in the first choice?
 
 ```python exec
 id: a-chain-from-your-book-1--irish-fairy-tales
@@ -485,10 +515,13 @@ def chain_from(words):
 ```
 
 ```hint
-`raw.find("*** START OF")` finds the start line, whatever title follows
-it. The rest of `strip_gutenberg` is the cleaning cell above, with the
-two new searches. `chain_from` is the loop above, inside a function
-that returns the dictionary.
+`find` gives the position of a marker. Where does its line end?
+A search for `"\n"` starting at that position can help. For the
+counts, start with an empty dictionary inside `chain_from` and
+return it after the loop.
+
+To check the first choice, `print(my_chain["Fionn"])`
+shows the followers and their weights.
 ```
 
 ```inputs
@@ -522,21 +555,19 @@ for _ in range(20):
     sentence.append(current)
 print(" ".join(sentence))
 ---
-*Irish Fairy Tales* has 66,089 words, and 10,417 different ones. 131
-different words follow `"Fionn"`, far more than follow any name in the
-other books here: Fionn is in almost every story. With seed 1, the chain
-writes "Fionn was sung and I charged him. Her lips my pedigree,” Tuan
-thoughtfully, “Duv Laca suggested. “Let us keep Becuma Cneisgel,".
+The chain has 10,417 keys. There are 131 different followers of
+`"Fionn"`, with 240 appearances between them. The first choice
+in “Fionn was sung” has a chance of 22 in 240 because “Fionn was”
+occurs 22 times. None of those pairs is followed by `"sung"`.
 ```
 
 </div>
 
 <div class="dl-world" data-world="treasure-island">
 
-Try it on *Treasure Island*: how many different words does the book
-have? How many different words follow `"Silver"`, as in Long John
-Silver? With `random.seed(1)`, what does your chain write in 20 words
-from `"Silver"`?
+In *Treasure Island*, start with `"Silver"`, as in Long John
+Silver. How many words at the start of your run can you still
+find together in the book?
 
 ```python exec
 id: a-chain-from-your-book-1--treasure-island
@@ -554,10 +585,13 @@ def chain_from(words):
 ```
 
 ```hint
-`raw.find("*** START OF")` finds the start line, whatever title follows
-it. The rest of `strip_gutenberg` is the cleaning cell above, with the
-two new searches. `chain_from` is the loop above, inside a function
-that returns the dictionary.
+`find` gives the position of a marker. Where does its line end?
+A search for `"\n"` starting at that position can help. For the
+counts, start with an empty dictionary inside `chain_from` and
+return it after the loop.
+
+To check the first choice, `print(my_chain["Silver"])`
+shows the followers and their weights.
 ```
 
 ```inputs
@@ -591,28 +625,32 @@ for _ in range(20):
     sentence.append(current)
 print(" ".join(sentence))
 ---
-*Treasure Island* has 68,637 words, and 11,318 different ones. 54
-different words follow `"Silver"`. With seed 1, the chain writes
-"Silver unearthed a crack at once, and walked more dreadful-looking
-figure. So far worse that had somewhat cleared away without paying".
+There are 11,318 keys and 54 different followers of `"Silver"`.
+Seed 1 gives “Silver unearthed a crack”. The book contains
+“Silver unearthed a”. It's the fourth word that takes us away
+from the original phrase. The chain only needed to find “a crack”
+somewhere in the book.
 ```
 
 </div>
 
 ## Looking back
 
-A grid worked for 20 different words. A dictionary of dictionaries works
-for thousands, because it stores only the pairs that really happen. It
-never stores the millions of pairs that do not.
+How many counts did we store? Adding up the lengths of the inner
+dictionaries gives 22,457 different pairs across the 48,874,081
+possible cells in our Wells grid. That leaves over 48 million zeros
+we never had to store.
 
-Every sentence on this page came with its seed, so you could make it
-again. Why does that matter, for a program whose whole job is to be
-random?
+For a final experiment, you could try to reproduce a passage
+later yourself or swap results with someone else. The challenge
+opens in a notebook with its own copy of the code. Choose a book,
+a seed and a starting word that has a follower in that book.
+This loop looks up each word directly, so a word without a
+follower will stop it with a `KeyError`.
 
-A challenge: surprise a classmate. Choose a book, a seed and a start
-word, and write down the sentence your chain makes. Give your classmate
-only the book, the seed and the start word. Can they make the same
-sentence? What else must they do exactly as you did?
+What else would someone need to keep the same to repeat your run?
+One test is to change how the text is split while keeping the
+book, seed and starting word fixed.
 
 ```python challenge
 import random
@@ -637,14 +675,14 @@ for _ in range(20):
 print(" ".join(sentence))
 ```
 
-The next tutorial, [N-grams: a Markov chain that remembers more
-words](tutorial:how-much-it-remembers), asks a different question. How
-much of the sentence so far should the chain remember?
+What might happen to “Weena was Weena” if the chain had to look
+back two words before choosing the next one? That's the idea
+behind [N-grams: a Markov chain that remembers more words](tutorial:how-much-it-remembers).
 
 ## Where to read more
 
 3Blue1Brown (2024). *Large Language Models explained briefly.*
-<https://www.youtube.com/watch?v=LPZh9BOjkQs>. A chatbot also writes one
-word at a time, and chooses each word from the words that came before it.
-That is the job our chain does with a dictionary. Grant Sanderson shows
-what is different inside, in eight minutes.
+<https://www.youtube.com/watch?v=LPZh9BOjkQs>. A language model
+also makes a choice one token at a time. Its tokens can be parts
+of words, and it can draw on a much longer stretch of text when
+making each choice.
