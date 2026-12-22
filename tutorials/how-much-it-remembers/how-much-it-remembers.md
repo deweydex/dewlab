@@ -1,7 +1,7 @@
 ---
 title: "N-grams: a Markov chain that remembers more words"
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.22.1
 datasets: [the-time-machine, dracula, dubliners, irish-fairy-tales, treasure-island]
 covers:
   keying-on-more-than-one-word:
@@ -20,14 +20,21 @@ worlds:
 
 # N-grams: a Markov chain that remembers more words
 
-In [A Markov chain from a whole book: a dictionary of
-dictionaries](tutorial:a-chain-reads-a-book), we built a chain that
-chooses the next word by looking at one word only: the word just before
-it. What happens if the chain can remember more than that?
+Suppose a line of generated text sounds just like the book.
+How much of that line could we find in the book, word for word?
+
+In [A Markov chain from a whole book](tutorial:a-chain-reads-a-book)
+we used the current word to choose the next one. Let's give the
+chain one more word to work with. We'll listen for a difference
+as we read, then check a passage against the original.
 
 ## Keying on more than one word
 
-Here is the same book, loaded and cleaned in the same way as before.
+Both chains will use the same text from *The Time Machine*.
+This cell keeps the part between the Project Gutenberg markers.
+`split()` separates words at spaces and line breaks, leaving
+capital letters and punctuation in place. The cell sets up
+`words` without printing anything.
 
 ```python exec
 id: keying-on-more-than-one-word-1
@@ -38,9 +45,10 @@ book = raw[raw.index("\n", start):end].strip()
 words = book.split()
 ```
 
-Next is the one-word chain from the last tutorial again. This time it is
-called `order1`. The *order* of a chain is how many words before it the
-chain looks at, when it chooses what comes next. `order1` looks at one.
+The **order** tells us how many previous words the chain uses.
+In `order1`, looking up `"Morlocks"` gives us a dictionary of
+words that came next and how often each one appeared. The cell
+prints the number of different followers.
 
 ```python exec
 id: keying-on-more-than-one-word-2
@@ -52,15 +60,18 @@ for word, next_word in zip(words, words[1:]):
 print(len(order1["Morlocks"]), "different words have ever followed just 'Morlocks'")
 ```
 
-A dictionary key does not have to be a single word. It can be a pair of
-words, kept together as one key. A chain keyed on pairs remembers the
-last *two* words, one more than before.
+Now suppose we know the last two words were “the Morlocks”.
+Will all the same followers still be possible?
 
-To keep two words together, we write them in round brackets:
-`("the", "Morlocks")`. A *tuple* is a group of values in round brackets,
-like this one. A tuple is like a list that cannot be changed after it is
-made. Because it cannot change, Python lets us use a tuple as a
-dictionary key. A list cannot be a key.
+In `order2` the pair `("the", "Morlocks")` is one dictionary key.
+It's a **tuple**, an ordered group of values whose entries we
+can't replace. A tuple of strings works as a key. A list of the
+same two strings wouldn't.
+
+To count what follows each pair, the loop lines up the full list
+with two slices starting at positions 1 and 2. Each time
+through the loop, `w1` and `w2` form the key and `w3` is the
+follower.
 
 ```python exec
 id: keying-on-more-than-one-word-3
@@ -73,26 +84,22 @@ for w1, w2, w3 in zip(words, words[1:], words[2:]):
 print(len(order2[("the", "Morlocks")]), "different words have ever followed 'the Morlocks' specifically")
 ```
 
-This loop is the one from `order1` with one more list in the `zip`. It
-moves through the book three words at a time. The first two words make
-the key. The third word is the one that followed them.
+The count drops from 24 to 17. For example, `"came"` follows
+`"Morlocks"` somewhere in this text, but never immediately after
+`"the Morlocks"`. You can compare the two dictionaries by printing
+them without the surrounding `len(...)`.
 
-What do the two cells print? `order1["Morlocks"]` has 24 different words
-that have followed `"Morlocks"`. Sometimes the sentence continues with what
-the Morlocks did, like `"had"` or `"came"`. Sometimes it is just `"and"`
-or `"were"`. When we ask about `"the Morlocks"` instead, the number
-drops to 17. The extra word of context does more than add memory. It
-removes some of the choices that only made sense after a different
-word.
+Here an **n-gram** is a run of $n$ consecutive words. The first
+chain counts pairs, or **bigrams**. The second counts groups of
+three, or **trigrams**. In each case the last word is the follower.
 
-These runs of words have a name. A run of $n$ words in a row is an
-*n-gram*. A pair of words is a 2-gram, also called a *bigram*, and a run
-of three words is a 3-gram, or *trigram*. `order1` counts every bigram in
-the book. `order2` counts every trigram. A Markov chain built this way is
-often called an *n-gram model*.
+The groups overlap. In “the Palace of Green Porcelain”, `zip`
+gives us “the Palace of”, “Palace of Green” and “of Green
+Porcelain”. Each step brings in one new word.
 
-`order1` has 6,991 keys, one for every different word in the book. Does
-`order2` have more keys than that?
+So far we've counted followers of one key. Let's count the keys
+themselves. Does using a longer key give us more entries in the
+outer dictionary or fewer?
 
 ```python exec
 id: keying-on-more-than-one-word-4
@@ -107,21 +114,24 @@ What will the last line print?
 
 - True
 - False
-  - A pair of words is more particular than one word, so there should be
-    fewer pairs than words.
+  - A longer key can narrow the choices that follow it. How many
+    different pairs could end in the same word?
 ```
 
-Each word in the book can be followed by many different words, and
-every one of those makes a different pair. So there are more than three
-times as many keys. There is still a limit: the book has only 32,465
-places where three words in a row begin, and `order2` cannot have more
-keys than that.
+The first line gives 6,991 and 22,457, so the comparison prints
+`True`. A word like `"the"` can begin many different keys. Each
+key needs a follower somewhere in the text, so the 32,465 places
+where a trigram begins put a limit on the number of keys.
 
 ## Comparing what each one writes
 
-`generate()` from the last tutorial walks an `order1` chain one word at a
-time. Here it is again as `generate1`, beside a `generate2` for the
-`order2` chain.
+Each function keeps the words it starts with and adds up to 20
+more in this example. The counts act as weights, so a word seen
+four times after a key has four times the chance of a word seen
+once after that key.
+
+As you read the two lines, pick a stretch that sounds natural
+to you. Where would you expect to find an exact match in the book?
 
 ```python exec
 id: comparing-what-each-one-writes-1
@@ -156,26 +166,26 @@ print("order1:", generate1("the", 20))
 print("order2:", generate2("the", "Morlocks", 20))
 ```
 
-Run it with another seed. Then start `generate2` from a pair of your
-own, such as `("the", "Time")`. What happens if you choose a pair that
-is not in the book?
+The first line has 21 words and the second has 22. We set the
+seed once, so `generate1` takes the first 20 random draws and
+`generate2` takes the next 20.
+
+For a different opening, you could try `generate2("the", "Time", 20)`. What would `generate2("Morlocks", "zzz", 20)` return if that
+pair has no recorded follower?
 
 <details class="dl-answer"><summary>How generate2 moves its key</summary>
 
-The key is a pair. After `generate2` chooses a new word, the line
-`current = (current[1], next_word)` moves the key forward by one word.
-`current[1]` is the second word of the old key, and `next_word` is the
-word just chosen. So the key drops its older word and adds the new one.
-It always holds the *last* two words, and it never grows longer.
+In the original run, the first choice after `("the", "Morlocks")`
+is `"taken"`. In `current = (current[1], next_word)`, `current[1]`
+keeps `"Morlocks"`. The next lookup is for `("Morlocks", "taken")`.
 
-A pair that is not in the book is not a key in `order2`, so the loop
-stops before it begins, and `generate2` returns only your two words.
+If a lookup would fail, `break` ends the loop. With a missing
+starting key we get back just the two words we supplied.
 
 </details>
 
-Which line reads more like real English? `random.seed(1)` fixes where
-the random choices start, so the cell gives the same two lines every
-time it runs. Seed 1 gives this:
+Here are the original lines with seed 1 and both calls in
+their original order.
 
 > order1: the machine below grew scattered, as the eyes glared at work as
 > the heavy smell, the appearances of fire. Upon these
@@ -183,16 +193,14 @@ time it runs. Seed 1 gives this:
 > order2: the Morlocks taken my Time Machine and the latter, because it
 > happens that our consciousness moves intermittently in one hand and the
 
-The `order2` line reads more like real English, at least in stretches.
-Why? The first key, `("the", "Morlocks")`, has 17 possible next words.
-But 11 of the 20 pairs after it have only one recorded next word in the
-whole book. For long stretches, the chain is not choosing at all.
+Of the 20 pairs `generate2` looked up, 11 had only one possible
+follower. Even a long match can include choices. For instance,
+`("and", "the")` has 91 different followers in this book.
 
-"and the latter, because it happens that our consciousness moves
-intermittently in one" is not a coincidence. Those 13 words are in the
-book, in that order. Can we check? `in` looks for an exact match, so we
-have to be careful. Guess before you run the cell: which line will say
-True?
+Let's test the 13 words from `"and"` to `"one"` below. The first
+search keeps the book's line breaks. The second puts a single
+space between words, as the generator does. Would you expect
+the two searches to agree?
 
 ```python exec
 id: comparing-what-each-one-writes-check
@@ -201,26 +209,45 @@ print(phrase in book)
 print(phrase in " ".join(words))
 ```
 
-The first line says False. In `book`, a line break sits between two of
-those words, where the phrase has a space. The second line joins the
-words with single spaces, the same way `generate2` does, and says True.
+The first search prints `False`. There's a line break between
+“our” and “consciousness”. The second prints `True`, so all 13
+words appear together once we allow for spacing.
 
-The more context a chain remembers, the more often it recites a piece of
-the book it has already seen. With less context, it combines pieces of
-the book in new ways.
+Within that passage, `"consciousness moves"` could lead to
+`"intermittently"` or `"along"`. The match tells us which path
+the chain took. It didn't need to look up all 13 words at once.
+
+You could try a phrase you picked yourself by changing `phrase`.
+Keep the punctuation and capitals. For a whole-word check, a space
+at both ends of each string stops `"he"` matching inside `"the"`.
 
 ## Two words from your book
 
-Can you write `chain_from2(words)`, which builds an order-2 chain from
-any list of words? Keep your book's chain as `my_order2`. Then, with
-`random.seed(1)`, generate 20 words from the pair given for your book,
-and look for a stretch of it that is copied from the book. You can check
-a stretch with `in " ".join(my_words)`.
+The cell in your world loads the book and makes `my_words`.
+Let's see how long a match you can find.
+
+1. Can you write `chain_from2(words)` to return the counts for
+   each pair and its followers? Below the function, save the
+   result with `my_order2 = chain_from2(my_words)`.
+2. **Compare with a solution** checks the number of keys and the
+   number of different followers of your starting pair. You'll
+   need a separate run to see what the chain writes.
+3. You can adapt a copy of `generate2` under a new name. Change
+   both references to `order2` to `my_order2`. With `random`
+   imported, set `random.seed(1)` immediately before calling
+   your function with the two starting words and 20 steps.
+   When you print the result, look for 22 words in a full run.
+
+For the check, choose a few words from your output and put them
+in a string called `phrase`. You can check for it with
+`print(" " + phrase + " " in " " + " ".join(my_words) + " ")`.
+If you find a match, try extending it one word at a time at
+either end.
 
 <div class="dl-world" data-world="the-time-machine">
 
-Start from `("Time", "Traveller")`. How many different words follow that
-pair?
+Start with `("Time", "Traveller")`. How far can you extend the
+opening of your run before it leaves Wells's text?
 
 ```python exec
 id: two-words-from-your-book-1--the-time-machine
@@ -236,9 +263,13 @@ def chain_from2(words):
 ```
 
 ```hint
-`chain_from2` is the `order2` loop above, inside a function that returns
-the chain. To generate, the key is always the last two words of the
-sentence so far: `(sentence[-2], sentence[-1])`.
+The first two words in each triple give the key. What needs
+to happen to the count for the third word if you see the
+same triple again? The dictionary should be ready to return
+after the loop.
+
+If you're building a list called `sentence`, its current key
+is `(sentence[-2], sentence[-1])`.
 ```
 
 ```inputs
@@ -264,18 +295,19 @@ for _ in range(20):
     sentence.append(random.choices(list(followers.keys()), weights=list(followers.values()))[0])
 print(" ".join(sentence))
 ---
-The chain has the same 22,457 keys as `order2`, and 28 different words
-follow `("Time", "Traveller")`. With seed 1 it writes "Time Traveller
-smiled. “Are you so sure we can the spoke of a very bright red star that
-was over. As the". Its first 9 words are in the book, in that order.
+There are 22,457 keys and 28 different followers of this pair.
+With seed 1 the first nine words, from “Time Traveller” to
+“we can”, occur together. Adding “the” breaks the match. The
+pair “we can” has four different followers, so the chain had
+a choice at that point.
 ```
 
 </div>
 
 <div class="dl-world" data-world="dracula">
 
-Start from `("the", "Count")`. How many different words follow that
-pair?
+For *Dracula*, try `("the", "Count")`. Can you find a longer
+match in the middle of the output than at the start?
 
 ```python exec
 id: two-words-from-your-book-1--dracula
@@ -291,9 +323,13 @@ def chain_from2(words):
 ```
 
 ```hint
-`chain_from2` is the `order2` loop above, inside a function that returns
-the chain. To generate, the key is always the last two words of the
-sentence so far: `(sentence[-2], sentence[-1])`.
+The first two words in each triple give the key. What needs
+to happen to the count for the third word if you see the
+same triple again? The dictionary should be ready to return
+after the loop.
+
+If you're building a list called `sentence`, its current key
+is `(sentence[-2], sentence[-1])`.
 ```
 
 ```inputs
@@ -319,19 +355,18 @@ for _ in range(20):
     sentence.append(random.choices(list(followers.keys()), weights=list(followers.values()))[0])
 print(" ".join(sentence))
 ---
-*Dracula*'s chain has 85,621 two-word keys, and 55 different words
-follow `("the", "Count")`. With seed 1 it writes "the Count stayed with
-me, drowned in the limitations of sympathetic understanding. He did not
-sleep all the time come for you,". The 9 words "in the limitations of
-sympathetic understanding. He did not" are in the book, in that order.
+The chain has 85,621 keys and 55 different followers of
+“the Count”. The opening matches for five words. Starting
+again at “in the limitations” gives nine consecutive words
+through “He did not”.
 ```
 
 </div>
 
 <div class="dl-world" data-world="dubliners">
 
-Start from `("Mr", "Duffy")`, from the story *A Painful Case*. How many
-different words follow that pair?
+In *Dubliners*, try `("Mr", "Duffy")` from *A Painful Case*.
+Does the match survive the end of the first sentence?
 
 ```python exec
 id: two-words-from-your-book-1--dubliners
@@ -347,9 +382,13 @@ def chain_from2(words):
 ```
 
 ```hint
-`chain_from2` is the `order2` loop above, inside a function that returns
-the chain. To generate, the key is always the last two words of the
-sentence so far: `(sentence[-2], sentence[-1])`.
+The first two words in each triple give the key. What needs
+to happen to the count for the third word if you see the
+same triple again? The dictionary should be ready to return
+after the loop.
+
+If you're building a list called `sentence`, its current key
+is `(sentence[-2], sentence[-1])`.
 ```
 
 ```inputs
@@ -375,19 +414,20 @@ for _ in range(20):
     sentence.append(random.choices(list(followers.keys()), weights=list(followers.values()))[0])
 print(" ".join(sentence))
 ---
-*Dubliners*' chain has 43,092 two-word keys, and only 6 different words
-follow `("Mr", "Duffy")`. With seed 1 it writes "Mr Duffy abhorred
-anything which betokened physical or mental disorder. A mediæval doctor
-would have gone up on the area railings. The". Its first 15 words are
-Joyce's own, in that order.
+There are 43,092 keys. Six different words follow “Mr Duffy”.
+The opening matches Joyce for 15 words, across the full stop
+after “disorder.” and on to “would have”. The loop treats the
+full stop as part of a word, so it can carry on across a sentence
+boundary.
 ```
 
 </div>
 
 <div class="dl-world" data-world="irish-fairy-tales">
 
-Start from `("the", "Fianna")`, Fionn's band of warriors. How many
-different words follow that pair?
+The Fianna are Fionn's band of warriors. Starting with
+`("the", "Fianna")`, look for a match that includes the
+punctuation in the opening line.
 
 ```python exec
 id: two-words-from-your-book-1--irish-fairy-tales
@@ -403,9 +443,13 @@ def chain_from2(words):
 ```
 
 ```hint
-`chain_from2` is the `order2` loop above, inside a function that returns
-the chain. To generate, the key is always the last two words of the
-sentence so far: `(sentence[-2], sentence[-1])`.
+The first two words in each triple give the key. What needs
+to happen to the count for the third word if you see the
+same triple again? The dictionary should be ready to return
+after the loop.
+
+If you're building a list called `sentence`, its current key
+is `(sentence[-2], sentence[-1])`.
 ```
 
 ```inputs
@@ -431,19 +475,19 @@ for _ in range(20):
     sentence.append(random.choices(list(followers.keys()), weights=list(followers.values()))[0])
 print(" ".join(sentence))
 ---
-*Irish Fairy Tales*' chain has 40,521 two-word keys, and 24 different
-words follow `("the", "Fianna")`. With seed 1 it writes "the Fianna na
-h-Eirinn. Tales of how he ran or wriggled through the door I loved and
-would look and remark on". Its first 8 words are in the book, in that
-order.
+*Irish Fairy Tales* gives 40,521 keys. There are 24 different
+followers of “the Fianna”. The first eight words through
+“how he” match, including the full stop in `"h-Eirinn."`.
+Adding “ran” takes us away from that passage.
 ```
 
 </div>
 
 <div class="dl-world" data-world="treasure-island">
 
-Start from `("the", "captain")`. How many different words follow that
-pair?
+For *Treasure Island*, start with `("the", "captain")`. Try
+working backwards from the last word of the output. How does
+the match compare with one starting at the beginning?
 
 ```python exec
 id: two-words-from-your-book-1--treasure-island
@@ -459,9 +503,13 @@ def chain_from2(words):
 ```
 
 ```hint
-`chain_from2` is the `order2` loop above, inside a function that returns
-the chain. To generate, the key is always the last two words of the
-sentence so far: `(sentence[-2], sentence[-1])`.
+The first two words in each triple give the key. What needs
+to happen to the count for the third word if you see the
+same triple again? The dictionary should be ready to return
+after the loop.
+
+If you're building a list called `sentence`, its current key
+is `(sentence[-2], sentence[-1])`.
 ```
 
 ```inputs
@@ -487,26 +535,29 @@ for _ in range(20):
     sentence.append(random.choices(list(followers.keys()), weights=list(followers.values()))[0])
 print(" ".join(sentence))
 ---
-*Treasure Island*'s chain has 43,516 two-word keys, and 37 different
-words follow `("the", "captain")`. With seed 1 it writes "the captain
-held his Bible, and that’s what’s wrong with you. But these men down
-there, they couldn’t keep their word--no, not". The 12 words from "you."
-to "not" are in the book, in that order.
+The chain has 43,516 keys, with 37 different followers of
+“the captain”. The first four words occur together. At the
+other end, the last 12 words from `"you."` to `"not"` match.
+Keeping both hyphens in `"word--no,"` matters here.
 ```
 
 </div>
 
 ## Reflection
 
-More context makes a chain sound more like the book it learned from, but
-it writes less that is new. Less context makes it sound less like the
-book, and it writes more new combinations. Neither one is *better*.
-Suppose you want a chain that writes in an author's own voice. Then you
-want more context. For a chain that surprises you, you want less.
+Did the stretch that sounded most like the book also give you
+the longest match? A familiar turn of phrase can sound convincing
+even when the rest of the line is new.
 
-A challenge: make one sentence with `order1` and one with `order2`, from
-the same book and the same seed. Show both to a classmate without saying
-which is which. Can they tell? What gave it away?
+The notebook challenge gives you two more samples. You could
+read them aloud or ask someone else to pick the one that sounds
+more like Wells. Which words influenced the choice? The practice
+page offers a way to measure the longest match in each sample.
+
+Here the two chains take turns drawing from one random sequence.
+Changing the seed lets you try another comparison. If you also
+change the opening, choose a key with a follower. This loop looks
+up each key directly, so a missing key raises `KeyError`.
 
 ```python challenge
 import random
@@ -538,13 +589,13 @@ print("A:", " ".join(one))
 print("B:", " ".join(two))
 ```
 
-The next tutorial, [Writing style: comparing two writers with Markov
-chains](tutorial:whose-voice-is-this), asks how far that can go. Can a
-chain tell which writer wrote a passage it has never seen?
+In [Writing style: comparing two writers with Markov chains](tutorial:whose-voice-is-this)
+we'll ask whether a chain can help us identify the writer of
+a passage it hasn't seen before.
 
 ## Where to read more
 
 3Blue1Brown (2024). *Large Language Models explained briefly.*
-<https://www.youtube.com/watch?v=LPZh9BOjkQs>. A chatbot also chooses each
-next word from the words before it, but it uses far more of them than
-two or three. Grant Sanderson shows how, in eight minutes.
+<https://www.youtube.com/watch?v=LPZh9BOjkQs>. A language model
+can draw on a much longer stretch of text when choosing the next
+token. A token can be part of a word.
