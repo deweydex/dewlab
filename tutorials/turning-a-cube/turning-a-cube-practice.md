@@ -2,15 +2,29 @@
 title: "The rotation matrix: turning a cube in 3D — Practice"
 practice_for: turning-a-cube
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.21.1
 ---
 
 # The rotation matrix: turning a cube in 3D — Practice
 
-Read the matrix before you run it. The columns say where the three
-axes land, and that is usually enough to predict the picture.
+Sometimes two turns give the same outline. How could we tell
+whether a particular point ended up in the same place? We'll
+use the columns of a matrix to follow one point, then put
+several points together to draw a house.
 
 ## Reading a rotation
+
+**1.** A point starts one unit to the right of the origin,
+at $(1, 0, 0)$. After a positive quarter turn about the $y$
+axis, will it be on the positive or negative side of $z$?
+
+The first cell prints the whole matrix. To check your prediction,
+read the first number in each row, from top to bottom. Together
+they give the new position of the point.
+
+The cell also defines the functions for the next few problems.
+You can try other angles by changing the last line. The examples
+inside the answers can be copied into this cell.
 
 ```python exec
 id: reading-1
@@ -52,32 +66,30 @@ def rounded(matrix):
 print(rounded(rotate_y(math.radians(90))))
 ```
 
-**1.** Where does `rotate_y` at a quarter turn send the point
-$(1, 0, 0)$? Read it from the matrix's first column before you look at
-the printout.
-
 <details class="dl-answer"><summary>answer</summary>
 
-To $(0, 0, -1)$. The first column of $R_y(\theta)$ is
-$(\cos\theta, 0, -\sin\theta)$, and at $90°$ that is $(0, 0, -1)$. A
-point out to the right swings round to be one unit in front of the
-origin, on the negative side of $z$. The printout shows that column,
-with $0.0$ where $\cos 90°$ rounds to zero.
+The first column reads `0.0`, `0`, `-1.0`. Our point is now
+at $(0, 0, -1)$. The minus sign comes from the last row of
+`rotate_y`, where the first entry is `-sin_angle`.
+
+This is a position relative to the cube's centre. If we then
+move the centre five units ahead, the point is at depth 4.
 
 </details>
 
-**2.** What does `rotate_y` at a half turn look like, and what does it
-do to a point?
+**2.** What will a **half turn** about $y$ do to $(1, 2, 3)$?
+Try 180° in the first cell. Which entries of the matrix
+determine the signs of the new coordinates?
 
 <details class="dl-answer"><summary>answer</summary>
 
 $$\begin{bmatrix} -1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & -1 \end{bmatrix}$$
 
-It flips the sign of $x$ and of $z$ and leaves $y$ alone. A half turn
-puts everything on the opposite side, left for right and
-front for back, at the same height. The printout has a `-0.0` in one
-place, which is a very small negative number rounded to zero, and it
-counts as the $0$ in the matrix.
+The diagonal entries give us $-x$, $y$ and $-z$, so the point
+moves to $(-1, 2, -3)$. The height stays the same.
+
+Python prints `-0.0` in the bottom left. A tiny negative value
+has rounded to zero. It has the same value as `0.0`.
 
 ```python
 print(rounded(rotate_y(math.radians(180))))
@@ -85,16 +97,16 @@ print(rounded(rotate_y(math.radians(180))))
 
 </details>
 
-**3.** What is `multiply(rotate_y(0.7), rotate_y(-0.7))`? Say what it
-should be before you run it, and say why.
+**3.** Suppose we turn by $-0.7$ radians and then by $0.7$
+radians about the same axis. What should the three columns of
+`multiply(rotate_y(0.7), rotate_y(-0.7))` look like?
 
 <details class="dl-answer"><summary>answer</summary>
 
-The identity matrix, to within rounding. A turn by $0.7$ radians and
-then by $-0.7$ radians is no turn at all. Every rotation can be undone
-by the same rotation the other way. So the inverse of a rotation matrix
-is easy to write down. It is the rotation matrix for the opposite
-angle.
+The matrix on the right acts first. The negative turn takes
+each point one way and the positive turn brings it back. The
+result is the **identity matrix**, up to rounding. It has ones
+on the diagonal and zeros everywhere else.
 
 ```python
 print(rounded(multiply(rotate_y(0.7), rotate_y(-0.7))))
@@ -104,22 +116,22 @@ print(rounded(multiply(rotate_y(0.7), rotate_y(-0.7))))
 
 ## A third axis
 
-**4.** `rotate_y` leaves $y$ alone and `rotate_x` leaves $x$ alone. How
-might you write `rotate_z(angle)`, which leaves $z$ alone and turns $x$
-and $y$? Check that a quarter turn sends $(1, 0, 0)$ to $(0, 1, 0)$.
+**4.** How could we write `rotate_z(angle)` so that a quarter
+turn takes $(1, 0, 0)$ to $(0, 1, 0)$ and leaves the $z$
+coordinate alone?
 
-<details class="dl-hint"><summary>stuck? here are some steps</summary>
+You can add your function to the first cell. A second test
+would be to try a point with a non-zero $z$ coordinate. Which
+point would you choose?
 
-1. The row and column for $z$ are the ones that do nothing:
-   $[0, 0, 1]$ across the bottom and down the right.
-2. The 2D rotation matrix fills the top-left $2 \times 2$ corner.
-3. Multiply by the column $[[1], [0], [0]]$ to test it.
+<details class="dl-hint"><summary>Keeping the depth unchanged</summary>
 
-**Think about:** which of the three rotation matrices looks most like
-the 2D one, and why that one.
+The bottom row and the last column both need the numbers
+`0, 0, 1`. That leaves four places for the 2D rotation matrix.
 
-**Try this next:** does `rotate_z` at a half turn agree with
-`rotate_y` at a half turn about what happens to $x$?
+For the first test, `[[1], [0], [0]]` writes the starting point
+as a column for `multiply`. The angle in radians is
+`math.radians(90)`.
 
 </details>
 
@@ -135,24 +147,27 @@ def rotate_z(angle):
 print(rounded(multiply(rotate_z(math.radians(90)), [[1], [0], [0]])))
 ```
 
-That prints $[[0.0], [1.0], [0.0]]$. The point on the $x$ axis has
-turned onto the $y$ axis. `rotate_z` is the 2D rotation matrix with
-a $z$ row and column added, since a turn about $z$ is a turn in the
-$x$–$y$ plane, which is the plane the 2D matrix always worked in. Both
-half turns send $x$ to $-x$. They differ in which of the other two
-axes they flip.
+Python prints `[[0.0], [1.0], [0]]`. The point has moved from
+the positive $x$ axis to the positive $y$ axis. If we start at
+$(1, 0, 3)$ instead, we get $(0, 1, 3)$. The last row of the
+matrix keeps the depth at 3.
 
 </details>
 
 ## Order
 
-**5.** Is `multiply(rotate_x(a), rotate_y(b))` the same matrix as
-`multiply(rotate_y(b), rotate_x(a))`? Test it with $a = 30°$ and
-$b = 45°$, and then say in a sentence what each one does to a cube.
+**5.** Let's follow the centre of the cube's top face,
+$(0, 1, 0)$. This time the tilt about $x$ is **positive** 30°
+and the spin about $y$ is 45°.
+
+- Spin first, then tilt.
+- Tilt first, then spin.
+
+In which order does the point finish to the right of the
+centre? You can check by comparing the second columns of the
+two matrices. Why the second column for this point?
 
 <details class="dl-answer"><summary>answer</summary>
-
-They are different matrices.
 
 ```python
 tilt = rotate_x(math.radians(30))
@@ -161,18 +176,29 @@ print(rounded(multiply(tilt, spin)))
 print(rounded(multiply(spin, tilt)))
 ```
 
-The first spins the cube on its own vertical axis and then tips the
-whole turntable towards you. The second tips the cube first, and then
-spins the tipped cube about the vertical axis of the room, so its own
-axis moves round in a circle. Matrix multiplication is not commutative,
-and here the difference is something you can see.
+The starting point has a 1 in the second position and zeros
+elsewhere. Multiplying by that column picks out the second
+column of the matrix.
+
+In `multiply(tilt, spin)` the spin acts first. The point is
+on the spin axis, so it stays put until the tilt moves it
+away from the camera. The second column gives approximately
+$(0, 0.866, 0.5)$.
+
+In `multiply(spin, tilt)` the tilt acts first. Now the point
+is off the axis when the spin begins. It ends up to the
+right, at about $(0.354, 0.866, 0.354)$.
 
 </details>
 
 ## Shapes
 
-**6.** `rotate_y(angle)` is 3×3, and the cube is 3 rows of 8. What
-shape is `multiply(rotate_y(angle), cube)`?
+**6.** A rotation matrix has three rows and three columns.
+The cube has eight corners, each written as a column of three
+coordinates.
+
+The cell below uses `len(turned)` to count the rows and
+`len(turned[0])` to find the length of the first row.
 
 ```python exec
 id: shapes-1
@@ -186,51 +212,66 @@ print(len(turned), "rows of", len(turned[0]))
 What will the cell print?
 
 - 3 rows of 3
-  - The rotation is 3×3.
+  - The rotation has three columns. Which matrix supplies the columns of points?
 - 3 rows of 8
-  - The cube has 8 corners.
+  - Each corner keeps its own column after the turn.
 - 8 rows of 3
-  - There are 8 points of 3 numbers each.
+  - There are eight points. Does the code store one per row or one per column?
 ```
+
+Once you have the two numbers, what does each tell you about
+the turned cube?
 
 <details class="dl-answer"><summary>answer</summary>
 
-3 rows of 8. A 3×3 times a 3×8 is a 3×8: the inner 3s match, and the
-outer numbers give the shape. It has to be, because the answer is still
-8 corners, each with an $x$, a $y$ and a $z$.
+The cell prints `3 rows of 8`. The three rows give $x$, $y$
+and $z$. Each of the eight columns still represents one corner.
+In the product of a $3 \times 3$ matrix and a $3 \times 8$ matrix,
+the two inner 3s match and the outer numbers give the shape
+of the result.
 
 </details>
 
 ## A wireframe of your own
 
-**7.** A house is a box with a roof. Make the box 2 wide, 1.5 tall and 2
-deep, from $y = -1$ to $y = 0.5$, and put the ridge of the roof along
-the middle, at $y = 1.25$. Can you write its corners and edges, and
-draw it turned 30° and moved 7 units out?
+**7.** Let's draw a house. You could sketch it first and
+number the corners, or start with the cube from problem 6 and
+decide which coordinates to change.
+
+- The walls form a box two units wide and two units deep.
+  Both $x$ and $z$ run from $-1$ to $1$. The walls rise from
+  $y = -1$ to $y = 0.5$.
+- The ridge is the line along the top of the roof. It runs
+  from front to back at $x = 0$ and $y = 1.25$.
+
+How many extra points and edges will the roof need? Try
+turning the house 30° about $y$ and then moving it seven
+units ahead.
+
+Running the cell in problem 6 makes `plt`, `rotate_y`,
+`multiply`, `move` and `project` available here.
 
 ```python exec
 id: wireframe-1
 ```
 
-<details class="dl-hint"><summary>stuck? here are some steps</summary>
+<details class="dl-hint"><summary>Joining the roof to the walls</summary>
 
-1. Draw it on paper first, and number the corners: 0 to 3 round the
-   bottom, 4 to 7 round the top of the box, and 8 and 9 for the two
-   ends of the ridge.
-2. The box has 12 edges, like the cube. The roof adds 5: two lines up
-   to each end of the ridge, and the ridge itself.
-3. `draw_edges` uses the cube's `edges`, so write a `draw_shape` that
-   takes its own list of edges.
+One way to number the corners is to start with 0 to 3 round
+the base and 4 to 7 round the tops of the walls. Each end of
+the ridge joins two corners at the same depth.
 
-**Think about:** how many corners and edges does your own shape have?
-Can you count them before you write them?
+The function `draw_edges` uses the cube's list of edges. You
+could adapt its loop to use your list instead, passing it to a
+function such as `draw_shape(points, shape_edges)`.
 
 </details>
 
 <details class="dl-answer"><summary>answer</summary>
 
-Here is one answer. Yours may be different and work too. The house has
-10 corners and 17 edges.
+The box has eight corners and twelve edges. The roof adds two
+points and five edges, four slopes and the ridge itself. That
+gives ten columns of coordinates and seventeen pairs to join.
 
 ```python
 house = [
@@ -261,16 +302,25 @@ Each joins the two top corners at its own end.
 
 ## From earlier
 
-**8.** From *Inverse matrices: undoing a transformation*. What undoes
-`rotate_y(angle)`? Check your answer with `multiply`.
+**8.** In problem 3 we undid a turn by changing the sign of
+the angle. Suppose we have the matrix but don't know the
+angle. Could we undo the turn by swapping its rows and columns?
+
+In the first cell, you can set `turn = rotate_y(0.7)` and
+try `print(rounded(multiply(transpose(turn), turn)))`.
+Which result would show that the two transformations undo
+one another?
 
 <details class="dl-answer"><summary>answer</summary>
 
-`rotate_y(-angle)`, the same turn the other way. It is also the
-transpose of `rotate_y(angle)`: swapping rows and columns changes the
-signs of the two sines and leaves the cosines alone. So
-`multiply(rotate_y(-0.7), rotate_y(0.7))` is the identity, apart from
-rounding, as in problem 3. A turn has determinant 1, so it never
-flattens anything, and it can always be undone.
+The product is the identity matrix to the precision shown.
+Transposing `rotate_y` swaps the two sine entries, one positive
+and one negative. The cosine entries stay on the diagonal.
+That's exactly what changing the sign of the angle does.
+
+For a rotation, the transpose is the
+[inverse](tutorial:undoing-it). To see why we need to know
+what kind of matrix we have, imagine doubling every coordinate.
+What would the transpose of that diagonal matrix do?
 
 </details>

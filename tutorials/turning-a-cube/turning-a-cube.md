@@ -1,7 +1,7 @@
 ---
 title: "The rotation matrix: turning a cube in 3D"
 year: "2026-2027"
-version: 2026.09.26.2
+version: 2026.12.21.1
 worlds:
   starships: Starships, and the structures they are built from.
   pixel-art: Pictures made of small squares, the way a screen draws them.
@@ -19,21 +19,26 @@ covers:
 
 # The rotation matrix: turning a cube in 3D
 
-[Perspective projection: dividing by
-depth](tutorial:a-point-on-the-screen) projected a road of posts, and
-[3D animation: a camera and a ball in orbit](tutorial:a-ball-in-orbit)
-projected a ball, one point at a time. A cube is eight points. The
-interesting part is not the points but the lines between them, and what
-happens to the whole shape when it turns. Every 3D game turns things
-thousands of times a second: a wheel, a door, a whole world as the
-player looks round. Every one of those turns is a matrix, and the
-`multiply` you built in [Matrix multiplication: rows times columns](tutorial:multiplying-grids)
-does all the work.
+Imagine putting a sticker on one corner of a plain cube and
+turning the cube a quarter turn on a table. The outline can
+look exactly as it did before. Where has the sticker gone?
+
+Let's follow one corner through a turn. Once we can do that,
+we can use the same matrix to turn all eight corners together.
+We'll also see why a change to the order of two
+operations can send the whole cube off to the side.
 
 ## Eight corners, twelve edges
 
-Here is a cube. Each side is two units long, and its centre is at
-$(0, 0, 0)$, so every corner is made of $-1$s and $1$s:
+The camera is at the ***origin***, $(0, 0, 0)$, looking along
+the positive $z$ axis. Positive $x$ is to the right and positive
+$y$ is up. As in [the road of posts](tutorial:a-point-on-the-screen),
+we'll divide by depth to find where each point appears on screen.
+
+For now the cube is centred at the origin too. Each edge is two
+units long, so each coordinate of a corner is either $-1$ or $1$.
+This first cell stores the corners and the lines that join them.
+It doesn't draw anything yet.
 
 ```python exec
 id: eight-corners-twelve-edges-1
@@ -49,23 +54,21 @@ edges = [(0, 1), (1, 2), (2, 3), (3, 0),   # the square at the front
          (0, 4), (1, 5), (2, 6), (3, 7)]   # the four joining them
 ```
 
-There are two lists. Here is what each holds:
+Each **column** of `cube` is one corner. Reading down column 0
+gives $(-1, -1, -1)$. Let's put the sticker there. The opposite
+corner is in column 6 at $(1, 1, 1)$.
 
-- `cube` is three rows, one for each coordinate, and eight columns, one
-  for each corner. Column 0 is the corner $(-1, -1, -1)$. Read down the
-  first entry of each row. Column 6 is $(1, 1, 1)$, the opposite corner.
-- `edges` says which corners to join, by their column numbers. `(0, 1)`
-  joins corner 0 to corner 1. A cube has twelve edges: four round the
-  front, four round the back, and four joining the two.
+The pairs in `edges` tell us which columns to join. For example,
+`(0, 1)` joins the first two corners. Four edges go round the
+front square, four round the back and four connect the two.
 
-This is the layout the F's corners had in [Matrix multiplication: rows times columns](tutorial:multiplying-grids#every-corner-at-once), with a third row
-because each point now has a depth. With that layout, one
-multiplication moves every corner.
+We used [one column per corner](tutorial:multiplying-grids#every-corner-at-once)
+for the letter F. Here the third row adds depth. To get the
+whole cube in front of the camera, `move` adds 5 to that row.
 
-The cube is sitting exactly where the camera stands, so before anything
-can be projected it has to be pushed out in front. `move` adds a fixed
-amount to every coordinate. `project` is the divide from the first
-tutorial of this series, done to a whole row of points at once:
+Then `project` pairs each $x$ with its own depth using `zip`
+and does the same for $y$. What do you expect at the start of
+each printed row for our sticker?
 
 ```python exec
 id: eight-corners-twelve-edges-2
@@ -80,15 +83,13 @@ def project(points):
 print(project(move(cube, 0, 0, 5)))
 ```
 
-Let's read one of those numbers. Corner 0 was $(-1, -1, -1)$. After
-`move(cube, 0, 0, 5)` it is $(-1, -1, 4)$. Only $z$ changed. After
-`project` it is $(-1/4, -1/4) = (-0.25, -0.25)$, the first entry in
-each of the two rows printed. Corner 4, directly behind it, was
-$(-1, -1, 1)$, moves to $(-1, -1, 6)$, and projects to
-$(-0.167, -0.167)$. It is closer to the centre, because it is further away.
+Both rows start with `-0.25`. Corner 0 has moved to
+$(-1, -1, 4)$, so each of the first two coordinates is divided
+by 4.
 
-These are sixteen numbers, and not much of a cube yet. The twelve edges
-between them make it a cube:
+Corner 4 has the same $x$ and $y$ but is two units further
+ahead. Its screen coordinates are both $-1/6$, about $-0.167$.
+Which square will appear inside the other when we join the points?
 
 ```python exec
 id: eight-corners-twelve-edges-3
@@ -107,72 +108,75 @@ def draw(points, color="C0"):
 draw(move(cube, 0, 0, 5))
 ```
 
-The front face is the bigger square. The back face is the smaller one
-inside it, because it is two units further away. Nothing here drew a
-cube. Twelve straight lines were drawn between projected corners, and
-your eye did the rest. A drawing made only of lines like this is called
-a ***wireframe***, and every 3D model starts as one, whether it
-becomes a game character or a car.
+The larger square is the front face. Its width on screen is
+$2/4$, while the back face has width $2/6$. We can see every
+edge, even the ones a solid face would hide. This kind of line
+drawing is called a ***wireframe***.
 
 ### Your turn
 
-What does the cube look like from further away? Try pushing it out to
-depth 20 instead of 5. And what happens if you move it sideways as
-well, say two units to the right, so that you are no longer looking at
-it straight on?
+You can use the empty cell to explore either change.
+
+- **Further away.** Try `draw(move(cube, 0, 0, 20))`.
+  How do the widths of the two squares compare now?
+- **Off to one side.** Try `draw(move(cube, 1, 0, 5))`.
+  The left edge of each square now lies on the same line.
+  Which coordinate makes that happen?
 
 ```python exec
 id: eight-corners-twelve-edges-4
-hint: draw(move(cube, 0, 0, 20)) for the first. Compare the sizes of the two squares.
+hint: At depth 20 the faces are at 19 and 21. For the sideways move, try adding 1 to the x coordinates of corners 0 and 4.
 ```
 
-Far away, the two squares are nearly the same size and the cube looks
-flat. That is also why a photograph taken with a zoom lens from far
-away looks flat, and one taken up close does not.
+<details class="dl-answer"><summary>Checking the two views</summary>
+
+Further away, the widths are $2/19$ and $2/21$. The front
+square is now about 11% wider than the back one. At the original
+position it was 50% wider.
+
+Moving one unit right changes the left corners' $x$ coordinates
+from $-1$ to 0. Dividing zero by 4 or by 6 still gives zero,
+so the two left edges overlap.
+
+</details>
 
 ## A matrix that turns
 
-In [the playground of 2×2
-matrices](tutorial:what-a-matrix-does-to-a-picture#a-playground),
-`turn = [[0, -1], [1, 0]]` turned the F a quarter turn. That was one fixed angle. For any angle
-$\theta$, the matrix that turns the plane by that angle is
+In the [matrix playground](tutorial:what-a-matrix-does-to-a-picture#a-playground),
+`turn = [[0, -1], [1, 0]]` turned the F anticlockwise by 90°.
+For an angle $\theta$ (theta), the ***rotation matrix*** is
 
 $$R(\theta) = \begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}$$
 
-This is the ***rotation matrix***. Read its columns the way you did in
-that playground:
+The first column tells us where $(1, 0)$ lands. The second
+tells us where $(0, 1)$ lands. At 90° the cosine is zero and
+the sine is one. That gives the columns $(0, 1)$ and $(-1, 0)$
+from `turn`.
 
-- The first column is where $(1, 0)$ lands: at $(\cos\theta, \sin\theta)$,
-  which is the point on the unit circle at angle $\theta$.
-- The second column is where $(0, 1)$ lands: a quarter turn further
-  round.
-- Put in $\theta = 90°$, so $\cos\theta = 0$ and $\sin\theta = 1$, and
-  the two columns are $(0, 1)$ and $(-1, 0)$. Those are the columns of
-  `turn`. That matrix was this one with one angle filled in.
-
-In three dimensions, a turn about the vertical axis is like a
-turntable: $y$ stays the same, and $x$ and $z$ change into each other.
-An ***axis*** is the line something turns around, the way a wheel turns
-around its axle. So the matrix is the 2D one with an extra row and
-column that do nothing:
+Now imagine the cube on a turntable. The ***axis*** is the line
+it turns around. Here it's the vertical line through the centre
+of the cube. Every point keeps its height $y$, while $x$ and $z$
+can change.
 
 $$R_y(\theta) = \begin{bmatrix} \cos\theta & 0 & \sin\theta \\ 0 & 1 & 0 \\ -\sin\theta & 0 & \cos\theta \end{bmatrix}$$
 
-Look at the minus sign. In the 2D matrix it was top right. Here it is
-bottom left. That is not a mistake. Take a moment here, because it
-surprises almost everybody.
+To see what the minus sign does, let's try a positive quarter
+turn. Each column gives the new position of a point one unit
+along an axis.
 
-The three axes go round in a circle: $x$, then $y$, then $z$, then back
-to $x$. A turn in 2D takes $x$ towards $y$. A turn about the $x$ axis
-takes $y$ towards $z$, one step along the circle, so it has the same
-pattern as 2D. But a turn about the $y$ axis takes $z$ towards $x$, and
-in the matrix the $z$ row comes after the $x$ row. The pair is written
-in the opposite order, so the minus sign moves to the other corner.
+- The first sends $(1, 0, 0)$ to $(0, 0, -1)$. The right side
+  turns towards us once the cube is out in front.
+- The middle column keeps $(0, 1, 0)$ in place.
+- The last sends $(0, 0, 1)$ to $(1, 0, 0)$. The back turns
+  towards the right.
 
-To apply it we need `multiply`, from [Matrix multiplication: rows times
-columns](tutorial:multiplying-grids). The cell below writes it out
-again, as it was there, so that everything this page uses is in front
-of you:
+So a quarter turn takes $(x, y, z)$ to $(z, y, -x)$. Where
+will that put our sticker at $(-1, -1, -1)$ before we move
+the cube out in front?
+
+The next cell defines the functions from
+[Matrix multiplication](tutorial:multiplying-grids). Running
+it makes `multiply` available for the rest of the page.
 
 ```python exec
 id: a-matrix-that-turns-1
@@ -190,6 +194,11 @@ def multiply(a, b):
     return [[dot(row, col) for col in bt] for row in a]
 ```
 
+Let's start with a smaller turn. Python's sine and cosine
+functions take angles in radians, so `math.radians(30)` converts
+30° for us. Each column of `turned` holds one corner after
+the turn.
+
 ```python exec
 id: a-matrix-that-turns-2
 def rotate_y(angle):
@@ -202,44 +211,39 @@ turned = multiply(rotate_y(math.radians(30)), cube)
 draw(move(turned, 0, 0, 5))
 ```
 
-Notice the order. The cube is turned first, while it is still centred
-on the origin, and moved out to depth 5 afterwards. The ***origin*** is
-the point $(0, 0, 0)$. A turn is always about the origin, because the
-origin is the one point every matrix leaves alone. What happens if you
-use the opposite order, and turn the cube after moving it?
+Here we turn the cube while its centre is at the origin, then
+move it five units ahead. What if we move it first?
+
+The next cell uses 15° to keep the picture within the axes.
+For a fair comparison, try 15° in the cell above too. Watch
+where the centre of the cube goes.
 
 ```python exec
 id: a-matrix-that-turns-3
 draw(multiply(rotate_y(math.radians(15)), move(cube, 0, 0, 5)))
 ```
 
-Now the cube moves off to the side. It is being turned about the
-camera, not about its own centre. Keep going, a few degrees at a time,
-and it would go all the way round the camera, behind it, and come back.
+Turning first leaves the centre at the origin. After the move,
+it's at $(0, 0, 5)$, straight ahead.
 
-The ball's orbit in [the last
-tutorial](tutorial:a-ball-in-orbit#a-ball-in-orbit) was the other order.
-Its circle had its centre 5 units ahead of the camera. The ball was a
-point 2 units from the origin, turned, and then moved out 5. So the order decides
-where the centre of the circle is. Turn and then move, and the circle
-goes round a centre out in front. Move and then turn, and the circle
-goes round the camera.
+Moving first puts the centre at $(0, 0, 5)$ **before** the turn.
+The axis still passes through the camera. The centre swings
+round it to about $(1.29, 0, 4.83)$, so the cube appears on the
+right. This is the start of an [orbit](tutorial:a-ball-in-orbit#a-ball-in-orbit)
+around the camera. Our `project` function assumes positive depths,
+so it won't give a reliable picture all the way round.
 
 ### Your turn
 
-`rotate_y` turns about the vertical axis. A nod forwards and
-back is a turn about the $x$ axis: $x$ stays the same, and $y$ and $z$
-change into each other. How might you write `rotate_x(angle)`? Here are
-some small steps:
+How could we make the cube tip about the $x$ axis instead?
+This time $x$ stays fixed. A positive quarter turn takes the
+centre of the top face, $(0, 1, 0)$, to the centre of the back
+face, $(0, 0, 1)$.
 
-1. Start from the 2D rotation matrix, not from `rotate_y`. A turn
-   about $x$ takes $y$ towards $z$, in the same order as 2D, so the
-   minus sign stays top right.
-2. Decide which row and which column should be the ones that do
-   nothing. For `rotate_y` it was the middle row and column, because
-   $y$ was left alone.
-3. Put a 1 where that row and column cross, and zeros along the rest
-   of them.
+You could build `rotate_x(angle)` by deciding where those three
+unit steps go, or fit the 2D rotation into the rows and columns
+for $y$ and $z$. The two cases below let you test your function
+at zero and at a quarter turn.
 
 ```python exec
 id: a-matrix-that-turns-4
@@ -260,22 +264,31 @@ def rotate_x(angle):
             [0, s, c]]
 ```
 
-A quarter turn about $x$ should send the top of the cube, $(0, 1, 0)$,
-to the back, $(0, 0, 1)$:
+The next cell uses your definition of `rotate_x`. Comparing
+with a solution runs the solution in a separate copy. If you'd
+like to use that version, you can copy it into the cell above
+and run it there first.
+
+How close does the quarter turn come to $(0, 0, 1)$?
 
 ```python exec
 id: a-matrix-that-turns-5
 print(multiply(rotate_x(math.radians(90)), [[0], [1], [0]]))
 ```
 
-The middle number is about $6 \times 10^{-17}$. That is 0, apart from
-the rounding in `math.cos`.
+The middle number is about $6 \times 10^{-17}$. The exact cosine
+of 90° is zero. Python's calculation uses an approximation to
+the angle, so we see a small rounding difference.
 
 ## A flip-book
 
-In the last tutorial, we saw that a moving picture is many still
-pictures, or **frames**, shown one after another. Here are twelve
-frames of the cube, each turned 30° further than the last:
+As with [the ball in orbit](tutorial:a-ball-in-orbit), we can
+draw a sequence of still pictures, or **frames**. Here we turn
+the cube 30° between pictures. `plt.sca(frame)` selects the
+part of the figure to draw in.
+
+The sticker is imaginary. Can you follow corner 0 from the
+first picture to the one labelled 90°?
 
 ```python exec
 id: a-flip-book-1
@@ -289,18 +302,20 @@ for index, frame in enumerate(frames.flat):
     frame.set_title(f"{round(math.degrees(angle))}°")
 ```
 
-At 90° the picture is the same as at 0°, because a different face has
-turned to the front and a cube's faces are all alike. Halfway between,
-at 45°, it is at its widest, with two faces showing. A game does
-exactly this, sixty times a second. It uses the same eight columns,
-multiplied by a slightly different matrix each time, then divided and
-drawn. When a game feels smooth, that is because it manages sixty of these every
-second. When it stutters, it has fallen behind.
+At 90° our sticker has moved from $(-1, -1, -1)$ to
+$(-1, -1, 1)$ before we add the depth. That's where corner 4
+started. On screen, the sticker would have moved from the
+bottom left of the larger square to the bottom left of the
+smaller one. The outline repeats because another face has
+taken the place of the first.
 
-Here are the pages turned for you. `FuncAnimation` did the same job for
-the ball in the last tutorial. This time each frame moves twelve lines,
-one for each edge. `draw_step` does what one pass of the flip-book's
-loop did, with a smaller angle between frames:
+For a closer look between frames, you could change `/ 12` to
+`/ 24` in the angle calculation. The twelve pictures now start
+at 0°, 15°, 30° and 45°. Which vertical edges line up at 45°?
+
+Let's turn the pages. The animation sets up twelve lines, one
+per edge. At each step `draw_step` finds the new screen positions
+of the corners. Then `set_data` moves the two ends of each line.
 
 ```python exec
 id: a-flip-book-2
@@ -321,30 +336,29 @@ def draw_step(step):
 FuncAnimation(figure, draw_step, frames=48, interval=60)
 ```
 
-Two things are new compared with the ball:
+Each step advances the angle by $360/48 = 7.5$ degrees. The
+last frame shows 352.5°. The step back to the first picture
+completes the turn.
 
-- The twelve lines are made once, before the animation starts, and
-  each frame only moves them with `set_data`. That is faster than
-  drawing new lines every frame, and it is how animation is usually
-  done: set everything up once, then change a little each frame.
-- The angle is $2\pi / 48$ times the frame number, so after 48 frames
-  the cube has turned exactly once. When the animation loops back to
-  the first frame, the cube is where it started, and the join is
-  invisible.
-
-Change the two 48s to 96 and the cube turns more slowly and more
-smoothly. Change `rotate_y` to your own `rotate_x` and it tumbles
-forwards instead.
+You can change both 48s to 96 to take twice as many steps at
+the same time interval. Or try `rotate_x` in place of `rotate_y`
+inside `draw_step`. Which way does the top of the cube move
+at the start?
 
 ## Two turns at once
 
-A cube spinning on a turntable, seen straight on, never shows you its
-top. To look down on it a little, tilt it about $x$ as well, by a fixed
-angle, and keep the spin about $y$ going at the same time. Two
-matrices, applied one after the other, make one matrix, their product.
-When we put two turns together like this, we are ***composing*** them.
-The output of one turn goes straight into the next, the way the output
-of one function can go straight into another.
+Let's tip the turntable towards us so we can see the top face
+as the cube spins. We'll use a fixed tilt of **−25°** about
+$x$. The negative sign matters here. A positive quarter turn
+sent the top towards the back.
+
+Putting two transformations together is called ***composing***
+them. With points written as columns, the matrix closest to
+the points acts first. So `multiply(tilt, rotate_y(angle))`
+spins the cube first and then tilts it.
+
+The four pictures use spins of 0°, 30°, 60° and 90°. Watch the
+edges that were vertical before we tilted the turntable.
 
 ```python exec
 id: two-turns-at-once-1
@@ -359,24 +373,34 @@ for index, frame in enumerate(frames.flat):
     frame.set_yticks([])
 ```
 
-`multiply(tilt, rotate_y(angle))` spins first and tilts second, because
-the matrix nearest the points is the one that acts first. That is the
-one you want here. It spins the cube on its own vertical axis, then tips
-the whole turntable towards the camera.
-
 ### Your turn
 
-What does `multiply(rotate_y(angle), tilt)` do instead, with the two
-swapped? Draw the same four frames and compare them. [Order
-matters](tutorial:multiplying-grids#order-matters) said that $AB$ and
-$BA$ are different matrices. Here is what the difference looks like.
+What if we tilt the cube first, then spin it about the room's
+vertical axis? You can copy the four-frame cell and change just
+the line that sets `both` to use `multiply(rotate_y(angle), tilt)`.
+
+Which picture would you expect to stay the same? The example in
+[Order matters](tutorial:multiplying-grids#order-matters) shows
+how swapping two matrices can change the result.
 
 ```python exec
 id: two-turns-at-once-2
-hint: Copy the cell above and swap the two arguments to multiply. Watch which axis the cube spins about.
+hint: Follow the centre of the top face. Does a spin about the vertical axis move that point before the tilt? What about after it?
 ```
 
-<details class="dl-answer"><summary>the same in NumPy</summary>
+<details class="dl-answer"><summary>Following the top face</summary>
+
+At 0° there's only the tilt, so both orders give the same view.
+In the original order, the centre of the top face lies on the
+spin axis before the tilt. It ends up in the same place in
+every picture.
+
+In the new order, tilting first moves that point off the spin
+axis. The spin now carries it round in a circle.
+
+</details>
+
+<details class="dl-answer"><summary>The 30° turn in NumPy</summary>
 
 In [NumPy](tutorial:matrices-in-numpy), `@` turns all eight corners at
 once, and adding a column moves them:
@@ -393,34 +417,44 @@ screen = moved[:2] / moved[2]
 print(np.round(screen[:, 0], 3))
 ```
 
-`np.array([[0], [0], [5]])` is a column, and NumPy adds it to every
-column of the cube, so every corner moves 5 in $z$. `moved[:2] /
-moved[2]` divides the $x$ and $y$ rows by the $z$ row. Corner 0 lands
-at $(-0.295, -0.216)$, the same place `draw` puts it.
+NumPy adds the column `[[0], [0], [5]]` to every column of the
+rotated cube. Each corner moves five units along $z$. Then
+`moved[:2] / moved[2]` divides each $x$ and $y$ by its own depth.
+The cell prints `[-0.295 -0.216]`, the screen coordinates of
+corner 0 rounded to three decimal places.
 
 </details>
 
 ## Your world
 
-A shape of your own, turned, in the world you chose.
+Would you like to design a tower for a starship or explore how
+a flat letter looks from different angles? Both challenges use
+`rotate_y` and `multiply` from earlier on this page.
 
 <div class="dl-world" data-world="starships">
 
-A spire is a square tower with a pointed roof. Make the tower 1 unit
-wide and 3 units tall, from $y = -2$ to $y = 1$, and put the point of
-the roof at $y = 2.5$. Can you write its corners and edges, and draw
-it turned 30°?
+Imagine a communications tower on the deck of a starship.
+How many corners and edges will you need for its wireframe?
+
+The tower has a square base one unit wide, centred on the $y$
+axis. Its walls run from $y = -2$ to $y = 1$. The tip of the
+roof is at $(0, 2.5, 0)$.
+
+Try drawing the tower after a 30° turn about $y$ and a move
+seven units along $z$. You could start with the walls and add
+the roof once you have the walls in place.
 
 ```python exec
 id: cube-your-world--starships
 ```
 
 ```hint
-Number the corners: 0 to 3 round the bottom, 4 to 7 round the top of
+title: Joining the roof to the tower
+One numbering uses 0 to 3 round the bottom, 4 to 7 round the top of
 the tower, and 8 for the point. The edges are the two squares, the four
 sides between them, and four lines from the top square to the point.
-`draw_edges` uses the cube's `edges`, so write a small `draw_shape` that
-takes its own list.
+The function `draw_edges` uses the cube's `edges`. You can adapt
+its loop for a `draw_shape` function that takes its own list.
 ```
 
 ```solution
@@ -470,19 +504,28 @@ def draw_shape(points, shape_edges, depth=7):
 plt.figure(figsize=(4, 4))
 draw_shape(multiply(rotate_y(math.radians(30)), spire), spire_edges)
 ---
-Here is one answer. Yours may be different and work too. The spire has
-9 corners and 16 edges. `draw_shape` moves each corner 7 units out and
-divides, in one step. The tower was turned before it was moved, so it
-turns on the spot.
+The two squares give us eight corners. The tip makes nine.
+The tower has twelve edges before we join the four upper
+corners to the tip, giving sixteen in all.
+
+In `draw_shape`, adding 7 to each $z$ before dividing has the
+same effect as moving the tower out after the turn. The tip
+lies on the axis, so it stays directly above the centre of
+the picture. That's one way to check the drawing at another angle.
 ```
 
 </div>
 
 <div class="dl-world" data-world="pixel-art">
 
-A sprite is painted on a card. Here is the F from the matrices series,
-flat, with its middle at the origin. What happens to it as the card
-turns about the vertical axis, by 0°, 30°, 60° and then 90°?
+Imagine the letter F painted on a flat card. The card turns
+about a vertical line through its middle. Which side comes
+closer to us as it turns from 0° to 90°?
+
+The starter sets up the outline and joins the last corner back
+to the first. It doesn't draw the card yet. Try drawing four
+views at 0°, 30°, 60° and 90°, moving the card eight units
+ahead after each turn.
 
 ```python exec
 id: cube-your-world--pixel-art
@@ -492,9 +535,13 @@ card_edges = [(k, (k + 1) % len(outline)) for k in range(len(outline))]
 ```
 
 ```hint
-`multiply(rotate_y(angle), card)` turns the card. Move it 8 units out
-before dividing, and draw the four frames side by side with
-`plt.subplots(1, 4)`.
+title: Drawing the outline
+The cube's `draw_edges` uses the cube's own list of edges.
+You can adapt its loop to use `card_edges` instead.
+
+For each angle, `multiply(rotate_y(math.radians(degrees)), card)`
+turns the points. Then `move` and `project` give you the screen
+positions. Try `plt.subplots(1, 4)` for four pictures side by side.
 ```
 
 ```solution
@@ -538,29 +585,32 @@ for frame, degrees in zip(frames, [0, 30, 60, 90]):
     frame.set_aspect("equal")
     frame.set_title(f"{degrees}°")
 ---
-The F gets narrower as the card turns, and the side turning away is
-drawn a little smaller than the side turning towards you. At 90° the
-card is edge on, and the F is a single vertical line. A sprite in a
-game is often a card like this, turned to face the camera every frame
-so that you never see it edge on.
+The right side comes towards us. Each corner starts at $z = 0$,
+so the change in depth is `-sin_angle * x`. Positive $x$ gives
+a smaller depth during this turn. The right end of the top bar
+appears higher than the left.
+
+At 90° we see the card edge on. The whole outline looks like
+one vertical line. For a further test, try 180° in place of 90°.
+Which way will the F face?
 ```
 
 </div>
 
 ## Reflection
 
-We used eight columns of numbers, a list of which to join, and a matrix. Was
-there a moment where the cube stopped being sixteen numbers and started
-being a cube? For most people it is the first `draw`, which is worth
-noticing, because nothing changed in the numbers at that moment.
+A sticker let us tell two identical outlines apart. Could you
+choose a point on the cube that would stay put throughout the
+spin? What would happen to that point if you moved the cube
+first?
 
-A turn was a matrix. A move was not. `move` added a number to every
-coordinate, and there is no 3×3 matrix that does that, because every
-one of them leaves the origin where it is. The next tutorial,
-[Homogeneous coordinates and the projection
-matrix](tutorial:the-fourth-number), fixes that with a trick that looks
-like cheating. Then it uses the same trick on the perspective divide
-itself.
+Every $3 \times 3$ matrix sends the column $(0, 0, 0)$ back to
+zero. Yet `move(cube, 0, 0, 5)` takes the cube's centre from
+the origin to $(0, 0, 5)$. How could we include that move in
+a matrix calculation?
+
+[Homogeneous coordinates and the projection matrix](tutorial:the-fourth-number)
+introduces a fourth coordinate so we can combine turns and moves.
 
 ## Where to read more
 
