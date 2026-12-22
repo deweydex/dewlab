@@ -2,7 +2,7 @@
 title: "A Markov chain from a whole book: a dictionary of dictionaries — Practice"
 practice_for: a-chain-reads-a-book
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.22.1
 datasets: [the-time-machine, dracula, dubliners, irish-fairy-tales, treasure-island, the-war-of-the-worlds, frankenstein, a-princess-of-mars, the-lost-world, pride-and-prejudice]
 worlds:
   the-time-machine: The Time Machine, by H. G. Wells (1895), a journey to the far future.
@@ -14,13 +14,17 @@ worlds:
 
 # A Markov chain from a whole book: a dictionary of dictionaries — Practice
 
-Each answer is hidden until you open it. Write something down first,
-even a guess, and then open the answer to compare.
+How often does the chain have a choice? We can count the words
+that have just one follower, or we can follow a run and see how
+often we meet those words. Do you expect the answers to agree?
 
 ## Tools
 
-Run this cell first. It loads *The Time Machine*, cleans it, and builds
-its chain, with the two functions from the end of the tutorial.
+Running this cell sets up the examples from *The Time Machine*.
+It gives us the original file (`raw`), the text between the markers
+(`book`), the list of words (`words`) and their chain (`next_words`).
+You can start with the text, try a few runs or go straight to
+**Your world** to compare books.
 
 ```python exec
 id: tools-1
@@ -65,8 +69,8 @@ print(len(words), "words,", len(next_words), "different")
 
 ## Cleaning the text
 
-**1.** How many characters shorter is `book` than `raw`? What are those
-missing characters?
+**1.** How many characters did we remove from `raw` to get `book`?
+Which parts of the file does that difference include?
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -74,21 +78,22 @@ missing characters?
 print(len(raw) - len(book))
 ```
 
-19,377. That is Project Gutenberg's own header and licence, at both ends
-of the file, plus the marker lines and the empty lines that `.strip()`
-removed. None of it is H. G. Wells's writing.
+We removed 19,377 characters. They include the header, licence,
+marker lines and whitespace at the ends. One closing credit
+remains. You can see it with `print(book[-100:])`.
 
-Try the same on `dracula.txt`: it loses 19,318 characters. Every file in
-this series carries the same licence, so each one loses almost the same
-amount.
+The same calculation for `dracula.txt` gives 19,318. The marker
+lines let us use the same method even when the lengths differ.
 
 </details>
 
-**2.** *The Time Machine* has sixteen numbered chapters. Each chapter
-heading is a line with nothing on it but a Roman numeral, like `XII`. The
-table of contents near the top is different: there, each numeral shares
-a line with the chapter's title. Can you write `count_chapters(text)`,
-which counts the lines that hold nothing but a Roman numeral?
+**2.** In *The Time Machine*, each numbered chapter has a line
+with just a Roman numeral, such as `XII`. In the contents list the
+title appears on the same line as the number.
+
+Could `count_chapters(text)` tell those lines apart? For this file,
+count a line if, after trimming whitespace, it contains one or
+more characters, all drawn from `IVXLC`.
 
 ```python exec
 id: cleaning-the-text-1
@@ -120,17 +125,22 @@ def count_chapters(text):
             count += 1
     return count
 ---
-16, the number of chapters in the novel. The lines of the table of
-contents never pass the test: each one also has the chapter's title on
-it, and a title has other letters. The short text has two headings. Its
-empty line is not counted, because `line.strip()` is empty.
+The function counts 16 headings in the book and two in the short
+example. The contents list includes other characters, and the blank
+line fails the first test. A line containing just `VX` would pass.
+That's a limit of our rule if we want to check whether a numeral
+is valid.
 ```
 
 ## How many words does the chain know?
 
-**3.** Which word in the book is followed by the largest number of
-*different* words? Can you write `busiest(chain)`, which returns that
-word for any chain?
+**3.** One word might be followed by the same neighbour a hundred
+times. Another might have ten different neighbours. Which would
+give the chain more choices?
+
+Let's have `busiest(chain)` return the key with the most different
+followers in a non-empty chain. If there's a tie, the first such
+key in the dictionary will do.
 
 ```python exec
 id: how-many-words-1
@@ -157,17 +167,17 @@ def busiest(chain):
     """The word with the most different words after it."""
     return max(chain, key=lambda word: len(chain[word]))
 ---
-It is `"the"`, with 1,162 different words after it. `"the"` can go in
-front of almost any noun, so it has had the chance to be followed by
-almost every noun the book uses. `lambda word: len(chain[word])` is a
-small function written in one line: it takes a word and returns its
-number of followers.
+`"the"` has 1,162 different followers. In the smaller example
+`"b"` has two followers and `"a"` has one. The function after
+`key=` tells `max` how to compare words. It measures each inner
+dictionary, and `max` returns the word with the largest one.
 ```
 
-**4.** Some words in the book are followed by the same word every time,
-and never by anything else. Can you write `fixed_pairs(chain,
-at_least)`, which returns every such pair that appears at least
-`at_least` times, as `(word, follower, count)`?
+**4.** Which pairs turn up repeatedly without a change of
+follower? In `fixed_pairs(chain, at_least)` we're looking for
+keys with just one follower. The argument `at_least` sets the
+minimum number of times the pair must occur. Can you return a list of `(word, follower, count)`
+tuples in dictionary order?
 
 ```python exec
 id: how-many-words-2
@@ -198,18 +208,18 @@ def fixed_pairs(chain, at_least):
                     found.append((word, follower, count))
     return found
 ---
-There are ten pairs seen at least five times, and two seen at least
-nine. `"sense"` is followed only by `"of"`, 11 times: every time it
-appears in the book. `"determined"` is followed only by `"to"`, 9 times.
-Both are the first half of a fixed phrase. English almost never puts a
-different word in second place, so the chain never sees one either.
+Ten pairs meet the threshold of five. At nine we're left with
+“sense of” (11) and “determined to” (9). That's evidence about
+the text we used. If we added “sense danger”, which pair would
+drop out of the list, even though its count stayed the same?
 ```
 
-**5.** `generate()` stops its loop early if `current not in
-next_words`. Does that ever happen with this book? Is there a word in
-the book with no recorded follower at all?
+**5.** Starting with a word from this book, could `generate` ever
+stop early because it reaches a word with no recorded follower?
+The last word is worth a look. What would matter about its
+earlier appearances?
 
-<details class="dl-hint"><summary>stuck? here are some steps</summary>
+<details class="dl-hint"><summary>Comparing two sets</summary>
 
 1. `set(words)` is every distinct word in the book.
 2. `set(next_words.keys())` is every word that has at least one recorded
@@ -227,36 +237,36 @@ missing = set(words) - set(next_words.keys())
 print(missing)
 ```
 
-It prints `set()`, an empty set. Every one of the 6,991 different words
-in the book has at least one recorded follower. So `generate()`'s
-early-stop line never runs on this book.
+`set()` is the empty set. All 6,991 distinct words have followers,
+so a run starting with any of them can always take another step.
 
-The line is still worth having. A shorter text, or one cleaned in a
-different way, could end on a word that appears nowhere else in it.
-Without the check, `generate()` would crash on that word. With it,
-`generate()` stops.
+The final word, `"Wells"`, is in the closing credit. The author's
+name also appears near the start, where `"Wells"` is followed by
+`"CONTENTS"`. Whenever the chain reaches `"Wells"`, its next
+choice is fixed.
 
-Look at `words[-1]`, the very last word. It is `"Wells"`, from the
-closing line that the tutorial found. `"Wells"` also appears on the
-title page, so it still has a recorded follower.
+In a different book the last word might appear only once. The
+check in `generate` lets the run end there.
 
 </details>
 
 ## Seeds and runs
 
-**6.** Pick any word that appears often in the book.
+**6.** Choose a word from `next_words` and try three runs of
+25 words each. For instance, `print(generate("the", 24))` gives
+us the starting word and 24 further choices. This time, leave
+out `random.seed` and run the cell three times.
 
-1. Generate 25 words starting from it.
-2. Run the cell three times.
-3. How different are the three results from each other?
+How far do the openings agree? A look at your starting word's
+followers might help explain what you see.
 
 ```python exec
 id: seeds-and-runs-1
 ```
 
-**7.** In the tutorial, seed 1 and 20 steps from `"Weena"` wrote "Weena
-was Weena would still remained one by their features, I left her to
-speak of putrefaction and grew visible. “I". This cell asks for only 5
+**7.** With seed 1 and 20 steps, the run in the lesson began
+“Weena was Weena would still remained one by their features”.
+This time we're resetting the same seed and asking for five
 steps.
 
 ```python exec
@@ -272,29 +282,36 @@ What will the cell print?
 
 - Weena was Weena would still remained
 - Six different words from the book, starting with Weena
-  - A shorter run makes fewer choices, and the choices might change.
+  - A shorter run makes fewer choices. Does the number of steps
+    enter into any individual pick?
 ```
 
 <details class="dl-answer"><summary>why</summary>
 
-It prints the first six words of the long sentence. Each step makes one
-random choice, and the seed fixes the whole list of choices in order.
-`steps` only says how far along that list to go. So with the same seed,
-a short run is always the start of a long one.
+The first six words match. We started from the same word, reset
+the seed and used the same followers in the same order with the
+same weights. The loop ends sooner, after five picks.
 
-Now call `generate("Weena", 5)` twice after one `random.seed(1)`. The
-second sentence is different, because it continues down the list from
-where the first one stopped.
+What if you add a second `print(generate("Weena", 5))` below the
+first? Both runs start at Weena, but only the first starts at
+the beginning of the random sequence.
 
 </details>
 
 ## Your world
 
-**8.** When the chain reaches a word with only one follower, it has no
-choice to make. How common is that in your book? Can you write
-`share_with_one_follower(chain)`, which
-returns the share of the chain's words that have exactly one follower,
-as a number between 0 and 1?
+**8.** Which words leave the chain just one possible next move?
+For your book, let `share_with_one_follower(chain)` return the
+fraction of keys with exactly one distinct follower.
+
+In the small comparison case, `"a"` leads only to `"b"` and `"b"`
+leads to two different words. If we saw the pair “a b” another
+hundred times, would the fraction of keys change?
+
+To go further, you could count how often those keys start a pair
+in the text. If `followers` is an inner dictionary with just one
+entry, `sum(followers.values())` tells us how many pairs that key
+contributes. Each occurrence counts this time.
 
 <div class="dl-world" data-world="the-time-machine">
 
@@ -325,8 +342,13 @@ def share_with_one_follower(chain):
     one = [word for word in chain if len(chain[word]) == 1]
     return len(one) / len(chain)
 ---
-0.665: 4,652 of the 6,991 words have only one follower. For two words
-in every three, the chain is not choosing at all. It copies the book.
+In *The Time Machine*, 4,652 of the 6,991 keys have a single
+follower, giving `0.665` to three decimal places.
+
+Those keys start 4,931 of the 32,466 pairs in the text, about 15.2%.
+A frequent word with many followers counts once among the keys
+but can start hundreds of pairs. In the small example the share
+stays at `0.5` however often we repeat “a b”.
 ```
 
 </div>
@@ -360,10 +382,13 @@ def share_with_one_follower(chain):
     one = [word for word in chain if len(chain[word]) == 1]
     return len(one) / len(chain)
 ---
-0.615: 11,353 of the 18,462 words have only one follower. *Dracula* is
-the longest book here, so its words have had the most chances to meet a
-second follower, and still more than half of them never did. For those
-words, the chain copies the book.
+In *Dracula*, the fraction is 11,353 out of 18,462, or `0.615`
+rounded to three places.
+
+Those keys account for just 11,908 of the 161,320 steps from one word to the next in the book.
+A frequent word with many followers counts once among the keys
+but can start hundreds of pairs. In the small example the share
+stays at `0.5` however often we repeat “a b”.
 ```
 
 </div>
@@ -397,8 +422,13 @@ def share_with_one_follower(chain):
     one = [word for word in chain if len(chain[word]) == 1]
     return len(one) / len(chain)
 ---
-0.651: 7,775 of the 11,949 words have only one follower. For nearly two
-words in every three, the chain is not choosing at all. It copies Joyce.
+For *Dubliners*, 7,775 of the 11,949 keys have one follower.
+The fraction rounds to `0.651`.
+
+Across all fifteen stories, those keys start 8,229 of the 67,558 pairs.
+A frequent word with many followers counts once among the keys
+but can start hundreds of pairs. In the small example the share
+stays at `0.5` however often we repeat “a b”.
 ```
 
 </div>
@@ -432,8 +462,13 @@ def share_with_one_follower(chain):
     one = [word for word in chain if len(chain[word]) == 1]
     return len(one) / len(chain)
 ---
-0.624: 6,499 of the 10,417 words have only one follower. For those
-words, the chain is not choosing at all. It copies Stephens.
+In *Irish Fairy Tales*, 6,499 out of 10,417 gives `0.624`
+to three decimal places.
+
+Counting each appearance instead, these keys start 6,870 of the 66,088 pairs.
+A frequent word with many followers counts once among the keys
+but can start hundreds of pairs. In the small example the share
+stays at `0.5` however often we repeat “a b”.
 ```
 
 </div>
@@ -467,13 +502,20 @@ def share_with_one_follower(chain):
     one = [word for word in chain if len(chain[word]) == 1]
     return len(one) / len(chain)
 ---
-0.641: 7,250 of the 11,318 words have only one follower. For those
-words, the chain is not choosing at all. It copies Stevenson.
+In *Treasure Island*, 7,250 keys have just one follower.
+Dividing by 11,318 gives `0.641` to three decimal places.
+
+Those keys start 7,596 of the 68,636 pairs in the book.
+A frequent word with many followers counts once among the keys
+but can start hundreds of pairs. In the small example the share
+stays at `0.5` however often we repeat “a b”.
 ```
 
 </div>
 
-**9.** Try one more book. The series has ten:
+**9.** Choose a second book to compare with yours. If you're
+curious about the stopping rule in question 5, *The Lost World*
+makes an interesting test.
 
 - *The Time Machine*, `the-time-machine.txt`
 - *Dracula*, `dracula.txt`
@@ -486,35 +528,42 @@ words, the chain is not choosing at all. It copies Stevenson.
 - *The Lost World*, `the-lost-world.txt`
 - *Pride and Prejudice*, `pride-and-prejudice.txt`
 
-Load one, clean it with `strip_gutenberg`, build its chain with
-`chain_from`, and find its share of words with one follower. Is it
-closer to a half, or to two-thirds?
+Using the same way of splitting the text, build a second chain.
+Which book has the larger share of keys with one follower?
+
+You can also revisit a run from question 6. For each step, mark
+whether the word you left had only one follower in `next_words`.
+Out of the 24 steps, how many gave the chain just one option?
+Compare that fraction with the share of keys for *The Time Machine*.
 
 ```python exec
 id: your-world-2
 ```
 
-<details class="dl-hint"><summary>stuck? here are some steps</summary>
+<details class="dl-hint"><summary>Building and checking the second chain</summary>
 
-1. `raw2 = await load_text("frankenstein.txt")`, or whichever file you
-   picked.
-2. `chain2 = chain_from(strip_gutenberg(raw2).split())`.
-3. Count the words in `chain2` with one follower, and divide by
-   `len(chain2)`.
+1. `raw2 = await load_text("frankenstein.txt")` loads one option.
+2. `words2 = strip_gutenberg(raw2).split()` keeps the word list
+   available for a separate check.
+3. After `chain2 = chain_from(words2)`, you can use your function
+   from question 8 or count the keys with one follower yourself.
 
-**Think about:** how many cells would a dense grid need for this book?
-That is the number of different words, squared.
+For *The Lost World*, `set(words2) - set(chain2)` leaves `"Doyle"`.
+There are 13,022 distinct words but only 13,021 keys. A full grid
+would need a column for `"Doyle"` because it can still come
+second in a pair.
 
 </details>
 
 ## From earlier
 
-**10.** From [Markov chains: where repeated steps
-settle](tutorial:where-chains-lead#words-that-follow-words). That page
-divided each row of counts by its total, to turn counts into
-probabilities. Can you do the same for one inner dictionary? Write
-`as_probabilities(followers)`, which returns a new dictionary with each
-count divided by the total.
+**10.** In [Words that follow words](tutorial:where-chains-lead#words-that-follow-words)
+we turned counts into probabilities one row at a time. Here
+one inner dictionary gives us the counts after a particular word.
+
+Can you write `as_probabilities(followers)` to return a new
+dictionary with each count divided by the total? The examples
+all have a positive total.
 
 ```python exec
 id: from-earlier-1
@@ -540,17 +589,21 @@ def as_probabilities(followers):
     total = sum(followers.values())
     return {word: count / total for word, count in followers.items()}
 ---
-`"Weena"` appears 24 times with a follower, and 4 of those are `"was"`,
-so its probability is 4/24, about 0.167. The probabilities after
-`"the"` add up to 1, as every row of a transition matrix does.
-`random.choices()` gives the same results with the counts or with these
-probabilities, which is why the tutorial could skip this step.
+For `"cat"` and `"mat"` the counts 1 and 3 give probabilities
+0.25 and 0.75. After `"Weena"`, four of the 24 pairs continue
+with `"was"`, giving about 0.167. The probabilities after
+`"the"` add up to 1 after rounding.
+
+Dividing every weight by the same positive number leaves the
+relative chances unchanged. That's why `random.choices` can use
+the original counts.
 ```
 
-**11.** From [Dictionaries: looking things up by
-name](tutorial:looking-things-up-by-name). The chain's loop adds 1 with
-`chain[word].get(next_word, 0) + 1`. What happens if it uses
-`chain[word][next_word] + 1` instead? Run the cell.
+**11.** In [Dictionaries: looking things up by name](tutorial:looking-things-up-by-name)
+we saw how `get` can supply a value for a missing key. The loop
+below uses square brackets instead. Before running it, follow
+the first pair, “the cat”. Which key already exists when Python
+tries to add 1?
 
 ```python exec
 id: from-earlier-2
@@ -563,9 +616,13 @@ print(chain)
 
 <details class="dl-answer"><summary>answer</summary>
 
-It stops with `KeyError: 'cat'`. The first time a pair is seen, its
-follower is not yet a key in the inner dictionary, so there is nothing
-to add 1 to. `.get(next_word, 0)` says what to use when the key is
-missing: 0, a count that has not started yet.
+After `setdefault`, `chain` holds `{"the": {}}`. Python needs
+the old count before it can add 1. Looking up `"cat"` in the
+empty dictionary raises `KeyError: 'cat'`, so the final
+`print` never runs.
+
+You can test a repair by replacing the lookup on the right of
+`=` with `chain[word].get(next_word, 0)`. The first count for
+each pair should now be 1.
 
 </details>
