@@ -2,7 +2,7 @@
 title: "N-grams: a Markov chain that remembers more words — Practice"
 practice_for: how-much-it-remembers
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.22.1
 datasets: [the-time-machine, dracula, dubliners, irish-fairy-tales, treasure-island]
 worlds:
   the-time-machine: The Time Machine, by H. G. Wells (1895), a journey to the far future.
@@ -14,14 +14,16 @@ worlds:
 
 # N-grams: a Markov chain that remembers more words — Practice
 
-Each answer is hidden until you open it. Write something down first,
-even a guess, and then open the answer to compare.
+A chain can reproduce a long passage even when it only looks
+back two words. Let's investigate how often it has a choice,
+then measure the longest stretch we can find in the book.
 
 ## Tools
 
-Run this cell first. It loads *The Time Machine* and builds both chains,
-`order1` and `order2`, with `generate1` and `generate2`, just as the
-tutorial did.
+Running this cell sets up both chains for *The Time Machine*.
+`generate1` looks back one word and `generate2` looks back
+two. If you'd like to build a chain for your own book in
+question 5, you'll also need the function in question 1.
 
 ```python exec
 id: tools-1
@@ -75,9 +77,9 @@ print(len(order1), "keys in order1,", len(order2), "in order2")
 
 ## Counting the choices
 
-**1.** In the practice for the last tutorial, about two-thirds of
-`order1`'s words had only one recorded follower. What about the pairs in
-`order2`?
+**1.** About two thirds of the keys in `order1` lead to just
+one possible next word. When we use pairs as keys instead,
+do you expect that share to rise or fall?
 
 ```python exec
 id: counting-the-choices-1
@@ -101,20 +103,26 @@ one decimal place is enough.
 
 <details class="dl-answer"><summary>why</summary>
 
-It prints 0.874. For nearly nine pairs in ten, there is only one word
-the chain can choose next. One more word of memory removes most of
-the choices, so the chain copies the book for longer.
+The second line prints `0.874`. Of the 22,457 different pairs
+used as keys, 19,634 have only one recorded follower.
 
-The same function works on both chains. It never looks inside a key, so
-it does not matter that one chain's keys are words and the other's are
-pairs.
+Each key counts once here. A pair that occurs a hundred times
+has the same weight in this calculation as a pair seen once.
+A generated passage might visit some keys often and miss others
+entirely.
+
+The function works for either chain because `len(chain[key])`
+counts the different followers, whatever the key looks like.
 
 </details>
 
-**2.** In the last practice, `fixed_pairs(chain, at_least)` found words
-that are always followed by the same word. It works on `order2` without
-a change. How many pairs in `order2` are always followed by the same
-word, at least four times? Which are fixed phrases, and which are names?
+**2.** A pair might have only one follower because we saw
+the pair just once. Let's look for stronger evidence of a pattern.
+
+How many keys in `order2` have a single follower with a count of
+at least four? You could adapt `fixed_pairs` from the previous
+practice or try your own approach in the cell above. At a minimum
+count of eight, which phrases are left?
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -133,24 +141,29 @@ print(len(fixed_pairs(order2, 4)))
 print(fixed_pairs(order2, 8))
 ```
 
-There are 18. Three of them:
+There are 18 pairs with a count of four or more. Three reach eight.
 
-- `("a", "kind")` is always followed by `"of"`, 11 times. That is the
-  fixed phrase `"a kind of"`.
-- `("Palace", "of")` is always followed by `"Green"`, 10 times. This one
-  is a place in the story, the *Palace of Green Porcelain*. The book
-  names it the same way every time.
-- `("I", "determined")` is always followed by `"to"`, 8 times. That is
-  another fixed phrase, `"I determined to"`.
+- “Palace of” leads to “Green” 10 times. The Palace of Green
+  Porcelain is a place in the story.
+- “a kind” leads to “of” 11 times.
+- “I determined” leads to “to” 8 times.
+
+All three give the chain a single next move in this book. Only
+one is part of a place name.
 
 </details>
 
 ## Copied runs
 
-**3.** In the tutorial, the `order2` line copied 13 words in a row from
-the book. Can you write `longest_copied_run(sentence, words)`? It takes
-a sentence as a list of words, and returns the longest run of them that
-appears, in the same order, in `words`.
+**3.** In the lesson, 13 consecutive words of generated text
+also appeared together in the book. Could we find the longest
+such match without picking a phrase by eye?
+
+`longest_copied_run(sentence, words)` takes two lists of words.
+The result should be a list too. The words must be next to each
+other in both lists, with the same spelling and punctuation.
+If there's a tie, keep the first match in `sentence`. If nothing
+matches, return `[]`.
 
 ```python exec
 id: copied-runs-1
@@ -160,10 +173,13 @@ def longest_copied_run(sentence, words):
 ```
 
 ```hint
-Join the book into one string with a space at each end:
-`" " + " ".join(words) + " "`. The spaces stop half-words from matching.
-Then, for each place in the sentence where a run could start, make it
-one word longer while it is still in the text.
+One approach is to search `" " + " ".join(words) + " "`.
+A space on either side of the phrase you're looking for will
+keep `"he"` from matching inside `"the"`.
+
+From each starting point, try one word, then two, then three.
+Once a phrase is missing, could adding another word at the end
+bring it back?
 ```
 
 ```inputs
@@ -186,17 +202,25 @@ def longest_copied_run(sentence, words):
                 break
     return best
 ---
-"the heavy smell, the" is in the book, but "the heavy smell, the
-appearances" is not, so the first run is 4 words long. The tutorial's
-`order2` line gives 13. `"Weena"` is in the book, but `"Weena sang"` is
-not. Without the spaces at each end, `"he"` would be found inside
-`"the"`.
+The first result is `["the", "heavy", "smell,", "the"]`.
+Including `"appearances"` would break the match. The second
+case asks for the length and gives 13. In the last case the
+function returns `["Weena"]`. A later one-word match can't
+replace it because the code only updates `best` for a longer run.
 ```
 
-**4.** Use your `longest_copied_run` on sentences from both chains. For
-each seed from 1 to 5, generate 25 words from `"the"` with `generate1`,
-then 25 words from `("the", "Time")` with `generate2`. Which chain copies
-the longer run?
+**4.** Which chain produces the longer match? Let's compare
+five runs. You'll need your function from question 3.
+
+For each seed from 1 to 5, set the seed once. Call
+`generate1("the", 25)` and then `generate2("the", "Time", 25)`
+without resetting it in between. The second call continues
+from where the first left off.
+
+Those are 25 steps each, giving up to 26 and 27 words including
+the starting words. The generators return strings, so `.split()`
+will give your function the lists it needs. You could print
+both match lengths beside each seed.
 
 ```python exec
 id: copied-runs-2
@@ -220,17 +244,30 @@ for seed in range(1, 6):
 | 4 | 4 | 6 |
 | 5 | 3 | 8 |
 
-`order2` copies the longer run every time: between 6 and 19 words,
-against 3 to 5 for `order1`. With seed 1, 19 of its 27 words come
-straight from the book.
+The two-word chain gives the longer match in all five runs.
+With seed 1, 19 of its 27 words occur together in the book.
+
+Would the pattern hold for every seed? You could replace
+`range(1, 6)` with `[1239, 2173]` and print `run1` and `run2`
+as well as their lengths. Where in the book does the longest
+match come from? A look at `book[:350]` can help you decide
+how much that match tells us about the way Wells writes.
 
 </details>
 
 ## Your world
 
-**5.** Build an `order3` chain from your book, keyed on the last
-*three* words. Can you write `chain_from3(words)`, and keep your book's
-chain as `my_order3`? What share of its keys have only one follower?
+**5.** What changes if we use three words as a key? This time
+we'll need four consecutive words to record one step.
+
+Can you write `chain_from3(words)` to return the new dictionary?
+After the function definition, `my_order3 = chain_from3(my_words)`
+builds the chain for your book. The comparison uses
+`share_with_one_follower` from question 1.
+
+For a closer look, can you find a three-word key that appears
+several times and always leads to the same word? The inner
+dictionary has two clues for us.
 
 <div class="dl-world" data-world="the-time-machine">
 
@@ -248,9 +285,12 @@ def chain_from3(words):
 ```
 
 ```hint
-`chain_from3` is the `order2` loop with one more list in the `zip`, and
-a key of three words. `share_with_one_follower` from problem 1 works on
-it without a change.
+The loop in Tools already lines up three word lists. Where
+should a fourth list start? The first three words together
+make one tuple. The fourth is the follower.
+
+For a test after building the chain, try looking up
+`my_order3[("the", "Palace", "of")]`.
 ```
 
 ```inputs
@@ -270,9 +310,11 @@ def chain_from3(words):
 
 my_order3 = chain_from3(my_words)
 ---
-*The Time Machine* gives 30,407 three-word keys. The share with only one
-follower climbs with each word of memory: 0.665 for order 1,
-0.874 for order 2, and 0.965 for order 3.
+*The Time Machine* gives 30,407 three-word keys. For orders 1,
+2 and 3, the shares with one follower are 0.665, 0.874 and 0.965.
+
+In this text “the Palace of” leads to `"Green"` 7 times.
+That's one possible follower across 7 recorded steps.
 ```
 
 </div>
@@ -293,9 +335,12 @@ def chain_from3(words):
 ```
 
 ```hint
-`chain_from3` is the `order2` loop with one more list in the `zip`, and
-a key of three words. `share_with_one_follower` from problem 1 works on
-it without a change.
+The loop in Tools already lines up three word lists. Where
+should a fourth list start? The first three words together
+make one tuple. The fourth is the follower.
+
+For a test after building the chain, try looking up
+`my_order3[("Dr.", "Seward’s", "Diary")]`.
 ```
 
 ```inputs
@@ -315,9 +360,11 @@ def chain_from3(words):
 
 my_order3 = chain_from3(my_words)
 ---
-*Dracula* gives 140,951 three-word keys. The share with only one
-follower climbs with each word of memory: 0.615 for order 1,
-0.82 for order 2, and 0.937 for order 3.
+*Dracula* gives 140,951 three-word keys. For orders 1,
+2 and 3, the shares with one follower are 0.615, 0.820 and 0.937.
+
+In this text “Dr. Seward’s Diary” leads to `"CHAPTER"` 10 times.
+That's one possible follower across 10 recorded steps.
 ```
 
 </div>
@@ -338,9 +385,12 @@ def chain_from3(words):
 ```
 
 ```hint
-`chain_from3` is the `order2` loop with one more list in the `zip`, and
-a key of three words. `share_with_one_follower` from problem 1 works on
-it without a change.
+The loop in Tools already lines up three word lists. Where
+should a fourth list start? The first three words together
+make one tuple. The fourth is the follower.
+
+For a test after building the chain, try looking up
+`my_order3[("the", "foot", "of")]`.
 ```
 
 ```inputs
@@ -360,9 +410,11 @@ def chain_from3(words):
 
 my_order3 = chain_from3(my_words)
 ---
-*Dubliners* gives 61,839 three-word keys. The share with only one
-follower climbs with each word of memory: 0.651 for order 1,
-0.858 for order 2, and 0.955 for order 3.
+*Dubliners* gives 61,839 three-word keys. For orders 1,
+2 and 3, the shares with one follower are 0.651, 0.858 and 0.955.
+
+In this text “the foot of” leads to `"the"` 7 times.
+That's one possible follower across 7 recorded steps.
 ```
 
 </div>
@@ -383,9 +435,12 @@ def chain_from3(words):
 ```
 
 ```hint
-`chain_from3` is the `order2` loop with one more list in the `zip`, and
-a key of three words. `share_with_one_follower` from problem 1 works on
-it without a change.
+The loop in Tools already lines up three word lists. Where
+should a fourth list start? The first three words together
+make one tuple. The fourth is the follower.
+
+For a test after building the chain, try looking up
+`my_order3[("of", "the", "King")]`.
 ```
 
 ```inputs
@@ -405,9 +460,11 @@ def chain_from3(words):
 
 my_order3 = chain_from3(my_words)
 ---
-*Irish Fairy Tales* gives 60,031 three-word keys. The share with only one
-follower climbs with each word of memory: 0.624 for order 1,
-0.844 for order 2, and 0.952 for order 3.
+*Irish Fairy Tales* gives 60,031 three-word keys. For orders 1,
+2 and 3, the shares with one follower are 0.624, 0.844 and 0.952.
+
+In this text “of the King” leads to `"of"` 14 times.
+That's one possible follower across 14 recorded steps.
 ```
 
 </div>
@@ -428,9 +485,12 @@ def chain_from3(words):
 ```
 
 ```hint
-`chain_from3` is the `order2` loop with one more list in the `zip`, and
-a key of three words. `share_with_one_follower` from problem 1 works on
-it without a change.
+The loop in Tools already lines up three word lists. Where
+should a fourth list start? The first three words together
+make one tuple. The fourth is the follower.
+
+For a test after building the chain, try looking up
+`my_order3[("you", "may", "lay")]`.
 ```
 
 ```inputs
@@ -450,23 +510,34 @@ def chain_from3(words):
 
 my_order3 = chain_from3(my_words)
 ---
-*Treasure Island* gives 63,025 three-word keys. The share with only one
-follower climbs with each word of memory: 0.641 for order 1,
-0.855 for order 2, and 0.957 for order 3.
+*Treasure Island* gives 63,025 three-word keys. For orders 1,
+2 and 3, the shares with one follower are 0.641, 0.855 and 0.957.
+
+In this text “you may lay” leads to `"to"` 25 times.
+That's one possible follower across 25 recorded steps.
 ```
 
 </div>
 
-Does `order3` read even more like the book? Try generating from it. It
-also fails in a new way. Almost every three-word key has been seen only
-once, so the chain can only start from a run of three words that is
-already in the book, and then it mostly recites what follows.
+**A further challenge.** Choose a three-word key from
+`my_order3` and see how far you can follow it. You could start
+by hand or adapt `generate2` in the Tools cell.
+
+For a list called `result`, `tuple(result[-3:])` gives the next
+key. If that key is missing, the run ends. A phrase can occur
+right at the end of a book and have no follower anywhere else.
+In *Dubliners* that's what happens with “and the dead.”
+
+How much of your run can you find in `my_words`? Your function
+from question 3 can check a list of generated words against
+the book you chose.
 
 ## From earlier
 
-**6.** From [Matrix multiplication: rows times
-columns](tutorial:multiplying-grids). `zip` pairs lists position by
-position. The chains on this page give it lists of different lengths.
+**6.** In [Matrix multiplication](tutorial:multiplying-grids),
+`zip` lined up entries by position. Our chains use it with
+sequences of different lengths. Here we can trace the same
+idea with four letters.
 
 ```python exec
 id: from-earlier-1
@@ -481,21 +552,22 @@ What will the last line print?
 
 - b c d
 - d
-  - `zip` keeps going until every string has run out.
+  - The first string ends in `d`. What is left in the other
+    two strings by the time we reach it?
 ```
 
 <details class="dl-answer"><summary>why</summary>
 
-`zip` stops when its shortest list runs out. `"abcd"[2:]` is `"cd"`, only
-two letters, so there are two triples. That is why the `order2` loop
-never goes past the end of the book: its last triple is the book's last
-three words.
+`zip` stops when the shortest string runs out. The last
+string, `"cd"`, supplies just two letters. The triples are
+`a b c` and `b c d`. In the same way, the final triple in the
+`order2` loop ends on the last word of the book.
 
 </details>
 
-**7.** From [Two names, one list: a closer look at
-copying](tutorial:two-names-one-list). The tutorial said a list cannot
-be a dictionary key. Run the cell. Why do you think Python refuses?
+**7.** Could a list hold the two words of a dictionary key?
+Before running this cell, consider which line Python might
+object to. After the run, you can test the same words in a tuple.
 
 ```python exec
 id: from-earlier-2
@@ -505,13 +577,18 @@ chain = {pair: 1}
 
 <details class="dl-answer"><summary>answer</summary>
 
-It stops with `TypeError: unhashable type: 'list'`. *Hashable* is
-Python's word for a value that can be a key.
+Python creates the list. The next line raises
+`TypeError: unhashable type: 'list'` when the dictionary tries
+to use it as a key.
 
-Suppose Python did allow it. A list can change after it is made, even
-through a different name, as that page showed. If `pair` later became
-`["the", "Morlocks"]`, the dictionary would have its count filed under
-words the key no longer holds. A tuple cannot change, so it is safe to
-use as a key.
+Python uses a number called a **hash** to help it find a key.
+That number needs to stay stable. As we saw in [Two names, one
+list](tutorial:two-names-one-list), even a change made through
+another name can alter the contents of a list.
+
+With `pair = ("the", "Time")`, both entries are strings, so
+the tuple is **hashable** and works as a key. A tuple containing
+a list would still fail. You can add `print(chain)` to see
+the dictionary when the key works.
 
 </details>
