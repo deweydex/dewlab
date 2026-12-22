@@ -2,7 +2,7 @@
 title: "3D animation: a camera and a ball in orbit — Practice"
 practice_for: a-ball-in-orbit
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.21.1
 worlds:
   starships: Starships, and the structures they are built from.
   space-scenes: Stars, planets and the paths they take across the sky.
@@ -10,11 +10,20 @@ worlds:
 
 # 3D animation: a camera and a ball in orbit — Practice
 
-Solve each one by hand first, then run it. Every problem is still
-one division. The practice is to decide what to subtract first, and
-what to divide by.
+A ball can look bigger because it has moved, because the camera
+has moved or because we've changed how we draw it. Let's use the
+numbers behind the picture to tell those changes apart.
 
 ## Moving the camera
+
+**1.** A point stays at $(1, 1, 2)$. Where will it appear on screen
+from a camera at $(0, 0, -2)$? What changes if we put the camera
+at $(1, 0, 0)$ instead? Both cameras face along the positive $z$ axis.
+
+You can sketch the two views or work out the coordinates. The
+cell defines the functions for this page. To check a view in
+Python, you can add a line such as
+`print(project_from((1, 1, 2), (0, 0, -2)))`.
 
 ```python exec
 id: camera-setup-1
@@ -29,18 +38,15 @@ def project_from(point, camera):
     return (x - camera_x) / depth, (y - camera_y) / depth
 ```
 
-**1.** The point $(1, 1, 2)$ is seen by a camera at $(0, 0, -2)$. Where
-does it appear? And where does the same point appear to a camera at
-$(1, 0, 0)$?
-
 <details class="dl-answer"><summary>answer</summary>
 
-From $(0, 0, -2)$ the point is four units ahead, so it appears at
-$(1/4, 1/4) = (0.25, 0.25)$.
+From $(0, 0, -2)$ the point is four units ahead. We divide each of
+the first two coordinates by 4. The first call below prints `(0.25, 0.25)`.
 
-From $(1, 0, 0)$ the point is directly ahead in $x$, since
-$1 - 1 = 0$, and two units away, so it appears at $(0, 0.5)$. That is on
-the centre line, half a unit up.
+From $(1, 0, 0)$ the point is two units ahead. The point and
+camera have the same $x$ coordinate, so the sideways difference
+is zero. The second call prints `(0.0, 0.5)`. The point appears
+half a unit above the centre.
 
 ```python
 print(project_from((1, 1, 2), camera=(0, 0, -2)))
@@ -50,6 +56,14 @@ print(project_from((1, 1, 2), camera=(1, 0, 0)))
 </details>
 
 ## The orbit
+
+**2.** A ball travels round a hoop of radius 2 with its centre
+five units ahead. At what fraction of a turn will the ball look
+biggest? How many times as large is its drawn radius then as
+when it looks smallest?
+
+The cell prints four depths. To interpret them, recall that we
+draw the ball with its own radius divided by its depth.
 
 ```python exec
 id: orbit-1
@@ -65,65 +79,64 @@ for turn in [0, 0.25, 0.5, 0.75]:
     print(f"{turn} of a turn: depth {z:.1f}")
 ```
 
-**2.** With a hoop of radius 2 centred five units ahead, at what point
-of the turn is the ball drawn largest? How many times larger is it
-there than at its smallest?
-
 <details class="dl-answer"><summary>answer</summary>
 
-Largest at three quarters of a turn, where the depth is $5 - 2 = 3$,
-and smallest at a quarter turn, where it is $5 + 2 = 7$. The drawn
-radius is the real radius divided by the depth, so the ratio is
-$7 / 3$, about $2.33$. The ball at the front is a little more than
-twice the size of the ball at the back.
+At three quarters of a turn the depth is 3, so we get the
+largest radius. At a quarter turn the depth is 7 and we get
+the smallest radius.
+
+For a ball of radius 0.3 the two screen radii are $0.3/3$ and
+$0.3/7$. Their ratio is $7/3$, about 2.33. The 0.3 cancels, so
+the same comparison holds for any fixed ball radius.
 
 </details>
 
-**3.** A ball of real radius $0.3$ is drawn with a radius of $0.1$ on
-the screen. How far away is it? And the scatter plot in the tutorial
-used `600 / z ** 2` for a dot's size. What depth makes that size 24?
+**3.** Can we work backwards from a drawing to find the depth?
+Both objects below are in front of the camera.
 
-<details class="dl-hint"><summary>stuck? here are some steps</summary>
+- A ball of radius 0.3 has a radius of 0.1 on screen.
+- A dot drawn with `scatter` has size 24 using `600 / z ** 2`.
 
-1. Drawn radius equals real radius divided by depth, so depth equals
-   real radius divided by drawn radius.
-2. For the second part, $600 / z^2 = 24$ means $z^2 = 600 / 24$.
-3. Take the square root.
+What depth does each measurement give?
 
-**Think about:** why the scatter size has $z$ squared in it, when the
-drawn radius only has $z$.
+<details class="dl-hint"><summary>Radius and area</summary>
 
-**Try this next:** what size does the same formula give at depth 10?
+For the ball, which number divides 0.3 to give 0.1?
+For the dot, $600/z^2 = 24$ gives us $z^2$ first. Which square
+root puts the point in front of the camera?
 
 </details>
 
 <details class="dl-answer"><summary>answer</summary>
 
-Depth $3$, since $0.3 / 0.1 = 3$.
+The ball is at depth $0.3/0.1 = 3$.
 
-$z^2 = 600 / 24 = 25$, so $z = 5$. The size is an area, and an area
-grows with the square of the radius, so it shrinks with the square of
-the depth. At depth 10 the size is $600 / 100 = 6$.
+For the dot, $z^2 = 600/24 = 25$. The positive solution is $z = 5$.
+If we double that depth to 10 the size drops from 24 to 6.
+Halving a dot's radius leaves a quarter of its area.
 
 </details>
 
 ## Frames
 
-**4.** An animation is made with `FuncAnimation(figure, draw_step,
-frames=50, interval=40)`. How many frames does it show each second, and
-how long does one loop take?
+**4.** Suppose we give `FuncAnimation` the settings `frames=50`
+and `interval=40`. The interval is in milliseconds. What frame
+rate are we asking for, and how long should one loop take?
 
 <details class="dl-answer"><summary>answer</summary>
 
-`interval=40` is 40 thousandths of a second between frames, so there are
-$1000 / 40 = 25$ frames a second, one more than a cinema film. 50 frames
-at 25 a second take 2 seconds, so the loop starts again every 2
-seconds.
+A second has 1,000 milliseconds. That gives $1000/40 = 25$
+frames per second. At that rate the 50 frames take 2 seconds.
 
 </details>
 
-**5.** Put the hoop at eye level, with `height=0`, and plot the 60
-positions again.
+**5.** Imagine holding a hoop level with your eye. The cell
+plots 60 positions with `height=0`. Before running it, you
+could sketch the path you expect.
+
+This plot uses `project` from problem 1 and `ball_position`
+and `math` from problem 2. If you haven't run those cells yet,
+you'll need them here.
 
 ```python exec
 id: orbit-eye-level
@@ -147,48 +160,60 @@ plt.gca().set_aspect("equal")
 What shape will the 60 dots make?
 
 - An oval, like before
-  - It is the same circle.
+  - The earlier oval came from a hoop below eye level. What has changed about its height?
 - A straight line
-  - The eye is level with the hoop.
+  - Which coordinate stays at zero all the way round?
 - A circle
-  - Nothing is below eye level now.
+  - Imagine looking at the hoop from above. How does that view differ from this one?
 ```
 
 <details class="dl-answer"><summary>answer</summary>
 
-A straight line along the middle of the picture. Every position has
-$y = 0$, and 0 divided by any depth is 0, so every dot is drawn at
-$y' = 0$. You are looking at the hoop exactly edge on, as you would at
-a coin held level with your eye.
+The dots lie on a horizontal line through the centre. All 60
+depths are positive and every height is zero, so $y/z$ is
+always zero. We're seeing the hoop edge on.
 
 </details>
 
-**6.** Move the hoop further away, with `centre_depth=10`. How many
-times larger is the ball drawn at the front than at the back now? It
-was about 2.33 times at depth 5.
+**6.** Keeping the hoop's radius at 2, let's move its centre
+from depth 5 to depth 10. How does the ratio of the front and
+back screen radii compare with the 2.33 we found in problem 2?
+
+For a numerical check you can add `centre_depth=10` to the
+`ball_position` call in problem 2. The dots in problem 5 all
+use the same marker size, so their widths won't tell us.
 
 <details class="dl-answer"><summary>answer</summary>
 
-1.5 times. The front of the hoop is at depth $10 - 2 = 8$ and the back
-at $10 + 2 = 12$, and $12 / 8 = 1.5$. The further away the hoop is, the
-less the front and the back differ, and the flatter the orbit looks.
-The cube on the next page does the same when it is pushed out to depth
-20.
+The front is at depth 8 and the back at depth 12. The radius
+at the front is now $12/8 = 1.5$ times the radius at the back.
+
+The difference in depth is still four units. Four is a smaller
+fraction of 8 than of 3, so the change in apparent size is less
+pronounced.
 
 </details>
 
 ## The near plane
 
-**7.** On a hoop of radius 6, centred 5 units ahead, how many of the 60
-positions are nearer than 0.1, where a renderer would clip them?
+**7.** Back at `centre_depth=5`, a larger hoop of radius 6 takes
+the ball behind the camera. Our near plane is at depth 0.1.
+How many of the 60 positions would we skip before projecting them?
+
+You can adapt the loop from problem 5. This time we're counting
+positions, so there's no need to plot them. For a second test,
+try a near plane at 0.2. Would the picture alone let you spot
+the difference?
 
 ```python exec
 id: orbit-near-plane
 ```
 
 ```hint
-Loop over the 60 steps as in the tutorial, call
-`ball_position(..., radius=6)`, and count the depths below 0.1.
+title: Counting positions
+A counter can start at zero before the loop. Each time round,
+use `radius=6` in the call to `ball_position`. When `z < 0.1`,
+add one to the counter. Where could you print the final count?
 ```
 
 ```solution
@@ -206,30 +231,42 @@ for step in range(60):
         clipped = clipped + 1
 print(clipped, "of 60")
 ---
-It prints `11 of 60`. The depth $5 + 6\sin\theta$ is below 0.1 when
-$\sin\theta$ is below about $-0.82$, which happens between about 235°
-and 305°. That is about a fifth of the orbit, the part that passes
-behind the camera.
+The cell prints `11 of 60`. Steps 40 to 50 inclusive all have
+negative depth. The rule would also skip a point just in front
+of us at depth 0.05, but none of these steps lands there.
+
+Steps 39 and 51 have depth about 0.146. Moving the near plane
+to 0.2 skips those too, giving `13 of 60`. Both were already
+outside the plot limits in the lesson. The count changes even
+though the picture looks the same.
+
 ```
 
 ## Your world
 
-**8.** An orbit in the world you chose.
+**8.** You can compare the apparent size of a shuttle at two
+points or find the position of a comet when it looks largest.
+Either path can start with the loop in problem 5.
 
 <div class="dl-world" data-world="starships">
 
-A shuttle circles a space station on a hoop of radius 3. The station is
-8 units ahead, and the hoop is 1.5 units below eye level. How many times
-larger is the shuttle drawn at the front of its circle than at the
-back? Draw its path to check.
+A shuttle circles a space station on a hoop of radius 3. The
+station is 8 units ahead and the hoop is 1.5 units below eye
+level.
+
+Try plotting the shuttle's path. Which part of the picture shows
+the shuttle closest to us? Use the depths to calculate the ratio
+of its drawn radius at the front to its drawn radius at the back.
 
 ```python exec
 id: orbit-world--starships
 ```
 
 ```hint
-The front is at depth $8 - 3$ and the back at $8 + 3$. `ball_position`
-takes `radius`, `centre_depth` and `height`.
+title: Locating the shuttle
+The arguments `radius=3`, `centre_depth=8` and `height=-1.5`
+set up the hoop in `ball_position`. How much does one radius
+add to or take away from the station's depth?
 ```
 
 ```solution
@@ -252,25 +289,40 @@ plt.figure(figsize=(6, 3))
 plt.scatter(xs, ys)
 plt.gca().set_aspect("equal")
 ---
-It is 2.2 times. The front is at depth 5 and the back at depth 11. The path
-is an oval, lower and wider at the front.
+The lower part of the oval shows the shuttle at the front. Its
+height of −1.5 gives a screen height of −0.3 at depth 5 and
+about −0.136 at depth 11.
+
+The cell prints `2.2` because $11/5 = 2.2$. That's the ratio
+of the drawn radii if we scale the shuttle by depth. The dots in
+this plot mark positions and all have the same size.
+
 ```
 
 </div>
 
 <div class="dl-world" data-world="space-scenes">
 
-A comet's orbit is a stretched circle, an ellipse. Its position is
-$x = 4\cos\theta$, $y = -1$ and $z = 6 + 1.5\sin\theta$. Can you draw
-its path, and find where on the screen the comet is drawn largest?
+In this model a comet follows an ellipse, a circle stretched
+along one axis. Its position at angle
+$\theta$ is given by
+
+$$x = 4\cos\theta,\quad y = -1,\quad z = 6 + 1.5\sin\theta.$$
+
+Try plotting the path with bigger dots for nearer positions.
+Where on screen is the centre of the biggest dot? Can you find
+both coordinates from the angle and depth?
 
 ```python exec
 id: orbit-world--space-scenes
 ```
 
 ```hint
-Write a `comet_position(angle)` like `ball_position`, with 4 across and
-1.5 in depth.
+title: Finding the biggest dot
+You could adapt `ball_position` into `comet_position(angle)`,
+using 4 across and 1.5 in depth. The smallest depth gives the
+largest value of `600 / z ** 2`. What are `x / z` and `y / z`
+at that step?
 ```
 
 ```solution
@@ -294,36 +346,50 @@ plt.scatter(xs, ys, s=[600 / z ** 2 for z in depths])
 plt.gca().set_aspect("equal")
 print(min(depths))
 ---
-It is drawn largest at the front, at depth 4.5, three quarters of the
-way round. The path is a wide, flat oval, because the ellipse is much
-longer across than it is deep.
+The cell prints `4.5`, the minimum depth. At three quarters of
+a turn, sine is $-1$ and cosine is zero. That puts the centre
+at $(0, -1, 4.5)$ in the scene.
+
+Dividing by 4.5 gives $(0, -2/9)$ on screen, about 0.222 units
+below the centre. In Python the first coordinate may be very
+close to zero because the angle is rounded.
+
 ```
 
 </div>
 
 ## From earlier
 
-**9.** From *what a matrix does to a picture*. `ball_position` puts the
-ball at $(r\cos\theta, r\sin\theta)$ across and in depth, before the
-centre depth is added. Which 2×2 matrix sends $(r, 0)$ there?
+**9.** In *What a matrix does to a picture* we used matrices
+to move points. Looking down on the hoop, take the centre as
+the origin and write the sideways coordinate first and the
+depth offset second.
+
+Which rotation matrix takes the column vector $(r, 0)$ to
+$(r\cos\theta, r\sin\theta)$? Here $r$ is the hoop's radius.
 
 <details class="dl-answer"><summary>answer</summary>
 
-$\begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta
-\end{bmatrix}$, the turn by $\theta$. Its first column is
-$(\cos\theta, \sin\theta)$, so it sends $(r, 0)$ to
-$(r\cos\theta, r\sin\theta)$. The next page calls it the rotation
-matrix.
+For a turn through $\theta$ we can use
+
+$$\begin{bmatrix}\cos\theta & -\sin\theta \\ \sin\theta & \cos\theta\end{bmatrix}.$$
+
+Multiplying by the column vector $(r, 0)$ gives us $r$ times
+the first column. That's $(r\cos\theta, r\sin\theta)$, the
+two offsets used in `ball_position`.
 
 </details>
 
-**10.** From *Repeating steps with loops*. The flip-book in the tutorial
-draws 10 frames round one turn. How many degrees are there between one
-frame and the next, and how many radians?
+**10.** The flip-book uses a loop to draw 10 frames over one
+turn. How far does the angle advance per frame in degrees and
+in radians? You could check the step from frame 10 back to
+frame 1 as well.
 
 <details class="dl-answer"><summary>answer</summary>
 
 36°, since $360 / 10 = 36$. In radians it is $2\pi / 10 \approx 0.628$,
-which is what `index * 2 * math.pi / 10` adds each time round the loop.
+the step in `index * 2 * math.pi / 10`. Frame 10 uses index 9,
+so its angle is 324°. One more step brings us to 360°, back
+where frame 1 started.
 
 </details>
