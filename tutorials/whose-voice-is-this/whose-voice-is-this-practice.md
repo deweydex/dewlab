@@ -2,7 +2,7 @@
 title: "Writing style: comparing two writers with Markov chains — Practice"
 practice_for: whose-voice-is-this
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.22.1
 datasets: [democracy-and-education, the-montessori-method, dracula, frankenstein, treasure-island, the-lost-world]
 worlds:
   dewey-and-montessori: John Dewey and Maria Montessori, two writers on education, from the same few years.
@@ -12,14 +12,24 @@ worlds:
 
 # Writing style: comparing two writers with Markov chains — Practice
 
-Each answer is hidden until you open it. Write something down first,
-even a guess, and then open the answer to compare.
+One chain recognises more word pairs in a passage, yet the
+other gives the passage a higher score. How can both be true?
+
+We'll start with a single word, “child”, and explore how the
+number of examples affects a comparison. Then we'll look at
+a passage where three pairs tip the balance.
 
 ## Tools
 
-Run this cell first. It loads and cleans both books in the same way as
-the tutorial, builds a chain from each whole book, and builds the two
-chains from nine-tenths of each book, with `score()`.
+When the cell prints `ready`, we have two sets of chains for
+Dewey and Montessori. The variable names tell us which parts
+of the books we used.
+
+- Names ending in `_chain` refer to chains built from the whole
+  books. We'll use them to explore the words that follow `"child"`.
+- Names ending in `_train` refer to chains built from roughly
+  the first 90% of each book. We'll use these chains to score
+  passages from the remaining words in the `_held` lists.
 
 ```python exec
 id: tools-1
@@ -104,11 +114,14 @@ print("ready")
 
 ## Comparing one word
 
-**1.** How varied is each writer's use of `"child"`? Can you write
-`variety(chain, word)`? It returns the number of different words that
-follow `word`, divided by the number of times `word` is followed by
-anything at all. A smaller answer means the same followers return
-more often.
+**1.** Imagine four pairs beginning with “a”. Three continue
+with “b” and one with “c”. We have two different followers
+in four pairs, giving a ratio of 2/4.
+
+Can you write `variety(chain, word)` to return the number of
+different followers divided by the total number of pairs
+beginning with `word`? For `"child"`, we have 53 pairs in
+Dewey's text and 604 in Montessori's.
 
 ```python exec
 id: comparing-one-word-1
@@ -119,7 +132,7 @@ def variety(chain, word):
 
 ```hint
 `len(chain[word])` counts the different followers.
-`sum(chain[word].values())` counts every use.
+`sum(chain[word].values())` counts all the pairs starting with that key.
 ```
 
 ```inputs
@@ -133,21 +146,27 @@ def variety(chain, word):
     """Different followers of word, per use of word."""
     return len(chain[word]) / sum(chain[word].values())
 ---
-Dewey has 38 different followers in 53 uses, about 0.72. Montessori has
-230 in 604, about 0.38. So Montessori looks more repetitive. Problem 2
-asks whether that is a fair test.
+In Dewey's text, 38 different followers in 53 pairs give
+about 0.72. In Montessori's, 230 in 604 give about 0.38.
+We found a wider range of words after `"child"` in Montessori's
+text, yet the ratio is smaller. How might the number of examples
+affect the result?
 ```
 
-**2.** Is that a fair test? The more times anybody uses a word, the
-more its followers repeat, because only so many words can sensibly come
-next. Montessori writes `"child"` 604 times, and Dewey 53. How could you
-compare them fairly?
+**2.** How could we give both texts the same number of chances
+to show us a new follower? The cell in question 1 is available
+if you'd like to try an approach before opening the answer.
 
-<details class="dl-answer"><summary>answer</summary>
+<details class="dl-answer"><summary>Sampling the same number of pairs</summary>
 
-A fair test compares both writers in the same way. Take 53 of
-Montessori's 604 uses, at random, as many as Dewey has, and count how
-many different followers they have. Then do that a thousand times:
+Let's take 53 of the 604 Montessori examples at random, matching
+the number we have for Dewey. In `uses`, a word that followed
+`"child"` 50 times gets 50 entries. `random.sample` picks 53
+entries without replacement, so the same word can still come
+up several times.
+
+Repeating the sample 1,000 times lets us see what we get on
+average.
 
 ```python
 random.seed(1)
@@ -159,28 +178,32 @@ counts = [len(set(random.sample(uses, 53))) for _ in range(1000)]
 print(sum(counts) / len(counts))
 ```
 
-The average is about 37. Dewey's 53 uses have 38. So, compared fairly,
-the two writers use `"child"` with about the same variety. The first
-difference came from *how often* each one wrote the word, not from how.
+With seed 1 the mean is 37.47 different followers. That's
+close to Dewey's 38. Matching the number of examples changes
+the comparison, but two lists of similar length could still
+contain quite different words.
 
-The difference is in *which* words come next:
+Let's go back to both full texts to see which words turn up
+most often.
 
 ```python
 print(sorted(montessori_chain["child"].items(), key=lambda kv: -kv[1])[:3])
 print(sorted(dewey_chain["child"].items(), key=lambda kv: -kv[1])[:3])
 ```
 
-In Montessori, `"to"`, `"is"` and `"who"` follow `"child"` 50, 42 and 32
-times. In Dewey, the top three are `"and"`, `"is"` and `"has"`, only 5,
-5 and 4 times each.
+In Montessori's text, `"to"`, `"is"` and `"who"` follow
+`"child"` 50, 42 and 32 times. In Dewey's, `"and"` and `"is"`
+tie at five, followed by `"has"` at four. To compare how often
+`"is"` comes next, we'd compare 42 out of 604 with 5 out of 53.
 
 </details>
 
 ## Comparing the whole vocabulary
 
-**3.** How many different words appear in *both* chains? How many appear
-in only one of them? Can you write `overlap(chain_a, chain_b)`, which
-returns the three numbers: shared, only in `chain_a`, only in `chain_b`?
+**3.** How many keys do the two chains share? Let
+`overlap(chain_a, chain_b)` return three counts in order.
+First count the shared keys, then the keys only in
+`chain_a` and finally those only in `chain_b`.
 
 ```python exec
 id: comparing-the-whole-vocabulary-1
@@ -190,8 +213,9 @@ def overlap(chain_a, chain_b):
 ```
 
 ```hint
-`set(chain_a)` is the set of its keys. `&` between two sets keeps what
-they share, and `-` keeps what is only in the set on the left.
+`set(chain_a)` gives us the keys in `chain_a`. The intersection
+(`&`) keeps the keys common to both sets. The difference (`-`)
+keeps the keys found only in the set on the left.
 ```
 
 ```inputs
@@ -206,19 +230,22 @@ def overlap(chain_a, chain_b):
     b = set(chain_b)
     return len(a & b), len(a - b), len(b - a)
 ---
-5,099 words are in both. 9,284 appear only in Dewey, and 9,294 only in
-Montessori. So two books on a related subject share less than half of
-their words. Before `clean_scan`, about 1,700 more words counted as
-"only in Dewey": halves of words the printer had split at the end of a
-line, such as `environ-`. And `split()` splits only at spaces, so some
-of the words "only in Dewey" are words Montessori also uses, with
-different punctuation next to them.
+The chains share 5,099 keys. Another 9,284 appear only in
+Dewey's chain and 9,294 only in Montessori's. Each key counts
+once, however often the word appears.
+
+Because `split()` leaves punctuation in place, `"child"` and
+`"child,"` count as different keys. Some differences between
+the lists may come from punctuation alone.
 ```
 
-**4.** Pick a word that both books use.
+**4.** Choose a shared key, perhaps `"child"` or `"life"`.
+You could print `generate(dewey_chain, "child", 20)` and the
+same call with `montessori_chain`. Each chain starts with your
+word and can add up to 20 more.
 
-1. Generate 20 words from each writer's chain, starting from that word.
-2. Read them side by side. What do you notice?
+Pick a difference between the two lines. How often do you
+see the same pattern if you run the cell a few more times?
 
 ```python exec
 id: comparing-the-whole-vocabulary-2
@@ -226,9 +253,10 @@ id: comparing-the-whole-vocabulary-2
 
 ## Whose passage is it?
 
-**5.** This passage is Dewey's, from the part of his book that the
-chains did not see. Montessori's chain gives it the higher score. Read
-it first. Why might that be?
+**5.** The cell prints a passage from Dewey's held-back text
+and both scores. As you read, look for a pair of words you
+suspect might favour one chain. How much does your pair
+contribute to each score?
 
 ```python exec
 id: whose-passage-is-it-1
@@ -238,12 +266,12 @@ print("Dewey's chain:", round(score(dewey_train, passage), 3))
 print("Montessori's chain:", round(score(montessori_train, passage), 3))
 ```
 
-<details class="dl-hint"><summary>stuck? here are some steps</summary>
+<details class="dl-hint"><summary>Tracing the difference</summary>
 
-1. For each pair of words in the passage, find the probability each
-   chain gives it, as `score()` does.
-2. Print the pairs where Montessori's probability is much bigger than
-   Dewey's, say by more than 0.3.
+You could adapt the loop in `score` from **Tools**. For each
+pair, compare the probabilities the two chains give the second
+word after the first. Where does Montessori's probability
+exceed Dewey's by more than 0.3?
 
 </details>
 
@@ -259,24 +287,30 @@ for word, next_word in zip(passage, passage[1:]):
         print(word, next_word, round(p_d, 3), round(p_m, 3))
 ```
 
-Three pairs tip it:
+The scores are 0.032 for Dewey and 0.048 for Montessori.
+Three pairs stand out in the training counts.
 
-- Montessori uses `"dwelt"` once, followed by `"in"`. So her chain gives
-  `"dwelt in"` a probability of 1. Dewey's chain has never seen that
-  pair, and gives it 0.
-- In Montessori, `"activity"` is followed by `"of"` 8 times in 19, as in
-  "the activity of the child". In Dewey, only 9 times in 150.
-- `"gained through"` is another pair Montessori's chain has seen once.
+| Pair | Dewey | Montessori |
+|---|---|---|
+| dwelt in | 0 out of 2 | 1 out of 1 |
+| activity of | 9 out of 150 | 8 out of 19 |
+| gained through | 0 out of 15 | 1 out of 3 |
 
-A pair seen once can be worth 1, as much as five `"of the"` pairs in
-Dewey's chain, which gives that pair 0.2. That is one weakness of this
-score: a chain is most sure of itself about the words it has seen
-least.
+In Montessori's training text, `"dwelt"` appears just once
+and `"in"` comes next. The chain gives `"in"` a probability
+of 1 after `"dwelt"`. We see “activity of” more often,
+but the probability is lower. Only 8 of the 19 examples of `"activity"` lead to `"of"`.
+
+What if we leave out the three pairs in the table? Across the
+remaining 96 pairs, Dewey's chain scores about 0.033 and
+Montessori's about 0.031. Dewey's chain now scores higher.
 
 </details>
 
-**6.** Dewey's first 100 words were part of what built `dewey_train`.
-The first 100 words that it did not see scored 0.066.
+**6.** Dewey's chain scores about 0.066 on the first 100
+words of `dewey_held`. The next cell uses the opening 100
+words of the book. We used those words to build `dewey_train`.
+The code compares the new score with 0.066.
 
 ```python exec
 id: whose-passage-is-it-2
@@ -296,21 +330,39 @@ What will the cell print?
 
 <details class="dl-answer"><summary>why</summary>
 
-It prints `True`: those words score 0.232, more than three times as
-much. The chain has seen every pair in them, so none of them scores 0.
-A chain always does well on the text it was built from. That is why the
-tutorial held back a tenth of each book, and tested only on words the
-chains had never seen.
+The cell prints `True`. The opening scores about 0.232.
+Every pair in the opening contributed to the training counts,
+so the result tells us little about how the chain handles a
+new passage.
+
+Can a held-back passage ever score higher than a training
+passage? You could try `score(dewey_train, ...)` with
+`dewey_words[97400:97500]` and `dewey_held[5200:5300]`.
+The held-back passage scores about 0.111, ahead of the
+training passage at 0.097.
 
 </details>
 
 ## Your world
 
-**7.** How many of the pairs in a new passage has a chain ever seen?
-Can you write `share_seen(chain, passage)`, which returns the share of
-the passage's pairs of words that are in the chain?
+**7.** Let's count matches instead of averaging probabilities.
+Can you write `share_seen(chain, passage)` to return the fraction
+of neighbouring pairs in the passage that appear in the chain?
+
+Count each position, including repeats. In “a b a b” there are
+three pairs. If only “a b” is in the chain, the share is 2/3.
+Use a list of at least two words.
+
+The comparison rows use each held-back list as one long passage.
+For a shorter test, save your world's slice as `passage`.
+Use `share_seen` to find which chain recognises more pairs,
+then try `score` on the same passage. Does the same chain
+come out ahead?
 
 <div class="dl-world" data-world="dewey-and-montessori">
+Let's revisit `dewey_held[2600:2700]` from question 5. You could
+start with `print(share_seen(dewey_train, passage))`, then try
+`montessori_train` in place of `dewey_train`.
 
 ```python exec
 id: your-world-1--dewey-and-montessori
@@ -320,9 +372,10 @@ def share_seen(chain, passage):
 ```
 
 ```hint
-Loop over `zip(passage, passage[1:])` as `score()` does. A pair has
-been seen when `word in chain` and `next_word in chain[word]`. Count
-those, and divide by the number of pairs.
+The loop in `score` uses `zip(passage, passage[1:])` to visit
+each pair. A match needs both `word in chain` and
+`next_word in chain[word]`. What should you divide the
+number of matches by?
 ```
 
 ```inputs
@@ -343,17 +396,27 @@ def share_seen(chain, passage):
             seen += 1
     return seen / pairs
 ---
-Dewey's own chain has seen 0.556 of the pairs in Dewey's held-back
-words. Montessori's chain has seen 0.377 of them. For Montessori's
-held-back words, the shares are 0.489 under Montessori's own chain and
-0.422 under Dewey's. Each writer's chain knows more of that writer's
-pairs. But even a writer's own chain has never seen about half of the
-pairs in the next tenth of the book. Every one of those scores 0.
+Here are the fractions of pairs each chain recognises.
+
+| Held-back text | Dewey's chain | Montessori's chain |
+|---|---|---|
+| Dewey | 0.556 | 0.377 |
+| Montessori | 0.422 | 0.489 |
+
+In the shorter passage, Dewey's chain recognises 37 of the
+99 pairs and Montessori's recognises 30. Yet Montessori's
+chain scores higher, 0.048 against 0.032. For “dwelt in”,
+`share_seen` counts one match in Montessori's chain. In
+`score`, the probability of `"in"` after `"dwelt"` is 1,
+the highest possible value.
 ```
 
 </div>
 
 <div class="dl-world" data-world="stoker-and-shelley">
+The cell sets up *Dracula* and *Frankenstein*. Try
+`shelley_held[2500:2600]` with `shelley_train` and
+`stoker_train`.
 
 ```python exec
 id: your-world-1--stoker-and-shelley
@@ -380,9 +443,10 @@ def share_seen(chain, passage):
 ```
 
 ```hint
-Loop over `zip(passage, passage[1:])` as `score()` does. A pair has
-been seen when `word in chain` and `next_word in chain[word]`. Count
-those, and divide by the number of pairs.
+The loop in `score` uses `zip(passage, passage[1:])` to visit
+each pair. A match needs both `word in chain` and
+`next_word in chain[word]`. What should you divide the
+number of matches by?
 ```
 
 ```inputs
@@ -403,17 +467,26 @@ def share_seen(chain, passage):
             seen += 1
     return seen / pairs
 ---
-Stoker's own chain has seen 0.527 of the pairs in Stoker's held-back
-words. Shelley's chain has seen 0.347 of them. For Shelley's held-back
-words, the shares are 0.434 under Shelley's own chain and 0.388 under
-Stoker's. Each writer's chain knows more of that writer's pairs. But
-even a writer's own chain has never seen about half of the pairs in the
-next tenth of the book. Every one of those scores 0.
+Here are the fractions of pairs each chain recognises.
+
+| Held-back text | Stoker's chain | Shelley's chain |
+|---|---|---|
+| *Dracula* | 0.527 | 0.347 |
+| *Frankenstein* | 0.388 | 0.434 |
+
+In the shorter passage from *Frankenstein*, Stoker's chain
+recognises 50 pairs and Shelley's recognises 45. Shelley's
+chain still scores higher, 0.052 against 0.045. On average,
+Shelley's chain gives a higher probability to the next word
+in the pairs it recognises.
 ```
 
 </div>
 
 <div class="dl-world" data-world="stevenson-and-doyle">
+For *Treasure Island* and *The Lost World*, try the opening
+100 words of Stevenson's held-back text, `stevenson_held[:100]`.
+The two chains are `stevenson_train` and `doyle_train`.
 
 ```python exec
 id: your-world-1--stevenson-and-doyle
@@ -440,9 +513,10 @@ def share_seen(chain, passage):
 ```
 
 ```hint
-Loop over `zip(passage, passage[1:])` as `score()` does. A pair has
-been seen when `word in chain` and `next_word in chain[word]`. Count
-those, and divide by the number of pairs.
+The loop in `score` uses `zip(passage, passage[1:])` to visit
+each pair. A match needs both `word in chain` and
+`next_word in chain[word]`. What should you divide the
+number of matches by?
 ```
 
 ```inputs
@@ -463,12 +537,18 @@ def share_seen(chain, passage):
             seen += 1
     return seen / pairs
 ---
-Stevenson's own chain has seen 0.422 of the pairs in Stevenson's
-held-back words. Doyle's chain has seen 0.344 of them. For Doyle's
-held-back words, the shares are 0.424 under Doyle's own chain and 0.323
-under Stevenson's. Each writer's chain knows more of that writer's
-pairs. But even a writer's own chain has never seen about half of the
-pairs in the next tenth of the book. Every one of those scores 0.
+Here are the fractions of pairs each chain recognises.
+
+| Held-back text | Stevenson's chain | Doyle's chain |
+|---|---|---|
+| *Treasure Island* | 0.422 | 0.344 |
+| *The Lost World* | 0.323 | 0.424 |
+
+In the shorter passage Doyle's chain recognises 41 pairs,
+just one more than Stevenson's. The scores go the other way,
+0.062 for Stevenson and 0.058 for Doyle. Each match adds one
+to the count in `share_seen`. In `score`, a likely next word
+contributes more than an unlikely one.
 ```
 
 </div>
@@ -476,9 +556,10 @@ pairs in the next tenth of the book. Every one of those scores 0.
 
 ## From earlier
 
-**8.** From [Repeating steps with loops](tutorial:repeating-yourself).
-The loop in the tutorial ran `range(0, len(held) - 100 + 1, 100)`. Here
-is the same loop for a list of 250 words.
+**8.** In [Repeating steps with loops](tutorial:repeating-yourself)
+we used `range` to choose the values a loop visits. Here we're
+looking for starting positions that leave room for a full
+100-word passage in a list of 250 words.
 
 ```python exec
 id: from-earlier-1
@@ -497,9 +578,11 @@ What will the cell print?
 
 <details class="dl-answer"><summary>why</summary>
 
-`range` stops *before* its stop value, here 151. So the passages start
-at 0 and at 100, and each has a full 100 words. A passage starting at
-200 would have only 50, and the tutorial found that a short passage is
-harder to name.
+`range` stops before 151, so we get `[0, 100]`. A block
+starting at 200 would have just 50 words.
+
+To see why the code adds 1, you could change 250 to 300 and
+compare the result with and without the `+ 1`. Which version
+keeps all three complete blocks?
 
 </details>
