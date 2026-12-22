@@ -21,18 +21,19 @@ worlds:
 # Writing style: comparing two writers with Markov chains
 
 What might come after “education”? Two possibilities are
-“education is” and “education of”. Could small differences like
-these help us tell which of two books a passage came from?
+“education is” and “education of”. Let's see how often each
+phrase appears in two books. Could word choices help us tell
+which book a passage came from?
 
 We'll compare John Dewey's *Democracy and Education* (1916) with
 *The Montessori Method*. Maria Montessori wrote in Italian.
 We're reading Anne E. George's English translation from 1912,
 so the wording we count reflects a translator's choices too.
 
-We'll use a Markov chain to count word pairs in each text.
-Then we'll set aside the end of each book and build fresh
-chains to test on those passages. You can also try the test
-with horror stories or adventure novels.
+A Markov chain for each book will show us which words tend to
+follow one another. Later we'll build new chains using roughly the
+first 90% of each book and test them on the remaining words.
+You can also try the test with horror stories or adventure novels.
 
 ## Cleaning two different books
 
@@ -71,7 +72,7 @@ ends miss?
 1. `find` gives the position of the first character of a match.
    Here the first match is in the contents.
 2. `first + 1` starts the next search one character further on.
-   That rules out the first match and finds the chapter heading.
+   The search skips the match in the contents and finds the chapter heading.
 3. `dewey_raw.find("INDEX")` locates the start of the index.
 4. The slice includes the chapter heading and stops just before
    `INDEX`. We use `strip()` to remove whitespace at the ends.
@@ -91,8 +92,9 @@ Between `some-` and `thing` sits a **running header**, the title
 and page number printed at the top of a page. A chain built from
 this scan would record “some- Education” as a pair.
 
-How often might this happen? Let's count the pieces of text
-ending in a hyphen. This gives us places to investigate.
+A hyphen at the end of a line can be a clue to a split word.
+Let's count how many items from `split()` end in a hyphen and
+look at the first ten.
 
 ```python exec
 id: cleaning-two-different-books-scan-2
@@ -101,10 +103,11 @@ print(len(split_words), "words end in a hyphen")
 print(split_words[:10])
 ```
 
-There are 2,119 such pieces. Some may already be complete words.
-Here's one rule to try. First we skip blank lines and short lines
-that start or end with a number. Then we join the remaining lines
-where a hyphen comes just before a line break.
+We found 2,119 possible splits. Some hyphens may belong in
+the original words. Here's one rule to try. First we skip
+blank lines and short lines that start or end with a number.
+Then we join the remaining lines wherever a hyphen comes just
+before a line break.
 
 Why might the order of those two steps matter for `some-` and
 `thing`?
@@ -139,13 +142,15 @@ alone can't tell us how many repairs were right.
 
 ### Your turn
 
-In *The Montessori Method*, the opening words of Chapter I
-also appear in the contents. The cell supplies those words
-as `marker2`. Can you save the text from its second occurrence
-to the end of the file as `montessori_book`?
+In *The Montessori Method*, the heading of Chapter I appears
+in the contents and again at the start of the chapter. The
+line break falls in a different place each time. The cell
+stores the part before either break in `marker2`.
 
-This file finishes with “THE END”. You can check the first
-few words and the length against the solution.
+Can you save the text from the second match to the end of the
+file as `montessori_book`? The book ends with “THE END”.
+You can compare the opening words and the word count with
+the solution.
 
 ```python exec
 id: cleaning-two-different-books-3
@@ -178,13 +183,14 @@ the slice at whitespace gives 108,800 words, including “THE END”.
 
 ## Two writers, two chains
 
-This cell repeats the Montessori slice so we can carry on with
-the same text. It uses the cleaned `dewey_book` from above, so
-the scan cleaning cell needs to have run too.
+Before we compare the books, we'll need the cleaned `dewey_book`
+from the cell where we defined `clean_scan`. The next cell
+takes a fresh slice of Montessori's text, so we all start
+from the same chapter heading.
 
-`build_chain` counts neighbouring pairs. Looking up the first
-word gives us a dictionary of the words that followed it and
-their counts. We'll use the whole texts for this first comparison.
+For each book, `build_chain` counts pairs of neighbouring words.
+Looking up `"education"` in the chain gives us a dictionary
+showing which words came next and how often each one appeared.
 
 ```python exec
 id: two-writers-two-chains-1
@@ -209,9 +215,10 @@ print(len(dewey_chain), "distinct words in Dewey's chain")
 print(len(montessori_chain), "distinct words in Montessori's chain")
 ```
 
-The numbers printed are counts of dictionary keys. A word needs
-a follower to become a key. For instance, `"END"` occurs only at
-the very end of Montessori's text, so there's no entry for it.
+Each number tells us how many different words serve as keys
+in one chain. A word needs a follower to become a key. For
+instance, `"END"` appears only at the very end of Montessori's
+text, so the chain has no entry for `"END"`.
 
 Let's start both chains with `"education"`. Each step picks a
 follower, giving more weight to words that followed more often.
@@ -285,19 +292,19 @@ of the pattern, try changing both slices from `[:5]` to `[:10]`.
 
 </details>
 
-The most frequent follower in Dewey's text is `"is"`. In the
-translation of Montessori it's `"of"`. The two texts give us
-different numbers of examples, so let's compare like with like.
+After `"education"`, Dewey most often uses `"is"`. In the English
+translation of Montessori, `"of"` comes first. We have more
+examples from Dewey, so let's compare proportions.
 
 | After `"education"` | Dewey | Montessori |
 |---|---|---|
 | `"is"` | 58 out of 301 | 8 out of 133 |
 | `"of"` | 13 out of 301 | 68 out of 133 |
 
-For example, “education of” accounts for just over half of
-Montessori's 133 pairs beginning with `"education"`. In Dewey
-it's about 4%. To find a total like 301, we can add up the
-counts with `sum(dewey_chain["education"].values())`.
+Of the 133 pairs beginning with `"education"` in Montessori's
+text, 68 end in `"of"`. That's just over half. In Dewey's text,
+the figure is about 4% (13 out of 301). You can check the total
+of 301 with `sum(dewey_chain["education"].values())`.
 
 These counts depend on what we call a word. `split()` separates
 text at whitespace. It keeps `"education"`, `"Education"` and
@@ -305,10 +312,10 @@ text at whitespace. It keeps `"education"`, `"Education"` and
 
 ### Your turn
 
-For a shared word of your choice, compare the number of different
-followers with the total number of pairs beginning with that word.
-Which follower tops each list? You could try another spelling
-or capital letter to see how much your conclusion depends on it.
+For a word the two chains share, compare the number of different
+followers with the total number of pairs beginning with your word.
+Which follower tops each list? You could try the same word with
+a capital letter and see whether the pattern holds.
 
 ```python exec
 id: investigating-the-difference-2
@@ -316,17 +323,16 @@ id: investigating-the-difference-2
 
 ## Whose passage is it?
 
-If we tested the two chains above on a passage from either book,
-that passage would already have contributed to one set of counts.
+So far we've counted pairs across each whole book. If we now
+picked a passage from Dewey's book to test the chains, Dewey's
+chain would already include the pairs from our test passage.
 
-Instead, let's make a cut about 90% of the way through each
-word list. We'll build two new chains from the part before the
-cut. These are our **training** texts. The words from the cut
-onwards are the **held-back text** for testing.
+Let's split each book into two parts. We'll use the first 90%
+or so as **training text** to build a new chain. The remaining
+words form the **held-back text** for testing.
 
-A familiar pair like “education of” can appear on both sides.
-What we've kept out of training is the passage at that position
-in the book.
+A phrase like “education of” can appear in both parts. Only the
+examples before the cut contribute to the new chain's counts.
 
 ```python exec
 id: whose-passage-is-it-1
@@ -348,16 +354,17 @@ print(len(montessori_held), "words of Montessori held back")
 `build_chain` expects. From here on we'll use the chains with
 `_train` in their names to score passages from the `_held` lists.
 
-Imagine the next pair is “education is”. In Dewey's training
-text, `"is"` follows `"education"` 52 times out of 275. That pair
-contributes 52/275, about 0.189. The counts have changed because
-we set aside the end of the book.
+Suppose we come across “education is” in a test passage.
+How likely is `"is"` to follow `"education"` according to
+Dewey's new chain? The training text gives us 52 examples
+out of 275, down from 58 out of 301 in the whole book.
+So we use 52/275, about 0.189, for this pair.
 
-A 100-word passage has 99 neighbouring pairs. Our **score** is
-the average of their contributions, counting a pair each time
-it occurs. A pair missing from the training text contributes
-zero. A higher score means a closer match by this rule. It
-doesn't give the probability that a particular person wrote
+A 100-word passage has 99 neighbouring pairs. To **score** the
+passage, we average the 99 probabilities. Repeated pairs count
+each time they occur. An unseen pair contributes zero. A higher
+score means the passage fits the chain more closely. A score
+of 0.1 for Dewey wouldn't mean a 10% chance that Dewey wrote
 the passage.
 
 ```python exec
@@ -391,20 +398,21 @@ What happens to the ranking if you change the passage to
    just as the chains do.
 2. `chain.get(word, {})` gives the word's followers, or an empty
    dictionary if the chain has never seen the word.
-3. If `next_word` is one of those followers, its count divided by the
-   total of all the counts is the probability the chain gives it.
+3. If `next_word` follows `word` in the training text, we divide
+   the count for the pair by the total number of pairs beginning
+   with `word`. For “education is” in Dewey's chain we get 52/275.
 4. The code records zero for an unseen pair, even when the first
    word itself is missing. The pair could still occur in new text.
-5. The last line takes the mean. It needs at least one pair,
-   so the passage must have at least two words.
+5. To take the mean we need at least one pair, so the passage
+   must contain at least two words.
 
 </details>
 
 Let's try every complete block of 100 words in Dewey's held-back
 text. The blocks start at positions 0, 100, 200 and so on.
-`guess_writer` returns `"Dewey"` for a higher Dewey
-score and `"Montessori"` otherwise, including a tie. It compares
-the scores before rounding.
+`guess_writer` compares the scores before rounding. A higher
+score for Dewey gives `"Dewey"`. A higher score for Montessori
+or a tie gives `"Montessori"`.
 
 ```python exec
 id: whose-passage-is-it-3
@@ -428,8 +436,8 @@ print(round(right / tried, 2))
 type: number
 tolerance: 0.1
 
-What number do you expect on the last line? It's the fraction
-of these blocks labelled Dewey, rounded to two decimal places.
+The last line shows the fraction of blocks labelled Dewey,
+rounded to two decimal places. What number do you expect?
 ```
 
 The last line prints `0.91`. Dewey's chain scores higher on
@@ -446,12 +454,13 @@ The practice page investigates a Dewey passage that scores
 higher under Montessori's chain. A pair seen just once in
 training can have a surprising influence.
 
-You may also meet **perplexity**. For two predictions it
-multiplies the probabilities of the observed words, takes the
-square root and divides 1 by the result. For 99 predictions
-we'd use the 99th root instead. Lower perplexity means a
-better fit. A single zero would give infinite perplexity,
-while our average can still be high.
+Another way to measure how well a chain predicts the next
+word is **perplexity**. With just two predictions, we multiply
+the probabilities of the two words we observed, take the square
+root and divide 1 by the result. For 99 predictions we'd use
+the 99th root instead. Lower perplexity means a better fit.
+A single zero makes perplexity infinite, even when the average
+probability is high.
 
 ### Your turn
 
@@ -470,9 +479,9 @@ two comparison rows use 100 words and the next two use 20.
 
 <div class="dl-world" data-world="dewey-and-montessori">
 
-The Dewey and Montessori lists are ready to use. If you tried
-both books in the earlier loop, both results rounded to 0.91. Does
-the difference show up if we keep three decimal places?
+For 100-word blocks, 124 out of 137 and 98 out of 108 both
+round to 0.91. Will the difference show up if we keep three
+decimal places?
 
 ```python exec
 id: whose-passage-is-it-4--dewey-and-montessori
@@ -583,8 +592,8 @@ for *Frankenstein*. At 20 words they're 0.720 and 0.723.
 The end of the *Dracula* file includes a publisher's catalogue.
 Try reading `stoker_held[15900:16000]`. This block of advertising
 scores 0.059 under Stoker's chain and 0.030 under Shelley's.
-It counts as a win for the source file. Would you keep it in
-a test of Stoker's writing?
+Our test counts the advert as a correct match for *Dracula*.
+Would you include adverts in a test of Stoker's writing?
 ```
 
 </div>
@@ -684,7 +693,7 @@ print("Montessori's chain:", round(score(montessori_train, mine.split()), 3))
 ## Where to read more
 
 CrashCourse (2019). *Make an AI sound like a YouTuber (LAB): Crash Course
-AI #8.* <https://www.youtube.com/watch?v=kZWum5omEv4>. This lab trains a
-program on one person's writing and asks it to write more in the same
-style. It builds its model differently from our chain, and comes with a
-notebook you can follow. Fifteen minutes.
+AI #8.* <https://www.youtube.com/watch?v=kZWum5omEv4>. In the lab, a
+program learns to write in one person's style. You can follow
+along in a notebook and compare the model with our chain.
+Fifteen minutes.
