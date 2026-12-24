@@ -2,7 +2,7 @@
 title: "Random numbers: pseudo-random numbers and seeds — Practice"
 practice_for: leaving-it-to-chance
 year: "2026-2027"
-version: 2026.09.27.1
+version: 2026.12.22.1
 worlds:
   living-systems: Turtles on a coral reef, tagged by a biologist.
   queues-and-crowds: The riders on a theme-park ride.
@@ -12,13 +12,14 @@ worlds:
 
 # Random numbers: pseudo-random numbers and seeds — Practice
 
-Each answer is hidden until you open it. Write something down first,
-even a guess, and then open the answer to compare.
+Two runs can give the same number of heads. Did the coins
+land in the same order? We'll try to reproduce a run, then
+look for examples where matching totals hide a difference.
 
-Where a problem asks you to write a function, the function takes a
-`seed` and sets it before it draws any random numbers. That is the
-tutorial's main idea at work: with the same seed, your function and the
-answer's give the same numbers, and you can compare them row by row.
+For each function, call `random.seed(seed)` once before the
+first draw. The comparison rows use particular Python calls
+and a particular order for each list. If you try another
+method, you may get a different result with the same seed.
 
 ## Getting numbers out
 
@@ -27,27 +28,27 @@ id: getting-numbers-out-1
 import random
 ```
 
-**1.** How would you produce a random number between 10 and 20?
+**1.** A game needs a whole number from 10 to 20, including
+both ends. A simulation needs a time in the same range, perhaps
+12.7 seconds. Which function would you choose for each? You
+can try both in the cell above.
 
 <details class="dl-answer"><summary>answer</summary>
 
-There are two ways, depending on the kind of number you want.
+For the game, `random.randint(10, 20)` can give any whole
+number from 10 to 20. For the time, `random.uniform(10, 20)`
+can give a fraction of a second as part of the result.
 
-- `random.uniform(10, 20)` gives a number with decimals.
-- `random.randint(10, 20)` gives a whole number. Both 10 and 20 can come
-  up.
-
-Look closely at `randint`. Most Python functions that take a range stop
-*before* the end value: `range(1, 6)` gives you 1 to 5. `randint` is
-different, and includes both ends. That is what you want for a die. `random.randrange(10, 20)` works like `range`,
-and stops at 19.
+The upper limit matters. `random.randrange(10, 20)` draws from
+`range(10, 20)`, so the largest possible result is 19.
 
 </details>
 
-**2.** Can you write `count_heads(flips, seed)`? It sets the seed,
-flips a coin `flips` times with `random.choice(["H", "T"])`, and returns
-the number of heads. About how many heads would you expect from 100
-flips?
+**2.** About how many heads would you expect in 100 flips of
+a fair coin?
+
+Can you write `count_heads(flips, seed)` to return the number
+of heads? Use `random.choice(["H", "T"])` once per flip.
 
 ```python exec
 id: getting-numbers-out-2
@@ -74,17 +75,23 @@ def count_heads(flips, seed):
     flips_made = [random.choice(["H", "T"]) for _ in range(flips)]
     return flips_made.count("H")
 ---
-Seed 1 gives 46 heads in 100, and seed 2 gives exactly 50. Anything from
-about 40 to 60 is normal for 100 flips. In 10,000 flips, seed 1 gives
-5,055, only half a percent from half. If your count were 3 or 97, the
-cause would be in the code, not in the luck.
+We expect about 50 heads. Seed 1 gives 46 and seed 2 gives
+50. Even 3 heads in 100 flips is possible, though rare enough
+to give us a good reason to check the code.
+
+With seed 1 we get 5,055 heads in 10,000 flips. The count is
+55 away from half, yet the percentage is 50.55%. Which run
+comes closer to 50% for seed 1?
 ```
 
-**3.** Try these two steps, then describe the difference in one sentence.
+**3.** Let's compare the order of the flips as well as the
+totals. In the empty cell, you could borrow the line from
+`count_heads` that makes the list. Set `flips = 100` first and
+print the first ten flips alongside the total number of heads.
 
-1. Flip 100 coins in a cell without setting a seed, and run it several
-   times.
-2. Set a seed at the top of the cell, and run it several more times.
+Run the cell a few times without resetting the seed. Then
+add `random.seed(1)` at the top and repeat. Which results
+can you reproduce?
 
 ```python exec
 id: getting-numbers-out-4
@@ -92,17 +99,17 @@ id: getting-numbers-out-4
 
 <details class="dl-answer"><summary>answer</summary>
 
-Without a seed, the count changes on every run. With a seed, the count is
-the same every time, because the flips come out in the same order.
+Without a reset, each run picks up where the generator
+left off. Two runs can still give the same total.
 
-Here is one sentence: a seed makes the *run* repeatable, and the
-numbers look just as random as before.
+With the reset, we repeat all 100 flips in order. For a
+further check, compare seeds 1 and 4. Both give 46 heads,
+but the third flip is tails with seed 1 and heads with seed 4.
 
 </details>
 
-**4.** `randint(1, 6)` includes both 1 and 6. `random.randrange(1, 6)`
-works like `range(1, 6)`. This cell draws from it a thousand times, and
-prints the biggest number it saw.
+**4.** The next cell makes 1,000 draws with
+`random.randrange(1, 6)` and prints the largest result.
 
 ```python exec
 id: getting-numbers-out-3
@@ -118,17 +125,18 @@ What will the cell print?
 
 <details class="dl-answer"><summary>why</summary>
 
-It prints 5. `randrange(1, 6)` stops *before* 6, like `range(1, 6)`,
-however many times you draw. `randint` is the one function here that
-includes its end value. That suits a die.
+The cell prints `5`. We know 6 can't appear because
+`range(1, 6)` ends at 5. We know 5 actually appeared because
+we ran the cell. Could a shorter run have a maximum of 4?
 
 </details>
 
 ## Seeds and repetition
 
-**5.** Can you write `roll_under(seed, n)`? It sets the given seed,
-then returns a list of `n` dice rolls. Two calls with the same seed
-should give the same list.
+**5.** Can you write `roll_under(seed, n)` to return a list of
+`n` rolls of a six-sided die? Use `random.randint(1, 6)` for
+each roll. The last two comparisons check whether entire
+lists match.
 
 ```python exec
 id: seeds-and-repetition-1
@@ -138,8 +146,8 @@ def roll_under(seed, n):
 ```
 
 ```hint
-The function calls `random.seed(seed)` before it rolls anything, so
-each call starts from the same place.
+Where could you put `random.seed(seed)` so the sequence
+starts again just once per call?
 ```
 
 ```inputs
@@ -154,38 +162,40 @@ def roll_under(seed, n):
     random.seed(seed)
     return [random.randint(1, 6) for _ in range(n)]
 ---
-Seed 5 gives `[5, 3, 6, 3]` every time, and seed 6 gives `[5, 1, 4, 3]`.
-Two different seeds *could* give the same four rolls by chance: about
-one time in 1,296. So a comparison like the last one shows the seeds
-differ here, but it does not prove they always would.
+Seed 5 gives `[5, 3, 6, 3]` and seed 6 gives `[5, 1, 4, 3]`.
+The comparisons return `True` and `False`.
+
+Could different seeds ever give the same four rolls? Try
+`roll_under(875, 4)` alongside `roll_under(5, 4)`. Both lists
+start the same way. What happens when you ask for a fifth roll?
 ```
 
-**6.** A colleague tells you that their simulation crashed after about
-forty thousand steps, and sends you the code.
-
-- What one piece of information do you need from them, to see the crash
-  yourself?
-- What should their code have been doing, so that they can give it to
-  you?
+**6.** A simulation stops with an error after about 40,000
+steps. You have the code. What else would you want to know
+to replay the run? Which details could the program record
+before the first step?
 
 <details class="dl-answer"><summary>answer</summary>
 
-You need the seed. Their code should choose a seed itself, and print it or
-write it to a log at the start of every run. Otherwise Python picks a seed
-from the operating system, and nobody ever sees it.
+A useful record includes the seed, the inputs and the versions
+of Python and the program. Saving the details at the start
+means we still have them if the simulation stops unexpectedly.
 
-This is the tutorial's argument in practice. Say a bug appears on one run
-in fifty. If no run can be repeated, that bug is nearly impossible to fix.
-If you can replay the exact run that broke, it is an ordinary bug to fix.
+If the program also reads live data, we could save a copy of
+the data from the failed run. A seed can replay the random
+draws, but can't recreate yesterday's traffic readings.
 
 </details>
 
 ## Choosing things
 
-**7.** A bag holds four red marbles, three blue and one green. Can you
-write `share_red(draws, seed)`? It sets the seed, draws a marble
-`draws` times, putting it back each time, and returns the share of
-draws that were red.
+**7.** A bag holds four red marbles, three blue and one green.
+After each draw we put the marble back. Can you write
+`share_red(draws, seed)` to return the fraction of draws
+that were red? Assume at least one draw.
+
+For the comparison, put the red marbles first in the list,
+then blue, then green. Use `random.choice` once per draw.
 
 ```python exec
 id: choosing-things-1
@@ -195,8 +205,9 @@ def share_red(draws, seed):
 ```
 
 ```hint
-A list that holds each marble as many times as it occurs,
-`["red"] * 4 + ["blue"] * 3 + ["green"]`, works with `random.choice`.
+The list `["red"] * 4 + ["blue"] * 3 + ["green"]` gives us
+one entry per marble. Once you've counted the reds, what
+do you need to divide by?
 ```
 
 ```inputs
@@ -213,16 +224,24 @@ def share_red(draws, seed):
     drawn = [random.choice(bag) for _ in range(draws)]
     return drawn.count("red") / draws
 ---
-In 10,000 draws, 0.4911 are red, close to 4/8. In eight draws, seed 3
-gives exactly half, and seed 4 gives 0.625. There is a shorter way to
-draw with weights: `random.choices(["red", "blue", "green"], weights=[4,
-3, 1], k=draws)`. It is the call a Markov chain uses to choose its next
-word.
+Half the marbles are red. With seed 3 we get 4 reds in 8
+draws and 4,911 in 10,000. Seed 4 gives 5 reds in 8 draws.
+
+You could also try `random.choices` with
+`["red", "blue", "green"]`, `weights=[4, 3, 1]` and `k=draws`.
+With seed 4 the weighted version gives 6 reds in 8 draws.
+Both methods give red a one-in-two chance, but Python makes
+the selections differently. A matching seed alone doesn't
+guarantee matching results.
 ```
 
-**8.** Can you write `deal(seed)`? It builds a standard 52-card deck,
-sets the seed, and deals a five-card hand in which no card can appear
-twice.
+**8.** Can you write `deal(seed)` to return a five-card hand
+from a 52-card deck? Each card combines a rank and a suit,
+like `"4♦"`.
+
+For the comparison, take the suits in the order shown. Within
+each suit, work through all the ranks from 2 to ace. Use
+`random.sample` to deal five different cards in draw order.
 
 ```python exec
 id: choosing-things-2
@@ -234,9 +253,9 @@ def deal(seed):
 ```
 
 ```hint
-`[rank + suit for suit in suits for rank in ranks]` builds the deck: for
-each suit, every rank. Then one call deals the hand. Which of `sample`
-and `choices` puts a card back?
+A comprehension can build the deck with two loops. Which
+belongs on the outside if the first three cards are `"2♠"`,
+`"3♠"` and `"4♠"`?
 ```
 
 ```inputs
@@ -253,16 +272,17 @@ def deal(seed):
     random.seed(seed)
     return random.sample(deck, k=5)
 ---
-Seed 11 deals `['4♦', 'J♦', 'Q♣', '5♦', '8♦']`. `sample` never repeats
-a card, so the set of any hand has 5 cards in it. With `choices`, the
-same card could appear twice in one hand: a bug that can go unnoticed
-for a long time in a game few people play.
+With seed 11 we get `['4♦', 'J♦', 'Q♣', '5♦', '8♦']`.
+The three diamonds are different cards. Because every card
+appears once in the deck, sampling without replacement gives
+five different cards. The second row checks one hand by
+counting the distinct cards in a set.
 ```
 
-**9.** Shuffle a deck, instead of sampling from it.
-
-- What does `random.shuffle` do that `random.sample` does not?
-- Why does `random.shuffle` not return anything?
+**9.** Suppose we want the deck in a new order. When would
+you want to keep a copy of the original order? Compare
+`random.shuffle(deck)` with `random.sample(deck, k=52)`
+for a full deck.
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -275,28 +295,31 @@ random.shuffle(deck)
 print(deck[:5])
 ```
 
-`shuffle` changes the order of the list you gave it. This is called
-changing the list *in place*. It does not build a new list, so it returns
-`None`.
+`random.shuffle(deck)` rearranges the original list **in place**.
+The first five entries are now `[19, 5, 18, 16, 39]`.
+The function returns `None`, so assigning the result to `deck`
+would leave the name `deck` pointing to `None`.
 
-A common and painful mistake is to write `deck = random.shuffle(deck)`.
-That line replaces your deck with `None`, which is nothing at all.
-
-`sample(deck, k=52)` gives you a shuffled copy, and leaves the original
-list as it was. Often, that is what you want.
+`random.sample(deck, k=52)` returns a new list and leaves the
+original order alone. The two methods can give different
+orders even if we start with the same deck and seed.
 
 </details>
 
 ## Your world
 
-**10.** A problem from the world you chose.
+**10.** Before you write your function, decide what can
+repeat in your world. You can try another world to see
+where you'd make a different choice.
 
 <div class="dl-world" data-world="living-systems">
 
-A biologist tags turtles on a reef, choosing `k` of the `turtles` at
-random, numbered from 1, and never the same turtle twice. Can you write
-`tag_turtles(turtles, k, seed)`, which returns the chosen numbers in
-order?
+A biologist wants to tag `k` different turtles on a reef.
+The turtles are numbered from 1 to `turtles`.
+
+Can you write `tag_turtles(turtles, k, seed)` to choose the
+numbers with `random.sample` and return the list in ascending
+order? Assume `k` is between 0 and `turtles`.
 
 ```python exec
 id: your-world-1--living-systems
@@ -306,9 +329,9 @@ def tag_turtles(turtles, k, seed):
 ```
 
 ```hint
-`range(1, turtles + 1)` is every turtle's number. Which of `sample` and
-`choices` never picks the same one twice? `sorted()` puts the result in
-order.
+`range(1, turtles + 1)` includes the last turtle's number.
+Once you've drawn your sample, `sorted()` puts the numbers
+in ascending order.
 ```
 
 ```inputs
@@ -323,20 +346,25 @@ def tag_turtles(turtles, k, seed):
     random.seed(seed)
     return sorted(random.sample(range(1, turtles + 1), k))
 ---
-Seed 1 tags turtles 5, 8, 9, 17 and 37. When `k` is every turtle, as in
-the last row, `sample` has no choice left: every turtle is tagged.
-`choices` would be the wrong tool, because a turtle already tagged
-cannot be tagged again.
+With seed 1 we choose turtles 5, 8, 9, 17 and 37. With
+seed 2 we choose 4, 6, 11, 20 and 24.
+
+When we tag all five turtles in the last row, the order
+of selection can vary. Sorting always gives `[1, 2, 3, 4, 5]`.
+What would we lose by sorting if we wanted to retrace
+the biologist's route?
 ```
 
 </div>
 
 <div class="dl-world" data-world="queues-and-crowds">
 
-The riders for a theme-park ride arrive together, and the order they
-board is chosen at random. Can you write `ride_order(riders, seed)`,
-which returns a shuffled copy of the list and leaves the original as it
-was?
+Everyone arrives at a ride together. We'd like a random
+boarding order and a record of the original list.
+
+Can you write `ride_order(riders, seed)` to return a new
+list? For the comparison, use `random.shuffle` on a copy
+of `riders`.
 
 ```python exec
 id: your-world-1--queues-and-crowds
@@ -346,8 +374,8 @@ def ride_order(riders, seed):
 ```
 
 ```hint
-`random.shuffle` changes the list you give it, in place, and returns
-`None`. So shuffle a copy: `list(riders)` makes one.
+`order = list(riders)` makes a copy. After calling
+`random.shuffle(order)`, which list should you return?
 ```
 
 ```inputs
@@ -364,18 +392,26 @@ def ride_order(riders, seed):
     random.shuffle(order)
     return order
 ---
-Seed 1 puts Dara first and Brendan last. Sorted, any shuffle of 0 to 9
-gives 0 to 9 again: a shuffle changes the order and nothing else.
-`random.sample(riders, k=len(riders))` would also give a shuffled copy.
+Seed 1 puts Dara first and Brendan last. The third row checks
+that sorting the returned list gives the numbers 0 to 9.
+A function that shuffled the original list could pass too.
+
+To check the original, you could start with `group = [1, 2, 3, 4]`.
+Print `ride_order(group, 1)` and then `group`. Which list should
+still be in numerical order?
 ```
 
 </div>
 
 <div class="dl-world" data-world="spread">
 
-A disease starts in one town on a grid of towns, `rows` by `cols`. Can
-you write `random_cell(rows, cols, seed)`, which returns the row and
-column of the first town, each counted from 0?
+A model needs a starting town on a grid with `rows` rows
+and `cols` columns. Both counts are positive. We start
+numbering rows and columns at 0.
+
+Can you write `random_cell(rows, cols, seed)` to choose
+the row first and then the column with `random.randrange`?
+Return the pair as `(row, column)`.
 
 ```python exec
 id: your-world-1--spread
@@ -402,18 +438,26 @@ def random_cell(rows, cols, seed):
     random.seed(seed)
     return (random.randrange(rows), random.randrange(cols))
 ---
-Seed 1 starts the disease at row 2, column 9. On a grid of one town,
-it can only start at (0, 0). `randint(0, rows - 1)` gives the same
-range of rows; `randrange(rows)` says it without the `- 1`.
+On the 10 by 10 grid, seed 1 gives `(2, 9)` and seed 2
+gives `(0, 1)`. The only possible result on a grid of one
+town is `(0, 0)`.
+
+Would the square grids reveal a mix-up between `rows` and
+`cols`? Try `random_cell(2, 5, 1)`. The result `(0, 4)` is
+valid because column 4 exists, even though row 4 doesn't.
 ```
 
 </div>
 
 <div class="dl-world" data-world="space-and-physics">
 
-During an hour of a meteor shower, each meteor appears in a minute
-chosen at random, from 0 to 59. Can you write `meteor_minutes(meteors,
-seed)`, which returns the list of minutes?
+In our model of a meteor shower, each meteor is equally likely
+to appear in any minute of the hour. Two meteors can share
+a minute.
+
+Can you write `meteor_minutes(meteors, seed)` to draw one
+minute per meteor with `random.randint(0, 59)`? Return the
+list in draw order. What do the last two rows count?
 
 ```python exec
 id: your-world-1--space-and-physics
@@ -439,80 +483,84 @@ def meteor_minutes(meteors, seed):
     random.seed(seed)
     return [random.randint(0, 59) for _ in range(meteors)]
 ---
-With seed 1, five meteors appear in minutes 8, 36, 54, 51 and 48. With
-ten meteors, seeds 1 and 2 each give only 9 different minutes: two
-meteors shared a minute. With 60 minutes to choose from, that happens
-more often than a first guess suggests.
+With seed 1 the first five draws give `[8, 36, 54, 51, 48]`.
+For ten meteors, both seeds give nine distinct minutes. In
+each run two meteors share a minute. To find the repeated
+minute, you could print each list before converting to a set.
 ```
 
 </div>
 
 ## Thinking it through
 
-**11.** A lottery draws six numbers from 1 to 45. Someone says that
-1, 2, 3, 4, 5, 6 is a worse choice than 7, 19, 23, 31, 38, 44, because
-the first "would never come up".
+**11.** A lottery draws six different numbers from 1 to 45.
+Order doesn't matter. Would you give 1, 2, 3, 4, 5, 6 the same
+chance as 7, 19, 23, 31, 38, 44?
 
-1. Simulate enough draws to form an opinion.
-2. What do you think the argument is really about?
+Let's try a smaller draw so we can see the same results more
+often. Pick three different numbers from 1 to 8. Over several
+thousand draws, keep three counts.
+
+- How often do you get exactly `[1, 2, 3]`?
+- How often do you get exactly `[2, 5, 8]`?
+- How often do you get **any** three consecutive numbers?
+
+Which counts would you expect to be close?
 
 ```python exec
 id: thinking-it-through-1
-hint: There are over eight million combinations, so a simulation will almost never show either one. Here is something you can measure instead. How often does a draw contain six numbers in a row? How often does it contain six numbers spread out?
+hint: Try sorted(random.sample(range(1, 9), 3)) for one draw. With three different numbers in order, what is the gap between the last and first if the numbers are consecutive?
 ```
 
 <details class="dl-answer"><summary>answer</summary>
 
-Both combinations are equally likely: one chance in 8,145,060 each. Any
-simulation you write will show that six numbers in a row are rare. But it
-will also show that *any* one named combination is just as rare.
+Each particular triple has one chance in 56. There are
+`8 * 7 * 6` ways to draw three numbers in order. Each set
+appears in six orders, so we divide by six to get 56 sets.
 
-The argument is really about how the two combinations look to a person.
-The draw cannot see any difference. We see 1-2-3-4-5-6 as a pattern, and
-a pattern feels planned. So it seems to need an explanation that the other
-combination does not.
+Six sets are consecutive, from `[1, 2, 3]` to `[6, 7, 8]`.
+So the chance of any consecutive triple is 6 in 56.
+For example, with seed 42 set once before 5,600 draws using
+the hint, the three counts are 101, 99 and 614.
 
-There is one real point hidden in the argument, and it is not about
-probability. Many people pick 1-2-3-4-5-6. If it *did* come up, the prize
-would be shared between many winners, so each winner would expect to get
-less. That is an argument about the other players, not about the machine.
+Back in the fair six-number draw, each particular set has
+one chance in 8,145,060. There are 40 consecutive sets,
+starting with 1 through 40. A simulation might miss both
+named sets entirely. What could two counts of zero tell us
+about their chances?
 
 </details>
 
-**12.** You are testing a program that fails about one run in a thousand.
-Each run takes about a second.
+**12.** A program takes one second per run. Each fresh run
+has a one-in-a-thousand chance of failing, independent of
+earlier runs. How long would you expect to wait for the first
+failure?
 
-1. Estimate how long you would expect to wait to see the failure once.
-2. What would you do differently if the failure happened one run in a
-   million?
+Suppose the chance drops to one in a million. How could you
+search for a failing run and still be able to replay the error?
 
 <details class="dl-answer"><summary>answer</summary>
 
-You would expect to wait about a thousand seconds, which is about
-seventeen minutes. But you might wait much longer, or see it in the first
-minute. "One in a thousand" is an average, not a timetable.
+The average wait is 1,000 seconds, about 17 minutes. A
+failure could happen on the first run or take much longer.
+At one in a million the average wait rises to about 11.6 days.
 
-At one in a million, you would wait about eleven days. It is no longer
-sensible to run the whole program again and again to find the failure.
-Here are the usual choices:
+For the search, we could vary the seed and record each run's
+settings. Repeating one successful run with the same seed
+might never expose the fault. Once we find a failure, we
+can reuse the recorded settings to investigate.
 
-- Make each run faster, or run many at the same time.
-- Log the seed on every run. Then the one failure you do see can be
-  repeated as often as you like.
-- Stop running it, and reason about the code directly. The Problem Solving
-  part of this module is about exactly that.
-
-The general idea is worth keeping. Simulation is a good tool for finding
-something that happens often. It is a poor tool for finding something
-rare. So first decide which of the two you are looking for.
+If we suspect a particular input causes the error, how could
+we test the idea directly without waiting for a random draw?
 
 </details>
 
 ## From earlier
 
-**13.** From [Comprehensions, grids and
-aliasing](tutorial:comprehensions-and-grids). The deck in problem 8 is
-built by a comprehension with two `for` parts.
+**13.** In [Comprehensions, grids and
+aliasing](tutorial:comprehensions-and-grids) we used nested
+loops. Here we have just two ranks and two suits. Which
+changes first as we build the deck?
 
 ```python exec
 id: from-earlier-1
@@ -531,8 +579,8 @@ What will the cell print?
 
 <details class="dl-answer"><summary>why</summary>
 
-The two `for` parts run in the order they are written, like a loop
-inside a loop: the first is the outer loop. For each suit, every rank.
-So both spades come first.
+The cell prints `A♠ K♠ A♥ K♥`. The outer loop picks spades
+first. The inner loop visits both ranks before the outer
+loop moves on to hearts.
 
 </details>
