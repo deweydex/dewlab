@@ -1,7 +1,7 @@
 ---
 title: "Recursion: finding every file in a folder tree"
 year: "2026-2027"
-version: 2026.09.27.1
+version: 2026.12.26.1
 covers:
   a-structure-that-branches:
     covers: [CMPS-LO1]
@@ -20,22 +20,23 @@ worlds:
 
 # Recursion: finding every file in a folder tree
 
-A grid has a fixed shape: a set number of rows and columns, and one value
-where each row meets each column. A folder on a computer is different.
-It holds files, and it holds other folders. Each of those can hold more
-files and more folders, as many levels deep as anyone likes.
+A folder can look empty if you count only the files you
+see at the top level. Open its subfolders and there may
+be more files several levels down. How could a program
+count all of them without knowing the layout in advance?
 
-On this page we build that shape in Python. Then we count every file
-inside it, in two different ways, and watch the order each way visits
-the folders.
+We'll model a small folder tree with dictionaries and
+lists. Two ways of walking through the tree give the same
+total. Their visit orders reveal how each method works.
 
 ## A structure that branches
 
-Here is one folder, written as a Python dictionary. It has three keys:
-`"name"`, `"files"` and `"subfolders"`. The value for `"subfolders"` is a
-list, and each item in that list is another folder, written the same
-way. If you want a reminder of how dictionaries work, see
-[Dictionaries: looking things up by name](tutorial:looking-things-up-by-name).
+Each folder is a dictionary with three keys. `"name"`
+identifies the folder, `"files"` holds the files directly
+inside it and `"subfolders"` holds a list of folder
+dictionaries. An empty subfolder list ends that branch.
+You can revisit [looking things up by name](tutorial:looking-things-up-by-name)
+for the dictionary syntax.
 
 ```python exec
 id: a-structure-that-branches-1
@@ -70,29 +71,22 @@ print(photos["subfolders"][0]["name"])
 holds no files and one subfolder, trip, which holds two
 files.](photos-tree.svg)
 
-This shape is called a *tree*. A tree is a structure where each value can
-lead to several others, and if you follow it, you never return to
-where you started.
+This model is a **tree**. We start at one folder, the root.
+Each folder below it has one parent, and following the
+links downwards never brings us back to a folder we
+have already visited.
 
-- `photos` holds two files, and two subfolders: `"2025"` and `"2026"`.
-- `"2025"` holds one file, and one subfolder, `"summer"`, which holds one
-  file.
-- `"2026"` holds no files of its own. It holds one subfolder, `"trip"`,
-  which holds two files.
-
-That makes three levels. But nothing in the dictionary says in advance
-how many levels there will be. A grid in
-[Matrices: adding, scaling and transposing a grid of
-numbers](tutorial:grid-of-numbers) is different. Its number of rows and
-columns is fixed as soon as it is made.
+In the picture, `photos` is at level 0. Its subfolders
+`2025` and `2026` are at level 1. Both have a folder at
+level 2. `2026` has no files of its own, yet its
+subfolder `trip` holds two.
 
 ### Your turn
 
-Look at `photos["subfolders"][1]["subfolders"][0]`.
-
-1. Read the dictionary above. What is this folder's name, and how many
-   files does it hold?
-2. Check your answer with code.
+Follow `photos["subfolders"][1]["subfolders"][0]` one
+lookup at a time. Predict the folder's name and the number
+of files directly inside it, then print both in the cell
+below.
 
 ```python exec
 id: a-structure-that-branches-2
@@ -100,11 +94,10 @@ id: a-structure-that-branches-2
 
 ## Walking it with recursion
 
-We want to count every file, at every level. So we need one function
-that can handle any folder: one that holds only files, one that holds
-only more folders, and anything in between.
-
-How many files do you count in the picture above? Run the cell to check.
+We can split the total into the files directly inside a
+folder and the totals from its subfolders. The same rule
+applies at every level. Count the files in the diagram,
+then compare your total with the cell's output.
 
 ```python exec
 id: walking-it-with-recursion-1
@@ -117,13 +110,15 @@ def count_files(folder):
 print(count_files(photos))
 ```
 
-Look at the loop inside `count_files`. The function calls itself, once
-for every subfolder. A function that calls itself is using *recursion*.
-Each call answers a smaller version of the same question: how many files
-does *this* folder contain?
+The loop calls `count_files` again for each subfolder.
+This is **recursion**. When the call for `2025` starts,
+the call for `photos` waits with its own `total` still at
+2. The call for `2025` has a separate `total` starting
+at 1. Each call adds the number returned by each subfolder.
 
-Can you follow the calls on the picture, with your finger? Which folder
-answers first?
+The order in which the calls start differs from the order
+in which they return. Look for the first folder to return
+a number in the trace below.
 
 <details class="dl-answer"><summary>What happens, call by call</summary>
 
@@ -139,24 +134,29 @@ answers first?
 
 </details>
 
-A folder with no subfolders answers at once, using only
-`len(folder["files"])`. It does not call `count_files` again. This case
-is called the *base case*. The base case is the case a recursive
-function can answer without calling itself.
+A call can return as soon as its folder has no subfolders.
+The loop then makes zero recursive calls. This is the
+**base case**. A folder with no files and one subfolder
+still has to ask that subfolder for its total.
 
-Every branch of the tree ends in a folder with no subfolders, so every
-chain of calls reaches a base case and stops. Without a base case, a
-recursive function would call itself again and again, and never stop.
+Each recursive call in this model moves down one level
+in a finite tree. That is what brings every branch to a
+base case.
 
 ### Your turn
 
-Write `deepest_level(folder, level=0)`. It returns how many levels down
-the deepest subfolder is. `photos` itself is at level `0`, and `"trip"`
-is at level `2`.
+Try `deepest_level(folder, level=0)`. The `level` argument
+records where the current folder sits in the tree. At
+`photos` it starts at 0. Both `summer` and `trip` sit at
+level 2, so the call for `photos` should return 2.
+
+You could test your function on `2026`, once with the
+default `level` and once with `level=1`. What does the
+returned number measure in each call?
 
 ```python exec
 id: walking-it-with-recursion-2
-hint: A folder with no subfolders is already at its own deepest level. A folder with subfolders is one level deeper than the deepest of them.
+hint: A folder with no subfolders returns its current level. Pass level + 1 to each subfolder and take the largest level that comes back.
 ```
 
 ## In what order?
@@ -239,31 +239,29 @@ order?
   - Every folder on one level before the level below it.
 ```
 
-`to_visit` holds every folder that is still waiting to be counted. It
-starts with only `photos`. Each pass through the loop takes the folder
-added most recently, counts its files, and adds its subfolders to the
-end of the list. After `photos`, the list holds `"2025"` then `"2026"`,
-so `pop()` takes `"2026"` first, and then its `"trip"`, before it comes
-back to `"2025"`.
+After visiting `photos`, the pending list contains
+`2025` followed by `2026`. The next `pop()` takes
+`2026` from the end. Its child `trip` then goes on the
+end and is visited before `2025`.
 
-Nothing here calls itself. This version is *iterative*. It repeats a
-loop, and it keeps its own list of what is left to do.
-
-The recursive version needs a list like that too. Python keeps it for
-us, and we do not see it. Python always keeps a list of the function
-calls that have started but not yet finished, called the *call stack*.
-In the recursive version, the call stack records which folders are
-left.
+This version is **iterative** because a loop repeats
+the work. The pending list holds folders still to visit.
+In the recursive version, Python's **call stack** holds
+calls that have started and are waiting to finish. It
+keeps each call's local variables and where to resume
+when a subfolder returns.
 
 ## Depth-first and breadth-first
 
-Both walks so far go as deep as they can down one branch before they
-try the next. The recursion takes the branches left to right, and
-`pop()` takes them right to left. A walk that finishes one branch before
-it starts the next is called *depth-first*.
+The recursive walk explores `2025` and its child before
+`2026`. The loop explores `2026` and its child first.
+Both complete one branch before the next, a **depth-first**
+walk. The two versions simply choose siblings in a
+different order.
 
-Now change one thing: `pop(0)` takes the *first* item in the list, the
-one that has waited longest.
+Start again from the pending list with `2025` followed
+by `2026`. This time `pop(0)` takes the first entry.
+Predict which folders reach the front of the list next.
 
 ```python exec
 id: depth-first-and-breadth-first-1
@@ -291,23 +289,22 @@ What will the cell print?
   - The same order as `pop()`.
 ```
 
-With `pop(0)`, the folders leave the list in the order they joined it.
-`photos` adds both of its subfolders before either of them adds its own,
-so the walk visits every folder on level 1 before any folder on level 2.
-A walk that goes level by level is called *breadth-first*.
+With `pop(0)`, the folders leave in the order they joined.
+Taking `2025` adds `summer` behind `2026`, so both level-1
+folders are visited before either level-2 folder. A walk
+that visits the tree level by level is **breadth-first**.
 
-The whole difference between the two is one argument: `pop()` or
-`pop(0)`. They visit the same folders and count the same files. The
-order never changes the total. But when the question is "which is
-nearest?", the order matters, and the next page uses breadth-first to
-find the shortest way through a map.
+Both walks visit the same folders. For a count, their
+orders give the same total. For a search that stops at
+its first match, the order matters. Breadth-first finds
+a match at the fewest folder links from the start.
 
 ## A real folder tree
 
-Python's own `os.walk` walks a real folder tree, on a disk. The next
-cell builds `photos` as real folders and files, in a temporary folder,
-and walks it. In a browser tab, the disk is a pretend one that Python
-keeps in memory, and it disappears when you close the page.
+The next cell creates a fresh temporary copy of the
+example tree, using empty files. In the browser this
+example uses Python's own temporary file system. The
+cell then prints one line for each folder in the tree.
 
 ```python exec
 id: a-real-folder-tree-1
@@ -332,14 +329,18 @@ for here, subfolders, files in os.walk(root):
     print(os.path.relpath(here, os.path.dirname(root)), sorted(files))
 ```
 
-`os.walk` gives each folder's path, its subfolders and its files, in
-turn. Which order does it use: depth-first or breadth-first? And why
-does `make_on_disk` call itself?
+For each folder, `os.walk` gives its path, subfolders
+and filenames. `subfolders.sort()` sets the order for
+visiting siblings, while `sorted(files)` orders the
+filenames for display. Compare the printed paths with
+the depth-first and breadth-first orders above.
 
 ## Your world
 
-Each world has its own tree, or its own recursion. The function you
-write calls itself, and has a base case that does not.
+Choose a world and decide what one call should return.
+It might return a path, a total, the oldest fossil or
+a list of moves. A small case with no branches can help
+you check the return value before testing a bigger case.
 
 <div class="dl-world" data-world="mazes-and-dungeons">
 
@@ -394,11 +395,11 @@ def path_to(room, target):
             return [room["name"]] + path
     return None
 ---
-The dragon is at the end of entrance, guard room, cellar. The search is
-depth-first: it tries the whole of the guard room's branch before the
-chapel. A room that is not there gives `None`, because no branch
-returns a path. The next page's dungeon has passages that loop back,
-and a search there needs one more thing.
+The returned path includes both ends. It starts at the
+entrance, goes through the guard room and cellar, and
+ends at the dragon's lair. A call in the armoury returns
+`None` and the search continues. An absent target gives
+`None` only after every branch has failed.
 ```
 
 </div>
@@ -450,9 +451,11 @@ def total_length(river):
         total += total_length(stream)
     return total
 ---
-264 km of water in all: 120 in the Great River, and 144 in the streams
-that feed it. Slow Water and everything that flows into it make 79 km.
-A stream with nothing flowing into it is the base case: its own length.
+The length is 264 km, including 120 km for the Great
+River itself. Starting at Slow Water gives 79 km.
+Moss Rill gives 4 km straight away because its list
+of tributaries is empty. A tributary is a stream that
+flows into another stream or river.
 ```
 
 </div>
@@ -510,10 +513,11 @@ def oldest(room):
             best = found
     return best
 ---
-The trilobite, about 500 million years old, is the oldest in the
-museum. In the dinosaur hall and its cabinets it is Archaeopteryx, about
-150. The museum's own entrance has no fossils, so its answer comes
-entirely from the rooms inside it.
+The museum returns `(500, "trilobite")`. Starting at
+the dinosaur hall returns `(150, "Archaeopteryx")`
+because the bird cabinet has the oldest fossil in
+that branch. The empty example returns `None`, so its
+caller has no age to compare.
 ```
 
 </div>
@@ -522,10 +526,9 @@ entirely from the rooms inside it.
 
 The Tower of Hanoi has three pegs, A, B and C, and a pile of discs on
 A, largest at the bottom. The task is to move the whole pile to C, one
-disc at a time, never putting a larger disc on a smaller one. The trick
-is recursion: to move `n` discs, move the top `n - 1` out of the way to
-the spare peg, move the largest disc, then move the `n - 1` back on top
-of it. Can you write `hanoi(n, source, target, spare)`, which returns the
+disc at a time, never putting a larger disc on a smaller one. To move `n` discs, transfer the top `n - 1` from the source
+to the spare peg. Move the largest disc to the target, then
+transfer the `n - 1` from the spare to the target. Can you write `hanoi(n, source, target, spare)`, which returns the
 list of moves as `(from, to)` pairs?
 
 ```python exec
@@ -556,11 +559,11 @@ def hanoi(n, source, target, spare):
             + [(source, target)]
             + hanoi(n - 1, spare, target, source))
 ---
-One disc takes one move, two take three, and ten take 1,023. Each extra
-disc doubles the moves and adds one, so $n$ discs take $2^n - 1$. A
-legend tells of a temple where priests move 64 golden discs: at one
-move a second, $2^{64} - 1$ moves would take far longer than the age of
-the universe.
+With two discs, the first move is A to B. The largest
+disc goes A to C, then the smaller disc goes B to C.
+Ten discs give 1,023 moves. An extra disc adds one move
+for the largest and uses the smaller sequence twice.
+This is why the count is $2^n - 1$ for $n$ discs.
 ```
 
 </div>

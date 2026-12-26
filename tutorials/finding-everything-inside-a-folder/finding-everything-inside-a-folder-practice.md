@@ -2,7 +2,7 @@
 title: "Recursion: finding every file in a folder tree — Practice"
 practice_for: finding-everything-inside-a-folder
 year: "2026-2027"
-version: 2026.09.27.1
+version: 2026.12.26.1
 worlds:
   mazes-and-dungeons: A dungeon whose rooms branch off one another, with a dragon somewhere inside.
   maps-and-networks: A river and the streams that flow into it. The names and lengths are made up.
@@ -12,8 +12,7 @@ worlds:
 
 # Recursion: finding every file in a folder tree — Practice
 
-Each answer is hidden until you open it. Write something down first,
-even a guess, and then open the answer to compare.
+Start with the three predictions or try writing a function. After a first attempt, the worked answers give you something to compare with your own reasoning.
 
 ## Tools
 
@@ -68,16 +67,11 @@ What will the cell print?
 
 <details class="dl-answer"><summary>why</summary>
 
-It prints `0`. The line `total = len(folder["files"])` sets `total` to
-`0`, because `files` is empty. Then the loop runs zero times, because
-there are no subfolders. This is the base case at work: a folder with
-nothing inside answers at once, and `count_files` never calls itself.
+The cell prints `0`. The empty file list gives an initial total of `0`, and the empty subfolder list gives the loop nothing to visit. Compare with `2026` above. Its file list is also empty, but `count_files` still needs to visit `trip`.
 
 </details>
 
-**2.** Can you write `deepest_level(folder, level=0)`? It returns how
-many levels down the deepest subfolder is. `photos` itself is at level
-`0`.
+**2.** Write `deepest_level(folder, level=0)` to return the largest level number in the tree. The first call starts at level `0`, so an empty `photos` folder would have a deepest level of `0`.
 
 ```python exec
 id: the-base-case-2
@@ -87,9 +81,7 @@ def deepest_level(folder, level=0):
 ```
 
 ```hint
-A folder with no subfolders is already at its own deepest level. A
-folder with subfolders is as deep as the deepest of them, each asked
-with `level + 1`. `max()` picks the largest of several values.
+A folder with no subfolders returns its current `level`. For a folder with children, pass `level + 1` into each recursive call. Which of the reported levels should the parent return?
 ```
 
 ```inputs
@@ -112,7 +104,7 @@ folders, each inside the one before, is 3 deep.
 
 ## A different tree
 
-**3.** Here is a second folder. This one is for work, not photos.
+**3.** The `work` tree gives us another way to check `count_files`. One folder has files of its own and two branches to visit.
 
 ```python exec
 id: a-different-tree-1
@@ -149,8 +141,7 @@ subfolder, so it adds nothing by itself.
 
 ## Levels and paths
 
-**4.** Can you write `folders_at_level(folder, level)`? It returns the
-names of the folders exactly `level` levels down, left to right.
+**4.** Write `folders_at_level(folder, level)` to list the folders exactly `level` steps below the starting folder, in the order of the subfolder lists. For this function, `level` starts as the distance still to go.
 
 ```python exec
 id: levels-and-paths-1
@@ -186,9 +177,7 @@ Level 1 is `2025` and `2026`, and level 2 is `summer` and `trip`. Level
 and you have the breadth-first order from the tutorial.
 ```
 
-**5.** Can you write `find_file(folder, name)`? It returns the list of
-folder names from `folder` down to the folder that holds the file
-`name`, or `None` if no folder in the tree holds it.
+**5.** Write `find_file(folder, name)` to return a path as a list of folder names, from the starting folder to the folder containing `name`. Leave the filename out of the list. Return `None` when the search finds no match.
 
 ```python exec
 id: levels-and-paths-2
@@ -198,9 +187,7 @@ def find_file(folder, name):
 ```
 
 ```hint
-If the file is in this folder's own `"files"`, the path is just this
-folder's name. Otherwise, ask each subfolder. The first one that
-returns a path gives the answer: this folder's name, then that path.
+Look in the current folder’s `"files"` first. A local match gives a list with one folder name. If a recursive call finds a match further down, build the full path by putting the current folder’s name at the front.
 ```
 
 ```inputs
@@ -220,19 +207,18 @@ def find_file(folder, name):
             return [folder["name"]] + path
     return None
 ---
-`swim.jpg` is in `photos`, then `2025`, then `summer`. `beach.jpg` is in
-`photos` itself, so the path is one folder long. A file that is not
-there gives `None`, because no branch returns a path.
+For `swim.jpg`, the result is `["photos", "2025", "summer"]`. For `beach.jpg`, the search stops at `["photos"]`. Every branch returns `None` for `cat.jpg`.
 ```
+
+If you add a second `swim.jpg` directly inside `2026`, predict the path before running the search again. Use the order of the subfolders to explain which copy the function finds first.
 
 ## Your world
 
-**6.** A problem from the world you chose.
+**6.** Try a problem in your current world, or switch worlds to practise a different use of recursion.
 
 <div class="dl-world" data-world="mazes-and-dungeons">
 
-Can you write `count_rooms(room)`, which counts this room and every room
-beyond it?
+Write `count_rooms(room)` to count the starting room and all rooms reached through its branches. A room with an empty `"rooms"` list still contributes one to the count.
 
 ```python exec
 id: your-world-1--mazes-and-dungeons
@@ -282,8 +268,7 @@ crypt. A room that leads nowhere is the base case, and counts 1.
 
 <div class="dl-world" data-world="maps-and-networks">
 
-Can you write `count_streams(river)`, which counts every stream that
-flows into this river, at every level, but not the river itself?
+Write `count_streams(river)` to count the streams feeding the starting river, directly or through other streams. The count begins with the rivers and streams in `"tributaries"`, one step below the starting river.
 
 ```python exec
 id: your-world-1--maps-and-networks
@@ -308,8 +293,7 @@ def count_streams(river):
 ```
 
 ```hint
-Each stream that flows straight in counts 1, plus every stream that
-flows into *it*.
+Each direct tributary contributes `1` for itself. Use a recursive call to count the tributaries further upstream.
 ```
 
 ```inputs
@@ -334,9 +318,7 @@ Moss Rill, which flows into Bog Burn. Moss Rill has none.
 
 <div class="dl-world" data-world="collections">
 
-Can you write `all_fossils(room)`, which lists every fossil's name in
-this room and inside it, depth-first: a room's own fossils first, then
-each inner room's in turn?
+Write `all_fossils(room)` to list fossil names in depth-first order. Begin with the fossils in the current room, then finish one branch before visiting the next. Each fossil entry contains a name and an age, and the result lists the names.
 
 ```python exec
 id: your-world-1--collections
@@ -386,10 +368,7 @@ hold three between them.
 
 <div class="dl-world" data-world="puzzles">
 
-To count the moves in the Tower of Hanoi, you do not need the list of
-moves. Can you write `hanoi_count(n)`, which counts them with the same
-recursion: the moves for `n - 1` discs, one move for the largest, and
-the moves for `n - 1` again?
+Write `hanoi_count(n)` to return the number of moves in the Tower of Hanoi. The smaller stack of `n - 1` discs moves twice, once on either side of the move for the largest disc. Moving the smaller stack takes the same number of steps each time.
 
 ```python exec
 id: your-world-1--puzzles
@@ -399,7 +378,7 @@ def hanoi_count(n):
 ```
 
 ```hint
-No discs take no moves. Otherwise, `2 * hanoi_count(n - 1) + 1`.
+No discs take no moves. Otherwise, think about how a single call for `n - 1` discs can supply both counts.
 ```
 
 ```inputs
@@ -415,8 +394,7 @@ def hanoi_count(n):
         return 0
     return 2 * hanoi_count(n - 1) + 1
 ---
-1, 7 and 1,048,575: $2^n - 1$ each time. Twenty discs would take more
-than twelve days at a move a second.
+The results are 1, 7 and 1,048,575. Each call uses the result from one call for the next smaller stack, so we can count a million moves with just 21 calls for 20 discs, including the call for zero discs. At one move a second, making the moves would take a little over twelve days.
 ```
 
 </div>
@@ -424,8 +402,7 @@ than twelve days at a move a second.
 ## From earlier
 
 **7.** From [Dictionaries: looking things up by
-name](tutorial:looking-things-up-by-name). A tree is dictionaries and
-lists inside one another, and each `[...]` looks one level in.
+name](tutorial:looking-things-up-by-name). The expression alternates between dictionary keys such as `"subfolders"` and list indices such as `[0]`. Trace which list or dictionary each pair of brackets selects.
 
 ```python exec
 id: from-earlier-1
