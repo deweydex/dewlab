@@ -1,7 +1,7 @@
 ---
 title: "Simulating a queue: how busy is too busy?"
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.26.1
 covers:
   arrivals-you-cannot-predict-one-at-a-time:
     covers: [CMPS-LO6]
@@ -23,18 +23,14 @@ worlds:
 
 # Simulating a queue: how busy is too busy?
 
-Think of a check-in desk, a coffee counter, or a web server's list of
-waiting requests. They all work the same way:
+A check-in desk can serve one passenger per step. If fewer
+than one passenger arrives per step on average, can there
+still be a long wait? Two passengers might arrive together
+and one will have to wait for the next step.
 
-1. Things arrive at moments nobody can predict.
-2. Something deals with them at a fixed rate.
-3. A queue builds up in between.
-
-The people in the queue care about one thing: how long they wait. On
-this page we simulate a queue, time every wait, and measure how the
-wait changes as the server gets busier. The answer surprised the
-engineers who first measured it, and it still surprises the people who
-plan shops, hospitals and computer systems.
+We'll model arrivals and service, then use the results to
+compare waits. The final experiment keeps the expected
+arrivals per step the same and changes how they bunch together.
 
 ## Arrivals you cannot predict, one at a time
 
@@ -62,21 +58,25 @@ def arrivals_this_step(arrival_prob):
 print([arrivals_this_step(0.3) for _ in range(10)])
 ```
 
-`arrival_prob` is the chance that each of the two checks gives yes.
-Over many steps, the average number of arrivals per step is
-`2 * arrival_prob`. Keep that number in mind. It decides everything that
-follows.
+`arrival_prob` is the chance that one check gives an arrival.
+Each step has two checks, so the model expects
+`2 * arrival_prob` arrivals per step. For example, a chance of
+0.3 per check gives 0.6 arrivals per step on average.
 
-A queue needs one more thing: something that deals with what has
-arrived. We call that the *server*. `service_capacity` is the most items
-the server can clear in one step, however many are waiting.
+The **server** is whatever handles the arrivals, such as a
+check-in desk. Its `service_capacity` is the maximum number
+of items it can serve in one step.
 
 ## Timing every wait
 
-To time the waits, the queue has to remember when each item arrived. So
-our queue is a list of arrival steps, oldest first. When the server
-takes an item from the front, that item's wait is the step now, minus
-the step it arrived.
+The queue holds arrival steps, oldest first. At each step
+the code adds new arrivals and then serves as many items
+as it can from the front. An arrival served straight away
+has a wait of zero.
+
+The function records a wait when the item is served.
+The list can leave out people who arrived before the end
+of the run and are still waiting.
 
 ```python exec
 id: timing-every-wait-1
@@ -99,8 +99,10 @@ print("average wait:", round(sum(waits) / len(waits), 2), "steps")
 print("longest wait:", max(waits), "steps")
 ```
 
-Change `arrival_prob` to `0.45` and run the cell again. What happens to
-the average wait? And to the longest?
+Try changing `arrival_prob` from 0.3 to 0.45 while keeping
+the seed. Compare the number served, the average wait and
+the longest wait. In the second run, 188 arrive and 185
+are served. Whose waits are missing from the summary?
 
 <details class="dl-answer"><summary>What each line does</summary>
 
@@ -117,20 +119,27 @@ the average wait? And to the longest?
 
 </details>
 
-With `arrival_prob=0.3`, most items do not wait at all. On average 0.6
-items arrive each step, and the server can clear 1. So it is busy about
-60% of the time, and idle the rest.
+To check the missing count, reset the seed to 1 in the first
+cell, use `arrivals_this_step(0.45)` once per step for 200
+steps and add the arrivals. Subtract the number served.
+Resetting the seed reproduces the same arrival checks.
 
-The share of its capacity that the server uses is called its
-*utilisation*:
+The cells use **utilisation** for the following ratio.
 
-$$\text{utilisation} = \frac{\text{average arrivals per step}}{\text{service capacity}} = \frac{2 \times \text{arrival\_prob}}{\text{service\_capacity}}$$
+$$u = \frac{\text{expected arrivals per step}}{\text{service capacity}}$$
+
+With capacity 1 and `arrival_prob=0.3`, the ratio is 0.6.
+In a long, stable run with one server, this is also the
+fraction of steps in which the server is busy. The ratio
+describes the **offered load**, so it can exceed 1 when
+more work arrives than the server can handle.
 
 ## The hockey stick
 
-At 60% busy, the average wait in a long run is about 0.4 steps. The
-next server is 90% busy: one and a half times as busy. The cell runs it
-for 20,000 steps and prints the average wait.
+At load 0.6, the mean wait in a 20,000-step run is about
+0.4 steps. The next cell uses load 0.9. Before running it,
+make an estimate of the number the cell will print. You
+can use load 0.6 as a comparison.
 
 ```python exec
 id: the-hockey-stick-1
@@ -146,10 +155,10 @@ tolerance: 0.5
 What will the average wait be, in steps, to one decimal place?
 ```
 
-About 2.3 steps. One and a half times as busy, and more than five times
-the wait. What happens between those two? The next cell tries ten levels
-of utilisation, from half busy to 98% busy, and plots the average wait
-at each.
+The cell prints 2.3 steps, more than five times the wait at
+load 0.6. The next cell samples ten loads, keeping the seed
+and the capacity the same. Each point summarises the waits
+of items served in that run.
 
 ```python exec
 id: the-hockey-stick-2
@@ -168,29 +177,21 @@ plt.xlabel("utilisation")
 plt.ylabel("average wait (steps)")
 ```
 
-From half busy to 80% busy, the average wait grows from about a quarter
-of a step to about one step. From 90% to 98%, it grows from about 2 to
-about 11. The curve lies nearly flat, then turns up sharply, like the
-blade of a hockey stick. People who plan queues call it exactly that:
-the *hockey stick*.
+The mean wait is about one step at load 0.8, 2.3 at 0.9 and
+11.3 at 0.98. The steep turn in the curve gives this graph
+its name, the **hockey stick**.
 
-Why does it turn up so sharply? Think about the time the server is idle.
-At half busy, it is idle one step in two, and a burst of arrivals is
-soon cleared. At 98% busy, it is idle one step in fifty. A burst still
-comes now and then, but there is almost no spare time to clear it in, so
-it stays in the queue. Every time the idle share halves, the wait
-roughly doubles: 10% idle gives about 2.3 steps, 5% gives about 4.6,
-and 2% gives about 11.
+When the load is low, a burst of arrivals is usually followed
+by enough spare service to clear the queue. Near capacity,
+bursts still come and spare service is scarce. The backlog
+can last much longer.
 
-For this model, a longer calculation than this page has room for gives
-the average wait exactly: $\dfrac{u}{4(1 - u)}$ steps, where $u$ is the
-utilisation. The $1 - u$ underneath is the idle share. As it shrinks
-towards 0, the wait grows without limit. The simulated waits sit close
-to the formula, and furthest from it at 97% and 98%. There, a run needs
-to be very long before its average settles.
-
-That is why a supermarket opens another till before every till is busy,
-and why a web server that is 95% busy is thought of as nearly full.
+For two independent arrival checks per step, capacity 1
+and $u < 1$, the long-run mean wait per arrival is
+$u/[4(1-u)]$ steps. The formula gives 2.25 steps at 0.9 and
+12.25 at 0.98. Our seeded runs give about 2.27 and 11.27.
+A finite run starts empty and can finish with people still
+waiting. A different set of arrivals can also change the mean.
 
 ## Past full: a queue that never clears
 
@@ -211,31 +212,30 @@ print("wait of item 1000:", waits[999])
 print("wait of the last: ", waits[-1])
 ```
 
-The 100th item waits 24 steps, the 1,000th waits 159, and the last
-waits 331. Each item waits longer, on average, than the one before, and
-the queue behind it keeps growing. A queue like this is called
-*unstable*. It has no typical wait, because the longer it runs, the
-longer the wait gets.
+The 100th item waits 24 steps, the 1,000th waits 159 and the
+last served waits 331. The graph starts at index 0 for the
+first item served. Try looking at `waits[3:5]`. The fourth
+wait is 1 and the fifth is 0. Individual waits can fall
+while the backlog grows overall.
 
-So there is one line that decides whether a queue ever clears:
+The 2,000 steps contain 2,398 arrivals with this seed.
+Exactly 2,000 are served, leaving 398 in the queue. The
+last value in `waits` belongs to the last item served.
+The 398 still queued have yet to finish waiting.
 
-- If the utilisation is *below* 1, the queue keeps coming back to empty,
-  and its average wait settles. It is *stable*.
-- If the utilisation is *1 or more*, the queue is unstable.
-
-The hockey stick adds what that rule leaves out. A stable queue can
-still have a very long wait, if it runs close to the line.
+Below load 1, this one-server model has a steady long-run
+distribution of waits. Above 1, more work arrives on average
+than the server can clear. At load 1 the random arrivals
+can still bring the queue back to empty, yet there is no
+steady long-run distribution of queue sizes. The lab bench
+lets you compare two run lengths at that boundary.
 
 ## Is this a good model of a real queue?
 
-A model is a choice about what to keep and what to leave out. Our model
-keeps one thing, the balance between arrivals and capacity, and it
-leaves out a great deal. Here is one thing it leaves out: in our model,
-arrivals come at most two in a step, and each one on its own. At a real
-spaceport, a family of four arrives at the desk together.
-
-The next cell changes only that. People now arrive in groups, and the
-chance of a group is set so that the server is still 90% busy.
+A family can arrive at a desk together. The original model
+allows at most two arrivals per step. The next cell tries
+groups of 2, 4 and 8. It changes the chance of a group so
+the expected arrivals stay at 0.9 per step in every case.
 
 ```python exec
 id: is-this-a-good-model-of-a-real-queue-1
@@ -258,33 +258,24 @@ for group_size in [2, 4, 8]:
     print(f"groups of {group_size}: average wait {sum(waits) / len(waits):.2f} steps")
 ```
 
-Every one of these servers is 90% busy, like the one that gave 2.3
-steps. With groups of 4, the average wait is about 17 steps; with groups
-of 8, about 43. The average number of arrivals is the same. How they
-come is different. So a model that gets the average right can still be
-far out on the wait.
+The observed mean waits are about 4.6, 16.96 and 42.63
+steps for groups of 2, 4 and 8. The same load gave about
+2.27 with two separate arrival checks. More of the arrivals
+come together in the group model, so several people may
+have to wait even when the previous queue was empty.
 
-Here are some more things the model leaves out:
-
-- Every item takes exactly one step to serve. A real barista is quicker
-  with some orders than others.
-- Nobody gives up. At a real clinic, some people see a long queue and go
-  home.
-- Arrivals do not depend on the time of day. A real café has a lunch
-  rush.
-- The server never stops. A real one takes breaks.
-
-Choose two. Would each one make the real wait longer than the model
-says, or shorter? A model is only as useful as the question it is used
-for. This one is useful for "how does the wait change as the server gets
-busier?" It is not useful for "exactly how long will I wait at the
-spaceport on Monday?"
+Think of a queue you know. Would the estimate need to
+allow for a busy time of day, different service times or
+people leaving? Choose one change and explain which
+assumption of the model it would replace.
 
 ## Your world
 
-Can you write `mean_wait(arrival_prob, service_capacity, seed)`? It
-sets the seed, runs `simulate_waits` for 20,000 steps, and returns the
-average wait.
+Choose a world and write `mean_wait(arrival_prob,
+service_capacity, seed)`. Run the simulation for 20,000
+steps with the supplied seed. Return the mean of the waits
+for items served by then. The comparisons use settings
+that produce at least one completed wait.
 
 <div class="dl-world" data-world="living-systems">
 
@@ -320,11 +311,10 @@ def mean_wait(arrival_prob, service_capacity, seed=1):
     waits = simulate_waits(20000, arrival_prob, service_capacity)
     return sum(waits) / len(waits)
 ---
-At `arrival_prob=0.4` the wrasse is 80% busy, and a fish waits about 1
-step. At `0.48` it is 96% busy, and a fish waits about 5.6 steps. The
-fish arrive only a fifth more often, and they wait more than five times
-as long. A second seed gives a slightly different number, because a
-queue this close to full takes a long time to settle.
+At load 0.8 the mean wait is 0.99 steps. At load 0.96
+it rises to 5.58 steps. Keep the higher load and try seed 2.
+The mean changes to 5.47 because the fish arrive at different
+steps, even though the expected arrivals per step stay the same.
 ```
 
 </div>
@@ -361,12 +351,11 @@ def mean_wait(arrival_prob, service_capacity, seed=1):
     waits = simulate_waits(20000, arrival_prob, service_capacity)
     return sum(waits) / len(waits)
 ---
-One desk is 94% busy, and a passenger waits about 3.8 steps. With two
-desks, the wait is 0. No real spaceport is like that, and the model says
-why: at most two passengers arrive in a step, and two desks clear two.
-A real rush brings a coach full of passengers at once, as the groups
-above showed. Off the rush, at `arrival_prob=0.3`, one desk is enough:
-about 0.4 steps.
+With one desk the mean is 3.79 steps. With two desks every
+passenger is served in the step they arrive. Our model caps
+arrivals at two per step and two desks clear both. Compare
+this assumption with the earlier group model. With a group
+of four, how many would still be waiting after that step?
 ```
 
 </div>
@@ -404,21 +393,23 @@ def mean_wait(arrival_prob, service_capacity, seed=1):
     waits = simulate_waits(20000, arrival_prob, service_capacity)
     return sum(waits) / len(waits)
 ---
-Before the peak the doctor is 90% busy, and a patient waits about 2.3
-steps. At the peak the doctor is 98% busy, and a patient waits about
-11.3 steps. Patients arrive less than a tenth more often, and wait five
-times as long. A second doctor brings the wait to 0 in this model,
-though a real outbreak would bring patients in bursts.
+The mean wait rises from 2.27 to 11.27 steps with seed 1.
+The runs each use a fixed arrival probability. To represent
+a clinic where the arrival rate changes during the day, we
+would need to decide how that probability changes over time.
+The third row keeps the seed and higher arrival probability
+and doubles the capacity, bringing the modelled wait to zero.
 ```
 
 </div>
 
 <div class="dl-world" data-world="space-and-physics">
 
-A camera watches the night sky for meteors, and a computer checks each
-picture, one picture a step. On an ordinary night, pictures arrive with
-`arrival_prob=0.3`. On the night of a meteor shower, `arrival_prob`
-rises to `0.49`. How long does a picture wait to be checked?
+A camera flags pictures of the night sky for checking.
+A computer checks one picture per step. In our model,
+`arrival_prob` is 0.3 on an ordinary night and 0.49
+during a meteor shower. Compare the time a flagged
+picture spends in the queue.
 
 ```python exec
 id: your-world-1--space-and-physics
@@ -446,19 +437,21 @@ def mean_wait(arrival_prob, service_capacity, seed=1):
     waits = simulate_waits(20000, arrival_prob, service_capacity)
     return sum(waits) / len(waits)
 ---
-On an ordinary night the computer is 60% busy, and a picture waits
-about 0.4 steps. On the night of the shower it is 98% busy, and a
-picture waits about 11.3 steps. A second seed gives about 10.3: a queue
-this close to full takes a long time to settle, so one run tells you
-less.
+The means are 0.40 steps on the ordinary night and 11.27
+on the shower night with seed 1. Seed 2 gives 10.32 at the
+higher rate. You could keep the seed and compare the longest
+wait as well as the mean. A queue of images can affect an
+alert that needs to be sent promptly.
 ```
 
 </div>
 
 ## Lab bench
 
-Every number this simulation uses is named at the top of the next cell.
-Change them, run it, and see what happens.
+The lab bench plots individual waits in service order.
+The printed mean and maximum use the same list. For these
+summaries, choose a positive capacity and a run with at
+least one item served.
 
 ```python exec
 id: lab-bench-1
@@ -480,16 +473,21 @@ plt.xlabel("item, in the order served")
 plt.ylabel("wait (steps)")
 ```
 
-Choose one of these questions, or ask one of your own:
+Choose an investigation.
 
-1. How far apart are the average waits from five different seeds, at
-   the same settings? Does a longer run bring them closer together?
-2. At what utilisation does the longest wait first pass 20 steps?
-3. Set `SERVICE_CAPACITY = 2` and `ARRIVAL_PROB = 0.9`. The server is
-   90% busy, but nobody waits. Why? What does that tell you about the
-   model?
-4. The utilisation is exactly 1 when `ARRIVAL_PROB = 0.5`. Is that
-   queue stable? Run it for 1,000 steps, then 10,000, and compare.
+1. With capacity 1 and seed 1, compare loads 0.6 and 0.9.
+   Both runs use the same random draws. Compare the means,
+   then check the fourth wait in each. New arrivals can
+   change which person is fourth.
+2. Keep the settings and try five seeds. Compare the means
+   across seeds, then see how the spread changes with a
+   longer run.
+3. Try capacity 2 with `ARRIVAL_PROB = 0.9`. Explain the
+   zero wait from the maximum arrivals in a step.
+4. Use capacity 1 and `ARRIVAL_PROB = 0.5`. Compare 1,000
+   and 10,000 steps. The mean rises in this seeded run,
+   but the last served item in the longer run waits less.
+   Find both last waits in the graph or print `waits[-1]`.
 
 ## Where to read more
 
