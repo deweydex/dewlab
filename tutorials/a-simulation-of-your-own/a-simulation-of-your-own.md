@@ -1,7 +1,7 @@
 ---
 title: "Make it: a simulation of your own"
 year: "2026-2027"
-version: 2026.09.27.1
+version: 2026.12.26.1
 worlds:
   living-systems: A forest that grows back after fires, as a grid of cells.
   queues-and-crowds: A café with two tills, and the question of how to queue for them.
@@ -11,20 +11,22 @@ worlds:
 
 # Make it: a simulation of your own
 
-This series turned chance into a tool: random numbers and seeds, darts
-that measure an area, a model that corrects itself, a queue that times
-every wait, and a ball stepped forward in time. Now you use them to
-make a simulation of your own, in the world you choose. A simulation
-here means a model with chance or time in it, run many times, that
-answers a question you care about. And every model leaves something
-out, so yours will name one thing it leaves out.
+Choose a world and use its starter to answer one question.
+A project can be as small as comparing two settings and
+explaining what the comparison shows.
+
+Before changing the code, decide which result you need.
+The average wait of served customers, the fraction of a
+grid covered by trees and the distance from a starting
+point each answer a different question. A **simulation**
+runs the rules of a model so we can examine their results.
 
 ## A first step
 
-In every world, the first step is the same. One run of a simulation,
-under a stated seed, gives one answer. Many runs, with many seeds, show
-how much the answer changes from run to run. Here is that skeleton,
-with a placeholder for one run: ten coin flips.
+The first cell shows how to organise several runs of a
+random experiment. Here `one_run` counts heads in ten coin
+flips. Each call starts with its own seed and returns one
+number. The outer loop collects one result per seed.
 
 ```python exec
 id: a-first-step-1
@@ -42,32 +44,37 @@ print("average:", sum(results) / len(results))
 print("lowest and highest:", min(results), max(results))
 ```
 
-Your own `one_run` will do something bigger. Keep the seed, and keep
-the loop over seeds. Then you can always run one result again, and you
-always know how far your answer can move by luck alone.
+The printed mean is 5.08 heads. Among these 100 runs the
+lowest count is 1 and the highest is 9. Those are the
+extremes in this sample. Ten heads remains possible.
+
+In your project, you can start by running the supplied
+cell and checking what it reports. If you want to compare
+several seeds, the coin example shows one way to collect
+a single measurement per run.
 
 ## Make it yours
 
 <div class="dl-world" data-world="living-systems">
 
-A forest that grows back after fires. The forest is a grid of cells,
-and each cell is empty, a tree, or on fire. Every step, the rules are
-the same:
+The forest grid has three possible states for each cell.
+A fire burns out in one step. A tree catches fire if a
+neighbour is on fire or lightning strikes. An empty cell
+can grow a tree. Here a neighbour shares a side with the
+cell, so corners do not count.
 
-- A cell on fire burns out, and becomes empty.
-- A tree next to a fire catches fire. Now and then, lightning sets a
-  tree on fire anyway.
-- An empty cell grows a new tree, now and then.
+A **cellular automaton** uses the same local rules across
+a grid. The function reads all neighbours from the old
+grid and writes the next states into a separate grid.
+A tree that catches fire in this update can spread fire
+to a neighbour on the following update.
 
-A grid of cells that all follow the same simple rules, looking only at
-their neighbours, is called a *cellular automaton*.
-
-Some questions your simulation could answer:
-
-- How much of the forest is trees, on average, once it settles? Does it
-  settle at all?
-- How big are the fires? Are most fires small, with a few very large?
-- What happens if trees grow faster, or lightning strikes more often?
+The starter records the fraction of cells with trees
+after each update. You could compare two growth rates
+using the mean over the last 100 updates. Keep the
+lightning setting and the measurement window fixed.
+Alternatively, compare the final snapshot with the
+history and explain what each lets you see.
 
 ```python exec
 id: make-it-yours-1--living-systems
@@ -124,24 +131,34 @@ axes[1].set_xlabel("step")
 axes[1].set_ylabel("share of cells with a tree")
 ```
 
+The tree share at the end of the default run is about 44%.
+The mean for the last 100 updates is about 42%. The graph
+puts the first update at index 0. For a comparison of growth
+rates, use the same time window in both runs. If you want
+to study the size of an individual fire, first decide how
+you would distinguish it from several fires at once.
+
 </div>
 
 <div class="dl-world" data-world="queues-and-crowds">
 
-A café with two tills. Customers can wait in one shared queue, and go to
-whichever till is free. Or each till can have its own queue, and a
-customer picks one at random when they arrive. Which is quicker for the
-customers? This starter builds both, from the queue in [Simulating a
-queue: how busy is too busy?](tutorial:when-a-queue-never-clears), with
-four chances of an arrival in each step.
+At a café with two tills, customers can share one queue
+or join a separate queue for one till. This extends the
+[queue lesson](tutorial:when-a-queue-never-clears) with four
+arrival checks per step. In the separate layout a customer
+chooses a queue at random and stays in it.
 
-Some questions your simulation could answer:
+The starter prints mean waits for customers served by
+the end of each run. You could compare the two means or
+look at the longest wait in each returned list. Choose
+a measure that answers your question about the café.
 
-- How much longer is the average wait with a queue for each till, at
-  different levels of busy?
-- What if customers join the *shorter* queue, not a random one?
-- What does the longest wait look like, for each way of queueing? Which
-  one feels fairer to the customer?
+Both layouts start with the same seed. The separate
+layout also draws a random till for each arrival, which
+changes the random draws available for later arrivals.
+The runs have the same expected arrival rate. To compare
+the layouts with identical arrivals, both would need to
+replay the same list of arrival counts.
 
 ```python exec
 id: make-it-yours-1--queues-and-crowds
@@ -186,22 +203,29 @@ for arrival_prob in [0.4, 0.45]:
           f"a queue each {sum(separate) / len(separate):.2f} steps")
 ```
 
+At the higher arrival probability, seed 1 gives about
+1.04 steps for the shared layout and 3.75 for the separate
+layout. Before trying another load, predict which mean will
+be larger. Afterwards, check how many waits each list
+contains. A different number served or a different
+arrival sequence matters when interpreting the result.
+
 </div>
 
 <div class="dl-world" data-world="spread">
 
-A disease moving across a grid of towns. It starts in the town in the
-middle. Each step, every sick town can pass it to each town beside it,
-with a chance `CATCH`. A town stays sick for `SICK_FOR` steps, then
-recovers, and cannot catch it again.
+This model follows a grid of imaginary towns over a
+series of steps. The starter prints how many towns were
+ever marked sick and plots how many are marked sick at
+each step. It records the plotted count after updating
+all the towns for that step.
 
-Some questions your simulation could answer:
-
-- What share of the towns is ever sick? How does that change with
-  `CATCH`? Is there a value where it changes suddenly?
-- When is the most towns sick at once, and how many?
-- What happens if some towns, chosen at random, are protected at the
-  start and can never catch it?
+Choose a measure for your report. The total ever marked
+sick counts each town once. The peak counts the most
+towns marked sick at the same time. You can compare the
+printed total with `max(sick_counts)` and explain why
+those numbers answer different questions. This grid is
+an illustration with made-up settings.
 
 ```python exec
 id: make-it-yours-1--spread
@@ -246,22 +270,33 @@ plt.xlabel("step")
 plt.ylabel("towns sick at once")
 ```
 
+In the supplied run, the printed count is 874 towns ever
+marked sick out of 900. The plot counts how many are marked
+sick together, then falls to zero. You could find the first
+update at which the count reaches its maximum and compare
+that count with the printed total. The
+first plotted point represents the state after one update.
+
 </div>
 
 <div class="dl-world" data-world="space-and-physics">
 
-Specks of dust in still air, knocked about by molecules too small to
-see. Each step, each speck moves one step up, down, left or right, at
-random. This starter follows 200 specks for 400 steps, and plots their
-average distance from where they started.
+Each speck starts at the same point and moves one unit
+up, down, left or right at random on every step. The starter
+plots the mean distance from the start across 200 specks.
 
-Some questions your simulation could answer:
+One investigation is to compare `average_distance[99]`
+and `average_distance[399]`. These entries give the means
+after 100 and 400 steps. The dashed line marks the square
+root of the number of steps. That is the theoretical
+**root mean square distance** for this walk. Square the
+distances, average those squares, then take the square
+root. The solid line averages the distances themselves.
 
-- How far does a speck get, on average, after 100 steps? After 400? How
-  close is that to the square root of the number of steps, the dashed
-  line?
-- Put the specks in a box. How long until the first one reaches a wall?
-- What if a gentle breeze makes one direction a little more likely?
+For a different project, choose a size for an imaginary
+box and count how many steps a speck takes to reach a wall.
+That changes the measurement from distance at a fixed
+time to time at a fixed distance.
 
 ```python exec
 id: make-it-yours-1--space-and-physics
@@ -289,34 +324,46 @@ plt.ylabel("distance from the start")
 plt.legend()
 ```
 
+The sample means are about 9.26 units at 100 steps and
+18.42 at 400. The dashed values are 10 and 20. Both means
+are close to doubling in this run. Repeat with a different
+seed to see how the sample varies. The two curves represent
+different ways of summarising distance.
+
 </div>
 
 ## One thing it leaves out
 
-Every model leaves things out: that is what makes it a model and not
-the world. The queue page left out people who arrive in groups, and the
-wait at 90% busy went from about 2 steps to 17 when they came back in.
+Choose one assumption to record alongside your result.
+The café lets every till serve one customer per step.
+The forest uses a fixed chance of growth for each empty
+cell. The dust starter lets specks wander without walls.
 
-Name one thing your simulation leaves out. Then say, before you test
-it, whether putting it back would make your answer bigger or smaller.
-If you can, put it back in, and see whether you were right.
+Say how the assumption matters for your question. For
+example, the café's mean covers customers who reached a
+till by the end of the run. A shorter run may leave more
+customers out of that mean. Report how many completed waits
+contributed to each mean.
 
 ## If you want more
 
-- Can your simulation run many seeds, and report the spread of its
-  answer as well as the average?
-- Can it draw a picture of one run, so that somebody else can see what
-  happens step by step?
-- Can you name every number in it at the top, like a lab bench, so
-  that somebody else can change them?
+Once you have one comparison, choose an extension that
+answers a further question.
+
+- Repeat the comparison with several seeds to see how much
+  the result varies.
+- Use a picture or a table to show a detail the average
+  hides, such as a dip in tree cover or a long wait.
+- Put the settings you change together at the top so another
+  reader can reproduce your two runs.
 
 ## Show somebody
 
-Show your simulation to somebody, or write a few lines for yourself:
+You can show your simulation to someone or write a short
+note for yourself. Include the question, the two settings
+and the measured results. Record the seeds and the number
+of steps so the runs can be repeated.
 
-- What question does your simulation answer, and which page of this
-  series did each part come from?
-- Which result surprised you?
-- What does your simulation leave out, and what did you think putting
-  it back would do?
-- If somebody gave you another hour, what would you add?
+Explain what the difference tells you about the model.
+Name one assumption that matters and one check you would
+make before applying the result elsewhere.
