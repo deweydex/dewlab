@@ -2,7 +2,7 @@
 title: "Simulating a queue: how busy is too busy? — Practice"
 practice_for: when-a-queue-never-clears
 year: "2026-2027"
-version: 2026.09.27.1
+version: 2026.12.26.1
 worlds:
   living-systems: A cleaning station on a coral reef, where fish wait their turn with the cleaner wrasse.
   queues-and-crowds: The check-in desks at a spaceport, on the morning rush.
@@ -12,8 +12,10 @@ worlds:
 
 # Simulating a queue: how busy is too busy? — Practice
 
-Each answer is hidden until you open it. Write something down first,
-even a guess, and then open the answer to compare.
+Start with a load calculation, then use the simulation
+to see how waits depend on the pattern of arrivals. In
+your world, you'll compare staffing choices against a
+target for the mean wait.
 
 ## Tools
 
@@ -75,9 +77,11 @@ def utilisation(arrival_prob, service_capacity, chances=2):
     """The share of the server's capacity that the arrivals use, on average."""
     return chances * arrival_prob / service_capacity
 ---
-0.8 is stable, and well back from the hockey stick. 0.47 is a server
-busy less than half the time. 2.4 is more than twice what the server
-can clear: that queue never clears, however long it runs.
+The ratios are 0.8, 0.47 and 2.4. The first two loads
+leave some capacity to catch up with bursts. At 2.4,
+the expected arrivals per step exceed what the server
+can handle. The ratio measures the work offered to
+the server, so a value above 1 describes excess demand.
 ```
 
 **2.** Requests arrive at a web server at random, 45 a second on
@@ -87,15 +91,16 @@ before, and during? What happens to the wait in each?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Before, the utilisation is 45 / 50 = 0.9. The queue is stable, but it
-is on the steep part of the hockey stick: a small rise in requests
-would make the wait much longer.
+Before the busy period, the load is $45/50 = 0.9$.
+There is some spare capacity on average. The mean wait
+also depends on how requests arrive.
 
-During the busy period, it is 55 / 50 = 1.1. The queue never clears,
-and every request waits longer than the one before, for as long as the
-busy period lasts. In the end the server's room for waiting requests
-fills up, and it starts to turn requests away. This is how a service
-that was fine yesterday can fail during a busy period today.
+During the busy period, the load is $55/50 = 1.1$.
+In the long run the backlog tends to grow while that rate
+continues. Some individual waits can still be shorter than
+earlier ones. The lesson's simulator allows an unlimited
+queue. A real system with a fixed waiting area could
+start rejecting requests when that space fills.
 
 </details>
 
@@ -113,23 +118,24 @@ print(round(sum(waits) / len(waits), 2))
 type: number
 tolerance: 0.15
 
-Use the formula first. What will the cell print?
+Use the formula to estimate the long-run mean. What number do you expect this run to print, to two decimal places?
 ```
 
 <details class="dl-answer"><summary>why</summary>
 
-The formula gives $\dfrac{0.75}{4 \times 0.25} = 0.75$ steps, and the
-run gives 0.77. A long run of a queue this far from full settles close
-to the formula.
+The formula gives $0.75/(4 \times 0.25) = 0.75$ steps.
+The cell prints `0.77`. The two numbers are close in this
+example. The first describes the model in the long run.
+The second describes the served items in one run.
 
 </details>
 
 ## The same average, different arrivals
 
-**4.** Each of these four servers is 90% busy. The only difference is
-how the arrivals come: 1, 2, 4 or 8 chances each step, each chance
-smaller so that the average stays the same. Will the four average waits
-be the same? Decide, then run the cell.
+**4.** All four runs have an expected 0.9 arrivals per step
+and capacity 1. With more checks, each check has a smaller
+chance of an arrival. Before running, predict what the
+one-check case will print. Then compare all four means.
 
 ```python exec
 id: the-same-average-1
@@ -141,24 +147,28 @@ for chances in [1, 2, 4, 8]:
 
 <details class="dl-answer"><summary>answer</summary>
 
-No: 0.00, 2.27, 3.23 and 3.88 steps. With one chance a step, no more
-than one item can arrive in a step, and the server always clears it, so
-nobody ever waits. With more chances, several items can arrive in the
-same step, and a burst like that has to wait. More chances means bigger
-bursts, and longer waits. With 50 chances, the average wait is about
-4.1 steps.
-
-So the utilisation alone does not decide the wait. How the arrivals
-bunch together decides it too, as the groups in the tutorial showed.
+The means are 0.00, 2.27, 3.23 and 3.88 steps.
+One check allows at most one arrival per step, which
+the server can always serve straight away. With more
+checks, several can arrive in the same step. The four
+runs have the same expected load and different ways
+for a backlog to form.
 
 </details>
 
 ## Your world
 
-**5.** With several servers, how many do you need? Can you write
-`servers_needed(arrival_prob, chances, limit)`? It returns the fewest
-servers whose average wait, over 20,000 steps with `random.seed(1)`, is
-under `limit`.
+**5.** Choose a world and write `servers_needed(arrival_prob,
+chances, limit)`. Start with the smallest whole capacity
+strictly above the expected arrivals per step. Find the
+first capacity whose mean wait for served items is
+strictly below `limit` in a 20,000-step run. Use a positive
+limit and settings with at least one arrival in that run.
+
+Reset the seed to 1 before each trial so both capacities
+face the same arrivals. The result gives a staffing choice
+for the tested sample. You could check the choice against
+another seed before using it to plan.
 
 <div class="dl-world" data-world="living-systems">
 
@@ -174,11 +184,10 @@ def servers_needed(arrival_prob, chances, limit):
 ```
 
 ```hint
-Start with one server and add one at a time. Skip any number of servers
-that is not more than the average arrivals, `chances * arrival_prob`:
-that queue never clears, and a long run of it is slow. For the rest,
-set `random.seed(1)`, run `simulate_waits`, and compare the average
-wait with `limit`.
+Count the expected arrivals with `chances * arrival_prob`.
+Try capacities above this number in increasing order.
+Before each simulation, reset the seed to 1. Compare the
+mean of the returned waits with `limit` using `<`.
 ```
 
 ```inputs
@@ -199,7 +208,10 @@ def servers_needed(arrival_prob, chances, limit):
                 return capacity
         capacity += 1
 ---
-3.9 fish arrive a step on average, so 4 wrasse would be stable, at 98% busy. But a fish would wait about 2 steps. 5 wrasse bring the wait under 1, to about 0.1. To keep it under 5 steps, 4 are enough. The tutorial's single server, at `arrival_prob=0.3`, needs no help.
+The expected arrivals per step are 3.9. Four wrasse give
+a mean wait of 2.03 steps, which meets the five-step target.
+Five wrasse bring the mean to 0.11, below the one-step
+target. The last row uses the lesson's light-load setup.
 ```
 
 </div>
@@ -218,11 +230,10 @@ def servers_needed(arrival_prob, chances, limit):
 ```
 
 ```hint
-Start with one server and add one at a time. Skip any number of servers
-that is not more than the average arrivals, `chances * arrival_prob`:
-that queue never clears, and a long run of it is slow. For the rest,
-set `random.seed(1)`, run `simulate_waits`, and compare the average
-wait with `limit`.
+Count the expected arrivals with `chances * arrival_prob`.
+Try capacities above this number in increasing order.
+Before each simulation, reset the seed to 1. Compare the
+mean of the returned waits with `limit` using `<`.
 ```
 
 ```inputs
@@ -243,7 +254,10 @@ def servers_needed(arrival_prob, chances, limit):
                 return capacity
         capacity += 1
 ---
-3.8 passengers arrive a step on average, so 4 desks would be stable, at 95% busy. But a passenger would wait about 1.1 steps. 5 desks bring the wait down to about 0.06. To keep it under 5 steps, 4 are enough. The tutorial's single server, at `arrival_prob=0.3`, needs no help.
+The expected arrivals per step are 3.8. Four desks give a
+mean wait of 1.12 steps. Five bring the mean down to 0.06.
+Four can meet the five-step target even though the same
+run needs five to meet the tighter target.
 ```
 
 </div>
@@ -263,11 +277,10 @@ def servers_needed(arrival_prob, chances, limit):
 ```
 
 ```hint
-Start with one server and add one at a time. Skip any number of servers
-that is not more than the average arrivals, `chances * arrival_prob`:
-that queue never clears, and a long run of it is slow. For the rest,
-set `random.seed(1)`, run `simulate_waits`, and compare the average
-wait with `limit`.
+Count the expected arrivals with `chances * arrival_prob`.
+Try capacities above this number in increasing order.
+Before each simulation, reset the seed to 1. Compare the
+mean of the returned waits with `limit` using `<`.
 ```
 
 ```inputs
@@ -288,7 +301,10 @@ def servers_needed(arrival_prob, chances, limit):
                 return capacity
         capacity += 1
 ---
-2.94 patients arrive a step on average, so 3 doctors would be stable, at 98% busy. But a patient would wait about 4 steps. 4 doctors bring the wait down to under a tenth of a step. To keep it under 5 steps, 3 are enough. The tutorial's single server, at `arrival_prob=0.3`, needs no help.
+The model expects 2.94 arrivals per step. Three doctors
+give a mean wait of 4.07 steps. Four bring it down to 0.07.
+Check which mean meets the two-step target and which
+already meets the five-step target.
 ```
 
 </div>
@@ -308,11 +324,10 @@ def servers_needed(arrival_prob, chances, limit):
 ```
 
 ```hint
-Start with one server and add one at a time. Skip any number of servers
-that is not more than the average arrivals, `chances * arrival_prob`:
-that queue never clears, and a long run of it is slow. For the rest,
-set `random.seed(1)`, run `simulate_waits`, and compare the average
-wait with `limit`.
+Count the expected arrivals with `chances * arrival_prob`.
+Try capacities above this number in increasing order.
+Before each simulation, reset the seed to 1. Compare the
+mean of the returned waits with `limit` using `<`.
 ```
 
 ```inputs
@@ -333,7 +348,11 @@ def servers_needed(arrival_prob, chances, limit):
                 return capacity
         capacity += 1
 ---
-2.9 pictures arrive a step on average, so 3 computers would be stable, at 97% busy. But a picture would wait about 2.2 steps. 4 computers bring the wait down to 0.03. To keep it under 5 steps, 3 are enough. The tutorial's single server, at `arrival_prob=0.3`, needs no help.
+The expected arrivals per step are 2.9. Three computers
+give a mean wait of 2.19 steps. Four bring it down to 0.03.
+The search finds the smallest capacity for the mean.
+You could also check the longest wait at that capacity
+if the camera system has a deadline for alerts.
 ```
 
 </div>
@@ -372,11 +391,12 @@ once before the loop. Why might that be a good idea?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Each level then starts from the same random numbers. The difference
-between two levels comes from the utilisation, not from one level
-happening to get a luckier run than the next. It also means each point
-on the curve can be run again on its own, and gives the same number.
-Seeded once before the loop, the curve would still show the hockey
-stick, but each point would depend on every level that ran before it.
+Each level starts with the same sequence of random draws.
+The threshold changes which draws become arrivals.
+This gives a more direct comparison than using a fresh
+sequence at every threshold. Each point can also be
+reproduced on its own. If you compare two capacities
+with the same threshold, the arrivals match exactly
+because service makes no random calls.
 
 </details>
