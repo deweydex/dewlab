@@ -2,23 +2,24 @@
 title: "The perceptron: a model that learns from its mistakes — Practice"
 practice_for: a-model-that-corrects-itself
 year: "2026-2027"
-version: 2026.09.27.1
+version: 2026.12.26.1
 worlds:
   living-systems: Tracks in the snow, a bird's footprint or a fox's pawprint.
   queues-and-crowds: People seen from above, in a row at a counter or in a single-file queue.
   spread: A disease on a map, along a road or out in four directions from a town.
-  space-and-physics: Meteor streaks on a camera, falling to the left or to the right.
+  space-and-physics: Meteor streaks on a camera, along one diagonal or the other.
 ---
 
 # The perceptron: a model that learns from its mistakes — Practice
 
-Each answer is hidden until you open it. Write something down first,
-even a guess, and then open the answer to compare.
+The practice gives you three ways to look at the same model.
+You can work out a prediction by hand, change how training
+runs or investigate when two different labels can describe
+the same pixels.
 
-The cell below creates everything the problems use: the two shapes,
-`predict()`, the tutorial's twenty messy pictures in `train`, and a
-function `fit()` that runs the tutorial's training loop. Its last line
-trains the same model the tutorial did.
+The setup cell builds the lesson's twenty training entries
+and calls `fit(train)`. This leaves a trained set of `weights`
+and a `bias` for the questions that follow.
 
 ```python exec
 id: setup-1
@@ -90,10 +91,9 @@ What will the cell print?
 
 <details class="dl-answer"><summary>why</summary>
 
-Both are `1`, "plus". With every weight at zero, `total` is `0 + 5.0`,
-whichever pixels are lit, and `5.0 > 0` is always true. A model with a
-bias and no weights has made its decision before it looks at the
-picture.
+The cell prints `1 1`. Every product is zero and the bias
+adds 5.0, so both totals are positive. The 1s give the
+label "plus" for both pictures, including the cross.
 
 </details>
 
@@ -123,10 +123,10 @@ def predict_label(weights, bias, pixels):
     """ "plus" or "cross", by the same arithmetic as predict()."""
     return "plus" if predict(weights, bias, pixels) == 1 else "cross"
 ---
-The trained model names both clean shapes correctly. The model with a
-bias of 5 and no weights calls the cross "plus", as problem 1 found.
-Only the last step changed: a `1` or a `0` became a word a person would
-say.
+The first two results are "plus" and "cross". The third
+uses the starting values from problem 1, all weights zero
+and a bias of 5, so the cross also gets "plus". The wrapper
+changes the returned label from a number into a word.
 ```
 
 ## Running it again and again
@@ -163,15 +163,19 @@ The centre, `+0.5`, and the bias, `+0.5`, are the same in both. Every
 arm of the plus is still positive, and every corner of the cross is
 still negative. Only the sizes changed.
 
-There is no single correct set of weights here. There are only sets that
-get every training example right. The set the training finds depends on
-which mistakes happened first.
+The order changes the weights because an early update can
+change the next prediction. Both sets of weights fit the
+training entries. If you also use the tutorial's test cell to score them on
+its held-back set, the original order gets 141 of 149 and the
+reverse order gets 145 of 149. Which order looks better
+depends on the cases we use to check the model.
 
 </details>
 
-**4.** Would a *larger* learning rate than `0.5` reach 100% train
-accuracy in fewer epochs, the same number, or more? Make a prediction,
-then try `2.0` and check.
+**4.** Predict how changing the learning rate from `0.5`
+to `2.0` affects the weights and bias. Try both settings
+with `fit()`, then compare their labels for a clean shape
+and a blank picture.
 
 ```python exec
 id: running-it-again-and-again-2
@@ -180,19 +184,15 @@ hint: Think back to what the tutorial found with 0.05. What does the learning ra
 
 <details class="dl-answer"><summary>answer</summary>
 
-It still takes seven epochs, with the same dip in the sixth. Every
-weight is four times as large as with `0.5`: `+10.0` in place of
-`+2.5`, and `-8.0` in place of `-2.0`.
+At rate 2.0 the weights and bias are four times the values
+at rate 0.5. For example, the right arm weight grows from
+2.5 to 10.0 and the bias grows from 0.5 to 2.0.
 
-This is the same thing the tutorial found with `0.05`. Every weight
-starts at zero, and every change is multiplied by the learning rate. So
-changing the learning rate scales every weight and the bias by the same
-amount. That never changes whether a total is above zero, so every
-decision stays the same, and so does the number of epochs.
-
-In bigger models, the weights do not all start at zero. There, the
-learning rate matters much more. A rate that is too small can take a
-very long time, and one that is too large can jump past good weights.
+Each total scales by four, so both positive totals stay
+positive and zero still gives label 0. The clean plus and
+the blank picture both receive label 1 at either rate.
+The blank picture is a useful check because its total
+depends only on the bias.
 
 </details>
 
@@ -224,11 +224,10 @@ def accuracy(weights, bias, examples):
     right = sum(1 for pixels, label in examples if predict(weights, bias, pixels) == label)
     return right / len(examples)
 ---
-The trained model gets all of `train` right. The untrained one, with
-every weight and the bias at zero, gets exactly half: it calls every
-picture "cross", and half the pictures are crosses. A model that knows
-nothing can still look half right, which is why a score means little
-until you know what guessing would get.
+The trained model gets all twenty training entries right.
+The zero-weight, zero-bias model labels all twenty as
+crosses, so ten happen to match. The 50% score is a useful
+comparison because the training list has ten of each label.
 ```
 
 ## Checking it against patterns it has never seen
@@ -255,10 +254,10 @@ What will the cell print?
 
 <details class="dl-answer"><summary>why</summary>
 
-It prints `1 0`: both right. The totals are far from zero, $+6.5$ and
-$-5.0$. Every example in `train` was three flipped pixels away from one
-of these two pictures, so the clean pictures are closer to what the
-model learned than any example it was corrected against.
+It prints `1 0`. The two totals, including the bias, are
+$+6.5$ for the plus and $-5.0$ for the cross. The two clean
+pictures receive their assigned labels. This check covers
+two pictures outside the three-flip test set.
 
 </details>
 
@@ -287,20 +286,21 @@ no way to say so: it can only ever answer "plus" or "cross".
 
 ## What the model learned
 
-**8.** Imagine a tenth pixel added to every picture. It is always `0`, in
-every training example, with no exceptions. What weight would you expect
-it to have at the end, and why?
+**8.** Imagine extending the model to ten pixels, with a
+tenth weight starting at zero. The tenth pixel is zero in
+every training picture. What value will its weight have
+at the end?
 
 <details class="dl-answer"><summary>answer</summary>
 
-`0.0`. A weight only moves by `learning_rate * error * pixel`. For a
-pixel that is always `0`, that change is always zero, so its weight can
-never move.
+The weight stays at `0.0`. The change is
+`learning_rate * error * pixel`, and the last factor is
+zero for the tenth pixel in every example.
 
-Compare the centre pixel in the tutorial. It could not tell the shapes
-apart either, but it was lit in most pictures, so it moved 19 times.
-The ups and downs cancelled each other, and that brought it back near
-zero. So a pixel can tell the model nothing and still move.
+The centre pixel in the nine-pixel model has the same value
+in both clean shapes. It can still move a weight during
+training. Whenever a picture has a black centre and the
+model makes a mistake, the centre contributes to the update.
 
 </details>
 
@@ -309,23 +309,22 @@ and the *training* in this tutorial?
 
 <details class="dl-answer"><summary>answer</summary>
 
-The model is the fixed part: nine weights, one bias, and the rule in
-`predict()` that turns a picture into a decision. The training runs
-that rule over and over, across the examples, and corrects the weights
-after each mistake.
-
-A new model, with every weight at zero, does nothing useful on its own.
-The training produces a model that works. After that, the training is
-finished, and the model is used on its own, on pictures it never saw.
+`predict()` uses the current weights and bias to assign a
+label. `fit()` runs that rule on labelled examples and
+updates the weights and bias after a mismatch. When we
+evaluate with a fixed set of weights, the predictions
+leave those numbers alone.
 
 </details>
 
 ## Your world
 
-**10.** Some messy pictures could have come from either shape. Can you
-write `could_be_both(shape_a, shape_b, flips)`? It returns how many
-pictures can be made from *both* shapes by flipping exactly `flips`
-pixels.
+**10.** Some images can come from either clean shape.
+Choose a world and write `could_be_both(shape_a, shape_b,
+flips)`. It returns how many **distinct** pictures can be
+made from both shapes by flipping exactly `flips` pixels.
+This counts possibilities across all flips. The lesson's
+test list counts entries after removing training pictures.
 
 <div class="dl-world" data-world="living-systems">
 
@@ -372,7 +371,14 @@ def could_be_both(shape_a, shape_b, flips):
         return pictures
     return len(made_from(shape_a) & made_from(shape_b))
 ---
-With one flip, no picture could be either track. With two, 6 pictures could: the tracks differ in 4 pixels, and two flips from each can meet in the middle. The tutorial's plus and cross differ in 8 pixels, so even three flips from each never meet. Every mistake the tutorial's model made was its own.
+With one flip there are no shared images. With two flips
+there are six. The clean tracks differ in four positions.
+Choose any two of those four to flip in the bird's track.
+Flipping the other two in the fox's track gives the same
+image. That gives six choices for the shared grid.
+
+The clean plus and cross differ at eight pixels, so three
+flips from each cannot produce the same image.
 ```
 
 </div>
@@ -422,7 +428,13 @@ def could_be_both(shape_a, shape_b, flips):
         return pictures
     return len(made_from(shape_a) & made_from(shape_b))
 ---
-With one flip, no picture could be either. With two, 6 pictures could: the row and the queue differ in 4 pixels, and two flips from each can meet in the middle. That is how the same picture ended up in the tutorial's world task twice, with both labels. The plus and the cross differ in 8 pixels, so three flips from each never meet.
+The counts are zero for one flip and six for two. The lesson
+uses only a sample of the possible pictures for training.
+Can you sketch one of the six shared grids and explain how
+both labels for the same image could enter that sample?
+
+The clean plus and cross differ at eight pixels, so three
+flips from each cannot produce the same image.
 ```
 
 </div>
@@ -472,7 +484,15 @@ def could_be_both(shape_a, shape_b, flips):
         return pictures
     return len(made_from(shape_a) & made_from(shape_b))
 ---
-Even one flip makes 2 pictures that could be either: the two shapes differ in only 2 pixels. With two flips, 14 pictures could be either, and two flips can turn either shape into the other exactly. That is why the model scored only 29 of 45 on this pair. The plus and the cross differ in 8 pixels, so three flips from each never meet.
+One flip gives two shared images because the two clean
+patterns differ at the top-middle and bottom-middle pixels.
+For two flips, a shared image changes one of those two
+pixels and one of the seven positions the clean shapes
+share. That makes fourteen shared images. The lesson's
+test list includes five of these images with both labels.
+
+The clean plus and cross differ at eight pixels, so three
+flips from each cannot produce the same image.
 ```
 
 </div>
@@ -522,7 +542,14 @@ def could_be_both(shape_a, shape_b, flips):
         return pictures
     return len(made_from(shape_a) & made_from(shape_b))
 ---
-With one flip, no picture could be either streak. With two, 6 pictures could: the streaks share the centre and differ in the 4 corners, so two flips from each can meet in the middle. The plus and the cross differ in 8 pixels, so three flips from each never meet.
+The counts are zero for one flip and six for two. The two
+diagonals share the centre and differ at all four corners.
+Try leaving the centre in place and sketching a shared
+image with just two corners switched. The same picture
+can represent either diagonal after two flips.
+
+The clean plus and cross differ at eight pixels, so three
+flips from each cannot produce the same image.
 ```
 
 </div>

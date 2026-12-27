@@ -1,7 +1,7 @@
 ---
 title: "The perceptron: a model that learns from its mistakes"
 year: "2026-2027"
-version: 2026.09.27.1
+version: 2026.12.26.1
 covers:
   a-model-that-starts-out-wrong:
     covers: [CMPS-LO7]
@@ -18,22 +18,16 @@ worlds:
   living-systems: Tracks in the snow, a bird's footprint or a fox's pawprint.
   queues-and-crowds: People seen from above, in a row at a counter or in a single-file queue.
   spread: A disease on a map, along a road or out in four directions from a town.
-  space-and-physics: Meteor streaks on a camera, falling to the left or to the right.
+  space-and-physics: Meteor streaks on a camera, along one diagonal or the other.
 ---
 
 # The perceptron: a model that learns from its mistakes
 
-Most models are fixed once they are made. A matrix transformation, a
-system of equations and an estimate of π from random darts, once its
-seed is set, all return the same answer every time you give them the
-same numbers. A Markov chain is built by counting a book once, and its
-counts never change after that.
-
-On this page we build a different kind of model. It starts out wrong on
-purpose. Then it changes its own numbers, based on the mistakes it makes.
-This model is called a *perceptron*. A perceptron is the smallest model
-that learns from its mistakes, and every neural network is built on the
-same idea.
+A plus sign and a cross are easy to tell apart on a clean grid.
+What happens when some of the pixels change? We'll build a
+**perceptron**, a model that uses a weighted score to choose
+between two labels. Then we'll let examples change the weights
+and check how the resulting model handles other pictures.
 
 ## A model that starts out wrong
 
@@ -84,8 +78,8 @@ The weights and the pixels are two lists of the same length, each pair
 is multiplied, and the results are added up. So the whole model is one
 row of weights, times the picture as a column, plus the bias.
 
-What do you think the model will say for each picture, with every weight
-at zero?
+What label will each picture receive when all the weights and
+the bias are zero?
 
 ```python exec
 id: a-model-that-starts-out-wrong-2
@@ -102,20 +96,15 @@ print(predict(weights, bias, PLUS))
 print(predict(weights, bias, CROSS))
 ```
 
-Both return `0`. With every weight at zero, the total is always zero
-too, whatever picture goes in. The model has not looked at a single pixel
-yet. It calls `CROSS` correctly, by accident, and it calls `PLUS` wrongly.
-
-That is the whole model: nine weights, one bias, and the rule above. A
-weight and a bias are ordinary numbers, like any other variable in this
-module. This model is different because of what happens next.
+Both calls print `0`. All nine products and the bias are zero,
+so both pictures get a total of zero. The rule assigns totals
+of zero to "cross". At this point any picture would get that label.
 
 ### Your turn
 
-1. Set `weights[1]` (the top-middle pixel) to `1.0` by hand. Leave
-   everything else at zero.
-2. Run `predict()` on both pictures again.
-3. Which picture's answer changes? Why that pixel?
+Try changing only `weights[1]`, the weight for the top-middle
+pixel, to `1.0`. Predict which of the two totals will change.
+You can check by calling `predict()` on both pictures again.
 
 ```python exec
 id: a-model-that-starts-out-wrong-3
@@ -124,21 +113,17 @@ hint: PLUS has a 1 in the top-middle position; CROSS has a 0 there. A weight of 
 
 ## Running it again and again
 
-We cannot find the right weights on paper, the way [Systems of
-equations: solving them with matrices](tutorial:solving-systems) found
-exact unknowns. Instead, we correct the model one mistake at a time:
+To train the model, we show it pictures alongside their
+assigned labels. The label records the original shape.
+When `predict()` gives a different label, we adjust the
+weights and bias. The **learning rate** sets the size of
+each adjustment.
 
-1. Show it a picture.
-2. Check whether its guess matches the true label.
-3. If the guess is wrong, move every weight a little, in the direction
-   that would have helped.
-
-The size of "a little" is set by one number, called the *learning rate*.
-
-First we need pictures to learn from. Real pictures are messy, so ours
-are too. `noisy()` takes a clean picture and flips three of its nine
-pixels, chosen at random: black to white, or white to black. The cell
-makes ten messy plus signs and ten messy crosses, and shuffles them.
+Our training pictures come from the two clean grids.
+`noisy()` switches three distinct pixels per picture, from
+black to white or white to black. The cell makes ten examples
+of each label and shuffles the list. Repeated pictures are
+possible because each call draws a new set of positions.
 
 ```python exec
 id: running-it-again-and-again-1
@@ -165,10 +150,17 @@ print(train[0])
 print(train[1])
 ```
 
-Now the model corrects itself. Look at the inner `if` in the code below.
-`error` is `label - guess`. It is 1 when the model said "cross" for a
-plus, and -1 when it said "plus" for a cross. So each lit pixel's weight
-moves up for a missed plus, and down for a missed cross.
+The update uses `error = label - guess`. A missed plus gives
+`+1` and a missed cross gives `-1`. The update multiplies that
+difference by the learning rate and the pixel value.
+
+Follow the first mistake in the supplied run. The first two
+examples are crosses, so the weights and bias stay at zero.
+The third example has label 1 and pixels
+`[0, 1, 1, 0, 1, 1, 0, 0, 0]`. The starting prediction is
+0, so `error` is 1. At rate 0.5, the four weights at indices
+1, 2, 4 and 5 each go up by 0.5. The other weights stay put.
+The bias goes up by 0.5 as well.
 
 ```python exec
 id: running-it-again-and-again-2
@@ -199,66 +191,57 @@ plt.ylabel("share of train right")
 plt.title("Learning, one pass at a time")
 ```
 
-One pass through all twenty examples is called an *epoch*. In the first
-epoch, the model gets 12 of the 20 right. Each mistake nudges the
-weights, and by the fifth epoch it gets 19 right. Then, in the sixth, it
-gets one *more* wrong. A correction that fixed one picture broke
-another. From the seventh epoch on, it gets all twenty right. In total
-it made 21 corrections.
+One pass through the twenty entries is an **epoch**. The
+chart counts predictions made during each pass, just before
+the possible updates. In epoch 1, 12 of the 20 predictions
+are correct. The count reaches 19 in epoch 5, dips to 18 in
+epoch 6 and reaches 20 in epoch 7. The first pass with no
+updates is epoch 7. There are 21 updates in all.
 
-After that, every epoch changes nothing. Every example in `train` is
-already correct, so `error` is zero every time, and no weight moves.
+The lab bench asks a different question. After each epoch it
+holds the weights and bias fixed and checks all twenty entries.
+Already after epoch 6, that end-of-pass check gives 20 out of 20.
 
-This loop is called *training*: it fits the model to the examples. It
-has something in common with the simulations in this series. It runs
-one rule again and again, and lets each pass change the next. But a
-simulation's result is a picture of what might happen, such as a queue
-or an estimate of π. Training's result is the model itself: nine
-weights and a bias that now make good decisions. The model is nine
-numbers and a rule. Training is what turns that fixed formula into
-something that behaves like learning.
+During **training**, labelled examples can change the weights
+and bias. During prediction, the fitted model uses those
+numbers to choose a label for a picture.
 
 ### Your turn
 
-What do you think happens with a much smaller learning rate?
-
-1. Change `learning_rate` from `0.5` to `0.05`.
-2. Run the training loop again.
-3. Does it still reach 100% train accuracy? Does it take more epochs,
-   fewer, or the same number?
-4. Print `weights`. How are they different from before?
+Try a learning rate of `0.05` and compare the list of scores
+with the run at `0.5`. Before running, predict whether the
+first pass with no updates will come earlier, later or at the
+same point. Afterwards, compare the bias and one weight.
 
 ```python exec
 id: running-it-again-and-again-3
 hint: Copy the training loop into this cell and change the learning_rate line. After the loop, print(weights) and compare the numbers with the tutorial's.
 ```
 
-A smaller learning rate might need more epochs. Here it does not. It takes the same seven epochs, with the same dip in the
-sixth, and every weight is exactly ten times smaller at the end. Why?
+The plotted counts match in these two runs. The first
+mistake-free pass is epoch 7 in both. The new weights and
+bias are about one tenth of the original values.
 
-Every weight starts at zero, and every change is multiplied by the
-learning rate. So a smaller learning rate shrinks every weight by the
-same amount, and the bias too. When every number in the total shrinks
-by the same amount, the total stays on the same side of zero. So every
-decision stays the same.
-
-In bigger models, the weights do not all start at zero, and then the
-learning rate matters much more. In this model, it only changes the size
-of the numbers.
+Starting from zero, multiplying the learning rate by a
+positive number scales every weight, the bias and the total
+by the same factor in exact arithmetic. The threshold stays
+at zero, so the label stays the same. Python's rounding can
+affect a total very close to zero. This argument uses the
+particular update rule and starting values in our experiment.
 
 ## Checking it against patterns it has never seen
 
-The model scores 100% on `train`. That shows it fits the twenty examples
-we corrected it with. But has it found anything general about plus signs
-and crosses? Or has it only memorised those twenty pictures, one by one?
+The fitted model gets all twenty training entries right.
+To see how the rule handles other pictures, we keep the
+weights and bias fixed. The next cell builds a **test set**
+of pictures that did not appear during training.
 
-To tell the difference, we need a second set of examples. The training
-loop must never have seen them. We call these the *test* examples.
-
-There are 84 ways to flip three of nine pixels, for each
-shape. `combinations(range(9), 3)` gives every one of them, as three
-positions at a time. The cell keeps every messy picture that is not in
-`train`, and asks the model about each one.
+There are 84 choices of three pixels to flip for each clean
+shape. `combinations(range(9), 3)` lists those choices.
+The cell skips any picture already in `train`. Different
+flips from the two shapes give distinct images here, since
+the shapes differ at eight pixels and the two sets of flips
+can account for at most six differences.
 
 ```python exec
 id: checking-it-against-patterns-it-has-never-seen-1
@@ -279,22 +262,23 @@ print(len(test), "pictures it never saw")
 print(test_correct, "of them right:", f"{test_correct / len(test):.2f}")
 ```
 
-The model gets 141 of the 149 right. That is 95%, not 100%. On the
-twenty pictures it was corrected against, it makes no mistakes. On
-pictures it never saw, it gets about one in twenty wrong.
+The printout gives 141 correct labels out of 149 test pictures,
+about 95%. The training list has twenty entries, including
+one repeated picture. Removing the nineteen distinct training
+pictures from the 168 possibilities leaves 149.
 
-That gap is normal, and it is the number that matters. Does the model
-still behave like the real pattern, on cases it never saw while it was
-learning? A good fit to the training examples is not enough. A model
-that passed only that first check could still be useless outside the
-examples we built it with.
+The test score describes new pictures generated by the same
+three-flip rule. A check on other kinds of changes would need
+a different set of test pictures.
 
 ### Your turn
 
-1. Which eight pictures does the model get wrong? List them with
-   `[pixels for pixels, label in test if predict(weights, bias, pixels) != label]`.
-2. Draw one or two of them on paper as a 3 by 3 grid. Would you have
-   known which shape it was meant to be?
+You could inspect the eight mistakes by collecting the
+`(pixels, label)` pairs in `test` for which
+`predict(weights, bias, pixels) != label`. Sketch one
+picture in rows of three and compare its assigned label
+with the output. Which black pixels push the total
+towards the predicted label?
 
 ```python exec
 id: checking-it-against-patterns-it-has-never-seen-2
@@ -326,45 +310,31 @@ Each shape has four pixels that the other shape does not have.
 - All four of the cross's corners have a negative weight at the end. When
   one of these is lit, it pulls the total down, towards "cross".
 
-That is the pattern a person would name. But look at the sizes. Mid-right
-is $+2.5$, and top-middle only $+0.5$. Nothing about a plus sign makes
-its right arm five times as important as its top. So why are they
-different?
+The two arms with weights $+2.5$ and $+0.5$ play the same role
+in the clean plus. Their weights record different histories
+of corrections. The practice lets you try the same examples
+in reverse order and compare the final weights.
 
-Training only changes a weight when there is a mistake to correct, and
-only for the pixels that were lit in that picture. So the sizes record
-which pixels happened to be lit in the pictures the model got wrong.
-Top-middle moved 13 times, but 6 of those were pushes down, from messy
-crosses that had that pixel switched on. Mid-right was pushed down only
-4 times. Shuffle `train` differently, and the sizes change.
-
-The centre is shared by both shapes, so it cannot tell them apart. Yet
-its weight moved more often than any other: 19 of the 21 corrections
-moved it, because it is lit in most pictures of both shapes. It went up
-10 times, after a missed plus, and down 9 times, after a missed cross.
-The ups and downs nearly cancelled, and it ended at $+0.5$.
-
-The rule in `predict()` never says "a positive number means plus". It
-never says "a negative number means cross". The model made that link
-itself, from its corrections, one mistake at a time.
-
-A real handwriting-recognition network shares that core idea: numbers
-that multiply the inputs, adjusted a little after each mistake. But it
-is not simply a bigger version of this model. It has many layers of
-these units, one feeding the next, and a smoother rule than "above zero
-or not". It also needs a way to divide the blame for a mistake among
-all those layers. And a single perceptron like ours has a hard limit.
-It cannot learn some patterns at all, however many examples it sees.
+Both clean shapes have a black centre pixel. The centre
+still changes during training because many examples have
+a 1 there. It goes up ten times and down nine, ending at
+$+0.5$. A positive weight raises the total when that pixel
+is black. The final label depends on the sum of all the
+active weights and the bias.
 
 ## Your world
 
-Can the same model learn to tell apart two other shapes? Each world
-below has its own pair, and the cell makes twenty messy pictures of
-them, with two pixels flipped in each. It also keeps every other
-picture with two flips as a test. Can you write
-`train_perceptron(examples, learning_rate=0.5, epochs=10)`? It runs the
-training loop from this page on `examples`, starting from zero, and
-returns the weights and the bias.
+Choose a pair of shapes and fit the same kind of model.
+The cell makes twenty training entries with exactly two
+pixels flipped per picture. Its test set contains the
+remaining two-flip examples. In some worlds, the same
+image can appear twice with different labels.
+
+Can you write `train_perceptron(examples, learning_rate=0.5,
+epochs=10)`? Use the training loop above, start at zero and
+return the weights and bias. The comparison rows use
+`score()` to count correct labels on the training and test
+sets separately. The last row gives the size of the test set.
 
 <div class="dl-world" data-world="living-systems">
 
@@ -434,7 +404,12 @@ def train_perceptron(examples, learning_rate=0.5, epochs=10):
             bias += learning_rate * error
     return weights, bias
 ---
-Trained, the model gets all 20 training pictures right, and 43 of the 50 it never saw. The two tracks differ in 4 pixels, so two flips can meet in the middle: a picture two flips from the footprint can also be two flips from the pawprint. 4 of the test pictures are like that, and they appear with both labels. No model could get all of those right.
+The model gets 20 out of 20 training entries and 43 out of
+50 test entries right. There are two distinct test images
+with both labels, accounting for four entries. For example,
+`[1, 0, 1, 0, 0, 0, 0, 0, 0]` is two flips from either
+clean track. A single label for that image earns one point
+out of two.
 ```
 
 </div>
@@ -507,7 +482,12 @@ def train_perceptron(examples, learning_rate=0.5, epochs=10):
             bias += learning_rate * error
     return weights, bias
 ---
-Trained, the model gets 19 of the 20 training pictures right, not all of them, and 46 of the 52 it never saw. The one it misses is a picture that appears in the training set twice, once as a row and once as a queue: two flips from each shape made the same picture. No model could get both copies right. The two shapes differ in only 4 pixels, which is why that can happen.
+The model gets 19 out of 20 training entries and 46 out of
+52 test entries right. Try printing `world_train[7]` and
+`world_train[15]`. The same image has label 1 in one entry
+and label 0 in the other. A rule using only the pixels has
+to give the same answer for both, so at most 19 training
+entries can match.
 ```
 
 </div>
@@ -580,15 +560,23 @@ def train_perceptron(examples, learning_rate=0.5, epochs=10):
             bias += learning_rate * error
     return weights, bias
 ---
-Trained, the model gets all 20 training pictures right, but only 29 of the 45 it never saw. The two shapes differ in only 2 pixels. Two flips, at the top and bottom middle, turn the road into the four directions exactly. 10 of the test pictures could have come from either shape, and they appear with both labels. The model is not careless here: the pictures do not hold enough to tell the two apart.
+The model gets 20 out of 20 training entries and 29 out of
+45 test entries right. Five distinct test images appear with
+both labels, giving ten entries. A rule using only the pixels
+must miss at least five of the 45 entries. The fitted model
+misses sixteen, so conflicting labels account for part of
+the gap. Try checking the two positions that differ in
+the clean patterns.
 ```
 
 </div>
 
 <div class="dl-world" data-world="space-and-physics">
 
-A camera's picture of a meteor streak: falling to the left, from
-top-left to bottom-right, or to the right.
+A camera records two diagonal streaks. `LEFT` runs between
+the top-left and bottom-right corners. `RIGHT` runs between
+the other pair. These names mark the diagonals. A still
+image on its own gives no direction of travel.
 
 ```python exec
 id: your-world-1--space-and-physics
@@ -653,15 +641,22 @@ def train_perceptron(examples, learning_rate=0.5, epochs=10):
             bias += learning_rate * error
     return weights, bias
 ---
-Trained, the model gets all 20 training pictures right, and 38 of the 50 it never saw. The two streaks share the centre and differ in the 4 corners, so two flips from each can meet in the middle. 4 of the test pictures are like that, and appear with both labels. The rest of its misses are its own.
+The model gets 20 out of 20 training entries and 38 out of
+50 test entries right. Two distinct test images appear with
+both labels. Each pair forces one miss, even if a rule
+classified every other image correctly. The centre is shared
+by both clean streaks. You could compare the four corner
+weights to see how this model scores the two diagonals.
 ```
 
 </div>
 
 ## Lab bench
 
-Every number the training uses is named at the top of the cell. Change
-them, run it, and see what happens.
+The lab bench lets you compare the effect of changing one
+setting at a time. Each printed training score uses the
+weights and bias at the end of that pass. The last line
+scores the model on the examples held back from training.
 
 ```python exec
 id: lab-bench-1
@@ -701,16 +696,17 @@ right = sum(1 for pixels, label in lab_test if predict(lab_weights, lab_bias, pi
 print(f"never seen: {right} of {len(lab_test)} right")
 ```
 
-Choose one of these questions, or ask one of your own:
+Choose a comparison to investigate.
 
-1. Set `FLIPS = 4`. The plus and the cross differ in 8 pixels, so four
-   flips from each can now meet in the middle. What happens to the
-   score on the pictures it never saw?
-2. Set `PER_SHAPE = 2`. How well does a model trained on four pictures
-   do on the ones it never saw?
-3. Try five different values of `SEED`. How much does the never-seen
-   score depend on which pictures it trained on?
-4. Does training for 100 epochs, not 10, change the never-seen score?
+1. Try `FLIPS = 4`. Look for an image with conflicting labels.
+   The clean shapes differ at eight positions, so four flips
+   from each can give the same picture.
+2. Try `PER_SHAPE = 2` and compare the training and test scores.
+   A change in the training set also changes which pictures
+   the code holds back. Compare fractions when set sizes differ.
+3. Keep the training examples fixed and compare ten passes
+   with a hundred. Check the end-of-pass scores and the final
+   test score to see whether more passes helped.
 
 ## Where to read more
 
