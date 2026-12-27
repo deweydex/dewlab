@@ -2,20 +2,30 @@
 title: "Making change: brute force, memoization and greedy algorithms — Practice"
 practice_for: three-ways-to-make-change
 year: "2026-2027"
-version: 2026.09.27.1
+version: 2026.12.27.1
 worlds:
-  mazes-and-dungeons: A dungeon merchant who takes gems as payment.
-  maps-and-networks: A post office with stamps of odd values.
-  collections: A collection of the old Irish coins, from before 1971.
-  puzzles: A dragon kingdom with coins of its own.
+  mazes-and-dungeons: Gems worth 1, 5, 6 or 9 gold.
+  maps-and-networks: Stamps worth 1, 4, 9 or 16 cents.
+  collections: Irish coins from the penny to the half crown.
+  puzzles: A coin puzzle with two sets of values.
 ---
 
 # Making change: brute force, memoization and greedy algorithms — Practice
 
-Each answer is hidden until you open it. Write something down first,
-even a guess, and then open the answer to compare.
+Two coin sets can make the greedy shortcut fail in different ways. One
+might cost an extra coin quite often. The other might go wrong less
+often but cost three extra coins at once. We'll compare both kinds of
+mistake.
+
+You could start with a small total by hand or go straight to the
+comparison in problem 8. The worked answers are there to open when
+you'd like to compare approaches.
 
 ## Tools
+
+Running this cell makes the three functions available on this page.
+There's no printed output yet. Each value in `coins` or `TOKENS` stands
+for an unlimited supply of tokens worth a positive whole number.
 
 ```python exec
 id: tools-1
@@ -60,7 +70,9 @@ def fewest_tokens_greedy(amount, denominations):
 
 ## Checking the guarantee
 
-**1.** Which tokens from `[1, 3, 4]` make `10`, as few as possible?
+**1.** With tokens worth `1`, `3` and `4`, how close can we get to `10`
+using just two tokens? That gives us a starting point for predicting
+the minimum.
 
 ```python exec
 id: checking-the-guarantee-1
@@ -75,12 +87,14 @@ What will the cell print?
 
 <details class="dl-answer"><summary>why</summary>
 
-It prints `3`: for example `4 + 3 + 3`. No two tokens from `[1, 3, 4]`
-make `10` at all, so three is the fewest possible.
+Even two `4`s only reach `8`. Three tokens can make `10` with `4 + 3 + 3`, so the cell prints `3`. The combination shows three is enough. The
+limit on two tokens shows why we can't do better.
 
 </details>
 
-**2.** When nothing is left to make, how many tokens are needed?
+**2.** A search reaches zero when the tokens already chosen make the
+exact total. What should the function return to the call that chose the
+last token?
 
 ```python exec
 id: checking-the-guarantee-2
@@ -95,19 +109,25 @@ What will the cell print?
 
 <details class="dl-answer"><summary>why</summary>
 
-It prints `0`. Every other amount is found by trying a token, then
-asking the same question about a smaller amount, and every chain of
-questions ends at `0`. This is the base case: the one the function
-answers without calling itself. Without it, the function would keep
-asking about smaller amounts forever.
+The cell prints `0`. Zero is the *base case*, a question the function
+can answer directly. In a longer search, the call that chose the
+last token would add one to this zero.
+
+Without the two lines for `amount == 0`, the loop at zero would find no
+token small enough to fit. The function would return `None`, treating a
+successful finish as a dead end.
 
 </details>
 
 ## When the shortcut fails
 
-**3.** Can you write `extra_tokens(amount, coins)`? It returns how many
-more tokens the greedy shortcut uses than the fewest possible, or
-`None` if greedy gets stuck.
+**3.** Let's measure the cost of the shortcut. For
+`extra_tokens(amount, coins)`, the result we want is the number of
+extra tokens greedy uses above the minimum. A match gives `0`. If
+greedy can't finish, the function should return `None`.
+
+For a first check, try making `8` with `[1, 4, 5]` in two ways. How
+much does starting with the `5` cost?
 
 ```python exec
 id: when-the-shortcut-fails-1
@@ -117,8 +137,9 @@ def extra_tokens(amount, coins):
 ```
 
 ```hint
-Ask `fewest_tokens_greedy` first. If it says `None`, return `None`.
-Otherwise, subtract what `fewest_tokens_cached` says.
+What would happen if we tried to subtract a number from `None`? You can
+check the result of `fewest_tokens_greedy` before using
+`fewest_tokens_cached` to find the difference.
 ```
 
 ```inputs
@@ -136,48 +157,48 @@ def extra_tokens(amount, coins):
         return None
     return greedy - fewest_tokens_cached(amount, coins)
 ---
-With `[1, 4, 5]`, greedy pays 8 with a 5 and three 1s, two more than the
-two 4s it needs. With `[1, 3, 4]` it is one out at 6, and with euro
-coins at 41 it needs nothing extra. With `[3, 4]` it gets stuck at 6,
-though `3 + 3` would do: problem 4 looks at that.
+The four results are `2`, `1`, `0` and `None`. For `8`, greedy takes
+four tokens (`5 + 1 + 1 + 1`) where two `4`s would do. For `6` with
+`[1, 3, 4]`, greedy needs one extra token. At 41 cents the counts
+agree. Without a `1` in the last example, greedy can't finish.
 ```
 
-**4.** This time, call `fewest_tokens_greedy(5, [3, 4])`. There is no `1`
-token.
+**4.** Now we have only `3`s and `4`s. Before running the next cell,
+predict what `print(fewest_tokens_greedy(5, [3, 4]))` will show. How
+about a target of `6`?
 
-1. Predict what it returns, before you run it.
-2. Why does it return that? Look at what the function does with
-   `remaining` at the end.
+You can try both calls in the cell below, then replace
+`fewest_tokens_greedy` with `fewest_tokens_brute_force`. Which of the
+two totals is impossible?
 
 ```python exec
 id: when-the-shortcut-fails-2
-hint: Walk through the two coins by hand: take a 4, what is left, does a 3 fit into what's left?
+hint: After taking a 4, how much is left in each case? Compare the value of remaining with the condition in the last line of fewest_tokens_greedy.
 ```
 
 <details class="dl-answer"><summary>answer</summary>
 
-It returns `None`. Greedy takes the `4` first, which leaves `1`. A `3`
-does not fit into `1`, so
-the loop ends with `remaining` still at `1`, not `0`. The function's last
-line, `count if remaining == 0 else None`, catches this. Here that answer
-is correct. `5` cannot be made from `[3, 4]` at all, and
-`fewest_tokens_brute_force(5, [3, 4])` gives `None` too.
+Greedy returns `None` both times. Taking a `4` leaves `1` or `2`, and
+neither remainder can be made with the available values. The last line
+returns a count only when `remaining == 0`.
 
-But be careful what greedy's `None` means. Try
-`fewest_tokens_greedy(6, [3, 4])`. It takes a `4`, is left with `2`, and
-gives `None`. Yet `3 + 3` makes `6`. When greedy says `None`, it only
-means the shortcut got stuck. When brute force says `None`, it means no
-combination works.
+For `5`, brute force also returns `None`. A single token falls short
+and two tokens make at least `6`. For `6`, brute force finds `3 + 3`
+and returns `2`. A greedy search can get stuck even when a solution
+exists.
 
 </details>
 
 ## Counting the work
 
-**5.** Brute force calls itself once for every token that fits, and
-each of those calls does the same. Can you write
-`brute_calls(amount, coins)`, which counts the calls without making
-them? It is a recursion of its own: one call for this amount, plus the
-calls for each smaller amount it would try.
+**5.** How many times does the brute-force function run, including the
+opening call? Let's write `brute_calls(amount, coins)` to return the
+count without calling `fewest_tokens_brute_force` itself.
+
+For a target of `3` with `[1, 3, 4]`, one branch starts with a `1` and
+one with a `3`. You could sketch those calls first. The recursive
+counter follows the same branches as the original search, so the small
+test amounts are useful here.
 
 ```python exec
 id: counting-the-work-1
@@ -187,9 +208,9 @@ def brute_calls(amount, coins):
 ```
 
 ```hint
-`1 + sum(brute_calls(amount - coin, coins) for coin in coins if coin <=
-amount)`. When no coin fits, the `sum` is 0, and the answer is 1: that
-is the base case.
+Each call counts as one, even when no token fits. For each token small
+enough to use, how many calls would you add for the amount left over? A
+loop or `sum` can combine the counts.
 ```
 
 ```inputs
@@ -203,15 +224,21 @@ def brute_calls(amount, coins):
     """How many calls fewest_tokens_brute_force makes for this amount."""
     return 1 + sum(brute_calls(amount - coin, coins) for coin in coins if coin <= amount)
 ---
-168 calls for 10 and 20,736 for 20, the tutorial's counts. With only a
-`1` token there is one path, and 6 takes 7 calls: 6, 5, 4, 3, 2, 1 and
-0. More kinds of token make more branches at every step, and that is
-where the exponential growth comes from.
+The counts are 168 for `10` and 20,736 for `20`. With only a `1` token,
+there's just one path. For `6` we visit 6, 5, 4, 3, 2, 1 and 0, making
+seven calls.
+
+For the sketch at `3`, the opening call counts once. Taking a `1` leads
+to calls for 2, 1 and 0. Taking a `3` leads straight to another call
+for 0. That's five calls altogether.
 ```
 
-**6.** The tutorial counted *handfuls*, where order does not matter.
-Count *orders* instead: paying 4 with `[1, 2]` as 1, 1, 2 is different
-from 2, 1, 1. Can you write `count_orders(amount, coins)`?
+**6.** A handful of two `1`s and a `2` makes `4`. How many different
+orders can we put those three tokens in?
+
+This time `count_orders(amount, coins)` should count every sequence
+that makes the target, including sequences using other handfuls. For
+example, `1, 1, 2` and `2, 1, 1` count separately.
 
 ```python exec
 id: counting-the-work-2
@@ -221,9 +248,10 @@ def count_orders(amount, coins):
 ```
 
 ```hint
-The first coin can be any coin that fits. After it, the rest is the
-same question for a smaller amount. Nothing left to pay is one order:
-the empty one.
+Group the sequences by their first token. Once you've chosen a token,
+the same question applies to the remaining amount. When we reach zero,
+we've completed one sequence. How does that differ from counting how
+many more tokens we need?
 ```
 
 ```inputs
@@ -239,42 +267,74 @@ def count_orders(amount, coins):
         return 1
     return sum(count_orders(amount - coin, coins) for coin in coins if coin <= amount)
 ---
-Five orders make 4 from 1s and 2s, and 89 make 10. These are the
-Fibonacci numbers: the orders for $n$ are the orders for $n - 1$ (start
-with a 1) plus the orders for $n - 2$ (start with a 2). For 6 with
-`[1, 3, 4]` there are 9 orders, but only 4 handfuls.
+For `4`, the `2` can go first, second or last among the two `1`s. Four
+`1`s and a pair of `2`s give two more sequences, making five. For `10`
+there are 89.
+
+With `[1, 2]`, every sequence starts with a `1` or a `2` when the total
+is at least two. So each count is the sum of the previous two counts.
+Starting at a target of zero we get the Fibonacci numbers 1, 1, 2, 3,
+5, 8, 13 and so on.
+
+For `6` with `[1, 3, 4]`, the four handfuls give nine orders. Six `1`s
+and two `3`s each give one order. A `3` among three `1`s gives four,
+and a `4` among two `1`s gives three.
 ```
+
+**A puzzle in the call counts.** The brute-force counts for `[1, 3, 4]`
+hide a pattern. At targets 10 and 12 we get $168 = 13^2 - 1$ and
+$441 = 21^2$. The next Fibonacci number after 13 and 21 is 34.
+
+If the counts alternate between one less than a square and a square,
+what would you expect at 14 and 16? You could check with `brute_calls`
+from problem 5 or use the table in the lesson.
+
+<details class="dl-answer"><summary>how far does the pattern go?</summary>
+
+At 14 we get $34^2 - 1 = 1{,}155$. At 16 we get $55^2 = 3{,}025$. The
+pattern holds to the end of the table, with 89, 144, 233 and 377 as the
+next four numbers to square. The table gives us evidence for a pattern.
+Explaining why the pattern continues is a further challenge.
+
+</details>
 
 ## Reading the trade-off
 
-**7.** The tutorial says that caching "keeps brute force's guarantee", and
-that the greedy shortcut does not. In your own words, why?
+**7.** Caching and greedy choices both save work. Why does the cached search
+still find the minimum whenever a solution exists? An example where
+greedy misses the minimum could help make your case.
 
 <details class="dl-answer"><summary>answer</summary>
 
-Caching still compares every choice of first token, just as brute force
-does. It only avoids solving the same smaller amount a second time.
-That is safe because the fewest tokens for an amount depends only on the
-amount, not on how we reached it. So the answers it compares are the
-same answers, and it still always finds the true fewest.
+The cached function still compares every first token that fits. With an
+unlimited supply of the same tokens, the fewest needed for the
+remainder depends only on the amount left. A lookup gives the same
+answer as another search.
 
-The greedy shortcut never compares possibilities at all. At each step it
-takes the biggest token, and it never goes back to an earlier choice. It
-never asks whether a smaller choice earlier would have led to a better
-answer later. That is where it goes wrong with `TOKENS = [1, 3, 4]` at
-`amount=6`. Once it takes the `4` first, it can never reach the
-two-token answer, `3 + 3`.
+Greedy commits to one choice. With `[1, 3, 4]` and a target of `6`,
+taking the `4` rules out `3 + 3` straight away.
 
 </details>
 
 ## Your world
 
-**8.** Can you write `worst_gap(limit, coins)`? It returns the largest
-number of extra coins greedy ever uses, for amounts from 1 to `limit`,
-and the first amount where that happens, as `(extra, amount)`. If greedy
-is never wrong, it returns `(0, None)`.
+**8.** How many extra coins can the greedy shortcut cost us in a given
+range? Each set below includes `1`, so we can always make the exact
+total.
+
+For `worst_gap(limit, coins)`, we'll check amounts from `1` to `limit`
+inclusive. The result is a pair `(extra, amount)` giving the largest
+number of extra coins and the **first** amount where the gap reaches
+that size. If the counts always agree, the result should be `(0, None)`.
+
+You can use `extra_tokens` from problem 3 if you've written it, or
+compare the two functions in Tools directly.
 
 <div class="dl-world" data-world="mazes-and-dungeons">
+
+The gems are worth 1, 5, 6 and 9 gold. At 12 and 13 gold, greedy starts
+with a 9. If the two amounts tie for the worst gap, which amount should
+we keep?
 
 ```python exec
 id: your-world-1--mazes-and-dungeons
@@ -287,9 +347,9 @@ def worst_gap(limit, coins):
 ```
 
 ```hint
-Start with `worst = (0, None)`. For each amount, find how many extra
-coins greedy uses, and keep it only if it is *more* than the worst so
-far, so that the first amount is the one kept.
+Compare the counts at 12 and 13. When you visit the amounts in
+increasing order, should an equal gap replace the one you've already
+recorded?
 ```
 
 ```inputs
@@ -308,13 +368,19 @@ def worst_gap(limit, coins):
             worst = (extra, amount)
     return worst
 ---
-With these coins, greedy pays 12 gold with a 9 and three 1s, four gems, where two 6s would do: 2 too many. No amount up to 100 is worse. The tutorial's kingdom, with coins of 1, 7 and
-10, is worse: 3 extra coins at 14.
+At 12 gold, `9 + 1 + 1 + 1` uses two more gems than `6 + 6`. At 13,
+both combinations gain a `1`, so the gap stays the same. We keep the
+earlier amount. The result is `(2, 12)` for both limits. With
+`[1, 7, 10]`, five coins against two at 14 give `(3, 14)`.
 ```
 
 </div>
 
 <div class="dl-world" data-world="maps-and-networks">
+
+For the square stamps worth 1, 4, 9 and 16 cents, a letter needing 18
+cents can take two 9s. Could choosing the largest stamp ever cost us
+**two** extra stamps by the time we reach 100 cents?
 
 ```python exec
 id: your-world-1--maps-and-networks
@@ -327,9 +393,9 @@ def worst_gap(limit, coins):
 ```
 
 ```hint
-Start with `worst = (0, None)`. For each amount, find how many extra
-coins greedy uses, and keep it only if it is *more* than the worst so
-far, so that the first amount is the one kept.
+At 18 cents, the gap is one stamp. Look for an earlier gap of the same
+size as well as a larger one. Starting from `(0, None)`, which part of
+the pair should you compare with each new gap?
 ```
 
 ```inputs
@@ -348,13 +414,19 @@ def worst_gap(limit, coins):
             worst = (extra, amount)
     return worst
 ---
-With these coins, greedy is never more than one stamp out up to 100, and the first amount where it is out at all is 12: a 9 and three 1s, where three 4s would do. The tutorial's kingdom, with coins of 1, 7 and
-10, is worse: 3 extra coins at 14.
+The result is `(1, 12)` for both limits. Three 4s beat `9 + 1 + 1 + 1`.
+Greedy needs an extra stamp again at 18, but no amount up to 100 costs
+two extra stamps. For `[1, 7, 10]`, the gap reaches three at 14, giving
+`(3, 14)`.
 ```
 
 </div>
 
 <div class="dl-world" data-world="collections">
+
+One half crown was worth 30 pence and a florin was worth 24. If we test
+only up to the value of the largest coin, could we miss a problem with
+two florins?
 
 ```python exec
 id: your-world-1--collections
@@ -367,9 +439,8 @@ def worst_gap(limit, coins):
 ```
 
 ```hint
-Start with `worst = (0, None)`. For each amount, find how many extra
-coins greedy uses, and keep it only if it is *more* than the worst so
-far, so that the first amount is the one kept.
+Start with `(0, None)`. If every gap through 30 pence is zero, the
+starting pair should survive. What changes when the range includes `24 + 24`?
 ```
 
 ```inputs
@@ -388,13 +459,17 @@ def worst_gap(limit, coins):
             worst = (extra, amount)
     return worst
 ---
-With these coins, greedy is never more than one coin out, and it first goes wrong at 48 pence, where two florins beat a half crown, a shilling and a sixpence. Up to 30 pence it is never wrong at all: `(0, None)`. The tutorial's kingdom, with coins of 1, 7 and
-10, is worse: 3 extra coins at 14.
+Up to 30 pence the result is `(0, None)`. Up to 100 the result is `(1, 48)`. Two florins make 48 pence, while greedy takes a half crown, a
+shilling and a sixpence. With `[1, 7, 10]` the gap reaches three coins
+at 14, giving `(3, 14)`.
 ```
 
 </div>
 
 <div class="dl-world" data-world="puzzles">
+
+Up to 100, greedy uses extra coins for 54 amounts with `[1, 6, 10]` and
+only 27 with `[1, 7, 10]`. Which set gives the larger single mistake?
 
 ```python exec
 id: your-world-1--puzzles
@@ -407,9 +482,9 @@ def worst_gap(limit, coins):
 ```
 
 ```hint
-Start with `worst = (0, None)`. For each amount, find how many extra
-coins greedy uses, and keep it only if it is *more* than the worst so
-far, so that the first amount is the one kept.
+You only need to keep the largest difference so far and the first
+amount where you found it. Try comparing four 6s with the coins greedy
+chooses for 24.
 ```
 
 ```inputs
@@ -428,17 +503,20 @@ def worst_gap(limit, coins):
             worst = (extra, amount)
     return worst
 ---
-With these coins, greedy is at worst 2 coins out, first at 24 scales: two 10s and four 1s, where four 6s would do. The tutorial's kingdom, with coins of 1, 7 and
-10, is worse: 3 extra coins at 14.
+With a 6, both limits give `(2, 24)`. Four 6s make 24, while greedy
+uses two 10s and four 1s. With a 7, we get `(3, 14)`. Two 7s beat a 10
+and four 1s. The set with half as many gaps produces the bigger single
+mistake.
 ```
 
 </div>
 
 ## From earlier
 
-**9.** From [Dictionaries: looking things up by
-name](tutorial:looking-things-up-by-name). The cache is a dictionary,
-and `in` asks whether a key is there.
+**9.** In a [dictionary](tutorial:looking-things-up-by-name), a key
+tells us where to look for a value. Here the key and the value are both
+`2`. Once you've checked your prediction, try changing only the second
+line to `cache[2] = 3`. Will either part of the output change?
 
 ```python exec
 id: from-earlier-1
@@ -454,16 +532,16 @@ What will the cell print?
 
 - False True
 - True True
-  - Every amount has an answer, stored or not.
+  - An amount can have an answer even if the cache has no entry for it yet.
 - False False
-  - `in` looks at the values.
+  - The assignment creates an entry for the key `2` in the empty dictionary.
 ```
 
 <details class="dl-answer"><summary>why</summary>
 
-It prints `False True`. `in` looks at a dictionary's keys. The key `2`
-is there, with the value `2`; the key `3` is not. That one test is what
-lets the cached function skip the work it has done before.
+Both runs print `False True`. The test `3 in cache` looks for a key of
+`3`. Changing the stored value leaves `2` as the only key, so only `2 in cache` succeeds. The cached function uses the same test to decide
+whether to reuse an answer.
 
 </details>
 
