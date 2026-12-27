@@ -2,18 +2,19 @@
 title: "Time steps: simulating a falling ball, one step at a time — Practice"
 practice_for: stepping-forward-in-time
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.26.1
 ---
 
 # Time steps: simulating a falling ball, one step at a time — Practice
 
-The answers are in folds under each problem. Several problems ask what
-you expect before you run anything. Write your guess down first. A guess
-that misses teaches you more than no guess at all.
+Choose a way to test a time-stepping result. You can compare
+steps for the same fall, swap the order of the updates or
+track the highest point of a ball thrown upwards.
 
-The cell below holds the two functions from the tutorial. `landing_time`
-now takes the strength of gravity too, so that we can drop a ball
-somewhere other than Dublin. Run it first.
+The setup cell defines the two functions. In this practice,
+`landing_time` also accepts an acceleration due to gravity.
+You can use a positive time step and a negative acceleration
+for a fall from rest.
 
 ```python exec
 id: setup-1
@@ -46,10 +47,10 @@ def bounce_heights(step, seconds, bounciness):
 
 ## Predicting a step
 
-**1.** The formula says the ball lands after 3.50 seconds. With a time
-step of 1 second, the loop said 5.00. With a time step of 0.1 seconds,
-it said 3.60. What do you expect with a time step of 0.5 seconds? Then
-run it.
+**1.** The formula gives about 3.50 seconds. The loop
+reports 5.00 with a one-second step and 3.60 with a
+0.1-second step. Predict what it will print with a
+0.5-second step, then compare the result with the formula.
 
 ```python exec
 id: predicting-a-step-1
@@ -58,16 +59,16 @@ print(f"{landing_time(0.5):.2f}")
 
 <details class="dl-answer"><summary>answer</summary>
 
-It says 4.00 seconds, half a second late. That fits the pattern from the
-tutorial. The answer is late by about one time step, and here the time
-step is half a second.
+The cell prints `4.00`. The loop takes eight half-second
+steps before reporting a height at or below zero.
+The result is about half a second later than the formula.
 
 </details>
 
-**2.** Gravity on the Moon is about 1.62 metres per second, every
-second: about a sixth of the Earth's. If we dropped a ball from 60
-metres on the Moon, would it take six times as long to land? Guess
-first, then use `landing_time` with a small time step to see.
+**2.** On the Moon the downward acceleration is about
+1.62 m/s², roughly one sixth of the value on Earth. Predict
+how the time to fall 60 metres might change. Then try
+`landing_time` with a small step and the Moon's acceleration.
 
 ```python exec
 id: predicting-a-step-2
@@ -77,8 +78,8 @@ id: predicting-a-step-2
 
 1. `landing_time` takes the gravity as its second number.
 2. Moon gravity pulls down, so it is negative, like `-9.8`.
-3. Use a time step of 0.01 so that the answer is close to the truth,
-   and compare it with the Earth's 3.50 seconds.
+3. Use a time step of 0.01 and compare the reported time with the
+   Earth result of about 3.50 seconds.
 
 **Think about:** the formula has $t^2$ in it. If gravity is six times
 weaker, what happens to $t^2$, and what happens to $t$?
@@ -94,12 +95,12 @@ a drop to take as long as the drop from Liberty Hall?
 print(f"{landing_time(0.01, gravity=-1.62):.2f}")
 ```
 
-It prints 8.62. The formula gives 8.61. That is about 2.5 times as
-long as on Earth, not six times.
+It prints `8.62` seconds. The formula gives about 8.61,
+roughly 2.46 times the time on Earth.
 
-Distance fallen grows with the square of the time. With gravity six
-times weaker, $t^2$ has to be six times bigger to fall the same 60
-metres, so $t$ is $\sqrt{6}$ times bigger, which is about 2.46.
+For the same drop distance, reducing the acceleration
+to one sixth makes $t^2$ six times as large. The time
+itself increases by a factor of $\sqrt{6}$, about 2.45.
 
 </details>
 
@@ -131,33 +132,33 @@ print(f"other order:  {height:.1f} m")
 
 <details class="dl-answer"><summary>answer</summary>
 
-The first order puts the ball at 30.6 metres, too high. It moves with
-the velocity from the start of each step, which is the slowest the ball
-goes during that step.
+The first order prints 30.6 metres. The ball moves with
+the start-of-step velocity, when its downward speed is
+smallest. Using the end-of-step velocity instead gives
+1.2 metres, below the formula's height.
 
-The other order puts it at 1.2 metres, too low. It moves with the
-velocity from the end of each step, which is the fastest.
-
-The formula's 15.9 metres is between the two. In fact it is exactly
-their average: $(30.6 + 1.2) / 2 = 15.9$. For a ball with steady
-gravity, moving with the average of the start and end velocities gives
-the exact answer. That idea is the start of better methods than
-Euler's.
+The formula gives their average here, 15.9 metres.
+With constant acceleration, the mean of the start and
+end velocities gives the exact displacement during the
+step. A landing can still occur between sampled times.
 
 </details>
 
-**4.** Change `bounce_heights` in the setup cell to use the other order,
-and run the perfectly bouncy ball again, with a time step of 1/60 of a
-second, as a game would use:
+**4.** Compare the update orders for a perfectly bouncy
+ball over 40 seconds. In the space below, try
+`bounce_heights(1 / 60, 40, 1.0)` and look at the greatest
+recorded height. Then swap the height and velocity updates
+in the setup cell and repeat the same call.
 
 ```python
 heights = bounce_heights(1 / 60, 40, 1.0)
 print(f"highest point: {max(heights):.1f} m")
 ```
 
-With the first order, this ball climbs to 63.2 metres. What does it do
-with the other order? If you were writing a game, which order would you
-choose, and why?
+With the first order the greatest height is 63.2 metres.
+For the other order, look at the peaks after the ball has
+hit the ground. Will the greatest height alone show what
+happened to the bounces?
 
 ```python exec
 id: the-other-order-2
@@ -165,16 +166,14 @@ id: the-other-order-2
 
 <details class="dl-answer"><summary>answer</summary>
 
-With the other order, the ball never goes above 60.0 metres. It loses a
-little height instead, and by the second half of the 40 seconds its
-bounces reach only about 58.6 metres.
+With velocity updated first, the greatest height rounds
+to 60.0 metres. That sample comes near the start of the
+fall. The rebound peaks are lower, dropping to about
+58.6 metres in the latter part of the run.
 
-Neither order is exact. But the errors go in opposite directions, and
-that matters. A ball that loses a little height looks like a ball
-meeting some air. A ball that gains height is getting energy from
-nowhere, and in a game with many objects touching, that extra energy
-can grow until objects shoot off the screen. Most games use the other order for
-this reason.
+For a game, compare the two paths with the bounce you want
+to represent. In this example the order of the updates
+changes how the peaks drift over time.
 
 </details>
 
@@ -228,26 +227,27 @@ for step in [0.1, 0.01, 0.001]:
 print("formula:", round(15 ** 2 / (2 * 9.8), 3))
 ```
 
-The loop gives 12.24, then 11.555, then 11.487 metres. The formula gives
-11.48. This is the same pattern as the falling ball. Steps ten times
-shorter bring the answer about ten times closer.
+For the three step sizes the loop gives 12.240, 11.555
+and 11.487 metres. The formula gives 11.480 metres. The
+shorter steps get closer in this comparison. The greatest
+height between sample times can differ from the greatest
+height the loop records.
 
-The ball starts at height 0, so `while height > 0` would stop before
-the first step. `while True` with a `return` inside is one way to
-handle that. Another way is to check the height at the end of each step.
+A condition of `while height > 0` would stop the loop at
+the street before the first update. The worked answer
+checks the height after moving the ball.
 
-Twice the speed sends the ball four times as high, since the formula
-has the speed squared.
+At 30 m/s the formula gives four times the height, because
+the starting speed is squared.
 
 </details>
 
 ## From earlier pages
 
-**6.** From [Monte Carlo simulation](tutorial:counting-darts). Run
-`landing_time(0.1)` twice. Then think about two runs of a hundred
-thousand darts. The darts page split error into accuracy and
-precision. Which of the two is missing from `landing_time`, and what
-does that tell you about how to make it better?
+**6.** From [Monte Carlo simulation](tutorial:counting-darts).
+Predict what the following two calls will print. Afterwards,
+compare their gap from the formula with the variation you
+would expect from two dart runs with different seeds.
 
 ```python exec
 id: from-earlier-pages-1
@@ -257,14 +257,15 @@ print(landing_time(0.1))
 
 <details class="dl-answer"><summary>answer</summary>
 
-Two runs of `landing_time(0.1)` give the same answer, 3.6, every time,
-because nothing in it is random. So it has perfect precision. It lacks
-accuracy. It is always late, in the same direction.
+Both calls print `3.6`. The inputs and the arithmetic are
+the same, so the two results agree. They are still about
+0.10 seconds later than the formula. Averaging the two
+times leaves that gap in place.
 
-If you run it again, or run it many times and take the average, that
-cannot help, because every run gives the same number. Only a shorter
-time step or a better method moves it closer. Darts were different.
-They were accurate but imprecise, and more darts helped.
+With the darts, different seeds change which points land
+inside the quarter-circle. More darts can reduce the
+spread across runs. For the falling ball, try changing the
+time step and compare again with the formula.
 
 </details>
 
@@ -282,9 +283,10 @@ close to 1 it can grow long on an unlucky run.
 
 </details>
 
-**8.** From [Random numbers](tutorial:leaving-it-to-chance). A friend
-says that `bounce_heights` should start with `random.seed(1)`, so that
-it gives the same answer every time. What would you tell them?
+**8.** From [Random numbers](tutorial:leaving-it-to-chance).
+Would adding `random.seed(1)` change the heights returned
+by `bounce_heights`? Use the function body to explain
+your answer.
 
 <details class="dl-answer"><summary>answer</summary>
 
