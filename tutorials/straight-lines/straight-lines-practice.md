@@ -7,10 +7,12 @@ version: 2026.12.27.1
 
 # Straight lines: slope and gradient — Practice
 
-A ball travels 10 metres in two seconds. How can the slope between the
-two readings on its height graph be zero? You can explore the flight in
-problem 3, hunt for a bug in problem 6 or 12, or try designing a cycle
-route in problem 15.
+On the way back from the Moon, a spacecraft enters Earth’s atmosphere,
+slows down and **climbs**. Could we miss the climb altogether if we
+only checked the altitude every six minutes?
+
+You can investigate the return flight in problem 3, hunt for a bug in
+problem 6 or 12, or try designing a cycle route in problem 15.
 
 The answer panels show one approach. You can try the short code
 examples in the working cell at the start of each section.
@@ -76,32 +78,70 @@ comparison fair?
 
 </aside>
 
-**3. Explain.** A ball goes straight up and comes back down. Two frames
-of a video show the ball 15 metres above the ground, one at 1 second
-and the other at 3 seconds. On a graph of height against time, the line
-joining $(1,15)$ and $(3,15)$ is flat.
+**3. Explain.** On the Artemis I mission, the Orion capsule dipped
+into Earth’s atmosphere and used lift to climb again before the final
+descent. This manoeuvre, called a *skip entry*, helped Orion reach
+its landing area in the Pacific.
 
-The model from [Drawing a
-rule](tutorial:drawing-a-rule#curves-that-bend-parabolas-and-cubics)
-gives the height in metres after $t$ seconds as $h(t)=20t-5t^2$. What
-would a frame at 2 seconds show?
+Let’s sketch part of the flight using a model with invented readings.
+Each point gives the time in minutes since our first reading and the
+altitude in kilometres.
 
-You could use `slope` to compare the first second of this interval with
-the next. How can the two rates of change tell us more than the single
-slope across both seconds?
+At minute 2 the capsule is 68 km up. At minute 8 the altitude is
+68 km again. What will `print(slope((2, 68), (8, 68)))` show? You
+might sketch two different paths on a height graph that would give
+the same result. Then open the next panel to see which paths are
+still possible.
 
-<details class="dl-answer"><summary>What the middle frame reveals</summary>
+<details class="dl-hint"><summary>Two more readings from the model</summary>
 
-At 2 seconds the ball reaches $20 \times 2 - 5 \times 2^2 = 20$ metres.
-From 1 to 2 seconds the ball rises 5 metres. From 2 to 3 seconds the
-ball falls 5 metres. The two slopes are $+5$ and $-5$ metres per
-second.
+| Time (minutes) | Altitude (km) |
+|---|---|
+| 0 | 108 |
+| 2 | 68 |
+| 6 | 88 |
+| 8 | 68 |
 
-The changes in height cancel. The distances add. Over those two seconds
-the average rate of change of height is zero, while the average speed
-is $10/2=5$ metres per second.
+How fast did the altitude change on average from minute 2 to minute 6?
+How about the next two minutes? You can use `slope` in the warm-up
+cell or work from the changes in the table.
+
+For a further puzzle, join consecutive readings with straight lines.
+How many times does the capsule pass through 78 km, and when? You
+could draw a horizontal line at 78 km or use `line_through` to find
+the rule for each part of the flight.
 
 </details>
+
+<details class="dl-answer"><summary>What the six-minute average hides</summary>
+
+Python prints `0.0`. The two readings alone would fit a level flight,
+a climb followed by a descent, or even a dip followed by a climb.
+
+The extra reading of 88 km at minute 6 reveals a climb. From minute 2
+to minute 6, the capsule gains 20 km in four minutes, an average of
+$+5$ km per minute. Over the next two minutes the slope is
+$-10$ km per minute.
+
+Averaging the two slopes gives $-2.5$ km per minute. Why does the
+six-minute calculation give zero? The climb lasts twice as long as
+the descent in our model. We gain $4 \times 5 = 20$ km and lose
+$2 \times 10 = 20$ km. Only the **change in altitude** cancels out.
+The graph tells us nothing about how far the capsule travelled
+horizontally.
+
+The straight segments cross 78 km **three times**. In the first two
+minutes the capsule drops 40 km, so the slope is $-20$ km per minute.
+A drop of 30 km takes **1.5 minutes**. On the way up, 78 km is halfway
+between 68 and 88, at **minute 4**. On the way down, the same height
+comes at **minute 7**.
+
+</details>
+
+To compare the sketch with the flight, see Figure 10(b) in
+[NASA’s report on Orion’s return](https://ntrs.nasa.gov/citations/20240000024).
+The graph uses seconds and thousands of feet. The top of the skip
+was about 88 km above Earth.
 
 **4. Predict.** What does this print?
 
@@ -341,8 +381,8 @@ def line_through_again(p, q):
     c = y1 - m * x1
     return (m, c)
 ---
-For server A, the first point has $x_1=0$. Adding or subtracting $m
-x_1$ gives the same intercept, 8. Even checking both points against the
+For server A, the first point has $x_1=0$. Adding or subtracting
+$m x_1$ gives the same intercept, 8. Even checking both points against the
 result would let the mistake slip through.
 
 Starting from $(10,28)$ exposes the bug. The original code gives

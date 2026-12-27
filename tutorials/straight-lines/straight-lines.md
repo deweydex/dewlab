@@ -27,14 +27,12 @@ covers:
 
 # Straight lines: slope and gradient
 
-A ramp rises 30 cm to the door of a community hall. The foot of the
-ramp is 5 metres from the door. Move the foot another 10 cm away and
-the climb gets gentler. Could a Python program accept the first design
-and reject the second?
+How could we measure a rock on the Moon if we can barely see the rock
+in a photograph? A shadow can give away the height.
 
-Let’s find out what the program measures and how it makes a decision.
-Later we’ll use *slope* to choose a server for an app and to draw a
-square that stands on one corner.
+Let’s start with a triangle we can see from the side. We’ll use the
+same calculation for a ramp and a ray of sunlight, then try a puzzle
+about a ramp that gets gentler and fails a test.
 
 > **Reading the diagrams.** We’ll use a flat grid with $x$ across and $y$ up.
 > Python can store a point as a *pair*{.term} of numbers in a *tuple*{.term}.
@@ -75,10 +73,10 @@ After `point = (3, 7)`, what is `point[1]`?
 
 ## How steep is a ramp?
 
-Before comparing the two designs, let’s try a 3 m run. The step
-gives us the *rise*, the vertical change in height. The *run* (also
-called the *going*) is the horizontal distance along the ground. The sloping
-surface is a little longer than the run.
+A ramp rises 30 cm to the door of a community hall. The step gives us
+the *rise*, the vertical change in height. The *run* (also called the
+*going*) is the horizontal distance along the ground. In this sketch
+the run is 3 m. The sloping surface is a little longer.
 
 <img src="ramp-from-the-side.svg" alt="The hall's ramp seen from the side, drawn to scale. A long, thin triangle rises from the ground to the top of a step at the door. Its run, or going, along the ground is 3 m, and its rise, the height of the step, is 0.3 m.">
 
@@ -114,7 +112,39 @@ For a rising ramp, `1 / ramp_slope` gives the run per unit of rise. The
 cell rounds the result to a whole number for display. We’ll use the
 original slope for comparisons.
 
+**A shadow on the Moon.** In [NASA’s photograph of the Apollo 11
+landing site](https://science.gsfc.nasa.gov/attic/spacemath.gsfc.nasa.gov/Algebra1/Lunar21.pdf),
+each pixel covers about 1.4 m across. The part of the lunar module left
+on the Moon stands about 3.5 m tall and casts a shadow roughly 27 m
+long.
+
+Imagine tracing a ray of sunlight backwards from the tip of the shadow
+to the top of the module. In a side view, the shadow gives us the run
+and the module gives us the rise.
+
+Suppose a nearby rock casts a shadow three pixels long. On level
+ground, how tall would you estimate the rock to be?
+
+<details class="dl-answer"><summary>Using the lunar module as a measuring stick</summary>
+
+The shadow is about $3 \times 1.4 = 4.2$ metres long. The sunlight
+reaches the rock and the module at the same angle, so both triangles
+have the same gradient. For every metre across, we rise about
+$3.5/27$ metres. The rock’s height is about
+
+$$4.2 \times \frac{3.5}{27} \approx 0.54 \text{ m}.$$
+
+Even a rock too narrow to fill a pixel could leave a shadow several
+pixels long. If the Sun rose higher in the sky, what would happen to
+the length of the shadow?
+
+</details>
+
 ## The rule for a ramp
+
+Back at the hall, suppose we move the foot of the ramp from 5 m to
+5.1 m away from the door. The climb gets gentler. Could a program
+accept the first design and reject the second?
 
 Here’s a simplified rule for our experiment. The program sorts ramps
 into three groups by run. Longer runs get a lower limit on steepness.
@@ -471,8 +501,8 @@ program needs a rule for choosing between the two equally close rows.
 
 ## Every line at once: ax + by + c = 0
 
-A wall gives a drawing program a different puzzle. At $x=2$, both $(2,
-0)$ and $(2, 5)$ belong to the wall. A rule for $y$ would have to give
+A wall gives a drawing program a different puzzle. At $x=2$, both
+$(2, 0)$ and $(2, 5)$ belong to the wall. A rule for $y$ would have to give
 two answers for the same input. Instead we can ask whether a point lies
 on the line.
 
@@ -647,8 +677,11 @@ could help us.
 | `slope(p, q)` | your toolkit tool: the slope of the line through two points |
 | `line_through(p, q)` | your toolkit tool: the `(m, c)` of the line through two points |
 
-The practice page is next. Then
-[How far apart?](tutorial:how-far-apart) measures the length of a line.
+On the practice page, two readings put a spacecraft at the same height
+six minutes apart. How much of the flight could a slope of zero hide?
+
+In [How far apart?](tutorial:how-far-apart) we’ll measure the distance
+between two points.
 
 ## Where to read more
 
