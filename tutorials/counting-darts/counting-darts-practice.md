@@ -2,7 +2,7 @@
 title: "Monte Carlo simulation: estimating π with random darts — Practice"
 practice_for: counting-darts
 year: "2026-2027"
-version: 2026.09.27.1
+version: 2026.12.25.1
 worlds:
   living-systems: Turtle hatchlings racing to the sea.
   queues-and-crowds: The riders on a theme-park ride, and their birthdays.
@@ -12,17 +12,13 @@ worlds:
 
 # Monte Carlo simulation: estimating π with random darts — Practice
 
-Each answer is hidden until you open it. Write something down first,
-even a guess, and then open the answer to compare.
+Start with a shape whose area we can calculate, then use
+random samples to estimate an area or a chance. You can compare
+the two answers and decide what the difference tells you.
 
-Every problem here uses the same three steps, with different details:
-
-1. Throw points at a region whose area you know.
-2. Decide which points land in the part whose area you want.
-3. Multiply the fraction that landed there by the area you threw at.
-
-Where a problem asks you to write a function, it takes a `seed` and sets
-it first, so your numbers and the answer's can be compared row by row.
+The functions reset the seed before drawing. The comparison
+rows use a particular order of draws, so keep that order
+when you want to reproduce the worked results.
 
 ## Tools
 
@@ -60,25 +56,14 @@ circle. What would you multiply by?
 
 <details class="dl-answer"><summary>answer</summary>
 
-You multiply by 4 again. That is not a coincidence.
+The larger square has area $2 \times 2 = 4$. Each dart has
+a chance of $\pi/4$ of landing inside the full circle. So
+we multiply the observed fraction by 4 to estimate the full
+circle's area.
 
-The big square is made of four unit squares, one in each corner around
-the origin. The circle is made of four quarter-circles, one in each of
-those squares. Each small square holds the tutorial's picture, turned
-round. So the fraction of darts inside is the same, $\pi/4$, and the 4
-comes back.
-
-The areas say the same thing. The big square has area $2 \times 2 = 4$,
-and the whole circle has area $\pi$. So the fraction inside is $\pi/4$,
-and the estimate is $4 \times$ the fraction.
-
-Here is the general rule underneath both:
-
-**estimated area = (fraction that landed inside) × (area of the region
-you threw at)**
-
-Write down that outer area every time. Most mistakes in this kind of
-code happen there.
+In the tutorial, multiplying by 4 turned the quarter-circle
+estimate into the area of a full unit circle. Here the 4
+comes from the area of the square we're sampling.
 
 </details>
 
@@ -116,12 +101,15 @@ def area_under_square(n, seed):
             hits += 1
     return hits / n
 ---
-With 20,000 darts, 0.33685, off by about 0.0035: the accuracy the
-square-root rule predicts, and no better. With 200,000, 0.334715.
-Measuring an area this way is called *Monte Carlo integration*. Nobody
-needs it for $x^2$, because calculus gives $1/3$ in one line. But some
-curves have no formula for the area under them, and this code works on
-them without any change.
+The estimates for 1,000, 20,000 and 200,000 darts are 0.335,
+0.33685 and 0.334715. Compare each with $1/3$. In this run,
+1,000 got closer than 20,000. The square-root rule describes
+how the spread changes across many runs.
+
+Using random samples to estimate an area like this is called
+**Monte Carlo integration**. We know the exact result here,
+which gives us something to check. The same loop can estimate
+another area by changing the hit test.
 ```
 
 **3.** Change one line of your function to estimate the area of the
@@ -155,10 +143,11 @@ def quarter_ellipse(n, seed):
             hits += 1
     return hits / n
 ---
-0.3917, off by only about 0.001: better than problem 2, with the same
-number of darts. Ellipses are not easier. This is the unreliable
-accuracy the tutorial's table showed, and on this run it happened to
-come out well.
+The estimate 0.3917 is about 0.001 below the exact area.
+The second comparison row reports a **signed difference**,
+so the negative number tells us which side of the target the
+estimate is on. Take the absolute value to compare distances
+from the target.
 ```
 
 **4.** With 10 darts, the estimate is $4 \times \text{hits} / 10$, and
@@ -188,36 +177,31 @@ more darts can get closer.
 
 ## How much work is enough
 
-**5.** The tutorial said that a hundred thousand darts give roughly two
-correct decimal places. Each extra decimal place costs about a hundred
-times as many darts.
-
-1. How many darts would four decimal places take?
-2. Could you run that many in this browser tab?
+**5.** Suppose 100,000 darts give us a certain spread across
+runs. How many darts per run would reduce that spread to
+one hundredth of its original size? Use the square-root rule
+to get a dart count before you try timing the loop.
 
 <details class="dl-answer"><summary>answer</summary>
 
-Two extra decimal places need $100 \times 100 = 10{,}000$ times the
-darts: $100{,}000 \times 10{,}000 = 10^9$. That is a billion darts.
+The square root of the count needs to grow by a factor of
+100. That means $100^2 = 10{,}000$ times as many darts,
+or $100{,}000 \times 10{,}000 = 10^9$ darts.
 
-In a browser, this loop runs at very roughly a million darts a second.
-You can time it to check. So a billion darts take around fifteen to twenty
-minutes, with the tab doing nothing else. And the number it computes is
-already known, by better methods, to more than a hundred trillion digits.
-
-For π, this method is a toy. It is most
-useful for questions that have no better method at all.
+This is a target for the spread of repeated estimates.
+The next exercise lets us estimate the cost on the device
+we are actually using.
 
 </details>
 
-**6.** Now time it, instead of guessing.
-
-1. How long do 100,000 darts take here?
-2. What does that predict for a billion?
+**6.** Use the space below to time 100,000 darts on your
+device. What runtime does that measurement suggest for a
+billion darts? Time the small experiment using the hint
+or compare with the worked answer.
 
 ```python exec
 id: how-much-work-is-enough-1
-hint: Call time.perf_counter() before and after the loop, and subtract. The prediction is a multiplication, because each dart costs the same, whatever n is.
+hint: Call time.perf_counter() before and after the loop, and subtract. The prediction is a multiplication, assuming the average time per dart stays about the same.
 ```
 
 <details class="dl-answer"><summary>answer</summary>
@@ -237,24 +221,23 @@ print(f"{elapsed:.3f} s for 100,000")
 print(f"predicts {elapsed * 10000 / 60:.0f} minutes for a billion")
 ```
 
-The exact time depends on the machine, and on how busy the browser is. So
-yours will be different from anyone else's. The useful part is the ratio.
-The prediction is a plain multiplication, because each dart costs the same
-as every other dart.
-
-Notice what this measurement does *not* tell you. It says nothing about
-whether the answer is any good. Time and accuracy are separate questions
-here. Running for longer improves accuracy only in the slow, unreliable,
-square-root way that the tutorial showed.
+The cell prints the time measured for 100,000 darts and an
+extrapolation for a billion. Multiplying the measured time
+by 10,000 assumes the average time per dart stays about
+the same. You can repeat the shorter timing to see how
+much the measurements vary. The runtime alone gives no
+measure of the error in the estimate.
 
 </details>
 
-## A shape with no formula
+## Drawing around an overlap {#a-shape-with-no-formula}
 
-**7.** Two unit circles, one centred at $(0, 0)$ and one at $(1, 0)$,
-overlap in a shape like a lens. Can you write `lens_area(n, seed)`? It
-throws `n` darts at the rectangle from $x = -1$ to $2$ and $y = -1$ to
-$1$, using `random.uniform`, and estimates the lens's area.
+**7.** Two unit circles overlap in a lens shape. Their centres
+are $(0,0)$ and $(1,0)$. A point belongs to the lens if it
+passes both circle tests. Can you estimate the area with
+`lens_area(n, seed)`? Sample the rectangle from $x=-1$ to $2$
+and $y=-1$ to $1$, drawing $x$ before $y$ with `random.uniform`.
+The worked answer gives an exact value to check against.
 
 ```python exec
 id: a-shape-with-no-formula-1
@@ -287,11 +270,10 @@ def lens_area(n, seed):
     box_area = 3 * 2
     return hits / n * box_area
 ---
-50,000 darts give about 1.226. The exact answer is
-$2\cos^{-1}(1/2) - \sin(2\cos^{-1}(1/2)) \approx 1.2284$. That formula
-takes real work to find, and it only works for two equal circles this
-far apart. The loop works for any shape: change the condition, and it
-measures a different one.
+With seed 6, 1,000 darts give 1.230 and 50,000 give 1.22592.
+The exact answer uses the area of two circular segments and
+is about 1.2284. The counting loop uses just the area of the
+box and a test for a point inside both circles.
 ```
 
 **8.** Think about the rectangle you throw darts at.
@@ -302,21 +284,15 @@ measures a different one.
 
 <details class="dl-answer"><summary>answer</summary>
 
-If the rectangle is too small, the estimate is wrong, and nothing tells
-you. A dart can never hit the part of the shape outside the rectangle,
-so that part is never counted. The answer looks perfectly reasonable.
-This is the most dangerous mistake on the page, because there is no error
-message to warn you.
+If the rectangle misses part of the shape, our method
+estimates only the area that lies inside the rectangle.
+The cell can still return a plausible number.
 
-If the rectangle is too large, the estimate is still correct, but it
-wastes work. Say the shape fills one thousandth of the rectangle. Then
-999 darts in every thousand tell you nothing, and you need about a
-thousand times as many darts for the same accuracy.
-
-Choose the smallest rectangle that you are *certain* contains the shape.
-"Certain" is the important word. If you are unsure, take the larger
-rectangle. A slower program is better than a wrong answer that nobody
-notices.
+A much larger box makes hits rarer. If the shape fills
+one thousandth of the box, we expect about one hit per
+thousand darts. A few extra hits can then change the estimate
+substantially. A tighter box helps when we can check that it
+still contains the whole shape.
 
 </details>
 
@@ -327,11 +303,11 @@ trials in which something happens.
 
 <div class="dl-world" data-world="living-systems">
 
-A turtle lays 100 eggs on a beach. Each hatchling has a chance of 0.02
-of reaching the sea and growing up. What is the chance that at least one
-does? Can you write `chance_any(k, p, trials, seed)`? In each trial it
-checks `k` hatchlings, each with chance `p`, and it returns the share of
-trials in which at least one made it.
+In this model, 100 hatchlings each have an independent
+2% chance of reaching the sea and growing up. Can you
+write `chance_any(k, p, trials, seed)` to estimate the
+chance that at least one of `k` hatchlings succeeds?
+Each trial represents a group of hatchlings.
 
 ```python exec
 id: your-world-1--living-systems
@@ -360,18 +336,26 @@ def chance_any(k, p, trials, seed):
             yes += 1
     return yes / trials
 ---
-0.8701: at least one hatchling of 100 makes it, in 87 trials in 100. The exact answer is $1 - 0.98^{100} \approx 0.867$. One chance in fifty for each, and still very likely overall: that is how a species with long odds for each young survives.
+The simulation gives 0.8701. The model's exact chance is
+$1 - 0.98^{100} \approx 0.867$. The power gives the chance
+that all 100 fail, and its complement gives the chance of
+at least one success. The model assumes independent outcomes.
+Hatchlings at the same beach can face the same hazards.
+Once a trial has one success, `any` stops drawing for that trial.
+Drawing for every hatchling gives the same model probability
+but can change the seeded count by using the random numbers
+in a different order.
 ```
 
 </div>
 
 <div class="dl-world" data-world="queues-and-crowds">
 
-23 riders queue for a ride. What is the chance that two of them share a
-birthday? Can you write `chance_shared(people, days, trials, seed)`? In
-each trial, each person gets a day from 1 to `days` at random, and the
-function returns the share of trials in which two people got the same
-day.
+Among 23 riders, how often do at least two share a birthday?
+For this model, draw days independently and give all 365
+days equal chances. Ignore leap day. Write
+`chance_shared(people, days, trials, seed)` to return the
+fraction of trials with a repeated day.
 
 ```python exec
 id: your-world-1--queues-and-crowds
@@ -401,18 +385,21 @@ def chance_shared(people, days, trials, seed):
             shared += 1
     return shared / trials
 ---
-0.5039, and the exact answer is about 0.507: with only 23 riders, two share a birthday about half the time. With 5 riders the chance is about 0.02.
+The 23-rider simulation gives 0.5039, close to the model's
+exact chance of about 0.507. With 5 riders the model chance
+is about 0.027. The set collapses a day shared by three or
+more riders too, so those groups count towards the result.
 ```
 
 </div>
 
 <div class="dl-world" data-world="spread">
 
-At a meeting, one person has an illness, and each of the 5 people they
-talk to catches it with a chance of 0.2. What is the chance that at
-least one of them catches it? Can you write `chance_any(k, p, trials,
-seed)`? In each trial it checks `k` contacts, each with chance `p`, and
-it returns the share of trials in which at least one caught it.
+In this contact model there are `k` independent chances
+of passing on an illness. Each contact has probability
+`p`. Try `chance_any(k, p, trials, seed)` to estimate how
+often there is at least one transmission. Start with five
+contacts and a probability of 0.2 per contact.
 
 ```python exec
 id: your-world-1--spread
@@ -441,18 +428,22 @@ def chance_any(k, p, trials, seed):
             yes += 1
     return yes / trials
 ---
-0.6782, and the exact answer is $1 - 0.8^5 \approx 0.672$. One contact is caught about one time in five; five contacts, two times in three. Each extra contact adds less than the one before, because the illness only has to pass on once.
+The estimate for five contacts is 0.6782. The exact chance
+in this model is $1 - 0.8^5 \approx 0.672$. A second contact
+can make the difference only when the first contact did not
+lead to transmission. The same idea explains why each
+extra contact adds a smaller amount to the probability.
 ```
 
 </div>
 
 <div class="dl-world" data-world="space-and-physics">
 
-Ten meteors appear during an hour, each in a minute chosen at random.
-What is the chance that two appear in the same minute? Can you write
-`chance_shared(people, days, trials, seed)`? In each trial, each of
-`people` meteors gets a minute from 1 to `days` at random, and the
-function returns the share of trials in which two got the same minute.
+In our meteor model, each meteor independently picks one
+of 60 equally likely minutes. Use `chance_shared(people,
+days, trials, seed)` again. Here `people` counts meteors and
+`days` counts minutes. Each trial counts once if any minute
+has at least two meteors.
 
 ```python exec
 id: your-world-1--space-and-physics
@@ -482,7 +473,11 @@ def chance_shared(people, days, trials, seed):
             shared += 1
     return shared / trials
 ---
-0.5526, and the exact answer is about 0.548: with ten meteors in sixty minutes, two share a minute more often than not. It is the same question as two people sharing a birthday: 23 people and 365 days give about a half too.
+The simulation gives 0.5526 and the model's exact chance
+is about 0.548. The third comparison row uses 23 draws and
+365 slots, so the same function also gives the birthday
+result. A trial with several shared minutes still counts
+as one trial with a repeat.
 ```
 
 </div>
@@ -496,47 +491,35 @@ answer every time. Is that better?
 
 <details class="dl-answer"><summary>answer</summary>
 
-In two dimensions, yes, it usually is. A grid gives a more accurate area
-for the same number of points. It is also repeatable without a seed. For
-this problem, the grid wins.
+A regular grid can work well for a smooth boundary in two
+dimensions. Try picturing a grid over the lens. How many
+points near the boundary would change sides if the grid
+shifted slightly? The spacing and alignment affect the answer.
 
-The problem comes with more dimensions. A dimension here is one
-coordinate of a point: a point on a flat square has two, $x$ and $y$.
-A grid of 100 points per side needs $100^2 = 10{,}000$ points in two
-dimensions. That is fine. In ten dimensions it needs $100^{10}$, which is
-$10^{20}$ points, and that is impossible.
-
-Random sampling does not have this problem. The error still falls as
-$1/\sqrt{n}$, whether the problem has two dimensions or two hundred.
-
-That is why Monte Carlo methods are the main tool in physics, finance
-and machine learning, where problems often have hundreds of dimensions.
-It is also why they look like an odd choice in the two-dimensional
-example everyone learns first. That example was chosen because it is
-easy to draw. It is not the case where the method is most useful.
+A grid with 100 choices for each coordinate has $100^2$
+points in two dimensions and $100^{10}$ in ten. Sampling
+1,000 random points still gives us 1,000 points in ten
+dimensions. For independent hit-or-miss draws the spread
+scales with $1/\sqrt{n}$, though the size of the spread
+depends on the shape and how often the darts hit.
 
 </details>
 
-**11.** You run the dart estimate and get 3.19. A colleague runs exactly the
-same code and gets 3.11. Who has made a mistake?
+**11.** Two runs give estimates near 3.19 and 3.11.
+One uses seed 1 and one seed 2. What would you compare
+before deciding whether the gap is surprising?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Probably neither of you. Two runs of a correct simulation with different
-seeds are *supposed* to disagree. With a few hundred darts, a spread of
-that size is completely ordinary.
+Start by checking the number of darts and how we define
+a hit. With only a few hundred darts, differences of this
+size are plausible. The gap would deserve a closer look
+if both runs used millions of darts.
 
-How much disagreement would be too much? At
-what point would you suspect a bug, and not luck? To answer that, you
-need a number for how far apart two correct runs usually fall, and not
-only a feeling. The $1/\sqrt{n}$ rule is the first step towards that
-number.
-Statistics gives the full answer, and it is beyond this page.
-
-Until then, use this habit. When two people compare
-simulation results, they should compare seeds first. The same seed with
-different answers means a real bug. Different seeds with different
-answers is normal.
+If we want an exact replay, compare the seed, inputs, order
+of random calls and Python environment. Calling the supplied
+`estimate_pi(n)` twice with the same `n` uses seed 0 twice.
+For a comparison across runs we need to pass different seeds.
 
 </details>
 
@@ -572,9 +555,10 @@ def estimate_pi_short(n, seed=0):
     hits = sum(1 for _ in range(n) if random.random() ** 2 + random.random() ** 2 <= 1)
     return 4 * hits / n
 ---
-3.04 and 3.14844, exactly the tutorial's. The same seed and the same
-order of random numbers give the same darts, however the code is
-written. Draw `y` before `x` and the numbers still match, because
-$x^2 + y^2$ is the same whichever comes first. A test that treats `x`
-and `y` differently, such as problem 2's, would change.
+The estimates are 3.04 and 3.14844, matching the tutorial's
+two cases. Each expression draws two coordinates in sequence.
+For a circle, swapping $x$ and $y$ leaves the squared distance
+the same. For the region below $y = x^2$, swapping the
+coordinates can change whether a dart is a hit.
+
 ```

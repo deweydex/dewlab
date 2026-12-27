@@ -1,7 +1,7 @@
 ---
 title: "Monte Carlo simulation: estimating π with random darts"
 year: "2026-2027"
-version: 2026.09.27.1
+version: 2026.12.25.1
 covers:
   a-question-you-can-answer-by-throwing-things:
     covers: [CMPS-LO3]
@@ -22,21 +22,16 @@ worlds:
 
 # Monte Carlo simulation: estimating π with random darts
 
-In [Random numbers: pseudo-random numbers and
-seeds](tutorial:leaving-it-to-chance), we got the computer to give us
-unpredictable numbers whenever we asked. On this page we spend those
-numbers on something that seems like a strange way to do mathematics. We
-calculate the value of π by throwing darts at a wall and counting where
-they land.
+Could we estimate the area of a reef from a map and a count?
+Imagine scattering points evenly at random over a rectangle
+that contains the reef. If about a third of the points land on
+the reef, we can estimate its area as a third of the rectangle.
 
-It is a strange way. It also works. And the reason it works is the basis
-of a whole family of methods, called Monte Carlo methods. People use them
-on problems where nothing else works.
-
-The *Monte Carlo method* answers a question by making many random cases,
-and counting how many of them meet some condition. It is named after the
-casino in Monte Carlo, a place built on chance. When we run the method on
-a computer, we call it a *Monte Carlo simulation*.
+We'll test the idea on a quarter-circle, where we can compare
+our estimate with a known answer. A **Monte Carlo simulation**
+uses random samples to estimate a quantity. Here the samples
+are points made with the [random number generator](tutorial:leaving-it-to-chance),
+and each point is one dart.
 
 ## A question you can answer by throwing things
 
@@ -46,21 +41,19 @@ circle, with its centre at one corner and a radius of 1.
 The square's area is $1 \times 1 = 1$. The quarter-circle's area is a
 quarter of the area of a full circle of radius 1, which is $\pi/4$.
 
-Now suppose you scatter points across that square completely at random.
-What *fraction* of them would you expect to land inside the curve? It
-should be the quarter-circle's share of the square:
+Choose each coordinate uniformly from 0 to 1, independently
+of the other. In this model, a dart's chance of landing in
+a region is the region's share of the square. What fraction would you
+expect to land inside the quarter-circle?
 
 $$\frac{\text{quarter-circle area}}{\text{square area}} = \frac{\pi/4}{1} = \frac{\pi}{4}$$
 
-We can use this the other way. Take the fraction that lands inside, and
-multiply it by 4. That gives an estimate of π. We never measure a
-circle. We never use a formula for its area. And we do not need to know
-π at the start.
-
-We only need a way to tell whether a point is inside the curve. A point
-$(x, y)$ is inside a circle of radius 1, centred on the origin, when
-$x^2 + y^2 \le 1$. This is Pythagoras' theorem. It is the only place the
-method uses it.
+So four times the fraction of hits gives an estimate of $\pi$.
+The area formula explains why the method works. To run the
+estimate, we only need a test for a hit. For $(x,y)$ in our unit
+square, $x^2 + y^2 \le 1$ means the squared distance to the
+origin is at most 1, by Pythagoras' theorem. We count the
+boundary as a hit.
 
 ```python exec
 id: a-question-you-can-answer-by-throwing-things-1
@@ -74,10 +67,9 @@ print(inside_circle(0.9, 0.9))   # out past the curve
 
 ### Your turn
 
-Where does the point $(0.6, 0.8)$ fall?
-
-1. Calculate $0.6^2 + 0.8^2$ on paper first. It is worth doing by hand.
-2. Then check with `inside_circle`.
+The point $(0.6, 0.8)$ gives us a boundary case to check.
+You could work out $0.6^2 + 0.8^2$, predict whether the cell
+will print `True`, then try `print(inside_circle(0.6, 0.8))`.
 
 ```python exec
 id: a-question-you-can-answer-by-throwing-things-2
@@ -86,13 +78,13 @@ hint: 0.36 + 0.64. The answer is exactly on the boundary, which is why this part
 
 ## One dart at a time
 
-Now we throw the darts. Each dart is a pair of random numbers between 0
-and 1, one for $x$ and one for $y$. That is what `random.random()`
-gives, so each dart costs two calls and nothing else.
+Each dart takes two calls to `random.random()`, one for $x$
+and one for $y$. Each coordinate can be 0 and stays below 1.
 
-The function below throws `n` darts, counts the hits, and returns 4 times
-the fraction that landed inside. It sets its own seed, as we did on the
-last page. So every call can be repeated, whatever ran before it.
+The function counts hits among `n` darts and returns `4 * hits / n`.
+Use a positive whole number for `n`. The default seed is 0.
+Each call resets the generator, so the same seed and dart count
+repeat the calculation in the same Python environment.
 
 ```python exec
 id: one-dart-at-a-time-1
@@ -116,37 +108,29 @@ def estimate_pi(n, seed=0):
 print(estimate_pi(100))
 ```
 
-The result is 3.04. It came from a hundred darts. The only mathematics was
-Pythagoras, and we never even took a square root.
-
-The answer is also wrong in the second decimal place. Think about that
-for a moment, because it matters. The method has not made an error.
-There is no bug to find. A hundred darts do not hold enough information
-to find π more exactly than this, and no amount of care in the code
-would change that.
+The cell prints 3.04. That means 76 out of 100 darts hit.
+The estimate is about 0.10 away from $\pi$. A different
+batch of 100 darts may give a different estimate, even
+with the same hit test.
 
 ### Your turn
 
-What happens with more darts? Try 1,000, then 10,000. How close does each
-one get?
+Try 1,000 and 10,000 darts with the same seed. The longer
+runs include the earlier darts. How much does the gap from
+$\pi$ change when we count the extra darts?
 
 ```python exec
 id: one-dart-at-a-time-2
-hint: The function already takes n as its argument, so this is three calls. Printing the difference from math.pi alongside each estimate makes the comparison easier to read than the estimates alone.
+hint: Call estimate_pi for each dart count and compare the results with math.pi after importing math.
 ```
 
 ## Watching it settle
 
-Three printed numbers tell you that the answer gets better. They do not
-show you *how* it gets better, and how it gets better is the most
-important thing on this page.
-
-So this version does not throw a batch of darts and report one number.
-It keeps a *running estimate*. After every single dart, it records the
-estimate of π we would get if we stopped right there. Then it plots all
-of those estimates.
-
-Before you run it, what do you think the line will look like?
+What would we see if we checked the estimate after each dart?
+A **running estimate** uses all the darts thrown so far.
+The cell keeps 5,000 estimates and draws them as a line.
+Before running the cell, picture how a single hit might
+change the estimate early on and much later.
 
 ```python exec
 id: watching-it-settle-1
@@ -171,39 +155,35 @@ plt.ylabel("estimate")
 plt.legend()
 ```
 
-That picture holds the main idea of this page. Here are three things to
-notice in it.
+The dashed line marks 3.14159, a reference value close to $\pi$.
+The graph starts at index 0, which represents the first dart.
+The vertical scale shows values from 2.6 to 3.6, so some
+early estimates fall outside the view.
 
-**It is wild at the start.** With ten darts, one dart more or less moves
-the estimate by 0.4. The estimate settles as the count grows. Each new
-dart is a smaller part of the total, so it can move the average less.
-
-**It never stops moving.** There is no point where it reaches π and stays
-there. It wanders around the answer. At a million darts it will still be
-wandering, only in a narrower band.
-
-**It comes from no particular direction.** The estimate is not climbing
-up to π, or falling down to it. It crosses the line again and again.
-Luck decides whether it is above or below π when you stop.
+With ten darts, replacing one miss with a hit raises the
+estimate by 0.4. With a thousand darts the same change raises
+the estimate by 0.004. An extra dart has less influence on a
+long run, though the next estimate can move further from $\pi$.
 
 ### Your turn
 
-What does the same plot look like with a different seed?
-
-1. Change `random.seed(0)` to another number, and run the cell again.
-2. What stays the same between the two pictures? What changes?
+You could try a different seed and compare early and late
+parts of the two curves. Printing `running[-1]` gives the
+estimate after all 5,000 darts even when the line is hard to read.
 
 ```python exec
 id: watching-it-settle-2
-hint: Look at the shape of the settling rather than the particular wiggles. The wiggles are different every time; something about them is not.
+hint: Compare changes between nearby points at the start and at the end.
 ```
 
 ## More darts, better on average
 
-This method has real limits. The table below shows them. For each number
-of darts, it prints the estimate, and how far that estimate is from π.
+The next cell prints the estimate and its **absolute error**,
+the distance from $\pi$. For example, 3.04 is about 0.10 below
+$\pi$ and has an absolute error of about 0.10.
 
-Before you run it, which row do you expect to be closest to π?
+Pick a row you expect to be closest before you run the cell.
+Afterwards, use the last column to check your prediction.
 
 ```python exec
 id: more-is-not-reliably-better-1
@@ -214,21 +194,14 @@ for n in [100, 1000, 10000, 100000]:
     print(f"n = {n:>6}   estimate = {estimate:.5f}   off by {abs(estimate - math.pi):.5f}")
 ```
 
-Read the last column from the top down. A hundred darts are off by about
-0.10. A thousand darts are off by about 0.014, which is a real
-improvement. Ten thousand darts get to 0.006.
+With seed 0, the absolute error drops from about 0.102 at 100
+darts to about 0.00639 at 10,000. At 100,000 darts, the error
+is about 0.00685. Adding 90,000 darts made this estimate a
+little worse.
 
-And a hundred thousand darts are off by 0.0069. That is *worse than ten
-thousand*.
-
-This is not a mistake in the code, and it is not a bad seed. Ten times
-the work gave a slightly worse answer on this run. That is a normal thing
-for this method to do. With another seed the numbers will be different,
-but the pattern will be the same. On average, more darts give a better
-answer, slowly, but not on every single run.
-
-The next cell makes four runs of a hundred thousand darts each, with four
-different seeds.
+Next, let's hold the dart count at 100,000 and change the
+seed. Look at how far apart the four estimates are, then
+look at how far each is from $\pi$.
 
 ```python exec
 id: more-is-not-reliably-better-3
@@ -237,65 +210,55 @@ for seed in [0, 1, 2, 3]:
     print(f"seed = {seed}   estimate = {estimate:.5f}")
 ```
 
-The four runs give four different answers, two above π and two below.
-They disagree from the second decimal place on: some start 3.14, and
-some start 3.13. This shows two different questions we can ask about any
-model's numbers.
+The estimates range from 3.13472 to 3.14844. The four-run
+average is 3.14116. That average is closer to $\pi$ than any
+one of these four runs.
 
-- *Accuracy* is whether the estimates are centred on the true answer. If
-  we averaged a great many runs, would the average be π?
-- *Precision* is how close the runs are to each other, or how much the
-  answer changes when the whole thing is run again.
+**Accuracy** describes closeness to the target. **Precision**
+describes how tightly results group across repeated runs.
+The four estimates are spread out even though their average
+is close. To explain why the method is centred on $\pi$, we
+can go back to the area. A dart has a hit probability of
+$\pi/4$, so the expected hit fraction is $\pi/4$ and the
+expected estimate is $\pi$.
 
-Darts are accurate. The four runs land on both sides of π, and their
-average, 3.14116, is off by less than a thousandth. That is closer than
-any one of the four runs. Darts lack precision. Two runs of a hundred
-thousand darts can differ by more than a hundredth.
-
-If you know which of the two is missing, you know what will fix it. An
-imprecise method, like this one, gets better with more darts, and the
-rule below says how much better. An inaccurate method is different. If
-every run is off in the same direction, more darts only make you more
-sure of the wrong answer, and you need a better method instead.
-
-Underneath all of this is a rule. The typical error shrinks in proportion
-to $1/\sqrt{n}$, where $n$ is the number of darts. This page shows the
-rule at work, but does not prove it. Here is what it means:
-
-- One more correct decimal place needs about **a hundred times** as many
-  darts.
-- Two more decimal places need about ten thousand times as many.
-
-That is why nobody calculates π this way. There are far better methods.
-But it is still the first example everyone is shown. The arithmetic is
-simple, so you notice the behaviour.
+For independent darts, a measure of the spread across runs,
+the **standard deviation**, scales with $1/\sqrt{n}$. Four times
+as many darts halves that spread. A hundred times as many
+reduces the spread to a tenth. A particular result may still
+be further from $\pi$, as seed 0 showed.
 
 ### Your turn
 
-A hundred thousand darts give you roughly two correct decimal places.
-
-1. Roughly how many darts would you need for four? Use the rule above to
-   find it, before you run anything.
-2. Then decide: is running it a good use of your afternoon?
+Suppose we want one tenth of the typical spread for 100,000
+darts. How many darts does the square-root rule suggest?
+You can test the same trade-off at smaller counts in the
+lab bench below.
 
 ```python exec
 id: more-is-not-reliably-better-2
-hint: Two more decimal places means the error has to fall by a factor of 100. If error goes as 1/sqrt(n), what does n have to do?
+hint: Which dart count has a square root ten times as large as the square root of 100,000?
 ```
 
 ## Your world
 
-The darts work on any shape, as long as we can tell whether a point is
-inside it. Can you write `estimate_area(inside, width, height, n,
-seed=0)`? It throws `n` darts at a box `width` by `height`, counts the
-ones for which `inside(x, y)` is `True`, and returns that share of the
-box's area.
+We can use the same counting loop for a different shape.
+The function passed as `inside` tells us whether a point is
+a hit. `estimate_area(inside, width, height, n, seed=0)`
+samples a rectangle from 0 up to `width` across and 0 up
+to `height` vertically. We can multiply the random coordinate
+by the corresponding side length to cover the rectangle.
+The estimated area is the hit fraction times the rectangle's area.
+
+Choose a world. Each gives you a different rule for a hit
+and a point you can check before estimating the area.
 
 <div class="dl-world" data-world="living-systems">
 
-An atoll is a ring of coral reef around a lagoon. Seen from above, this
-one is the ring between a circle of radius 1 and a circle of radius 0.5,
-both centred at (1, 1) in a 2 by 2 square. What is the reef's area?
+An atoll is a ring of coral reef around a lagoon. Our model
+uses circles centred at $(1,1)$, with radii 1 and 0.5. Darts
+in the lagoon count as misses. Use the supplied `inside_reef`
+test when you write `estimate_area` for the 2 by 2 square.
 
 ```python exec
 id: your-world-1--living-systems
@@ -310,9 +273,7 @@ def estimate_area(inside, width, height, n, seed=0):
 ```
 
 ```hint
-It is `estimate_pi` with two changes. A dart is `random.random() *
-width` across and `random.random() * height` up, and the answer is the
-share of hits times `width * height`, not times 4.
+Try the centre of the box in `inside_reef`. Then adapt the loop in `estimate_pi` to use the supplied test and the area of the 2 by 2 square.
 ```
 
 ```inputs
@@ -338,17 +299,22 @@ def estimate_area(inside, width, height, n, seed=0):
             hits += 1
     return width * height * hits / n
 ---
-A thousand darts give 2.216, and 100,000 give 2.343. The exact area is the big circle minus the lagoon: $\pi \times 1^2 - \pi \times 0.5^2 = 0.75\pi \approx 2.356$. The darts never needed that formula. For a reef with a ragged edge, there would be no formula, and the darts would work just the same.
+The estimates are 2.216 and 2.343. The exact area is the
+outer circle's area minus the lagoon's, $0.75\pi \approx 2.356$.
+The centre returns `False` because that point is in the lagoon.
+Try `inside_reef(1.75, 1)` to check a point on the ring.
 ```
 
 </div>
 
 <div class="dl-world" data-world="queues-and-crowds">
 
-Two friends each arrive at the gate of a theme park at a random moment
-in the same hour. Each waits 10 minutes for the other, then goes in
-alone. A dart $(x, y)$ in a 1 by 1 square gives the two arrival times,
-as fractions of the hour. What share of the square is "they meet"?
+Two friends each arrive at a random time during the same hour.
+Our model treats all times as equally likely and draws each
+time independently. Either friend will wait up to 10 minutes
+for the other. Let $x$ and $y$ be their arrival times as fractions
+of the hour. A hit means the times are at most $10/60$ of an
+hour apart. Use `they_meet` as the hit test in the 1 by 1 square.
 
 ```python exec
 id: your-world-1--queues-and-crowds
@@ -363,9 +329,7 @@ def estimate_area(inside, width, height, n, seed=0):
 ```
 
 ```hint
-It is `estimate_pi` with two changes. A dart is `random.random() *
-width` across and `random.random() * height` up, and the answer is the
-share of hits times `width * height`, not times 4.
+Scale the two random numbers to the box dimensions, then pass them to `inside`. With `they_meet`, two equal times should count as a hit.
 ```
 
 ```inputs
@@ -391,16 +355,25 @@ def estimate_area(inside, width, height, n, seed=0):
             hits += 1
     return width * height * hits / n
 ---
-A thousand darts give 0.279, and 100,000 give 0.307. The exact answer is $1 - (5/6)^2 = 11/36 \approx 0.306$: the friends meet a little under one time in three. Here the "area" is a chance, and the square is every pair of arrival times. That is the Monte Carlo idea at its widest: a fraction of cases.
+The estimated chance is 0.279 with 1,000 trials and 0.307 with
+100,000. The exact chance is $1 - (5/6)^2 = 11/36 \approx 0.306$.
+The square includes every pair of arrival times. Two triangles,
+each with legs of length $5/6$, together give the fraction
+where the wait is too long.
+
+Try a five-minute wait with the same seed and trial count.
+Each pair of arrival times stays the same. Which pairs can
+change from a hit to a miss?
 ```
 
 </div>
 
 <div class="dl-world" data-world="spread">
 
-A wildfire burns everything within a distance of 1 of the point (1, 1),
-in a 2 by 2 square, except where a road stops it. The road runs up the
-square at $x = 1.4$, and nothing past it burns. What area burns?
+In this model, a fire can burn within distance 1 of $(1,1)$.
+A road at $x = 1.4$ stops the fire on the right, and the
+model counts the road itself as unburned. Use `burns` as
+the test to estimate the burned area in the 2 by 2 square.
 
 ```python exec
 id: your-world-1--spread
@@ -415,9 +388,7 @@ def estimate_area(inside, width, height, n, seed=0):
 ```
 
 ```hint
-It is `estimate_pi` with two changes. A dart is `random.random() *
-width` across and `random.random() * height` up, and the answer is the
-share of hits times `width * height`, not times 4.
+Try `(1.3, 1)` and `(1.5, 1)` in `burns`. The test must use both coordinates. Multiply the hit fraction by the area of the 2 by 2 square.
 ```
 
 ```inputs
@@ -443,15 +414,23 @@ def estimate_area(inside, width, height, n, seed=0):
             hits += 1
     return width * height * hits / n
 ---
-A thousand darts give 2.26, and 100,000 give 2.335. The exact area, from a formula for a slice of a circle that this page does not need, is about 2.349: the road saves about a quarter of the circle's $\pi \approx 3.14$. Change the road, and the darts answer at once. The formula would have to be worked out again.
+The estimates are 2.260 and 2.335. A formula for the area of
+a slice of the circle gives about 2.349. The centre returns
+`True` because it is on the burned side of the road.
+
+If the road moved to $x = 1$, what fraction of the full
+circle would burn? You can change the cutoff in `burns`
+and compare the simulation with your prediction.
 ```
 
 </div>
 
 <div class="dl-world" data-world="space-and-physics">
 
-An asteroid's shadow, seen from a spacecraft, is an ellipse: 4 wide and
-2 tall, centred at (2, 1) in a 4 by 2 box. What is its area?
+Seen from a spacecraft, an asteroid casts a shadow we model
+as an ellipse. The ellipse is 4 units wide and 2 units tall,
+centred at $(2,1)$. Use `in_shadow` to decide which darts in
+the 4 by 2 box count towards the shadow.
 
 ```python exec
 id: your-world-1--space-and-physics
@@ -466,9 +445,7 @@ def estimate_area(inside, width, height, n, seed=0):
 ```
 
 ```hint
-It is `estimate_pi` with two changes. A dart is `random.random() *
-width` across and `random.random() * height` up, and the answer is the
-share of hits times `width * height`, not times 4.
+Use `random.random() * width` and `random.random() * height` for the coordinates. What area do you multiply the hit fraction by in this world?
 ```
 
 ```inputs
@@ -494,15 +471,21 @@ def estimate_area(inside, width, height, n, seed=0):
             hits += 1
     return width * height * hits / n
 ---
-A thousand darts give 6.144, and 100,000 give 6.258. The exact area of an ellipse with half-widths 2 and 1 is $\pi \times 2 \times 1 \approx 6.283$. A real asteroid is lumpy, and has no formula for its shadow. A spacecraft's camera could still throw darts at its picture.
+The estimates are 6.144 and 6.258. The ellipse has horizontal
+and vertical radii of 2 and 1, so its area is $2\pi \approx 6.283$.
+The centre counts as a hit. Try one unit to the right of the
+centre and then 1.1 units above it. Why does the hit test
+treat the horizontal and vertical distances differently?
 ```
 
 </div>
 
 ## Lab bench
 
-Every number this experiment uses is named at the top of the cell.
-Change them, run it, and see what happens.
+The lab bench repeats the estimate for several seeds. It prints
+the lowest, highest and average estimate. The histogram groups
+similar estimates into bars. Each bar's height shows how many
+runs gave an estimate in that interval.
 
 ```python exec
 id: lab-bench-1
@@ -525,36 +508,33 @@ plt.ylabel("runs")
 plt.legend()
 ```
 
-Choose one of these questions, or ask one of your own:
+You can choose a comparison using this cell.
 
-1. Multiply `DARTS` by 100. How much narrower does the gap between the
-   lowest and highest get? Is that what the $1/\sqrt{n}$ rule says?
-2. Twenty runs of 10,000 darts use 200,000 darts in all. Is their
-   average closer to π than one run of 200,000 darts?
-3. Change `inside_circle` to a shape whose area you know exactly, such
-   as a triangle. Do the darts find it?
-4. How many darts does one run need before every one of 20 runs starts
-   with 3.14?
+1. Keep seeds 0 to 19. Compare 1,000 darts per run with
+   100,000. Calculate the mean absolute error across the 20
+   estimates for each count. Check whether every seed improved.
+2. Compare the average of twenty 10,000-dart runs with a single
+   200,000-dart run. Both use the same total number of darts.
+   In the twenty-run case, does a dart in one batch count any
+   more than a dart in another?
+3. Try a triangle of known area inside the unit square. Divide
+   `estimate_pi`'s output by 4 to recover the hit fraction, then
+   multiply by the area of the square.
+4. Choose a tolerance, such as 0.01 from $\pi$. How many of
+   your 20 runs meet it? Try a new group of seeds before using
+   the result to plan a future run.
 
 ## Reflection
 
-There is no formula for π anywhere in the method on this page. The
-method does not know what π is. It counts a fraction, and the shape of
-the question we asked gives us π.
+Every world needs a trial and a rule for a hit. For two
+arrivals, a hit means a meeting. For an atoll, a hit means
+a point on the reef. The fraction of hits answers a question
+about the model.
 
-That idea goes far beyond circles. Can you write a quantity as "the
-fraction of cases where something is true"? Then you can estimate it by
-making cases and counting them. Plenty of real questions have that
-shape, and have no formula at all. What fraction of delivery routes finish
-before 5pm? How often does this design fail when it is busy? We need
-simulation to answer questions like these, and we can throw darts at them
-as easily as at a quarter-circle.
-
-Did the wandering estimate feel uncomfortable to look at? Most of the
-mathematics you have met so far gives an answer that is exactly right.
-This method gives an answer that is *roughly* right. We can only describe
-how far off it is using statistics. It asks you to trust an answer in a
-different way. It makes sense to feel uncomfortable about that.
+Suppose we use a map to estimate the area of a real reef.
+More darts can reduce the variation between runs. To check
+whether the estimate describes the real reef, we'd also want
+to know how the map marks its boundaries.
 
 ## Where to read more
 
