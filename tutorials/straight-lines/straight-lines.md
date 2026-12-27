@@ -29,12 +29,12 @@ covers:
 
 A ramp rises 30 cm to the door of a community hall. The foot of the
 ramp is 5 metres from the door. Move the foot another 10 cm away and
-the climb gets gentler. Could a Python program accept the first design and reject
-the second?
+the climb gets gentler. Could a Python program accept the first design
+and reject the second?
 
 Let’s find out what the program measures and how it makes a decision.
-Later we’ll use the same idea of *slope* to choose a server for an app
-and to check a right angle on a game map.
+Later we’ll use *slope* to choose a server for an app and to draw a
+square that stands on one corner.
 
 > **Reading the diagrams.** We’ll use a flat grid with $x$ across and $y$ up.
 > Python can store a point as a *pair*{.term} of numbers in a *tuple*{.term}.
@@ -190,8 +190,8 @@ restore `run = 3.0` and run both cells again.
 
 ## Slope between any two points
 
-On a game map, a path joins $(1, 2)$ to $(5, 4)$. If we walk back along
-the same path, will the slope change sign?
+Draw a straight line from $(1,2)$ to $(5,4)$. If you trace the line
+backwards, your pencil goes down. Does the slope change sign?
 
 From the first point to the second, the change in $x$ is $5-1=4$ and
 the change in $y$ is $4-2=2$. The slope is $2/4=0.5$. We use $m$ for
@@ -290,9 +290,9 @@ Try `print(slope((1, 2), (5, 4)))` on its own. What came back? Which two
 differences does the formula divide?
 ```
 
-On the way back, both changes reverse sign. The quotient is
-$-2/-4=0.5$. We move down the map on the way back, yet the line still
-rises from left to right.
+Tracing the line backwards changes the sign of both differences. The
+quotient is still $(-2)/(-4)=0.5$. The direction your pencil moves
+depends on where you start. The slope belongs to the line.
 
 ## A wall has no slope
 
@@ -538,10 +538,13 @@ lines never meet. We saw what this means for solving equations in
 once](tutorial:several-unknowns-at-once#when-there-is-no-single-answer).
 Two distinct vertical lines are parallel too.
 
-Back on the game map, we want a side path to meet the main path at a
-right angle. We call the two paths *perpendicular*. A step of 2 across
-and 1 up gives a slope of $1/2$. Turn the step a quarter turn to the
-left. Now we go 1 back and 2 up, giving a slope of $-2$.
+How could we draw a square with every side tilted? We need a way to
+turn a line through a right angle. Two lines meeting at a right angle
+are *perpendicular*.
+
+A step of 2 across and 1 up gives a slope of $1/2$. Turn the step a
+quarter turn to the left. Now we go 1 back and 2 up, giving a slope of
+$-2$.
 
 For a non-zero slope $m$, a quarter turn gives $-1/m$. So when both
 slopes are defined, we can test for a right angle on a square grid by
@@ -573,19 +576,40 @@ print(0.5 * -2)
 
 The cell prints `-1.0`. Both pictures use the same coordinates. The
 left plot fits each axis separately into the available space, so a
-square on the map can look like a rectangle. The right plot keeps the
+square on the grid can look like a rectangle. The right plot keeps the
 same scale in both directions.
 
 ### Your turn
 
-A path follows $y=3x-2$ and a gate sits at $(0,5)$. You could design a
-side path through the gate that meets the main path at a right angle,
-or a second track through the gate that stays parallel to the first.
+On a square grid of dots one unit apart, a 5 by 5 square has area 25.
+Can you draw another square of area 25 with a dot at every corner
+and **no horizontal or vertical sides**?
 
-A bridge starts at $(3,4)$. Which design would reach the bridge? Check
-by substituting the coordinates or by using `line_through` on the gate
-and the new point. For a right angle, `close_enough` can check whether
-the product of the slopes is $-1$.
+<details class="dl-hint"><summary>A first side to try</summary>
+
+Start at $(3,0)$ and draw a line to $(7,3)$. That’s 4 across and 3 up.
+What happens if you turn the step a quarter turn to the left? You can
+check the slopes of the two sides with `slope`.
+
+</details>
+
+<details class="dl-answer"><summary>One square and a way to check its area</summary>
+
+Join $(3,0)$, $(7,3)$, $(4,7)$ and $(0,4)$ in order, then return to
+$(3,0)$. The first two slopes are $3/4$ and $-4/3$. Their product is
+$-1$. Each step is a quarter turn of the previous one, so the four
+sides have equal length as well as meeting at right angles.
+
+Draw a larger square around the tilted one, from 0 to 7 on each axis.
+Four triangles fill the gaps at the corners. Each takes up half of a 3
+by 4 rectangle, so the area left in the middle is
+
+$$7^2 - 4 \times 6 = 25.$$
+
+</details>
+
+What other areas can you make by choosing a different first step? You
+might try for an area of 13.
 
 <details class="dl-why"><summary>Why this way?</summary>
 

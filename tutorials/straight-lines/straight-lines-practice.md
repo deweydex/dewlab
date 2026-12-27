@@ -7,10 +7,10 @@ version: 2026.12.27.1
 
 # Straight lines: slope and gradient — Practice
 
-A cycling route climbs at an average of just over 7%. Could one stretch
-be twice as steep as the average? Problem 15 gives you the route. If
-you’d prefer to start with a puzzle in the code, problems 6 and 12 each
-have a bug that slips through the first test.
+A ball travels 10 metres in two seconds. How can the slope between the
+two readings on its height graph be zero? You can explore the flight in
+problem 3, hunt for a bug in problem 6 or 12, or try designing a cycle
+route in problem 15.
 
 The answer panels show one approach. You can try the short code
 examples in the working cell at the start of each section.
@@ -76,16 +76,30 @@ comparison fair?
 
 </aside>
 
-**3. Explain.** Ramp A rises 0.5 m over a run of 6 m. Ramp B rises 0.25
-m over a run of 3 m. Which looks steeper on a scale drawing? See if you
-can decide without dividing.
+**3. Explain.** A ball goes straight up and comes back down. Two frames
+of a video show the ball 15 metres above the ground, one at 1 second
+and the other at 3 seconds. On a graph of height against time, the line
+joining $(1,15)$ and $(3,15)$ is flat.
 
-<details class="dl-answer"><summary>answer</summary>
+The model from [Drawing a
+rule](tutorial:drawing-a-rule#curves-that-bend-parabolas-and-cubics)
+gives the height in metres after $t$ seconds as $h(t)=20t-5t^2$. What
+would a frame at 2 seconds show?
 
-Neither. They are equally steep. Ramp B is ramp A cut in half, so both
-the rise and the run are halved, and rise over run does not change.
-Both slopes are $\frac{1}{12}$, a gradient of *1:12*{.term}. Steepness is about
-the rise for each metre along, not about the rise alone.
+You could use `slope` to compare the first second of this interval with
+the next. How can the two rates of change tell us more than the single
+slope across both seconds?
+
+<details class="dl-answer"><summary>What the middle frame reveals</summary>
+
+At 2 seconds the ball reaches $20 \times 2 - 5 \times 2^2 = 20$ metres.
+From 1 to 2 seconds the ball rises 5 metres. From 2 to 3 seconds the
+ball falls 5 metres. The two slopes are $+5$ and $-5$ metres per
+second.
+
+The changes in height cancel. The distances add. Over those two seconds
+the average rate of change of height is zero, while the average speed
+is $10/2=5$ metres per second.
 
 </details>
 
@@ -115,9 +129,9 @@ id: straight-practice-core
 # Your working for problems 5 to 12
 ```
 
-**5. Make.** On a scale drawing of a library entrance, the step is 0.25
-m high and the path has 4 m of horizontal space. Using the lesson’s
-model, how much space would be left after drawing a ramp at 1:15?
+**5. Make.** A ramp needs to rise 25 cm in at most 4 metres of
+horizontal space. A gradient of *1:12*{.term} would take 3 metres.
+Would the gentler 1:15 still fit? How much space would be left?
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -192,16 +206,14 @@ both displays read $-40$.
 
 </details>
 
-**8. Predict.** A game map needs two parallel corridors and a third
-corridor joining them at right angles. The editor draws the corridors
-along these lines.
+**8. Predict.** Imagine drawing these three lines on paper.
 
 - A follows $y = 2x + 1$.
 - B follows $y = 2x - 3$.
 - C follows $y = -0.5x + 4$.
 
-What will the loop print for each pair? Then use the last two columns
-to decide which corridor could serve as the link.
+What will the loop print for each pair? Then imagine folding the paper
+along C. Will A land on B, or will A fold back onto itself?
 
 ```python
 corridor_slopes = {"A": 2, "B": 2, "C": -0.5}
@@ -218,10 +230,13 @@ A C False -1.0
 B C False -1.0
 ```
 
-A and B have the same slope, so they are parallel. They never meet. C
-is perpendicular to both, because $2 \times -0.5 = -1$. A line that is
-perpendicular to one of two *parallel lines*{.term} is perpendicular to the
-other too.
+A and B are *parallel lines*{.term}. Each meets C at a right angle
+because $2 \times (-0.5) = -1$. Folding along C makes each line fold
+back onto itself.
+
+To make A land on B, we need a crease parallel to both and halfway
+between them. The intercept halfway between 1 and $-3$ is $-1$, so the
+crease follows $y=2x-1$.
 
 </details>
 
