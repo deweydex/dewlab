@@ -1,7 +1,7 @@
 ---
 title: "Making change: brute force, memoization and greedy algorithms"
 year: "2026-2027"
-version: 2026.09.27.1
+version: 2026.12.27.1
 covers:
   trying-every-combination:
     covers: [CMPS-LO9]
@@ -18,27 +18,32 @@ covers:
   choosing-a-strategy:
     covers: [CMPS-LO9]
 worlds:
-  mazes-and-dungeons: A dungeon merchant who takes gems as payment.
-  maps-and-networks: A post office with stamps of odd values.
-  collections: A collection of the old Irish coins, from before 1971.
-  puzzles: A dragon kingdom with coins of its own.
+  mazes-and-dungeons: Gems worth 1, 5, 6 or 9 gold.
+  maps-and-networks: Stamps worth 1, 4, 9 or 16 cents.
+  collections: Irish coins from the penny to the half crown.
+  puzzles: A coin puzzle with two sets of values.
 ---
 
 # Making change: brute force, memoization and greedy algorithms
 
-Here is a small problem. You have a target amount, and tokens of a few
-different values. What is the fewest number of tokens that add up to the
-amount?
+Suppose we need to make `6` with tokens worth `1`, `3` or `4`. We can
+use as many of each as we like. Taking the largest token first leaves
+only `2` to make. Could we finish with fewer tokens by starting
+smaller?
 
-There is more than one way to solve this. On this page we try
-three. Each one makes a different trade-off between being fast and being
-certain of the right answer. The same trade-off appears in problems far
-bigger than making change.
+Let's see which of three methods we can trust to find the minimum, and
+how much work each method does.
 
 ## Trying every combination
 
-We start with tokens worth `1`, `3` and `4`. How few tokens can make `6`?
-Try it in your head before you run the cell.
+One way to check a suggestion is to try every possible first token. For
+each choice we have a smaller version of the same problem. The token
+values are called *denominations*. We'll use positive whole numbers
+throughout.
+
+Before running the cell, you might like to find a way to make `6` and
+predict the number Python will print. The function returns a count, so
+we'll need our own record of which tokens make the total.
 
 ```python exec
 id: trying-every-combination-1
@@ -61,34 +66,33 @@ def fewest_tokens_brute_force(amount, denominations):
 print(fewest_tokens_brute_force(6, TOKENS))
 ```
 
-Look at the line inside the loop. `fewest_tokens_brute_force` calls
-itself, each time with a smaller amount. A function that calls itself is
-using recursion. It stops when the amount reaches `0`, because the
-first `if` returns `0` without calling itself again. If you have not met
-recursion before,
+Starting with a `3` leaves another `3` to make. A second `3` takes us
+to zero, where we need no more tokens. On the way back, each call adds
+one for the token just used. The result is `2`. No single token is
+worth `6`, so two is the minimum.
+
+When a function calls itself, as `fewest_tokens_brute_force` does here,
+we call the technique *recursion*.
 [Recursion: finding every file in a folder tree](tutorial:finding-everything-inside-a-folder)
-explains it step by step.
+shows how to follow a chain of calls.
 
-The function returns `None` when there is no way to make the amount. The
-long `if` inside the loop keeps a new answer only when there is one
-(`rest is not None`), and only when it beats the best answer so far.
+The loop tries every token small enough to fit. If a choice leaves an
+amount we can't make, `rest` is `None` and the loop moves on. Otherwise
+`rest + 1` becomes the new `best` if we have no answer yet or we've
+found a shorter one. If every choice fails, `best` stays `None`.
 
-The idea is the simplest one there is:
-
-1. Try every token at every step.
-2. Follow each choice all the way down to zero.
-3. Keep the path that used the fewest tokens.
-
-This is called *brute force*. Brute force is a strategy that checks every
-possibility, without trying to reason about which ones are worth
-checking. It is slow. But it is reliable. It can never miss the real
-answer, because it never skips a possibility.
+This exhaustive search is called *brute force*. Even after finding a
+way to make `6` with two tokens, the function still tries the other
+possibilities.
 
 ### Your turn
 
-1. Call `fewest_tokens_brute_force` with a target of `10`.
-2. Check the result by hand. Which three tokens from `[1, 3, 4]` add up
-   to `10`?
+How few tokens can make `10`? You could start with a combination or
+with the largest total two tokens can make. Together, the two checks
+can show why a smaller count is impossible.
+
+You can check the count below with
+`print(fewest_tokens_brute_force(10, TOKENS))`.
 
 ```python exec
 id: trying-every-combination-2
@@ -96,33 +100,22 @@ id: trying-every-combination-2
 
 ## Remembering what we already worked out
 
-Brute force repeats itself. Think about how it reaches `6`:
-
-- If it takes a `4`, `2` is left. So it asks, "What is the fewest tokens
-  for `2`?"
-- If it takes a `1` and then a `3`, `2` is left too. It asks the same
-  question.
-- If it takes a `3` and then a `1`, `2` is left again. It asks the same
-  question again.
-
-Each time, it finds the answer to that question from the beginning.
-And each time, the answer is the same.
+How often do we solve the problem of making `2` while searching for the
+best way to make `6`? In the first two moves alone, we can take a `4`,
+a `1` followed by a `3`, or a `3` followed by a `1`.
 
 ![The call tree from six. Three of its branches arrive at the amount two,
 each by a different first move, and each one is solved again from the
 start.](repeated-question.svg)
 
-The picture shows only the first two moves. If we continued, `2` would
-appear a fourth time, after four `1`s.
+There's a fourth route beyond the diagram. Four `1`s also leave `2`.
+Whichever route we took, we still need two `1`s.
 
-A *cache* is a place to store an answer the first time we find it.
-When the same question appears again, we look up the answer, instead of
-finding it again.
-
-The function below keeps its cache in a dictionary, as in
-[Dictionaries: looking things up by name](tutorial:looking-things-up-by-name).
-Each key is an amount, and each value is the fewest tokens for that
-amount.
+We can keep the answer in a *cache*, a store of results we can look up
+again. Here the cache is a
+[dictionary](tutorial:looking-things-up-by-name).
+The key is the amount left to make. The value is the minimum number of
+tokens for that amount, or `None` if no combination works.
 
 ```python exec
 id: remembering-what-we-already-worked-out-1
@@ -146,27 +139,21 @@ def fewest_tokens_cached(amount, denominations, cache=None):
 print(fewest_tokens_cached(6, TOKENS))
 ```
 
-We store each answer the first time we find it, so that we can look up
-a repeated question. This is called *memoization*. Memoization does not
-change the answer the function returns. It is exactly as correct as
-brute force. It only changes how much work the function does.
+Saving a result and reusing it when the same problem comes up again is
+called *memoization*. The first call creates the dictionary and passes
+it along to the other calls. Zero needs no entry because the function
+returns `0` before checking the cache.
 
-Why is it safe to trust a stored answer? It is safe because the fewest
-tokens for an amount depends only on that amount and the token values. It does not
-matter how we got there. "What is the fewest for 2?" has the same answer
-whether we reached 2 from 6 by taking a 4, or from 5 by taking a 3. So
-the first time we find the answer for 2, we have found it for every
-path that ever reaches 2.
+There's a catch if supplies change. Imagine we have only one `3` and
+plenty of `1`s and `4`s. Starting from `6`, we can leave `3` in two
+ways. If we used our only `3`, we now need three `1`s. If we used three
+`1`s, we can finish with one `3`. We'd have to include the remaining
+stock in the key.
 
-That is also when a cache would *not* be safe. Suppose the till held
-only three `3`s. Then the fewest for 2 would depend on how many `3`s
-the path had used up already, and an answer stored on one path could be
-wrong on another. A cache is safe when the answer depends only on the
-question asked, and on nothing that changes along the way.
-
-How much work does it save? Timing the two would depend on the
-computer, so the next cell counts something that does not: how many
-times each function is called. The `calls` dictionary counts them.
+Back with unlimited tokens, let's count function calls. Each count
+includes the opening call, visits to zero and, for the cached version,
+calls answered by a lookup. The next cell resets both counters for each
+amount.
 
 ```python exec
 id: remembering-what-we-already-worked-out-2
@@ -181,35 +168,38 @@ for amount in [10, 12, 14, 16, 18, 20, 22, 24]:
 ```predict
 type: number
 
-For an amount of 10, the cached version makes 26 calls, and for 12 it
-makes 32. How many will it make for 24?
+The cached version makes 26 calls for 10 and 32 for 12. If each
+increase of 2 adds another 6 calls, what number will appear at the end
+of the last line, for 24?
 ```
 
-Brute force walks every path of choices, and meets the same smaller
-amounts again and again along different paths. For an amount of 20 it
-calls itself 20,736 times. The cached version finds each amount from 0
-to 20 once, and after that only looks it up. That makes 56 calls.
+Compare the two counts for `20`. Both functions find the same minimum,
+but brute force needs 20,736 calls. With a cache, 56 calls suffice.
+Many of those 56 calls return an answer without starting another
+search.
 
 ### Your turn
 
-1. Count the calls `fewest_tokens_cached` makes for `amount=100`.
-2. Now think about `fewest_tokens_brute_force` at the same amount. Before
-   you run anything, predict: would it finish in under a second? Why?
+For a target of `100`, how many calls would you expect the cached
+version to make? The cell below is for checking your estimate with
+`fewest_tokens_cached` alone. There's quite a difference between the
+number of tokens returned and the number of calls recorded.
 
-Be careful with step 2. If brute force keeps growing the way the table
-shows, it would take far longer than anyone would wait. You do not need
-to run it to answer the question.
+For brute force, we can use the pattern in the table to estimate the
+work. Running brute force at `100` would take far too long.
+Even the jump from `20` to `24` takes us past 140,000 calls.
 
 ```python exec
 id: remembering-what-we-already-worked-out-3
-hint: Set calls["cached"] = 0, call fewest_tokens_cached(100, TOKENS), then print calls["cached"]. For brute force, look at how many times as many calls each step of 2 makes in the table above.
+hint: Set calls["cached"] = 0, call fewest_tokens_cached(100, TOKENS), then print calls["cached"]. How many steps of 2 take you from 24 to 100?
 ```
 
 ## How the work grows
 
-Look at the table again, down each column. Every time the amount goes
-up by 2, brute force makes about 2.6 times as many calls as before. The
-cached version makes 6 more.
+In the table, adding two to the target adds six calls to the cached
+count. The brute-force count grows by a factor of about 2.6 each time.
+How might we show both patterns on one graph when the counts are so far
+apart?
 
 ```python exec
 id: how-the-work-grows-1
@@ -234,31 +224,33 @@ plt.ylabel("calls (log scale)")
 plt.legend()
 ```
 
-The scale up the side is a *log scale*: each step up multiplies by 10,
-so a count that multiplies by the same amount each time draws a
-straight line. Brute force's line climbs steadily across the page.
+The vertical axis uses a *log scale*. The distance from 10 calls to 100
+is the same as the distance from 100 to 1,000. Each step between those
+labels multiplies the count by ten.
 
-These two ways of growing have names. Brute force's count is
-multiplied by a fixed amount for each step up in the size of the
-problem: that is *exponential* growth, and it overwhelms any computer
-soon. The cached count grows by a fixed amount for each step: that is
-*linear* growth, and doubling the amount only doubles the work. At 100,
-the cached version makes 296 calls. Brute force would make about
-$10^{21}$.
+Brute force comes close to a straight line on this graph because the
+count grows by roughly the same factor at each step. We call this
+*exponential growth*. At `100`, the function would need about $10^{21}$
+calls.
 
-Counting steps like this, and watching how the count grows as the
-problem gets bigger, is how people compare algorithms without a
-stopwatch. [Searching a list: linear and binary
-search](tutorial:finding-things) counted the steps of two searches in
-the same way.
+The cached count shows *linear growth*. From a target of `4` onwards,
+each extra unit adds three calls. Each new amount has three possible
+first tokens. The cache lets us reuse the smaller answers within a run. At
+`100`, the counter reaches just 296.
+
+Counting calls gives us a way to compare how the work grows across
+different computers. A lookup and a full search both count as one call
+at the point where they start, so the graph can't tell us the time in
+seconds.
+[Searching a list: linear and binary search](tutorial:finding-things)
+uses a similar comparison.
 
 ## The greedy shortcut
 
-There is a third way, and it does not check every possibility at all.
-At every step, take the largest token that still fits. Repeat until
-nothing is left.
-
-What do you think it will say for `6`?
+What if we always took the largest token that fits and never went back
+to reconsider a choice? This is a *greedy* algorithm. For our opening
+puzzle, follow the choices from `6` down to zero. Which count do you
+expect the cell to print?
 
 ```python exec
 id: the-greedy-shortcut-1
@@ -275,20 +267,15 @@ def fewest_tokens_greedy(amount, denominations):
 print(fewest_tokens_greedy(6, TOKENS))
 ```
 
-This is a *heuristic*. A heuristic is a simple rule that finds an
-answer quickly. It never goes back to check whether an earlier choice
-was really the best one.
+The function returns `3`. Taking a `4` leaves room for two `1`s. We get
+the right total, but `3 + 3` would have saved a token.
 
-`fewest_tokens_greedy(6, TOKENS)` returns `3`: a `4` and two `1`s. But
-the cached version already showed that the real fewest is `2`: two `3`s.
-Greedy made a reasonable choice when it took the biggest token first.
-But after that choice, it could never reach the best combination.
+Here we are using the greedy rule as a *heuristic*, a shortcut that can
+give a useful answer without guaranteeing the best one. A single
+counterexample at `6` rules out a guarantee for `[1, 3, 4]`.
 
-A strategy that always takes whatever looks best right now, and never
-goes back, is called a *greedy* algorithm.
-
-Does greedy go wrong with real coins? Euro coins in cents are `1`, `2`,
-`5`, `10`, `20` and `50`. Let's try the same greedy shortcut with them.
+Let's try the six euro coin values below one euro. Can we still find a
+difference at `6` cents?
 
 ```python exec
 id: the-greedy-shortcut-2
@@ -300,10 +287,12 @@ for amount in [6, 41, 63]:
     print(f"amount={amount}: greedy={greedy}, guaranteed correct={guaranteed}")
 ```
 
-For every amount tried here, the fast shortcut and the slower, certain
-method agree. That is a property of this set of coin values. It is not
-true of greedy shortcuts in general. Here is a kingdom that mints coins
-of 1, 7 and 10 crowns.
+The two counts agree on all three lines. Three matches leave open what
+happens at other amounts.
+
+Now suppose the values are `1`, `7` and `10`. Both `14` and `21` are
+multiples of seven. Before running the comparison, you could try making
+each total with `7`s alone and then starting with a `10`.
 
 ```python exec
 id: the-greedy-shortcut-4
@@ -315,38 +304,48 @@ for amount in [14, 15, 21]:
     print(f"amount={amount}: greedy={greedy}, guaranteed correct={guaranteed}")
 ```
 
-For 14 crowns, greedy takes a 10 and four 1s: five coins, where two 7s
-would do. For 15, six coins where three would do. For 21 the two
-agree. A greedy shortcut can be wrong, by a lot, and nothing tells you
-when it is.
+For `14`, greedy uses five coins where two `7`s suffice. Adding one to
+the target gives six coins against three. But at `21`, both methods
+return `3`. We can use either `10 + 10 + 1` or `7 + 7 + 7`. Equal
+counts can hide different combinations.
 
 ### Your turn
 
-Using `TOKENS = [1, 3, 4]`, look for more amounts where the greedy
-shortcut and the cached method disagree.
-
-1. Start from `6`, where we already know they disagree, and try the
-   amounts near it.
-2. Can you find an amount where they disagree by more than one token?
-3. What do the amounts where they disagree have in common?
+Back with `TOKENS = [1, 3, 4]`, can you predict the next disagreement
+after `6`? You could look for a pattern in the amounts or see how large
+the gap between the two counts can get. The cell below is yours to try
+a few cases or search a whole range.
 
 ```python exec
 id: the-greedy-shortcut-3
-hint: A for loop over range(1, 41) can print the amount, the greedy answer and the cached answer side by side. Print only the amounts where the two answers are different.
+hint: A loop over range(1, 41) can compare fewest_tokens_greedy(amount, TOKENS) with fewest_tokens_cached(amount, TOKENS). For each disagreement, try printing the amount and amount % 4.
 ```
 
-With these tokens, the two methods never disagree by more than one
-token. They disagree at `6`, `10`, `14`, `18` and so on. These are the
-amounts that leave `2` after greedy has taken all the `4`s it can. For
-the last `6` of the amount, greedy uses a `4` and two `1`s, where two
-`3`s would do. The kingdom's coins make greedy much worse.
+<details class="dl-answer"><summary>why the gaps repeat</summary>
+
+The first gaps are at `6`, `10`, `14` and `18`. In each case greedy
+ends with `4 + 1 + 1`. Replacing those three tokens with `3 + 3` saves
+one.
+
+For example, three fours only reach `12`. To make `14` we need at
+least four tokens, and the swap gives us `4 + 4 + 3 + 3`.
+
+The same reasoning works for any number of fours. If greedy takes
+$k$ fours and leaves `2`, we need at least $k + 1$ tokens. Swapping
+the last four and the two ones for two threes reaches that minimum.
+
+For a remainder of zero, one or three, greedy already reaches the
+minimum with fours and at most one other token. The amount `2` itself
+needs two ones, so the first gap really is at `6`.
+
+</details>
 
 ## How many ways?
 
-A different question: how many different handfuls of tokens make the
-amount? Two handfuls with the same tokens in a different order count
-as one. List the handfuls for `6` with tokens of 1, 3 and 4 before you
-run the cell.
+So far we've been looking for the smallest handful. Now let's count
+*all* the different handfuls that make `6`. A `4` and two `1`s count
+once, whichever token we pick up first. You might start by separating
+the handfuls that include a `4` from those that don't.
 
 ```python exec
 id: how-many-ways-1
@@ -364,20 +363,24 @@ print(count_ways(6, TOKENS))
 ```predict
 type: number
 
-How many handfuls make 6?
+How many different handfuls will the cell count for 6?
 ```
 
-Four: six 1s; three 1s and a 3; two 3s; two 1s and a 4. The last line
-of the function splits every handful into two kinds. Either it uses at
-least one of the first coin, `coins[0]`, and then the rest of it makes
-`amount - coins[0]`. Or it uses none of the first coin, and then it is
-made from `coins[1:]` alone. No handful is both kinds, so nothing is
-counted twice.
+There are four possibilities. We can use six `1`s, three `1`s and a
+`3`, two `3`s, or two `1`s and a `4`.
 
-The same questions are asked again and again, so a cache helps here
-too. What should the key be? The answer depends on the amount and on
-which coins are still allowed, and on nothing else, so those two make a
-safe key.
+The function makes a similar split using the first value in the list.
+One branch takes a token worth `coins[0]` and keeps all the values
+available. The other rules out that value altogether with `coins[1:]`.
+Each handful belongs to exactly one branch.
+
+Reaching zero now counts as **one** way to finish. We add nothing more
+to the handful. Returning zero here would erase every successful
+combination from the count.
+
+Could we use the amount alone as a cache key? With `3` left to make,
+`[1, 3, 4]` gives two ways and `[3, 4]` gives just one. The next
+function keeps track of which values are still available as well.
 
 ```python exec
 id: how-many-ways-2
@@ -398,54 +401,53 @@ def count_ways_cached(amount, coins, cache=None):
 print(count_ways_cached(100, ORDINARY_COINS))
 ```
 
-There are 4,562 different handfuls of euro coins, up to 50 cent, that
-make one euro. `len(coins)` is enough to say which coins are left,
-because `coins[1:]` always drops from the front: the same length means
-the same coins.
+With coins from 1 cent to 50 cents, there are 4,562 ways to make €1.
+Within this call, we only ever drop values from the front of the list.
+So `len(coins)` tells us exactly which values remain. Two unrelated
+lists of the same length wouldn't give us that guarantee.
 
 ## Choosing a strategy
 
-Three strategies solved the same problem. None of them is better than the
-others in every way.
+For the original question about the fewest tokens, we can compare the
+work each method does with the conclusion we can draw from the result.
 
-| Strategy | Speed | Always right? |
+| Method | What does the function do? | What do we learn? |
 |---|---|---|
-| Brute force | slow, and much slower for bigger amounts | yes |
-| Memoization (caching) | fast | yes |
-| Greedy | fastest: one pass, no waiting | no |
+| Brute force | Tries every sequence that fits | The minimum, or that no combination works |
+| Memoization | Reuses answers for smaller amounts | The same result while repeating less work |
+| Greedy | Sorts the values and repeatedly takes the largest that fits | The count for one combination, or that the shortcut got stuck |
 
-Brute force is the strategy to try first. It is slow, but it is never
-wrong, and for a small enough amount, slow does not matter.
-
-Caching keeps brute force's guarantee. It also removes its worst cost,
-because it never does the same work twice. So it is usually the
-strategy to build once brute force starts to feel too slow.
-
-The greedy shortcut loses the guarantee. It is the fastest of the
-three. Its worst case is a wrong answer, not a slow one, and it gives
-that wrong answer with just as much confidence as a right one.
-
-Which one should a real program use? That depends on what it is being
-asked to do. A till that must never give anyone the wrong change needs
-the guarantee that brute force or caching gives. A system that gives a
-rough suggestion, which a person will check anyway, can often accept the
-greedy shortcut's risk, in return for its speed.
+Brute force makes a useful check on small examples. Caching takes space
+for a dictionary but makes larger searches practical. Greedy avoids
+exploring alternatives. To rely on greedy for a minimum, we'd need a
+reason why the rule works for our particular coin values.
 
 ### Your turn
 
-A vending machine gives change in euro coins, `[1, 2, 5, 10, 20, 50]`
-cents, after every purchase, many times a minute. Which of the three
-strategies would you use? Why?
+Suppose a vending machine gives change from 1 to 99 cents using the six
+values in `ORDINARY_COINS`. Assume there's always enough of each coin. How
+could we check **every** possible amount before the first sale?
+
+If the machine runs out of one kind of coin, which part of the check
+would you revisit?
 
 ## Your world
 
-Can you write `greedy_gaps(limit, coins)`? It returns every amount from
-1 to `limit` where the greedy shortcut uses more coins than the fewest
-possible.
+Let's look for counterexamples. The goal is a function
+`greedy_gaps(limit, coins)` that returns a list of the amounts from `1`
+to `limit` inclusive where greedy uses more coins than necessary, in
+increasing order.
+
+Each set here includes `1`, so greedy can always finish. An empty list
+means the two counts agree throughout the range we checked. The
+comparison uses `fewest_tokens_greedy` and `fewest_tokens_cached` from
+above.
 
 <div class="dl-world" data-world="mazes-and-dungeons">
 
-A merchant deep in the dungeon takes gems worth 1, 5, 6 and 9 gold. For which amounts does greedy use too many?
+Gems are worth 1, 5, 6 or 9 gold. Starting with a 9 works well for 10
+gold. How far can we push the same idea before a pair of smaller gems
+wins?
 
 ```python exec
 id: your-world-1--mazes-and-dungeons
@@ -458,10 +460,9 @@ def greedy_gaps(limit, coins):
 ```
 
 ```hint
-For each amount in `range(1, limit + 1)`, compare
-`fewest_tokens_greedy(amount, coins)` with
-`fewest_tokens_cached(amount, coins)`, and keep the amounts where they
-differ.
+Try pairing a 5 with a 6. How would greedy make the same total? In a
+loop over `range(1, limit + 1)`, save the amount whenever the greedy
+count is larger.
 ```
 
 ```inputs
@@ -476,14 +477,19 @@ def greedy_gaps(limit, coins):
     return [amount for amount in range(1, limit + 1)
             if fewest_tokens_greedy(amount, coins) != fewest_tokens_cached(amount, coins)]
 ---
-Up to 30 gold, greedy pays too many gems for ten amounts, starting at 11: a 9 and two 1s, where a 5 and a 6 would do. Up to 100, forty amounts. The euro coins never trip greedy up, at any amount up to 100.
+The first gap is at 11 gold. A 5 and a 6 beat `9 + 1 + 1`. At 12, two
+6s save two gems compared with `9 + 1 + 1 + 1`. There are 10 gaps
+up to 30 and 40 up to 100. The cent coins give an empty list up to 100.
 ```
 
 </div>
 
 <div class="dl-world" data-world="maps-and-networks">
 
-A post office sells stamps worth 1, 4, 9 and 16 cents: the square numbers. For which amounts does greedy use too many?
+The stamp values are the first four square numbers, 1, 4, 9 and 16
+cents. For 18 cents we could start with the largest square or use the
+same smaller square twice. Where else does the largest square cost us
+space on the envelope?
 
 ```python exec
 id: your-world-1--maps-and-networks
@@ -496,10 +502,9 @@ def greedy_gaps(limit, coins):
 ```
 
 ```hint
-For each amount in `range(1, limit + 1)`, compare
-`fewest_tokens_greedy(amount, coins)` with
-`fewest_tokens_cached(amount, coins)`, and keep the amounts where they
-differ.
+For 18 cents, compare the number of stamps in `16 + 1 + 1` with the
+number in `9 + 9`. A loop can collect the amounts where the first
+count, from greedy, is larger than the minimum.
 ```
 
 ```inputs
@@ -514,14 +519,23 @@ def greedy_gaps(limit, coins):
     return [amount for amount in range(1, limit + 1)
             if fewest_tokens_greedy(amount, coins) != fewest_tokens_cached(amount, coins)]
 ---
-For 12 cents, greedy sticks a 9 and three 1s on the letter, where three 4s would do. Up to 30, seven amounts go wrong; up to 100, thirty-eight. The euro coins never trip greedy up, at any amount up to 100.
+At 18 cents, two 9s beat a 16 and two 1s. The first gap comes even
+earlier. Three 4s make 12, while greedy takes a 9 and three 1s. The
+list has 7 amounts up to 30 and 38 up to 100. With the cent coins the
+list stays empty up to 100.
 ```
 
 </div>
 
 <div class="dl-world" data-world="collections">
 
-Before Ireland's coins went decimal in 1971, there were 12 pence in a shilling. The coins included the penny, the threepence and the sixpence, the shilling, the florin (24 pence) and the half crown (30 pence). For which amounts does greedy use too many?
+In Ireland before decimalisation, a shilling was worth 12 pence, a
+florin 24 and a half crown 30. Our selection also includes the penny,
+threepence and sixpence.
+
+Four shillings can fit in two coins. How many coins would we use if we
+started with a half crown? The first test goes up to 60 pence so we can
+see what happens on either side of four shillings.
 
 ```python exec
 id: your-world-1--collections
@@ -534,10 +548,10 @@ def greedy_gaps(limit, coins):
 ```
 
 ```hint
-For each amount in `range(1, limit + 1)`, compare
-`fewest_tokens_greedy(amount, coins)` with
-`fewest_tokens_cached(amount, coins)`, and keep the amounts where they
-differ.
+The functions work in pence, so four shillings is `4 * 12`. Compare the
+two counts for that amount. You can repeat the comparison for each
+amount up to and including `limit`, collecting the amounts where greedy
+uses more.
 ```
 
 ```inputs
@@ -552,14 +566,19 @@ def greedy_gaps(limit, coins):
     return [amount for amount in range(1, limit + 1)
             if fewest_tokens_greedy(amount, coins) != fewest_tokens_cached(amount, coins)]
 ---
-Greedy does well with the old coins until 48 pence: there it takes a half crown, a shilling and a sixpence, where two florins would do. Six amounts in a row go wrong, from 48 to 53, and twelve up to 100. The half crown, at 30, is what trips it up. The euro coins never do, at any amount up to 100.
+Two florins make 48 pence. Greedy takes a half crown, a shilling and a
+sixpence. The same extra coin shows up from 48 to 53 pence. At 54 a
+half crown and a florin work together. There are 12 gaps up to 100
+pence, compared with none up to 100 cents for the cent coins.
 ```
 
 </div>
 
 <div class="dl-world" data-world="puzzles">
 
-The dragon kingdom mints coins worth 1, 6 and 10 scales. For which amounts does greedy use too many?
+What difference can one unit make? The coins in `DRAGON_COINS` are
+worth 1, 6 and 10. The earlier set had a 7 in place of the 6. Which set
+would you expect to give more gaps in the first 100 amounts?
 
 ```python exec
 id: your-world-1--puzzles
@@ -572,10 +591,9 @@ def greedy_gaps(limit, coins):
 ```
 
 ```hint
-For each amount in `range(1, limit + 1)`, compare
-`fewest_tokens_greedy(amount, coins)` with
-`fewest_tokens_cached(amount, coins)`, and keep the amounts where they
-differ.
+Use the same loop for either set of values by passing `coins` to both
+functions. Once you have the list of gaps, you can compare its length
+with `len(greedy_gaps(100, [1, 7, 10]))`.
 ```
 
 ```inputs
@@ -590,7 +608,12 @@ def greedy_gaps(limit, coins):
     return [amount for amount in range(1, limit + 1)
             if fewest_tokens_greedy(amount, coins) != fewest_tokens_cached(amount, coins)]
 ---
-Greedy first goes wrong at 12 scales: a 10 and two 1s, where two 6s would do. Up to 30, twelve amounts go wrong, and up to 100, fifty-four: more than half. The euro coins never trip greedy up, at any amount up to 100.
+Two 6s make 12, where greedy uses a 10 and two 1s. There are 12 gaps up
+to 30. Up to 100, the set with a 6 has 54 gaps, exactly twice the 27 we
+find with a 7. The cent coins have none in the same range.
+
+Does the set with more gaps also have the biggest gap? The practice
+page gives us a way to check.
 ```
 
 </div>
@@ -599,9 +622,9 @@ Greedy first goes wrong at 12 scales: a 10 and two 1s, where two 6s would do. Up
 
 Cormen, T. H., Leiserson, C. E., Rivest, R. L. and Stein, C. (2022).
 *Introduction to Algorithms* (4th ed.). MIT Press. Chapter 14 covers
-dynamic programming, the general name for the caching strategy this page
-builds. Chapter 15 covers greedy algorithms, including exactly when a
-greedy choice is provably safe.
+dynamic programming, including how to solve a problem by reusing
+answers to smaller problems. Chapter 15 covers greedy algorithms, with examples
+of how to prove a greedy choice is safe.
 
 Spanning Tree (2020). *How to Count Dice Rolls: An Introduction to Dynamic
 Programming.* <https://www.youtube.com/watch?v=oifN-YVlrq8>. It counts the
