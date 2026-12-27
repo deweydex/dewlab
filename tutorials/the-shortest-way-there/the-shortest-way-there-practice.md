@@ -2,7 +2,7 @@
 title: "Graph search: the shortest way there — Practice"
 practice_for: the-shortest-way-there
 year: "2026-2027"
-version: 2026.09.27.1
+version: 2026.12.27.1
 worlds:
   mazes-and-dungeons: A maze of corridors, with treasure at the far side.
   maps-and-networks: A railway between towns. The towns are made up.
@@ -12,10 +12,16 @@ worlds:
 
 # Graph search: the shortest way there — Practice
 
-Each answer is hidden until you open it. Write something down first,
-even a guess, and then open the answer to compare.
+Which squares in a maze are within six steps of the start? Which jug
+states take a seventh move? Choose a world in problem 5 to try a search
+with a limit, or start with the town map to build a function you can
+use there.
 
 ## Tools
+
+Run this cell to load the map and `reached_from`. Each entry records
+which place led us to the next one. For example, the entry for
+the harbour points back to the park.
 
 ```python exec
 id: tools-1
@@ -48,9 +54,10 @@ print(reached_from(streets, "station"))
 
 ## How far away
 
-**1.** Can you write `distances(graph, start)`? It returns a dictionary
-of every place that can be reached from `start`, with the fewest steps
-it takes to get there.
+**1.** This time we want to know how far away each place is. Try
+writing `distances(graph, start)` to return a dictionary with each
+reachable place as a key and the fewest steps from `start` as its
+value. Include the starting place at distance zero.
 
 ```python exec
 id: how-far-away-1
@@ -60,9 +67,9 @@ def distances(graph, start):
 ```
 
 ```hint
-It is `reached_from` with a number in place of a place: the start is 0
-steps away, and a place found from `place` is one step further than
-`place`.
+In `reached_from`, find the line that records the previous place. If
+the current place is two steps from the start, what number belongs
+beside a new neighbour?
 ```
 
 ```inputs
@@ -84,15 +91,15 @@ def distances(graph, start):
                 to_visit.append(neighbour)
     return steps
 ---
-From the station: the market and the bridge are 1 step away, the
-school, the library and the park 2, and the harbour 3. These are the
-rings the breadth-first walk goes out in. From the harbour, the library
-is 3 steps: park, school, library.
+From the station the market and bridge are one step away. The school,
+library and park are two steps away, and the harbour is three. Starting
+at the harbour, we can reach the library in three steps via the park
+and school. Even the isolated place gives an entry, `{"alone": 0}`.
 ```
 
-**2.** On a web page, a link goes one way: page `a` links to `b`, but
-`b` need not link back. Here are three pages, each linking on to the
-next.
+**2.** A link on a web page can go one way. In this example, page `a`
+links to `b`, and `b` links to `c`. The cell counts how many pages we
+can reach from each end, including the page we start on.
 
 ```python exec
 id: how-far-away-2
@@ -109,18 +116,26 @@ the second number be?
 
 <details class="dl-answer"><summary>why</summary>
 
-It is 1. Page `c` links nowhere, so from `c` only `c` itself can be
-reached. A graph whose edges go one way is called *directed*. The
-search is the same; only the lists change. The web is a directed graph,
-which is why a page can be easy to reach but lead nowhere.
+The output is `3 1`. Page `c` has no outgoing links, so the search from
+`c` finds only its starting page. A graph with a direction for each
+edge is called a *directed graph*.
+
+What single link could you add so every page can reach every other
+page? You could test your choice by starting the search at each of the
+three pages.
 
 </details>
 
 ## Groups of places
 
-**3.** Some maps fall into separate groups, with no way from one group
-to another: islands, say, linked by ferries within each group but not
-between them. Can you write `count_groups(graph)`?
+**3.** Now every ferry route works both ways. Two islands belong to the
+same group if you can travel between them, changing ferries as often as
+you like. An island with no ferry forms a group of one.
+
+How many groups can you spot in `islands`? Try writing
+`count_groups(graph)` for maps with two-way connections. As a further
+test, choose one new ferry route that would reduce the number of groups
+and another that would leave the count unchanged.
 
 ```python exec
 id: groups-of-places-1
@@ -140,9 +155,9 @@ def count_groups(graph):
 ```
 
 ```hint
-Go through every place. If it is not yet in any group you have found,
-it starts a new group: count it, and add everything `reached_from` it
-to the places already seen.
+Start a search from any island you haven’t counted yet. The keys
+returned by `reached_from` give you a whole group in one go. How could
+a set help you avoid counting the same group twice?
 ```
 
 ```inputs
@@ -162,32 +177,52 @@ def count_groups(graph):
             seen.update(reached_from(graph, place))
     return groups
 ---
-The town is one group: every place can reach every other. The islands
-are three: the three isles linked by ferry, Far Rock on its own, and
-the two northern islands. `seen.update` adds every key of the
-dictionary `reached_from` returns.
+The town forms one group. The islands form three. Big Isle, Middle Isle
+and Little Isle are connected. Far Rock stands alone, and North Isle
+and North Holm make the third group. The last test has two groups.
+
+`seen.update` adds all the keys from the dictionary. This works here
+because every crossing has a return route. On the one-way web above,
+the pages found together could depend on where we started.
 ```
 
-**4.** The page counted streets. Suppose some streets are much longer
-than others. Does breadth-first still find the shortest walk?
+**4.** The walk from the station to the market takes five minutes.
+So does the walk from the market to the library. Every other street
+takes one minute. Which route to the library can we trace back from
+`reached_from(streets, "station")`? Can you beat its time?
 
-<details class="dl-answer"><summary>answer</summary>
+<details class="dl-answer"><summary>Compare the two routes</summary>
 
-No. It finds the way with the fewest *streets*, and one long street can
-be longer than three short ones. To find the shortest walk, the search
-has to keep taking the nearest place found so far, by distance, not by
-the order it was found in. That search is called *Dijkstra's
-algorithm*, after Edsger Dijkstra, who found it in 1956. It is what
-map apps start from.
+The search picks the market route. Two streets take ten minutes. Going
+via the bridge, park and school takes four streets and just four
+minutes.
+
+Breadth-first search counts every street as one step. To minimise time,
+we could keep the best total time found so far for each place. A later
+route might improve that time, so we need to allow updates. *Dijkstra’s
+algorithm* starts with zero minutes at the station. At each step we
+choose the lowest time we’ve recorded among places still waiting. We
+can now treat that time as final and check whether travelling through
+that place improves the time to any neighbour. This works when all
+travel times are non-negative.
 
 </details>
 
 ## Your world
 
-**5.** Can you write `places_within(graph, start, steps)`? It returns,
-in sorted order, every place that is at most `steps` away from `start`.
+**5.** How far can you get on a limited number of moves? Try writing
+`places_within(graph, start, steps)`. Return a sorted list of all
+places you can reach in **at most** that many moves. Include the start,
+even when the limit is zero.
+
+You can reuse `distances` from problem 1 or build the search here.
+Choose a world for the test cases.
 
 <div class="dl-world" data-world="mazes-and-dungeons">
+
+From `S` at `(0, 0)`, a step goes up, down, left or right to an open
+square. A `#` blocks the way. If you double the allowance from three
+steps to six, do you double the number of squares you can reach?
 
 ```python exec
 id: your-world-1--mazes-and-dungeons
@@ -222,8 +257,9 @@ def places_within(graph, start, steps):
 ```
 
 ```hint
-Find how far away every place is, as in problem 1, then keep the places
-that are not too far, and sort them.
+Each square has a `(row, column)` pair. Keep the pairs whose distances
+are at or below the limit. The first two tests count how many pairs
+your list contains.
 ```
 
 ```inputs
@@ -245,12 +281,18 @@ def places_within(graph, start, steps):
                 to_visit.append(neighbour)
     return sorted(place for place, how_far in far.items() if how_far <= steps)
 ---
-6 squares are within 3 steps of the start, and 13 within 6, of the maze's 28 open squares. A torch that lights 3 squares around you shows only a small part of the maze.
+Six squares are within three steps and 13 are within six. That’s one
+more than double. The maze has 28 open squares in all. More than half
+are still out of reach after six steps.
 ```
 
 </div>
 
 <div class="dl-world" data-world="maps-and-networks">
+
+One step takes you to the next station. From Northport, which towns are
+exactly two links away? Compare your answer with the list of towns
+within two links.
 
 ```python exec
 id: your-world-1--maps-and-networks
@@ -273,8 +315,9 @@ def places_within(graph, start, steps):
 ```
 
 ```hint
-Find how far away every place is, as in problem 1, then keep the places
-that are not too far, and sort them.
+A town at distance 1 also belongs in the list for a limit of 2. Try the
+zero-step case at Harbourtown to check what happens to the starting
+town.
 ```
 
 ```inputs
@@ -296,12 +339,19 @@ def places_within(graph, start, steps):
                 to_visit.append(neighbour)
     return sorted(place for place, how_far in far.items() if how_far <= steps)
 ---
-One journey from Carrow reaches Ashford, Dunmore and Fenmoor, and Carrow itself is within 0. Two journeys from Northport reach four towns. A place is always within 0 steps of itself.
+The first list contains Ashford, Carrow, Dunmore and Fenmoor. Only
+Carrow and Dunmore are exactly two links from Northport. The second
+list has five entries because Ashford, Kilbeg and Northport itself also
+qualify. The last list is `["Harbourtown"]`.
 ```
 
 </div>
 
 <div class="dl-world" data-world="collections">
+
+Each doorway counts as one step. From the entrance, can you reach more
+rooms in two steps than you can reach from the map room in one? Count
+each room once, even if several routes lead there.
 
 ```python exec
 id: your-world-1--collections
@@ -323,8 +373,9 @@ def places_within(graph, start, steps):
 ```
 
 ```hint
-Find how far away every place is, as in problem 1, then keep the places
-that are not too far, and sort them.
+For the map room, start with the room itself and check the names in its
+list. For the entrance, include the next group of rooms too. Sort the
+names after checking their distances.
 ```
 
 ```inputs
@@ -346,12 +397,22 @@ def places_within(graph, start, steps):
                 to_visit.append(neighbour)
     return sorted(place for place, how_far in far.items() if how_far <= steps)
 ---
-One doorway from the map room leads to the café, the hall of minerals and the star room. Within two doorways of the entrance are six of the eight rooms. A guard who can see two rooms away from the entrance cannot see the star room or the dinosaur gallery.
+The map room, café, hall of minerals and star room give four rooms
+within one step. From the entrance you can reach six rooms within two
+steps, leaving only the star room and dinosaur gallery out of reach.
+With zero steps at the shop, the result is `["shop"]`.
 ```
 
 </div>
 
 <div class="dl-world" data-world="puzzles">
+
+The pair `(small, big)` records litres in a 3-litre jug and a 5-litre
+jug. One move fills or empties a jug, or pours from one into the other
+until the first is empty or the second is full.
+
+Starting from `(0, 0)`, which states are still missing after six moves?
+You can compare the keys in `jugs` with the list your function returns.
 
 ```python exec
 id: your-world-1--puzzles
@@ -381,8 +442,9 @@ def places_within(graph, start, steps):
 ```
 
 ```hint
-Find how far away every place is, as in problem 1, then keep the places
-that are not too far, and sort them.
+The first test includes the empty pair and both ways to fill one jug.
+Each pair is a single key. Sort the pairs you keep by calling `sorted`
+on them.
 ```
 
 ```inputs
@@ -404,16 +466,21 @@ def places_within(graph, start, steps):
                 to_visit.append(neighbour)
     return sorted(place for place, how_far in far.items() if how_far <= steps)
 ---
-One move from empty gives a full small jug or a full big one. Within two moves the jugs can be in 6 states, and within six moves in 14 of the 16. The last two take longer, and one of them is 4 litres with an empty small jug.
+The first list is `[(0, 0), (0, 5), (3, 0)]`. Six states are reachable
+within two moves and 14 within six. The last two states, `(0, 4)` and
+`(3, 1)`, each take seven moves. You can empty the small jug from
+`(3, 4)` or fill it from `(0, 1)`. Both starting pairs here take six
+moves to reach.
 ```
 
 </div>
 
 ## From earlier
 
-**6.** From [Recursion: finding every file in a folder
-tree](tutorial:finding-everything-inside-a-folder). `pop(0)` takes from
-the front of a list, and `pop()` from the back.
+**6.** Back in [the folder
+search](tutorial:finding-everything-inside-a-folder), the two versions
+of `pop` chose different folders. Here both operations act on the same
+list. Which item survives?
 
 ```python exec
 id: from-earlier-1
@@ -437,9 +504,9 @@ What will the cell print?
 
 <details class="dl-answer"><summary>why</summary>
 
-It prints `b`. `pop(0)` removes `a` from the front, and `pop()` removes
-`c` from the back. A list used with `pop(0)` and `append` is a queue:
-first in, first out. Used with `pop()` and `append`, it is a stack:
-last in, first out.
+The cell prints `b`. First `pop(0)` removes `a`, leaving `["b", "c"]`.
+Then `pop()` removes `c`. With `append` adding at the back, taking from
+the front gives a queue (first in, first out). Taking from the back
+gives a stack (last in, first out).
 
 </details>

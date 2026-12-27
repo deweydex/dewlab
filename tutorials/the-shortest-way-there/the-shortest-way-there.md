@@ -1,7 +1,7 @@
 ---
 title: "Graph search: the shortest way there"
 year: "2026-2027"
-version: 2026.09.27.1
+version: 2026.12.27.1
 covers:
   a-map-is-a-graph:
     covers: [CMPS-LO1]
@@ -20,18 +20,22 @@ worlds:
 
 # Graph search: the shortest way there
 
-A folder tree never loops: each folder has one way in. A map is
-different. From the station you can walk along one street and return
-by another. On this page we search a map for the shortest way from one
-place to another. We use the breadth-first walk from
-[Recursion: finding every file in a folder
-tree](tutorial:finding-everything-inside-a-folder), with one addition
-that loops need.
+Two searches use the same map to get from the station to the library.
+One route uses twice as many streets as the other. The difference
+comes down to a single zero in the line that picks the next place.
+
+We’ll count one street as one step. See if you can find the shortest
+route on the map before we try the two searches.
 
 ## A map is a graph
 
-Here is a small town. Each place has a list of the places one street
-away. A street works both ways, so each one appears in both lists.
+The dictionary `streets` tells us which places are one street apart.
+The streets run both ways, so each place appears in its neighbour’s
+list. The second dictionary, `where`, gives the positions for the
+drawing.
+
+You can trace a route on the picture or follow the names in `streets`.
+Which places can you reach in one step from the station?
 
 ```python exec
 id: a-map-is-a-graph-1
@@ -59,20 +63,26 @@ for place, (x, y) in where.items():
 plt.axis("off")
 ```
 
-A map like this is called a *graph*. The places are its *nodes*, and
-the streets that join them are its *edges*. A folder tree is a graph
-too, one with no loops. The web is a graph: pages are the nodes, and
-links are the edges.
-[Markov chains: where repeated steps
-settle](tutorial:where-chains-lead#ranking-a-small-web) walked a small
-web at random, to rank its pages. Here we walk a graph in order, to
-find a way through it.
+The places are the *nodes* of a *graph*. Each street joining two places
+is an *edge*. We’ll use just the connections for our search. Moving a
+dot on the drawing would change how long a street looks, but the search
+would still count one step.
+
+We’ve seen another graph in [Markov
+chains](tutorial:where-chains-lead#ranking-a-small-web). The nodes were
+web pages and the edges were links. There we followed links at random.
+Here we want a way to know when we’ve found a shortest route.
 
 ## Going round in circles
 
-Here is the breadth-first walk from the folder page, with `pop(0)`,
-started at the station. A folder's subfolders are now a place's
-neighbours. The cell stops it after 12 visits.
+In [the folder tree](tutorial:finding-everything-inside-a-folder), the
+breadth-first walk added each folder’s children to the end of a list.
+Let’s try adding each place’s neighbours in the same way. The list
+works as a *queue*. `pop(0)` takes the first place waiting and `extend`
+adds its neighbours at the back.
+
+There are seven places on the map. The cell allows up to twelve visits.
+Which name will repeat first?
 
 ```python exec
 id: going-round-in-circles-1
@@ -85,16 +95,18 @@ while to_visit and len(order) < 12:
 print(order)
 ```
 
-The station appears again, and the market, and the bridge. The market
-leads back to the station, which leads to the market again. On a map
-with loops, this walk never ends: it goes round in circles. A folder
-tree could never do that, because nothing leads back up.
+The market puts the station back in the queue. Then the bridge adds the
+station again. Even a single two-way street would keep this walk going
+if we removed the limit.
 
-The fix is to remember every place we have already found, and never
-add one twice. The cell keeps them in a *set*: a collection, like a
-list, that holds each value only once, and that answers `in` quickly.
-`{start}` makes a set with one value in it, and `visited.add(neighbour)`
-adds one more.
+We can remember every place we’ve found in a *set*. A set holds each
+value once and lets us check membership quickly. Here
+`visited = {start}` records the station. As soon as we discover a new neighbour,
+`visited.add(neighbour)` records the name before we add it to the
+queue.
+
+For the prediction, the drawing shows the connections and the order in
+each list in `streets` settles ties.
 
 ```python exec
 id: going-round-in-circles-2
@@ -127,16 +139,23 @@ What will the cell print? Look at the map first.
   - It goes straight towards the harbour.
 ```
 
-Each place goes into `visited` as soon as it is found, and so it joins
-`to_visit` only once. The walk goes out in rings: first the station,
-then every place one street away, then every place two streets away.
+Look at the order in groups. The station comes first. The market and
+bridge are one street away. The school, library and park are two
+streets away. The harbour is three streets away.
+
+The printout records the order of the search. Could you follow that
+list as a walking route? Check whether the market and bridge share a
+street.
 
 ## The shortest way
 
-To find a *way* to a place, not only the place, the walk needs to
-remember one more thing: for each place, the place it was reached from.
-Then, once the walk has reached the target, we can follow those back to
-the start.
+We can recover a route if we record where each place was first
+discovered. For example, when the bridge leads us to the park, we store
+`came_from["park"] = "bridge"`.
+
+The dictionary keys tell us which places we’ve found, so the dictionary
+can do the job of `visited` too. The starting place has no previous
+stop, so its value is `None`.
 
 ```python exec
 id: the-shortest-way-1
@@ -157,15 +176,12 @@ came_from = reached_from(streets, "station")
 print(came_from)
 ```
 
-`came_from` is a dictionary, so it does two jobs at once. Its keys are
-the places already found, so it replaces `visited`. Its values say
-where each one was found from. The station's value is `None`: it is the
-start.
+The function explores every place reachable from the station. We can
+now use the same dictionary for several destinations.
 
-Follow the harbour back: the harbour was reached from the park, the
-park from the bridge, and the bridge from the station. So the way from
-the station to the harbour is station, bridge, park, harbour: three
-streets.
+Try starting at `"harbour"` and looking up the previous place until you
+reach `None`. Read the names in reverse to get the route from the
+station. How many streets connect those four places?
 
 <details class="dl-answer"><summary>Walking back, in code</summary>
 
@@ -177,21 +193,28 @@ way.reverse()
 print(way)
 ```
 
-`way[-1]` is the last place added. The loop keeps adding the place it
-was reached from, until it reaches the start, whose value is `None`.
-Then `reverse()` turns the list round, so it runs from the start.
+You can try the example at the end of the `reached_from` cell. Each
+lookup uses `way[-1]`, the last place added. We collect the harbour,
+park, bridge and station, then `reverse()` puts the station first. Four
+places give us three streets.
 
 </details>
 
 ## Why breadth-first?
 
-Breadth-first finds every place one street away before any place two
-streets away. So the first time it reaches a place, it has reached it
-by the fewest streets possible. The way it finds is always a shortest
-way.
+With `pop(0)`, every place one step away gets a turn before any place
+two steps away. The same holds at each distance. If there were a
+shorter route to a newly discovered place, the search would already
+have reached it from an earlier group.
 
-Depth-first does not promise that. Here is the same walk with `pop()`
-in place of `pop(0)`, and the way it finds to the library.
+The next cell compares the two searches. After the station, the list
+holds `["market", "bridge"]`. The breadth-first search takes the first
+item with `pop(0)`. The second search uses the list as a *stack*.
+This depth-first approach takes the last item with `pop()` and
+explores that branch first.
+
+Which route to the library will each function print? Count the streets
+in each result.
 
 ```python exec
 id: why-breadth-first-1
@@ -215,21 +238,50 @@ for walk in [reached_from, reached_from_depth_first]:
     print(walk.__name__, list(reversed(way)))
 ```
 
-Breadth-first finds station, market, library: two streets. Depth-first
-goes down the bridge's branch first, round by the park and the school,
-and reaches the library by four streets. It found *a* way, but not the
-shortest. One argument, `pop()` or `pop(0)`, again makes all the
-difference.
+The breadth-first search goes through the market, reaching the library
+in two steps. The stack takes us through the bridge, park and school in
+four. By the time the market gets a turn, the search has already
+recorded the school as the way into the library.
+
+**Can you make both searches agree without changing a street?** Swap
+the order of `"market"` and `"bridge"` in the station’s list. Run the
+map cell and then the comparison again. Which route changed, and which
+search would you trust to find a shortest route on a new map?
+
+<details class="dl-answer"><summary>What the swap tells us</summary>
+
+Now the stack takes the market first. Both searches find the two-step
+route. The stack can find a shortest route, but the order of neighbours
+can also lead it down a longer branch. Breadth-first guarantees the
+fewest steps. When two routes tie, their order can still affect which
+one we get.
+
+</details>
+
+To return to the original example, put the market first and rerun the
+map cell. The comparison leaves `came_from` holding the stack search
+result. Running the `reached_from` cell again restores the
+breadth-first result.
 
 ## Your world
 
-Can you write `shortest_way(graph, start, target)`? It returns the
-list of places on a shortest way from `start` to `target`, or `None` if
-there is no way there.
+Choose a world to try `shortest_way(graph, start, target)`. The
+function should return a list following a shortest route, including
+both ends. If the start and target are the same, the list has one
+entry. If the target is unreachable, return `None`.
+
+You can use `reached_from` from above or build the search inside your
+function. In each world, the starting point is a key in the graph.
 
 <div class="dl-world" data-world="mazes-and-dungeons">
 
-A maze of corridors: `#` is a wall and `.` is a corridor. You start at `S`, in the top-left corner, and the treasure is at `T`. The cell turns the maze into a graph: every corridor square is a place, and its neighbours are the corridor squares above, below, left and right.
+The maze uses `#` for walls and `.` for open squares. From `S` at the
+top left, a move takes you one square up, down, left or right.
+Coordinates are `(row, column)`, starting at zero.
+
+The treasure `T` is three rows down and seven columns across. Ten moves
+would cover those changes on an empty grid. Where do the walls force a
+detour?
 
 ```python exec
 id: your-world-1--mazes-and-dungeons
@@ -264,9 +316,10 @@ def shortest_way(graph, start, target):
 ```
 
 ```hint
-Build `came_from` with the breadth-first walk from this page. If the
-target is not in it, there is no way there. Otherwise, walk back from
-the target to the start, and turn the list round.
+The graph uses pairs like `(3, 7)` as keys. Starting at the target,
+look up each previous square and reverse the list. The first test
+subtracts one from the length because the starting square costs no
+move.
 ```
 
 ```inputs
@@ -294,14 +347,19 @@ def shortest_way(graph, start, target):
     way.reverse()
     return way
 ---
-The treasure is 12 steps away: down the left side, along the middle row, and round the bottom. The way to the top-right corner, `(0, 7)`, is 11 steps, up through the gap at column 3. The graph turned a picture into places and neighbours, and the same search did the rest.
+The first four squares are `(0, 0)`, `(1, 0)`, `(2, 0)` and `(2, 1)`.
+The route goes down to row 4 and back up to row 3. Those two extra
+moves bring the total to 12. For the top-right corner, the route turns
+up at column 3 and takes 11 moves.
 ```
 
 </div>
 
 <div class="dl-world" data-world="maps-and-networks">
 
-A railway joins nine towns. Which route from Northport to Harbourtown passes through the fewest stations?
+On this railway, one step takes us between two neighbouring stations.
+From Northport, would you start towards Ashford or Kilbeg to reach
+Harbourtown in the fewest steps? The map gives us no journey times.
 
 ```python exec
 id: your-world-1--maps-and-networks
@@ -324,9 +382,8 @@ def shortest_way(graph, start, target):
 ```
 
 ```hint
-Build `came_from` with the breadth-first walk from this page. If the
-target is not in it, there is no way there. Otherwise, walk back from
-the target to the start, and turn the list round.
+Look for the destination among the keys of `came_from` before tracing
+the route back. How should the function handle `"Atlantis"`?
 ```
 
 ```inputs
@@ -354,14 +411,21 @@ def shortest_way(graph, start, target):
     way.reverse()
     return way
 ---
-Northport, Ashford, Carrow, Fenmoor, Harbourtown: four journeys. The other way, by Kilbeg and Glenview, takes five. From Kilbeg to Fenmoor, the route through Dunmore and Carrow is shorter than going back through Northport. A town that is not on the railway gives `None`.
+The route from Northport through Ashford, Carrow and Fenmoor to
+Harbourtown has five stations and four links. Going via Kilbeg,
+Dunmore, Glenview and Ivybridge takes five links. From Kilbeg to
+Fenmoor the search goes through Dunmore and Carrow. Atlantis is missing
+from the graph, so the final call returns `None`.
 ```
 
 </div>
 
 <div class="dl-world" data-world="collections">
 
-A museum's rooms are joined by doorways, and some rooms have more than one way in. What is the shortest walk from the entrance to the dinosaur gallery?
+Two routes to the dinosaur gallery pass through the hall of minerals.
+One continues through the hall of fossils, the other through the map
+room. Count the doorways on each route from the entrance. Would you
+make the same choice if your destination were the star room?
 
 ```python exec
 id: your-world-1--collections
@@ -383,9 +447,10 @@ def shortest_way(graph, start, target):
 ```
 
 ```hint
-Build `came_from` with the breadth-first walk from this page. If the
-target is not in it, there is no way there. Otherwise, walk back from
-the target to the start, and turn the list round.
+A search from the entrance gives a single dictionary for both
+destinations. Follow the links backwards from each destination. Check
+whether the attic appears in the dictionary before looking up its
+previous room.
 ```
 
 ```inputs
@@ -413,14 +478,30 @@ def shortest_way(graph, start, target):
     way.reverse()
     return way
 ---
-Through the hall of minerals and the hall of fossils: three doorways. The walk round by the map room and the star room takes four. To reach the star room, the hall of minerals is the quicker way in, not the shop and the café. A room that is not on the plan gives `None`.
+The entrance, hall of minerals, hall of fossils and dinosaur gallery
+form a route through three doorways. Going via the map room and star
+room takes four. For the star room itself, the route through the hall
+of minerals and map room takes three. The attic is absent, so the last
+result is `None`.
 ```
 
 </div>
 
 <div class="dl-world" data-world="puzzles">
 
-You have a 3-litre jug and a 5-litre jug, and a tap. You can fill a jug, empty it, or pour one into the other until one is empty or the other is full. How do you measure exactly 4 litres? Every state of the two jugs, `(small, big)`, is a place, and each move leads to a neighbouring state. The cell builds that graph.
+Can you measure exactly 4 litres with two unmarked jugs holding 3 and 5
+litres? Start with both empty. In one move you may fill a jug from the
+tap, empty a jug, or pour from one into the other until the first is
+empty or the second is full.
+
+A *state* records the litres in the two jugs as `(small, big)`. The
+cell builds a graph of states reachable from `(0, 0)`. The first
+target, `(3, 4)`, leaves the small jug full. The last, `(0, 4)`, leaves
+it empty.
+
+**A second puzzle.** There are four possible whole-litre readings for
+the small jug and six for the big one. Before checking `len(jugs)`, can
+you find a pair among those 24 that no legal move can produce?
 
 ```python exec
 id: your-world-1--puzzles
@@ -450,9 +531,9 @@ def shortest_way(graph, start, target):
 ```
 
 ```hint
-Build `came_from` with the breadth-first walk from this page. If the
-target is not in it, there is no way there. Otherwise, walk back from
-the target to the start, and turn the list round.
+Use the whole pair as a dictionary key. Each neighbour from `moves` is
+one move away. For the second puzzle, look at what must be empty or
+full at the end of every move.
 ```
 
 ```inputs
@@ -480,25 +561,35 @@ def shortest_way(graph, start, target):
     way.reverse()
     return way
 ---
-Six moves: fill the big jug, pour it into the small one, empty the small one, pour again, fill the big jug, and top up the small one. That leaves 4 litres in the big jug. There are 16 states the jugs can reach, and a search over them finds the answer that puzzles people for minutes. To have 4 litres and an empty small jug takes one move more.
+Fill the big jug and pour from it to fill the small one. Empty the
+small jug, then transfer the remaining two litres into it. Fill the big
+jug again. Now the small jug has room for just one more litre.
+Topping it up gives the last pair in this sequence.
+
+`(0, 0)` → `(0, 5)` → `(3, 2)` → `(0, 2)` → `(2, 0)` → `(2, 5)` → `(3,
+4)`
+
+Emptying the small jug gives `(0, 4)` in seven moves. Breadth-first
+search checks that no shorter route reaches that target.
+
+Every move ends with at least one jug empty or full. A pair like `(1,
+2)` leaves both partly full. There are two such readings for the small
+jug and four for the big one. Those eight missing pairs explain why the
+search finds 16 states.
 ```
 
 </div>
+
 ## Looking back
 
-A tree has one way to each folder. A graph can have many ways to each
-place, and loops that lead back. Two small changes turned the folder
-walk into a map search: a record of every place already found, so that
-the walk never goes round in circles, and a note of where each place
-was found from, so that the way can be followed back. Breadth-first
-then finds the shortest way, because it reaches every place in the
-order of how far away it is.
+The same search can find a route across a maze or a sequence of pours.
+In both cases the queue decides what to explore next, and the
+dictionary records how to get there.
 
-Every map app, every game character that walks round a wall, and every
-network that sends a message by the fewest hops starts from this idea.
-Most of them add distances to the edges, since a long road is not the
-same as a short one. What would have to change here, if some streets
-were longer than others?
+Suppose the two streets on the route from the station to the library
+via the market take five minutes each. Every other street takes one
+minute. Which route would you choose now? The practice page explores
+the difference between fewest steps and least time.
 
 ## Where to read more
 
