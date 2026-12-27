@@ -1,7 +1,7 @@
 ---
 title: "Straight lines: slope and gradient"
 year: "2026-2027"
-version: 2026.09.26.2
+version: 2026.12.27.1
 covers:
   how-steep-is-a-ramp:
     covers: [MIT-4.2]
@@ -27,30 +27,17 @@ covers:
 
 # Straight lines: slope and gradient
 
-A community hall has one step at its front door, 30 cm high. The
-committee buys a ramp that reaches 3 metres out from the door. It is ten
-times longer than the step is high. That sounds gentle. A wheelchair user
-tries it and says it is too steep. Is it? And how would you
-measure "too steep" at all?
+How could we measure a rock on the Moon if we can barely see the rock
+in a photograph? A shadow can give away the height.
 
-The answer comes from a real Irish rule, one division and one `if`,
-and I think it is a surprise.
+Let’s start with a triangle we can see from the side. We’ll use the
+same calculation for a ramp and a ray of sunlight, then try a puzzle
+about a ramp that gets gentler and fails a test.
 
-On this page we:
-
-- measure a ramp's steepness as rise over run, and check it against
-  the Irish guidance
-- find the slope between two points, and add `slope` to the toolkit
-- meet a line with no slope
-- write a line as $y = mx + c$, and find it with `line_through`
-- write every line as $ax + by + c = 0$
-- tell parallel and perpendicular lines from their slopes
-
-> **The space we're in.** A flat plane with two axes at right angles:
-> $x$ across and $y$ up. A point is an $(x, y)$ *pair*{.term}, which Python keeps
-> as a *tuple*{.term}, like `(3, 0.3)`. Both axes use the same unit, so a metre across is a metre up. A slope compares
-> the two, so it only means something when they are measured the same
-> way.
+> **Reading the diagrams.** We’ll use a flat grid with $x$ across and $y$ up.
+> Python can store a point as a *pair*{.term} of numbers in a *tuple*{.term}.
+> For example, `(3, 0.3)` puts the top of a ramp 3 metres across
+> and 0.3 metres up from the foot.
 
 ## Warm-up
 
@@ -86,22 +73,22 @@ After `point = (3, 7)`, what is `point[1]`?
 
 ## How steep is a ramp?
 
-Picture the ramp from the side. It starts on the ground 3 metres from
-the door, and it ends at the top of the step, 0.3 metres up. The distance
-it goes up is the *rise*. The distance it goes along the ground is the
-*run*. Builders call the run the *going*.
+A ramp rises 30 cm to the door of a community hall. The step gives us
+the *rise*, the vertical change in height. The *run* (also called the
+*going*) is the horizontal distance along the ground. In this sketch
+the run is 3 m. The sloping surface is a little longer.
 
 <img src="ramp-from-the-side.svg" alt="The hall's ramp seen from the side, drawn to scale. A long, thin triangle rises from the ground to the top of a step at the door. Its run, or going, along the ground is 3 m, and its rise, the height of the step, is 0.3 m.">
 
-A ramp that climbs 0.3 m over 1 m is far steeper than this one, with
-the same rise. So steepness is how much the ramp rises for each metre
-along:
+Imagine fitting the same climb into just 1 metre of ground. We’d gain
+all 30 cm in one metre. Over 3 metres, how much height would we gain
+per metre?
 
 $$\text{slope} = \frac{\text{rise}}{\text{run}}$$
 
-This number is the *slope*. The word *gradient* means the same thing.
-Schools often say slope, and building guidance says gradient. What is
-the slope of the hall's ramp? Guess before you run it.
+*Gradient* is another word for *slope*. Both distances in the first
+cell are in metres. The two printouts describe the same climb in
+different ways.
 
 ```python exec
 id: straight-ramp-1
@@ -112,42 +99,71 @@ print(ramp_slope)
 print("1 in", round(1 / ramp_slope))
 ```
 
-Python shows `0.09999999999999999`, a tiny way under 0.1. That is the
-*float*{.term} rounding from
-[Everything is ones and zeros](tutorial:everything-is-ones-and-zeros#why-01-02-is-not-03).
-The slope is 0.1. For every
-metre along, the ramp rises 0.1 of a metre.
+The first line prints `0.09999999999999999`. The small difference from
+$0.1$ comes from the way Python stores a *float*{.term}, as we saw in
+[Everything is ones and
+zeros](tutorial:everything-is-ones-and-zeros#why-01-02-is-not-03).
 
-Building guidance writes a gradient as a ratio instead, like 1:10, said
-"one in ten". It means 1 up for every 10 along. The two are the same
-number: $1:10$ is $\frac{1}{10} = 0.1$. So `1 / ramp_slope` turns a slope
-back into the "1 in" form.
+A slope of $0.1$ means a rise of 10 cm for every metre across. For a
+rise of one whole metre, we’d need 10 metres across at the same
+gradient. That’s the second line, `1 in 10`, also written $1:10$.
 
-A bigger slope is a steeper ramp, and a slope of 0 is flat ground. The
-slope has no unit, because metres divided by metres leave a plain
-number.
+For a rising ramp, `1 / ramp_slope` gives the run per unit of rise. The
+cell rounds the result to a whole number for display. We’ll use the
+original slope for comparisons.
+
+**A shadow on the Moon.** In [NASA’s photograph of the Apollo 11
+landing site](https://science.gsfc.nasa.gov/attic/spacemath.gsfc.nasa.gov/Algebra1/Lunar21.pdf),
+each pixel covers about 1.4 m across. The part of the lunar module left
+on the Moon stands about 3.5 m tall and casts a shadow roughly 27 m
+long.
+
+Imagine tracing a ray of sunlight backwards from the tip of the shadow
+to the top of the module. In a side view, the shadow gives us the run
+and the module gives us the rise.
+
+Suppose a nearby rock casts a shadow three pixels long. On level
+ground, how tall would you estimate the rock to be?
+
+<details class="dl-answer"><summary>Using the lunar module as a measuring stick</summary>
+
+The shadow is about $3 \times 1.4 = 4.2$ metres long. The sunlight
+reaches the rock and the module at the same angle, so both triangles
+have the same gradient. For every metre across, we rise about
+$3.5/27$ metres. The rock’s height is about
+
+$$4.2 \times \frac{3.5}{27} \approx 0.54 \text{ m}.$$
+
+Even a rock too narrow to fill a pixel could leave a shadow several
+pixels long. If the Sun rose higher in the sky, what would happen to
+the length of the shadow?
+
+</details>
 
 ## The rule for a ramp
 
-Ireland's building regulations come with guidance on how to meet them,
-and for access to buildings it is Technical Guidance Document M. Its
-table for ramps, from the 2010 edition, says that a longer ramp must be
-gentler, because a long steep climb is tiring to push up and hard to
-control on the way down:
+Back at the hall, suppose we move the foot of the ramp from 5 m to
+5.1 m away from the door. The climb gets gentler. Could a program
+accept the first design and reject the second?
 
-| Going of the ramp, up to | Steepest gradient allowed |
+Here’s a simplified rule for our experiment. The program sorts ramps
+into three groups by run. Longer runs get a lower limit on steepness.
+We’re testing how the program makes decisions. A real access design
+needs more than this classroom model.
+
+| Horizontal run | Maximum gradient in our model |
 |---|---|
-| 2 m | 1:12 |
-| 5 m | 1:15 |
-| 10 m | 1:20 |
+| Up to and including 2 m | 1:12 |
+| Over 2 m and up to 5 m | 1:15 |
+| Over 5 m and up to 10 m | 1:20 |
 
-The guidance also allows gradients in between. We use the three rows as
-they are, which is the careful reading.
+As in [Choosing a
+path](tutorial:choosing-a-path#more-than-two-paths-elif), Python takes
+the first matching branch. A run of 1.5 m meets all three `<=` tests,
+so the order matters.
 
-An `if` and `elif` choose the row, as on
-[Choosing a path](tutorial:choosing-a-path#more-than-two-paths-elif).
-A going of 1.5 m is also "up to 5 m", so the shortest row must be
-checked first. Does the hall's ramp pass? Decide before you run it.
+For the 3 m sketch, predict the answer to `steep enough to fail?` A
+result of `True` means the slope exceeds the limit.
 
 ```python exec
 id: straight-rule-1
@@ -170,35 +186,46 @@ print("the ramp:", round(ramp_slope, 3), " the limit:", round(limit, 3))
 print("steep enough to fail?", ramp_slope > limit)
 ```
 
-The ramp fails. A 3 m ramp may be at most 1:15, about 0.067, and this
-one is 1:10.
-
-So how long must the ramp be? Run the slope formula backwards, as on
-[Running a formula backwards](tutorial:running-a-formula-backwards#the-same-move-on-both-sides):
-if $\text{slope} = \frac{\text{rise}}{\text{run}}$, then
-$\text{run} = \frac{\text{rise}}{\text{slope}}$. At 1:15, a rise of
-0.3 m needs a run of $0.3 \times 15 = 4.5$ metres. That is still under
-5 m, so 1:15 is the row that applies.
+The program prints `True`. The slope is $0.1$, above the model’s limit
+of $1/15$, or about $0.067$. Python rounds the displayed numbers and
+compares the original values.
 
 ### Your turn
 
-1. Find the run needed for a 0.3 m step at 1:12. Is a ramp that
-   long allowed to be 1:12? Check with `steepest_allowed`.
-2. A second hall has a step of 0.45 m. How long must its ramp be? Try
-   1:15 first, then 1:20.
+Let’s try the extra 10 cm. Keep the rise at 0.3 m. In the first cell,
+change `run` to `5.0`, then run both cells in order. Predict which
+numbers will get smaller when you change `run` to `5.1`. Run both cells
+again and compare the two verdicts.
+
+<details class="dl-answer"><summary>What changed at 5 metres?</summary>
+
+At 5 m, the slope is $0.06$, below the limit of about $0.067$. At 5.1 m
+the slope falls to about $0.059$, but the limit drops to $0.05$. The
+gentler ramp fails because the program has switched rows.
+
+A run of 5.01 m would also switch rows. The model puts a sharp boundary
+at 5 m even though the slope changes gradually.
+
+</details>
+
+How far beyond 5 m would the foot of the ramp have to go before the
+program accepts the design again? You could try a few runs or [work
+backwards](tutorial:running-a-formula-backwards#the-same-move-on-both-sides)
+from the new limit using $\text{run} = \text{rise} / \text{slope}$.
+
+For the two cells together, choose a positive run of at most 10 m.
+Beyond 10 m the function returns `None` and the print line tries to
+round it. When you’re ready to compare with the original sketch,
+restore `run = 3.0` and run both cells again.
 
 ## Slope between any two points
 
-Now let's put lines on a grid. Take two points, $(1, 2)$ and $(5, 4)$.
-Going from the first to the second, the run is how far $x$ changes, and
-the rise is how far $y$ changes:
+Draw a straight line from $(1,2)$ to $(5,4)$. If you trace the line
+backwards, your pencil goes down. Does the slope change sign?
 
-- run: $5 - 1 = 4$
-- rise: $4 - 2 = 2$
-- slope: $\frac{2}{4} = 0.5$
-
-For any two points $(x_1, y_1)$ and $(x_2, y_2)$, the slope is the
-change in $y$ over the change in $x$. Maths names the slope $m$:
+From the first point to the second, the change in $x$ is $5-1=4$ and
+the change in $y$ is $4-2=2$. The slope is $2/4=0.5$. We use $m$ for
+the slope between points with different $x$ coordinates.
 
 $$m = \frac{y_2 - y_1}{x_2 - x_1}$$
 
@@ -258,11 +285,10 @@ def slope(p, q):
     return (y2 - y1) / (x2 - x1)
 ```
 
-Run your cell. How does your `slope` compare with one way to
-write it? The table below runs the same calls on your function and on
-a solution, side by side. Until `slope` has its `return` line, it
-returns `None`, and its column shows `None`. Guess the third row
-first. Does it matter which point comes first?
+The comparison table runs your function alongside a solution. The
+starter returns `None` until you add a `return` line. The first and
+third rows use the same path in opposite directions. How would you
+complete the third row by hand?
 
 ```inputs
 for: straight-toolkit-slope
@@ -294,52 +320,56 @@ Try `print(slope((1, 2), (5, 4)))` on its own. What came back? Which two
 differences does the formula divide?
 ```
 
-The order does not matter. If we swap the points, we get
-$\frac{-2}{-4}$, which is still $0.5$.
+Tracing the line backwards changes the sign of both differences. The
+quotient is still $(-2)/(-4)=0.5$. The direction your pencil moves
+depends on where you start. The slope belongs to the line.
 
 ## A wall has no slope
 
-The front wall of the hall is a line too. Draw it from $(2, 0)$ to
-$(2, 5)$: straight up. What will `slope` say about it? The cell is
-meant to stop with an error.
+Looking at the hall from the side again, take two points on a vertical
+wall, $(2, 0)$ and $(2, 5)$. Which part of the calculation will cause
+trouble? Try the next cell with your completed `slope` function.
 
 ```python exec
 id: straight-wall-1
 print(slope((2, 0), (2, 5)))
 ```
 
-The last line of the *traceback*{.term} reads
-`ZeroDivisionError: division by zero`. The run is $2 - 2 = 0$, and the
-formula divides by the run. Your `slope` is keeping its promise here.
-The *docstring*{.term} promised a slope only for points with different $x$
-values.
+With the formula in place, the *traceback*{.term} ends in
+`ZeroDivisionError: division by zero`. The run is $2-2=0$. If you see
+`None`, check whether the earlier cell still has `...` in place of a
+return statement.
 
-Is "infinitely steep" an answer? It is not, in the *real numbers*{.term}. A *vertical
-line*, one that goes straight up, has no slope in this space. Two
-sections on, a way of writing lines makes room for it.
+The *docstring*{.term} specifies points with different $x$ values. A
+*vertical line* falls outside that promise. Its slope is undefined in
+the *real numbers*{.term}. A horizontal line has zero
+rise and a slope of zero.
 
 ## A line as a rule: y = mx + c
 
-On
-[Drawing a rule](tutorial:drawing-a-rule#straight-lines-and-where-two-meet),
-server A took 8 ms to answer, plus 2 ms for every thousand people using
-the app. Its graph was the line $y = 2x + 8$, and that page promised a
-proper look at steepness. Here it is. The slope is 2. For each thousand
-more people, the time goes up 2 ms. The line crosses the $y$ axis at 8, the
-time with nobody else using the app.
+A third server is available for the app from [Drawing a
+rule](tutorial:drawing-a-rule#straight-lines-and-where-two-meet).
+Server C starts faster than B and slows down more gradually than A. Is
+there a crowd size where C is the fastest of all three?
 
-Every straight line that is not vertical can be written this way:
+In this model, $x$ counts thousands of people using the app and $y$
+measures response time in milliseconds (ms). A lower time means a
+faster response. Server A follows $y = 2x + 8$. Each extra thousand
+people adds 2 ms. The slope now has units, **milliseconds per thousand
+people**. On the ramp, metres divided by metres gave a plain number.
+
+We can write any non-vertical straight line as
 
 $$y = mx + c$$
 
-In words: multiply $x$ by the slope $m$, then add $c$. The number $c$
-is where the line crosses the $y$ axis, at $x = 0$. It is called the
-*y-intercept*. The TMP36 chip from the warm-up is a line too:
-$y = 100x - 50$, with a slope of 100 and a y-intercept of −50.
+Here $m$ is the slope and $c$ is the *y-intercept*, the value of $y$
+when $x=0$. Server A starts at 8 ms. Server B takes 20 ms throughout.
+Server C starts at 15 ms and adds 1.2 ms per thousand people.
 
-What do $m$ and $c$ each do? The cell draws server A, server A without
-its 8 ms start, server C, and server B, which always took 20 ms. Which
-will be steepest, and which one is flat?
+The plot includes a fourth line, `server_a_no_start`, so we can see
+what removing A’s initial 8 ms would do. Only A, B and C are available
+to choose. Try following the lowest of those three lines from left to
+right.
 
 ```python exec
 id: straight-rule-picture-1
@@ -360,11 +390,27 @@ for rule in [server_a, server_a_no_start, server_c, server_b]:
 plt.legend()
 ```
 
-The two server A lines have the same steepness, one lifted 8 above the
-other. Changing $c$ slides a line up or down, and changing $m$ turns
-it. Server B has $m = 0$, so its line is flat, whatever the crowd.
+The two versions of A stay 8 ms apart. They share a slope, while B has
+a slope of zero.
 
-If we know two points on a line, we know the line. First find $m$ with
+You could check your choice at 5,000 and 7,000 people. To settle the
+question about C for the whole graph, one useful place to look is where
+A and B meet.
+
+<details class="dl-answer"><summary>Could C ever be fastest?</summary>
+
+At 6,000 people, A and B both take 20 ms. C takes 22.2 ms. To the left
+of the crossing, A’s advantage over C grows as the crowd gets smaller.
+To the right, B stays at 20 ms while C gets slower. C eventually beats
+A, but by then B is faster than both.
+
+</details>
+
+For a different challenge, change just the starting time in `server_c`.
+Which starting time would give a three-way tie at 6,000 people?
+
+Given two points with different $x$ values, we can reconstruct the
+line. First find $m$ with
 `slope`. Then, since the first point $(x_1, y_1)$ is on the line,
 $y_1 = m x_1 + c$, and moving $m x_1$ to the other side gives
 
@@ -398,10 +444,10 @@ def line_through(p, q):
     return (m, c)
 ```
 
-How does your `line_through` compare with a solution? The first row
-of the table below is server A. The second row finds the TMP36 chip's
-rule from two readings: 0.5 volts at 0 °C, and 0.75 volts at 25 °C.
-Where a row is different, try that call on its own.
+The first row reconstructs server A’s rule from two response times. The
+next uses two readings from the TMP36 temperature chip. Before
+comparing the results, try to recover the slope and intercept from the
+warm-up formula.
 
 ```inputs
 for: straight-toolkit-line
@@ -426,10 +472,9 @@ def line_through(p, q):
     return (m, c)
 ```
 
-Unit 7 checks every answer the same way: put it back in. Both points
-must land on the line that comes out. Can you check one of the last
-three rows like that? For $(1, 2)$ and $(5, 4)$, is $m \times 1 + c$
-equal to 2, and $m \times 5 + c$ equal to 4?
+Choose one of the last three rows and put both points back into your
+rule. For example, a line through $(1, 2)$ and $(5, 4)$ needs to give
+$2$ at $x=1$ and $4$ at $x=5$.
 
 ```hint
 for: straight-toolkit-line
@@ -439,7 +484,7 @@ title: some steps
 2. Give the two values of `p` a name each: `x1, y1 = p`.
 3. Work out `c = y1 - m * x1`, and give back `(m, c)`.
 
-**Think about:** why is using `p` and not `q` for $c$ a free choice?
+Why can we use either point to find $c$?
 ```
 
 The line through $(1, 2)$ and $(5, 4)$ is $y = 0.5x + 1.5$, and two
@@ -447,39 +492,30 @@ readings were enough to find the chip's whole rule.
 
 <aside class="dl-note" id="straight-note-bresenham">
 
-**A line made of pixels.** A screen has no slopes, only squares. To
-draw a line from one pixel to another, a program steps along one pixel
-at a time and decides, at each step, whether to go up one as well.
-Jack Bresenham found the best-known way to decide, at IBM in 1962, to
-drive a pen plotter. Drawing programs still use ideas from it.
+**A line made of pixels.** Imagine drawing a line of slope $0.5$ on a
+square grid of pixels. After two columns we need to move up one row.
+Which pixel would you light in the column halfway between? A drawing
+program needs a rule for choosing between the two equally close rows.
 
 </aside>
 
 ## Every line at once: ax + by + c = 0
 
-The wall from $(2, 0)$ to $(2, 5)$ is still missing. Every point on it
-has $x = 2$, whatever its $y$. So "$x = 2$" describes the wall exactly,
-and it has no $y$ in it to be the subject of the rule.
-
-There is one way of writing a line that covers the wall and every other
-line:
+A wall gives a drawing program a different puzzle. At $x=2$, both
+$(2, 0)$ and $(2, 5)$ belong to the wall. A rule for $y$ would have to give
+two answers for the same input. Instead we can ask whether a point lies
+on the line.
 
 $$ax + by + c = 0$$
 
-This is the *general form* of a line. A point is on the line when
-its $x$ and $y$ make the left side 0. The wall is
-$1x + 0y - 2 = 0$. Server A's line $y = 2x + 8$ becomes
-$2x - y + 8 = 0$ when we move $y$ to the right-hand side and swap the
-sides round. Any line $y = mx + c$ is $mx - y + c = 0$, with
-$a = m$ and $b = -1$.
+This is the *general form* of a line. At least one of $a$ and $b$ must
+be non-zero. For the wall, $1x + 0y - 2 = 0$ accepts every point with
+$x=2$. For server A, subtracting $y$ from both sides of $2x+8=y$ gives
+$2x-y+8=0$.
 
-A note on names: the $c$ in $y = mx + c$ and the $c$ in
-$ax + by + c = 0$ are two different numbers that share a letter, like
-two people called Seán. If this many letters feels like a lot, run the
-next cell first and come back to the algebra after it.
-
-Here is the test as a function. Which of the three points do you expect
-to be on each line?
+The function below uses `close_enough` to allow for rounding. Can you
+find a point that would give `True` for both equations? You could try
+adding your point to the list.
 
 ```python exec
 id: straight-general-1
@@ -492,14 +528,19 @@ for point in [(2, 0), (2, 3.7), (0, 8)]:
     print(point, "wall:", on_line(1, 0, -2, point), " server A:", on_line(2, -1, 8, point))
 ```
 
-Both points with $x = 2$ are on the wall, and $(0, 8)$ is on server
-A's line. The general form does not say how to find $y$, as $y = mx + c$ does.
-In exchange, it has room for every straight line.
+Of the three points in the original cell, the first two lie on the wall
+and the third lies on server A’s line. To satisfy both equations at
+once, use the wall’s $x=2$ in $y=2x+8$. The two lines meet at $(2,12)$
+on the grid.
 
-To get the slope back from the general form, move everything except
-$by$ to the right: $by = -ax - c$, so $y = -\frac{a}{b}x - \frac{c}{b}$.
-The slope is $-\frac{a}{b}$. That needs $b$ not to be 0. When $b$ is 0,
-the line is straight up, like the wall.
+When $b$ is non-zero, rearranging gives
+
+$$y = -\frac{a}{b}x - \frac{c}{b}$$
+
+So the slope is $-a/b$ and the intercept is $-c/b$. The letter $c$ can
+be misleading here. Double every coefficient in $2x-y+8=0$ and we get
+$4x-2y+16=0$. The constant has doubled to 16, yet the intercept is
+still $-16/(-2)=8$.
 
 ```question
 id: straight-general-2
@@ -520,23 +561,29 @@ What is the slope of the line $2x + 4y - 8 = 0$?
 
 ## Parallel and perpendicular
 
-On
-[Several unknowns at once](tutorial:several-unknowns-at-once#when-there-is-no-single-answer),
-two *parallel lines*{.term} never met, so their *equations*{.term} had no single answer.
-Now we can say what "the same steepness" means: parallel lines have the
-same slope. The two server A lines in the picture were parallel.
+The two versions of server A are *parallel lines*{.term}. Their
+*equations*{.term} have the same slope and different intercepts, so the
+lines never meet. We saw what this means for solving equations in
+[Several unknowns at
+once](tutorial:several-unknowns-at-once#when-there-is-no-single-answer).
+Two distinct vertical lines are parallel too.
 
-Two lines are *perpendicular* when they meet at a right angle, like the
-floor and the hall's wall. Take a line that goes 2 across and 1 up,
-slope $\frac{1}{2}$. Turn it a quarter turn to the left, and it goes 1
-back and 2 up. The run and rise swap, and one changes sign. The new
-slope is $-2$.
+How could we draw a square with every side tilted? We need a way to
+turn a line through a right angle. Two lines meeting at a right angle
+are *perpendicular*.
 
-So the slope of a perpendicular line is $-\frac{1}{m}$.
-Said another way, two slopes $m_1$ and $m_2$ belong to perpendicular
-lines when
+A step of 2 across and 1 up gives a slope of $1/2$. Turn the step a
+quarter turn to the left. Now we go 1 back and 2 up, giving a slope of
+$-2$.
+
+For a non-zero slope $m$, a quarter turn gives $-1/m$. So when both
+slopes are defined, we can test for a right angle on a square grid by
+checking whether
 
 $$m_1 \times m_2 = -1$$
+
+The floor and the wall also meet at a right angle. We can recognise a
+horizontal and vertical pair directly.
 
 The cell draws $y = 0.5x + 1$ and $y = -2x + 6$ twice. On the left,
 matplotlib chooses the scale of each axis. On the right,
@@ -557,36 +604,50 @@ right.axis("equal")
 print(0.5 * -2)
 ```
 
-The product is $-1$, so the lines are perpendicular, but only the right
-picture shows a square corner. The box at the top said that both axes
-use the same unit. The left picture does not. It stretches $y$, and a
-stretched right angle stops looking like one.
+The cell prints `-1.0`. Both pictures use the same coordinates. The
+left plot fits each axis separately into the available space, so a
+square on the grid can look like a rectangle. The right plot keeps the
+same scale in both directions.
 
 ### Your turn
 
-1. A path in a game level runs along $y = 3x - 2$. Write the line
-   through $(0, 5)$ parallel to it, then the one through $(0, 5)$
-   perpendicular to it.
-2. Use `line_through` to find the line through $(1, 1)$ and $(4, 7)$.
-   Is it parallel to the path?
-3. Check your perpendicular slope from step 1 with `close_enough`: does
-   its product with 3 come to $-1$?
+On a square grid of dots one unit apart, a 5 by 5 square has area 25.
+Can you draw another square of area 25 with a dot at every corner
+and **no horizontal or vertical sides**?
+
+<details class="dl-hint"><summary>A first side to try</summary>
+
+Start at $(3,0)$ and draw a line to $(7,3)$. That’s 4 across and 3 up.
+What happens if you turn the step a quarter turn to the left? You can
+check the slopes of the two sides with `slope`.
+
+</details>
+
+<details class="dl-answer"><summary>One square and a way to check its area</summary>
+
+Join $(3,0)$, $(7,3)$, $(4,7)$ and $(0,4)$ in order, then return to
+$(3,0)$. The first two slopes are $3/4$ and $-4/3$. Their product is
+$-1$. Each step is a quarter turn of the previous one, so the four
+sides have equal length as well as meeting at right angles.
+
+Draw a larger square around the tilted one, from 0 to 7 on each axis.
+Four triangles fill the gaps at the corners. Each takes up half of a 3
+by 4 rectangle, so the area left in the middle is
+
+$$7^2 - 4 \times 6 = 25.$$
+
+</details>
+
+What other areas can you make by choosing a different first step? You
+might try for an area of 13.
 
 <details class="dl-why"><summary>Why this way?</summary>
 
-This page started with a real ramp and its rise and run, and wrote
-$y = mx + c$ only halfway through.
-
-Many courses start the other way, with $y = mx + c$ drawn on a grid,
-and then practise reading $m$ and $c$ from graphs. That route is shorter,
-it gives the algebra first, and it leads straight into questions like
-"where do two lines meet?", which Unit 7 answered.
-
-We started with a ramp because a slope is a measurement before it is a
-letter in a rule, and a measurement is something you can check against
-a building's guidance. The cost is that the general form,
-$ax + by + c = 0$, arrived late and quickly, and a reader who likes
-the algebra first had to wait for it.
+Moving the ramp by 10 cm changed two numbers. The gradient changed
+smoothly while the program’s limit jumped. On the server graph, the
+response times changed smoothly too, even where we switched our choice
+of server. In each case we had to decide what to compare before a slope
+could help us.
 
 </details>
 
@@ -594,30 +655,33 @@ the algebra first had to wait for it.
 
 | The question | On this page |
 |---|---|
-| What is named here? | a point as a pair, `(x, y)`; the slope $m$ and the intercept $c$; two different numbers that both get called $c$ |
-| What is promised? | `slope(p, q)` promises rise over run for points with different $x$; `line_through(p, q)` promises a line that both points land on |
-| What happens when? | the shortest row of the ramp table is checked first; `line_through` finds $m$ before it can find $c$ |
-| What does this space let us do? | a flat plane with the same unit both ways; a vertical line has no slope among the real numbers, and $ax + by + c = 0$ makes room for it |
+| What is named here? | A point gives a position. A slope describes a rate of change. |
+| What is promised? | For two points with different $x$ values, `line_through` gives a rule that fits both. |
+| What happens when? | The first matching branch sets the ramp limit. The comparison then uses the unrounded slope. |
+| What does this space let us do? | On a grid we can test whether a point lies on a line, even when the line is vertical. |
 
 ## What we have now
 
 | Term or tool | What it means |
 |---|---|
-| rise, run (going) | how far a line goes up, and how far along |
+| rise, run (going) | change in $y$ and change in $x$ |
 | slope, gradient, $m$ | rise over run: $m = \frac{y_2 - y_1}{x_2 - x_1}$ |
 | 1:12, "one in twelve" | a gradient as a ratio: 1 up for 12 along, a slope of $\frac{1}{12}$ |
 | negative slope | a line that goes down from left to right |
 | vertical line | a line straight up, like $x = 2$, with no slope |
 | $y = mx + c$ | a line as a rule: slope $m$, crossing the $y$ axis at $c$ |
 | y-intercept | where a line crosses the $y$ axis |
-| $ax + by + c = 0$ | the general form, which can write every straight line |
-| parallel lines | lines with the same slope, which never meet |
-| perpendicular lines, $m_1 m_2 = -1$ | lines at a right angle: each slope is $-1$ over the other |
+| $ax + by + c = 0$ | general form, with at least one of $a$ and $b$ non-zero |
+| parallel lines | distinct lines with equal slopes, or two distinct vertical lines |
+| perpendicular lines, $m_1 m_2 = -1$ | lines at a right angle. The product test needs two defined slopes |
 | `slope(p, q)` | your toolkit tool: the slope of the line through two points |
 | `line_through(p, q)` | your toolkit tool: the `(m, c)` of the line through two points |
 
-The practice page is next. Then
-[How far apart?](tutorial:how-far-apart) measures the length of a line.
+On the practice page, two readings put a spacecraft at the same height
+six minutes apart. How much of the flight could a slope of zero hide?
+
+In [How far apart?](tutorial:how-far-apart) we’ll measure the distance
+between two points.
 
 ## Where to read more
 
