@@ -1,29 +1,36 @@
 ---
 title: "Make it: a maze or puzzle of your own"
 year: "2026-2027"
-version: 2026.09.27.1
+version: 2026.12.28.1
 worlds:
-  mazes-and-dungeons: A dungeon with a locked door, and a key somewhere else.
-  maps-and-networks: A network of computers, and the one that would cut it in two.
-  collections: A word list, and a word puzzle from 1879.
-  puzzles: A farmer, a wolf, a goat and a cabbage, and one small boat.
+  mazes-and-dungeons: Move a key to make a longer journey through the same dungeon.
+  maps-and-networks: Keep a network connected with one extra wire.
+  collections: Join two groups of words by adding a single word.
+  puzzles: Can the goat stay on the far bank after its first crossing?
 ---
 
 # Make it: a maze or puzzle of your own
 
-This series searched a list, sorted one, walked a folder tree, found
-the shortest way across a map, and made change three ways. Now you
-design a maze or a puzzle of your own, and the computer solves it. The
-idea that makes this possible comes from [Graph search: the shortest
-way there](tutorial:the-shortest-way-there). If you can list the
-positions of a puzzle, and the moves from each one, then the puzzle is
-a map. Breadth-first search finds the fewest moves to the goal.
+How could we make a puzzle take more moves to solve without making
+the map any bigger?
+
+We’ll try a number puzzle together. Then you can design your own and
+test a change to the rules or the map. The same
+[breadth-first search](tutorial:the-shortest-way-there) can find a
+shortest route through a dungeon or a shortest chain of words. The
+part we get to decide is what counts as a move.
 
 ## A first step
 
-A *state* is everything you need to know about a puzzle at one moment.
-In this first puzzle, the state is one number. You start at 1, and
-each move either adds 1 or doubles the number. The goal is 10.
+We start at 1. Each move adds 1 or doubles the current number.
+The aim is to reach 10 in as few moves as possible.
+
+A *state* records what we need to know about the puzzle at a given
+moment. Here the current number tells us everything we need. For
+instance, from 3 we can go to 4 or 6, however we got to 3.
+
+Before running the cell, you might try to beat the route through
+2, 3, 4 and 5, followed by a jump to 10.
 
 ```python exec
 id: a-first-step-1
@@ -66,40 +73,48 @@ type: number
 How many moves does the shortest way from 1 to 10 take?
 ```
 
-Four: 1, 2, 4, 5, 10. The search found 15 states before it reached 10.
+<details class="dl-answer"><summary>Checking the shortest route</summary>
 
-`solve` is the breadth-first search from the graph search page, with
-two changes. First, it does not need the whole map before it starts.
-`moves` and `is_goal` are functions, given to `solve` like any other
-value, and `solve` calls them when it needs them. It calls
-`moves(state)` to find the neighbours of a state only when the search
-reaches that state. This puzzle needs that, because its map has no
-end: from any number, you can always add 1 again. A map written out
-first, as a dictionary, could never be finished. Second, `solve` stops
-as soon as it takes a goal from the list, and returns the way there.
+Even doubling every time only gets us to 8 in three moves. The route
+`[1, 2, 4, 5, 10]` takes four moves. The list includes our starting
+number, so we subtract 1 from its length.
 
-Every puzzle on this page uses the same `solve`. What changes is what a
-state is, which moves are allowed, and what counts as the goal.
+</details>
+
+Why does the program also print `states found: 15`? The search
+keeps a queue called `to_visit`. Each new number joins the back.
+`pop(0)` takes the one at the front, so we reach every state one
+move away before we take a second step.
+
+`came_from` records each number when we first discover it, including
+the start. By the time 10 reaches the front, the queue already holds
+other numbers. The count includes those too. We can trace the route
+back from 10 by looking up which number led to each new one.
+
+The map of numbers goes on forever. We can pass two functions to
+`solve` and build only the part we need. `add_one_or_double` lists the
+next states and `is_ten` tells us when we’ve reached the goal.
 
 ## Make it yours
 
+The first cell defines `solve`, so we’ll need to run it before trying
+a world. You can adapt one of the puzzles below or invent a different
+one. A useful first test is to change one detail and compare the two
+runs.
+
 <div class="dl-world" data-world="mazes-and-dungeons">
 
-A dungeon with a locked door. `S` is the start and `T` is the
-treasure. `K` is a key, and `D` is a door that opens only for somebody
-who holds the key. The treasure is behind the door.
+Starting at `S`, we can move one square up, down, left or right.
+A dot marks open floor and `#` marks a wall. We need the key `K`
+to pass through the door `D` on the way to the treasure `T`.
 
-Now the square you stand on is not enough to say where you are in the
-puzzle. The state is the square *and* whether you hold the key. So one
-square can be two different states: with the key, and without it.
+A square we’ve already visited might be worth another visit once we
+have the key. So the state records the row, the column and whether
+we have the key.
 
-Some questions your puzzle could answer:
-
-- How many steps does the shortest way take? How many of them are
-  spent fetching the key?
-- If you add a second key and a second door, how many states do you
-  expect the search to find? Say a number first, then run it.
-- Can you design a small dungeon with a very long shortest way?
+After the first run, try moving the key to the other end of the bottom
+row by replacing `K.........` with `.........K`. How many extra steps
+will the journey take?
 
 ```python exec
 id: make-it-yours-1--mazes-and-dungeons
@@ -153,27 +168,50 @@ for row in picture:
     print("".join(row))
 ```
 
+<details class="dl-hint"><summary>Why are there fewer stars than steps?</summary>
+
+A star marks a patch of floor even if we cross the same patch twice.
+The letters stay in place. Adding `print(way)` at the end of the cell
+lets us follow the journey one step at a time.
+
+</details>
+
+<details class="dl-answer"><summary>Comparing the two journeys</summary>
+
+The shortest route grows from 17 steps to 31. From the third square
+on the bottom row we now need seven more steps to the right and seven
+back. On the return trip the last part of the state has changed from
+`False` to `True`.
+
+Both searches find 62 states. The length of a route alone tells us
+little about how many other possibilities the search explored.
+
+</details>
+
+Can you make the shortest route longer than 31 steps on this grid? Keep the rows the same
+length and leave a route to the treasure that requires the key.
+If a shorter route bypasses the key, the line that looks for the
+first `True` in the route will fail.
+For a second, independent lock, what else would the state need to
+record? All the doors marked `D` currently accept the same key.
+
 </div>
 
 <div class="dl-world" data-world="maps-and-networks">
 
-A network of computers in a college. Each wire joins two computers,
-and a message can travel along a wire in either direction. One step
-along a wire is called a *hop*. The puzzle is to find which computer,
-if it broke, would cut the network in two.
+The canteen has just one connection to the rest of the college.
+If the workshop computer fails, the canteen loses contact with every
+other computer. Can one extra wire keep the remaining computers
+connected no matter which single computer fails?
 
-To answer it, the cell breaks each computer in turn, and searches from
-one of the others. The goal is never reached, so the search finds
-every computer it can, and then stops. If it finds fewer than all of
-them, some computers can no longer reach each other.
+Each pair in `wires` is a connection we can use in either direction.
+Following one wire is a *hop*. The first search counts hops from the
+front desk to the canteen.
 
-Some questions your puzzle could answer:
-
-- Which computers would cut the network in two? Can you add one wire,
-  so that no single broken computer can do that?
-- Which two computers are furthest apart, in hops?
-- What would a network of your own look like: the rooms of a house,
-  the stops on a bus route, the computers in your home?
+The loop then leaves out one computer at a time. With `never` as the
+goal test, `solve` keeps going until the queue is empty. A warning
+tells us how many other working computers the starting computer
+can’t reach.
 
 ```python exec
 id: make-it-yours-1--maps-and-networks
@@ -223,24 +261,33 @@ for broken in network:
               len(others) - reached, "of the others")
 ```
 
+The first run gives three warnings. Where could the other end of a
+new wire from the canteen go? You can add a pair to `wires` and run
+the cell again. A shorter route to the canteen might still leave
+some computers cut off. Which warnings disappear?
+
+<details class="dl-answer"><summary>One way to check a repair</summary>
+
+Adding `("library", "canteen")` gives a two-hop route from the front
+desk and no warnings. If `lab-1` or `server-room` fails, messages can
+travel between the two sides through the canteen. If the workshop
+computer fails, the canteen still has its link to the library.
+
+A wire from the studio to the canteen would also solve the workshop
+problem. Which failures would still separate the network?
+
+</details>
+
 </div>
 
 <div class="dl-world" data-world="collections">
 
-In 1879, Lewis Carroll, who wrote *Alice's Adventures in Wonderland*,
-published a word puzzle he called Doublets. You turn one word into
-another, one letter at a time, and every step must be a real word. His
-first example turned HEAD into TAIL. Here the collection is a small
-word list. Two words are neighbours when they differ in exactly one
-letter.
+In the word puzzle *Doublets*, each move changes one letter and
+leaves us with another word. Here the list decides which words we
+can use. For example, `head` can become `heal` in one move.
 
-Some questions your puzzle could answer:
-
-- Can the search get from `head` to `warm`? If not, which one word,
-  added to the list, would join them?
-- Which word in the list is furthest from `head`?
-- Can you make a word list of your own, with five-letter words, or
-  words in another language you know?
+How short a chain can you find from `head` to `tail`? The first and
+last words differ in all four places. Can we manage in four moves?
 
 ```python exec
 id: make-it-yours-1--collections
@@ -272,34 +319,56 @@ print("the chain:", ", ".join(way))
 print("steps:", len(way) - 1)
 ```
 
-The search finds a chain of five steps. Carroll's own chain was head,
-heal, teal, tell, tall, tail: also five steps, but a different chain.
-There can be more than one shortest way. Breadth-first search gives the
-first one it reaches, and which one that is depends on the order of the
-word list.
+<details class="dl-answer"><summary>Testing the four-move idea</summary>
+
+A four-move chain would have to put a letter into its final place on
+every move. The first word after `head` would have to be `tead`,
+`haad`, `heid` or `heal`. Only `heal` is available. From there we’d
+need `teal`, `haal` or `heil`. Only `teal` is in the list, and neither
+`taal` nor `teil` is available next.
+
+The search finds `head, heal, hell, hall, hail, tail`. The chain
+`head, heal, teal, tell, tall, tail` also takes five moves. Reversing
+the word list with `words.reverse()` just after `.split()` on a new
+line lets us see how the search breaks a tie.
+
+</details>
+
+For a different challenge, can you join `head` to `warm` by adding
+one word? Keep the original chain and try this extra line at the
+end of the cell.
+
+`print(solve("head", next_words, lambda word: word == "warm"))`
+
+The last part is a short function that tests whether we’ve reached
+`warm`. With the original list, `(None, 29)` means the search ran out
+of neighbours to try after finding 29 words.
+
+<details class="dl-hint"><summary>Looking for a bridge</summary>
+
+We can already reach `held`, and `cold` leads to `cord`, `card`,
+`ward` and `warm`. Which word could sit between `held` and `cold`?
+
+</details>
+
+For your own chain, you can use another language or word length.
+Keep every word the same length, including the start and goal.
 
 </div>
 
 <div class="dl-world" data-world="puzzles">
 
-A farmer must take a wolf, a goat and a cabbage across a river. The
-boat holds the farmer and one more. If the farmer is not there, the
-wolf eats the goat, and the goat eats the cabbage. This puzzle is more
-than 1,000 years old.
+A farmer needs to take a wolf, a goat and a cabbage across a river.
+The farmer can cross alone or take one passenger from the same bank.
+On either bank, a wolf left with a goat will eat the goat, and a goat
+left with a cabbage will eat the cabbage, unless the farmer is there.
 
-A state says which bank each of the four is on: `0` for the near bank,
-and `1` for the far bank. A move is the farmer crossing, alone or with
-one passenger from the same bank. A move is allowed only if nobody is
-eaten afterwards.
+We can start by taking the goat across. Could the goat stay on the
+far bank for the rest of the journey?
 
-Some questions your puzzle could answer:
-
-- What if the boat holds the farmer and two more? Is the puzzle still
-  a puzzle?
-- With four on the bank there are 16 possible states. How many would
-  there be with a fifth passenger, and how many does the search find?
-- Can you invent new rules, or a new danger, and still find a way
-  across?
+Each state lists the positions of the farmer, wolf, goat and cabbage,
+in that order. A 0 means the near bank and a 1 the far bank. After
+the first crossing the state is `(1, 0, 1, 0)`.
 
 ```python exec
 id: make-it-yours-1--puzzles
@@ -343,48 +412,84 @@ for state in way:
     print("near:", near, "far:", far)
 ```
 
-The loop in `crossings` starts at `i = 0`, the farmer. For that one,
-both lines set `new[0]`, to the same value, so the farmer crosses
-alone.
+The first line of bank positions shows the start. Each following
+line shows the result of one crossing. Look for the journey where
+the goat comes back. Who would be left together if the farmer
+returned alone instead?
+
+<details class="dl-hint"><summary>How does the farmer travel alone?</summary>
+
+When `i` is zero, both assignments read the farmer’s original position
+from `state` and write the same new position to `new[0]`. Only the
+farmer changes banks.
+
+</details>
+
+Suppose the cabbage is now in a goat-proof box. You can put a `#`
+at the start of the `if goat == cabbage` line and its `return False`
+line. Before running the cell again, predict what will happen to
+the number of crossings and the number of states found.
+
+<details class="dl-answer"><summary>Comparing the two sets of rules</summary>
+
+The shortest journey drops from seven crossings to five. We can now
+leave the goat with the cabbage, so the search has more safe choices.
+The number of states found rises from 10 to 12.
+
+</details>
+
+What would change if the boat could carry two passengers as well
+as the farmer? Which pairs would `crossings` need to consider?
 
 </div>
 
 ## How big is your puzzle?
 
-Every search on this page prints how many states it found. That count
-is the work the search did.
+In the river puzzle we keep track of the farmer, a wolf, a goat
+and a cabbage. Each can be on either bank.
+There are 2 × 2 × 2 × 2 = 16 ways to place them. The original rules
+exclude six of those arrangements, including any where the goat
+is alone with the cabbage.
 
-A state with more parts can have many more states. In the dungeon,
-every square can be reached with the key or without it, so one key can
-double the number of states. A second key can double it again, and ten
-keys can multiply it by 1,024. On the river, each of the four can be on
-either bank: 2 × 2 × 2 × 2 = 16 possible states. A fifth passenger
-makes 32. This is the same *exponential* growth as brute force on
-[Making change](tutorial:three-ways-to-make-change#how-the-work-grows):
-each thing you add multiplies the work.
+An extra traveller doubles the number of possible arrangements to
+32. In a dungeon, each key we can carry independently doubles the
+number of ways to describe what we’re carrying. Ten keys give us
+1,024 combinations per square. This is the *exponential* growth we
+met in [Making change](tutorial:three-ways-to-make-change#how-the-work-grows).
 
-Before you make your puzzle bigger, say how many states you expect the
-search to find. Then run it, and compare.
+For your puzzle, can you put an upper limit on the number of states?
+Compare your estimate with the second value returned by `solve`.
+In the network, you can add `print(broken, reached)` inside the loop
+just after the call to `solve`. The count includes the starting state.
+Checking the neighbours of a busy junction can take more work than
+checking a dead end, even though each counts as one state.
 
 ## If you want more
 
-- Can you make a puzzle with no way to the goal? What does `solve`
-  return, and how many states does it find before it stops?
-- Change `pop(0)` to `pop()` in `solve`. Does it still find a way? Is
-  the way still a shortest one?
-- In the first step, the fewest moves from 1 to 100 is 8. Can you find
-  them by working backwards from 100, halving when you can and taking
-  away 1 when you cannot? Does that always give the fewest moves?
+- **An impossible goal.** On a finite map, try cutting off the goal.
+  Print the result of `solve` directly in place of the call and the
+  lines that use the route. When no route exists, the first value
+  is `None`, so there’s no list to measure or draw.
+- **A different search order.** On paper, imagine taking the newest
+  number from the queue with `pop()`. We’d keep doubling forever,
+  missing 10. For a finite experiment, copy just the definition of
+  `solve` to the top of the dungeon or word cell, ending with
+  `return None, len(came_from)`. Change `pop(0)` to `pop()` in the
+  copy only. Is the new route still as short? To go back to
+  breadth-first search, remove the copy and run the first cell again.
+- **Working backwards.** Starting at 100, halve an even number or
+  subtract 1 from an odd number until you reach 1. Can you match the
+  eight moves of a shortest route? How could you test whether the
+  backwards rule always gives a shortest route for positive whole
+  numbers?
 
 ## Show somebody
 
-Show your puzzle to somebody, or write a few lines for yourself:
-
-- What is your puzzle, and what is a state in it?
-- How many moves does the shortest way take, and how many states did
-  the search find?
-- Which page of this series did each part of your code come from?
-- If somebody gave you another hour, what would you add?
+You could offer someone your puzzle to try or keep a record of your
+own experiment. A pair of runs can tell the story. What did you change,
+what stayed the same and how do the rules explain the difference?
+Include enough detail about a state and a legal move for someone else
+to try a different idea.
 
 ## Where to read more
 
