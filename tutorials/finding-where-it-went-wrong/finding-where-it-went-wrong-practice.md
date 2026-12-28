@@ -2,24 +2,30 @@
 title: "Debugging: from a report to the line that caused it — Practice"
 practice_for: finding-where-it-went-wrong
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.28.1
 ---
 
 # Debugging: from a report to the line that caused it — Practice
 
-This page has four more reports, two questions to think about, and one
-problem you have not met before. Three of the bugs use ideas from earlier pages, and each
-one says which page. Try each problem before you open anything under it.
+A program can pass a test for the wrong reason. What could we try
+next to find out?
 
-Keep a log for every bug, as on the tutorial page: a guess, a test, and
-what happened.
+You can start with any of the four reports. The comment lines in
+each investigation give you space for a guess, a test and what
+happened. For the last puzzle you’ll design a way to count paths
+and test the answer yourself.
 
 ## 1. One pixel, a whole column
 
-From *Comprehensions, grids and aliasing*.
+**Report.** Only the top middle pixel should light up. The whole
+middle column lights up instead.
 
-> "I made a grid of dark pixels, three by three, and lit the pixel at row
-> 0, column 1. A whole column lit up."
+Here 0 means dark and 1 means lit. The first index selects a row
+and the second selects a column, both counting from 0. What would
+you expect if we also lit the bottom right pixel?
+
+[Comprehensions, grids and aliasing](tutorial:comprehensions-and-grids)
+looks at how we build rows.
 
 ```python exec
 id: one-pixel-a-whole-column-1
@@ -35,8 +41,8 @@ for row in grid:
 ```
 
 ```hint
-How many different lists are inside `grid`? Can you change `grid[2][2]`
-and print the grid again?
+Try `print(grid[0] is grid[2])`. Are the two rows separate lists
+with matching values, or are we looking at the same list twice?
 ```
 
 ```inputs
@@ -50,19 +56,24 @@ grid[0][1] = 1
 for row in grid:
     print(row)
 ---
-`[[0] * 3] * 3` makes one row, and puts the same row in the grid three
-times. There is only one row to change, so every row shows the change. A
-comprehension runs `[0] * 3` once for each row, so it makes three
-different rows.
+The outer `* 3` repeats a reference to the same row three times.
+Changing that row shows up in all three places. The comprehension
+builds a fresh list on each pass.
+
+With the repair, adding `grid[2][2] = 1` before the printing loop
+lights the bottom right pixel and leaves the middle row dark.
 ```
 
 ## 2. Every period counts once
 
-From *Dictionaries: looking things up by name*.
+**Report.** A museum list includes fossils from three geological
+periods. The program returns just `{'Cretaceous': 1}`. Three fossils
+belong to that period.
 
-> "I counted the fossils in the museum by the period they come from. There
-> are three Cretaceous fossils, and the program shows only
-> `{'Cretaceous': 1}`. The other periods are missing."
+We could move a Jurassic fossil to the end or try a list with just
+one fossil. Which test would tell us more about the missing periods?
+
+The program uses a dictionary to keep a count for each period.
 
 ```python exec
 id: every-period-counts-once-1
@@ -83,8 +94,8 @@ print(count_periods(fossils))
 ```
 
 ```hint
-Can you print `counts` inside the loop, after each fossil? What happens to
-it each time round?
+Try `print(counts)` just after the count changes, inside the loop.
+When the second Jurassic fossil arrives, what has become of the first?
 ```
 
 ```inputs
@@ -102,19 +113,24 @@ def count_periods(periods):
 
 print(count_periods(fossils))
 ---
-`counts = {}` was inside the loop, so a new, empty dictionary was made for
-every fossil. Only the last fossil was left in it. Made once, before the
-loop, the dictionary keeps every count.
+Each pass starts with an empty dictionary, so only the last fossil
+survives. Putting a Jurassic fossil last changes which period
+appears. A single fossil gives the expected result either way.
 
-The empty list shows one more difference. With `counts = {}` inside the
-loop, the line never runs, and `return counts` stops with an error.
+Moving `counts = {}` before the loop also gives us an answer for
+an empty list. The original function skips the loop and tries to
+return a local variable that has no value, raising `UnboundLocalError`.
+The repaired function returns `{}`.
 ```
 
 ## 3. Heads every time
 
-From *Random numbers: pseudo-random numbers and seeds*.
+**Report.** Changing the seed can turn a whole row of heads into
+a whole row of tails. We want to replay a ten-flip experiment and
+still let the coin vary from one flip to the next.
 
-> "My coin lands heads every single time. I flipped it ten times."
+A [seed](tutorial:leaving-it-to-chance) lets us return to a starting
+point in the sequence. Where does this program start again?
 
 ```python exec
 id: heads-every-time-1
@@ -135,19 +151,20 @@ print(flips)
 ```predict
 type: choice
 
-Before you run it: what will the ten flips be?
+What will the ten flips look like when we run the cell twice?
 
 - A mix of heads and tails, different on every run
-  - `random.choice` picks at random each time.
+  - Each call makes a choice. Which line runs immediately before each choice?
 - A mix of heads and tails, the same on every run
-  - The seed makes the whole list repeat.
+  - Setting the seed once before the loop would replay the whole sequence. Where is the seed set here?
 - Ten of the same
   - Where the seed is set may matter.
 ```
 
 ```hint
-What does `random.seed(42)` do to the numbers that come after it? How many
-times does it run here?
+Try changing 42 to 0 without moving the line. Compare the first
+flip with the other nine. Now try setting the seed just once,
+before the loop.
 ```
 
 ```inputs
@@ -165,19 +182,26 @@ for flip in range(10):
 
 print(flips)
 ---
-A seed sets where the random numbers start. Set inside the loop, it returns
-to the same start before every flip, so every flip is the first flip.
-Set once, before the loop, it lets the flips continue from that start.
-With seed 42, the ten flips have eight heads and two tails.
+Setting the seed inside the loop repeats the first choice ten
+times. Here seed 42 gives ten heads and seed 0 gives ten tails.
+
+With `random.seed(42)` before the loop, Python makes ten successive
+choices. We get eight heads and two tails, in the same order each
+time we run the cell. Even a fair coin can land heads ten times.
+The clue here is the restart before every flip.
 ```
 
 ## 4. A cipher that crashes
 
-> "My Caesar cipher works on `hello`. On a longer sentence, it stops with
-> `IndexError: string index out of range`. The error does not say which
-> letter."
+**Report.** A shift of three turns `hello` into `khoor`. A longer
+sentence stops the program with `IndexError: string index out of range`.
 
-The cipher moves each letter a number of places along the alphabet.
+The rule moves each lower-case letter three places along the alphabet,
+wrapping back to `a` after `z`. Spaces stay in place. Does the length
+of the sentence explain the error?
+
+Run the first cell to define `alphabet` and `shift`. Those definitions
+are available to the next cell even after the error.
 
 ```python exec
 id: a-cipher-that-crashes-1
@@ -197,7 +221,10 @@ print(shift("hello", 3))
 print(shift("the quick brown fox jumps over the lazy dog", 3))
 ```
 
-Can you find the smallest text that still crashes? Then fix `shift`.
+The second cell gives us a shorter test. Can you reduce the text to
+one letter that still triggers the error? Try its neighbour too.
+To test a repair, you can copy the function into this second cell
+above the call and edit the copy.
 
 ```python exec
 id: a-cipher-that-crashes-2
@@ -209,8 +236,9 @@ print(shift("the quick brown fox", 3))
 ```
 
 ```hint
-Cut the sentence in half. Which half still crashes? Then cut that half in
-half, until one letter is left.
+Try each half of `"the quick brown fox"` separately. Keep a half
+that fails and repeat. Which index would the program need for the
+last letter in `"fox"`?
 ```
 
 ```inputs
@@ -231,63 +259,73 @@ def shift(text, steps):
             coded = coded + letter
     return coded
 ---
-The smallest text that crashes is one letter: `x`, `y` or `z`. The
-position of `x` is 23, and 23 + 3 is 26, past the last index, 25. `% 26`
-takes the remainder after dividing by 26, so 26 becomes 0, the index of
-`a`. The alphabet goes round in a circle.
+With a shift of three, `w` reaches `z`. The next letter, `x`, has
+index 23, and 23 + 3 gives 26. The last index is 25. Any one of
+`x`, `y` or `z` exposes the fault.
+
+`% 26` gives the remainder after division by 26. The indices
+26, 27 and 28 wrap round to 0, 1 and 2, so `xyz` becomes `abc`.
+A shift of 26 takes every letter back to its starting point.
 ```
 
 ## 5. Symptom or cause?
 
-**a.** A web page shows a total that is always 3 too high. Somebody adds
-`- 3` to the line that prints the total. Is that a fix for the symptom, or
-for the cause? What could go wrong next month?
+**a.** A table with three rows shows a total 3 too high. Subtracting
+3 just before printing makes the total look right. How could a fourth
+row help us decide whether to keep the change?
 
-<details class="dl-answer"><summary>one way through it</summary>
+<details class="dl-answer"><summary>Two explanations to test</summary>
 
-It is a fix for the symptom. The total now looks right, and the cause, the
-line that adds 3 too many, is still there. For example, somebody adds a new
-item, and the extra 3 becomes 4. Then the `- 3` makes the total wrong
-again, and it hides where the real mistake is.
+Perhaps the program adds 3 once, or perhaps it adds 1 for every
+row. Both fit the first report. With four rows the first mistake
+would still add 3 and the second would add 4.
+
+Subtracting 3 hides the symptom in the original table. Comparing
+the running total with a hand calculation after each row could
+show where the extra amount enters the calculation.
 
 </details>
 
-**b.** In the tutorial, the dungeon game crashed only sometimes. Why did a
-seed help, before we fixed anything?
+**b.** A dungeon game sometimes tries to use a room index outside
+the list. A particular seed brings the error back on turn four.
+After a change the same five turns finish. What have we learnt,
+and what would you check next?
 
-<details class="dl-answer"><summary>one way through it</summary>
+<details class="dl-answer"><summary>What one replay can tell us</summary>
 
-With a seed, the program makes the same "random" numbers on every run. So
-the crash happened every time, at the same turn. So with the seed, when
-the crash stopped, we knew the fix had stopped it, and not luck.
+The original fault was repeatable. The revised game gets through
+that test with the same starting seed. Other sequences might still
+fail, and a game that never stops could still favour one room.
+We can check which indices the new rule allows and how many ways
+each room can be picked.
 
 </details>
 
 ## 6. A problem nobody has shown you
 
-This one has no bug. It is a problem you have not met, and the steps for
-it are like the steps for a bug.
+A dungeon has four rows of four rooms. We start at the top left
+and head for the treasure at the bottom right. Each move takes us
+one room to the right or one room down.
 
-A dungeon is a square of rooms, four rooms by four. You start in the room
-at the top left. The treasure is in the room at the bottom right. From any
-room, you can go one room to the right, or one room down. You cannot go
-left or up.
+Every route takes six moves. A dungeon with three rows of five
+rooms also takes six moves to cross. **Do the two dungeons have
+the same number of routes?**
 
-How many different paths reach the treasure?
+Two routes are different if the moves come in a different order.
+You could start with a sketch or write a sequence like `RRRDDD`
+for three moves right followed by three down.
 
-Before you do anything else, write a guess in the cell.
+For a smaller case, try a two-by-two dungeon. In a single room
+we’re already at the treasure, so we count one route with no moves.
+How many routes can you find on a three-by-three grid?
 
-**What is the question asking?** What counts as a different path? Is
-right, right, right, down, down, down the same path as down, down, down,
-right, right, right?
+One way to make a plan is to choose a room and look at the last
+move into it. Which rooms could we have come from?
 
-**What about smaller dungeons?** How many paths are there in a dungeon of
-one room? Of two rooms by two? Of three by three? Draw them, or list the
-moves.
-
-**Is there a plan?** Pick any room. From which rooms can you arrive in
-it? How many paths reach it, if you know how many reach those
-rooms?
+The cell defines `paths` but doesn’t call it. You can replace
+`...` with your own method and try `print(paths(4, 4))` on a new
+line outside the function. **Compare with a solution** includes
+both six-move dungeons.
 
 ```python exec
 id: a-problem-nobody-has-shown-you-1
@@ -298,25 +336,23 @@ def paths(rows, columns):
 ```
 
 ```hint
-Every room in the top row has only one path to it: go right all the way.
-Every room in the left column has only one path too: go down all the
-way. What about the room
-at row 1, column 1?
+Every room along the top row has one route from the start. The
+same goes for the left column. At row 1, column 1, how many routes
+arrive from above and how many from the left?
 ```
 
 ```hint
 after: 8 runs
-title: some steps
-1. Make a grid of counts, one for each room, all 1 to start with:
-   `counts = [[1] * columns for row in range(rows)]`.
-2. For every room not in the top row or the left column, its count is the
-   count of the room above plus the count of the room to the left.
-3. Visit the rooms row by row, from the top, so the rooms above and
-   to the left always have their counts already.
-4. The answer is the count in the bottom-right room.
+title: Building a table of routes
+1. Give each room a count of 1 to begin with.
+   `counts = [[1] * columns for row in range(rows)]` makes separate rows.
+2. Keep the top row and left column as they are. For every other room,
+   add the counts of the rooms immediately above and to the left.
+3. Working across each row from the top down means both counts will
+   be ready when you need them.
+4. Return the count in the bottom right room.
 
-**Think about:** does your answer for three by three match the paths you
-listed by hand?
+Can you check the three-by-three result against your sketch?
 ```
 
 ```inputs
@@ -335,18 +371,25 @@ def paths(rows, columns):
             counts[row][column] = counts[row - 1][column] + counts[row][column - 1]
     return counts[rows - 1][columns - 1]
 ---
-Four by four has 20 paths. The small dungeons give 1, 2 and 6, and the
-next two squares give 70 and 252.
+The square dungeons with sides of 1, 2, 3 and 4 rooms give 1, 2,
+6 and 20 routes. Each route into an interior room arrives either
+from above or from the left. Adding the two counts includes every
+route once.
 
-Each path has three moves right and three moves down, in some order.
+The three-by-five dungeon has 15 routes. We can check without a grid.
+Choose which two of the six moves go down. There are six choices for
+one slot and five for the other. We’ve counted each pair twice, so
+there are 6 × 5 ÷ 2 = 15 pairs. In the four-by-four dungeon we need
+three downward moves instead.
 ```
 
-**Now look back.** Does your answer for three by three match what you
-found by hand? Would the same plan work for a dungeon with a wall in one
-room?
+**One room closes.** Suppose we block the room at row 1, column 1
+in the four-by-four dungeon, counting from 0. How many routes do
+we lose? You might give the blocked room a count of zero, or count
+the routes that used to pass through it.
 
-You used four steps: you made sure you understood the question, you made a
-plan, you followed the plan, and you looked back at the answer. The
-mathematician George Pólya wrote these four steps down in 1945, in a book
-called *How to Solve It*. Trying smaller cases was part of the plan, in the
-same way that the smallest example helps to find a bug.
+Trying smaller cases gave us a way to test a plan before relying
+on the result. In *How to Solve It* (1945), George Pólya describes
+four stages of problem solving. We can use them here by deciding
+what counts as a route, planning how to count, trying the method
+and looking back for an independent check.

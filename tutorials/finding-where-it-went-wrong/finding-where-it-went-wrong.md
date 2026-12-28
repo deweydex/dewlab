@@ -1,7 +1,7 @@
 ---
 title: "Debugging: from a report to the line that caused it"
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.28.1
 covers:
   a-star-goes-missing:
     covers: [CMPS-LO8]
@@ -21,29 +21,21 @@ covers:
 
 # Debugging: from a report to the line that caused it
 
-This page has nine short programs, and each one has a bug. Each program
-comes with a report from the person who found the bug. The report says
-what went wrong. It does not say why. Your job is to find the line that
-caused it, and fix it.
+A star vanishes from a list. A rocket misses the moment to drop its
+first stage. Both programs run to the end without an error message.
 
-The bugs are the kind everybody writes, beginners and experts. Finding
-them is detective work on code. A bug is a fact about a program. It is
-not a fact about the person who wrote it.
+We’ll use the missing star to try a way of **debugging**. We’ll make
+a guess about the cause, choose a test that could prove us wrong and
+use the result to decide what to change. Then you can pick a report
+to investigate.
 
-If a program stops with an error message, start with
-[Reading an error message](tutorial:reading-an-error-message). Most
-programs on this page do not stop. They run to the end and give a wrong
-answer, which is harder to find.
+If Python stops with a message, [Reading an error message](tutorial:reading-an-error-message)
+can help you find where the program stopped.
 
 ## A star goes missing
 
-Here is the first report.
-
-> "My program should list the five brightest stars in the night sky,
-> numbered from 1. Sirius is the brightest star of all, and it is
-> missing."
-
-Here is the program.
+**Report.** The list should show five stars, numbered 1 to 5.
+Sirius belongs at the top but is missing.
 
 ```python exec
 id: a-star-goes-missing-1
@@ -56,24 +48,23 @@ for number in range(1, len(stars)):
 ```predict
 type: choice
 
-Before you run it: what will the first line of the output be?
+Which line will the program print first?
 
 - 1 Sirius
-  - The loop counts from 1, and Sirius is the first star.
+  - The first label is 1. Which position does Python use for Sirius?
 - 1 Canopus
   - The loop counts from 1, and the list counts from 0.
 - 0 Sirius
-  - `range` always starts at 0.
+  - `range` starts at 0 when we leave out the starting number. Here we supplied one.
 ```
 
-It prints `1 Canopus` first, and only four stars. We can see that
-something is wrong. We cannot yet see why.
+The first line reads `1 Canopus`. The label looks right, but the
+name belongs on the second line. One possibility is that the loop
+skips the first position in the list.
 
-Before we change anything, let's write down a guess. Here is ours: *the
-loop starts one star too late.*
-
-A guess is only useful if we can test it. What number does `number` hold
-the first time round the loop? Print it and see.
+If the loop visits position 0, we’ll need another explanation.
+The next cell shows the positions in order. It uses `stars` from
+the first cell.
 
 ```python exec
 id: a-star-goes-missing-2
@@ -81,14 +72,13 @@ for number in range(1, len(stars)):
     print("number is", number)
 ```
 
-`number` is 1 the first time round, and 4 the last time. The list counts
-from 0. `stars[0]` is Sirius, and `stars[4]` is Vega. So the loop never
-visits 0, and Sirius is never printed. The test agrees with the guess, and
-it shows why.
+We get 1, 2, 3 and 4. Python uses 0 for the first position, or
+*index*, so `stars[0]` never gets a turn. The same number has been
+doing two jobs.
 
-The writer wanted the numbers on the screen to start at 1, and they made
-the loop start at 1 too. The fix keeps those two numbers apart. The loop
-visits every index, from 0, and the screen shows the index plus 1.
+We can start the index at 0 and add 1 only when we print the label.
+A useful check is to look at both ends of the new list. We want
+`1 Sirius` at the top and `5 Vega` at the bottom.
 
 ```python exec
 id: a-star-goes-missing-3
@@ -96,24 +86,24 @@ for index in range(len(stars)):
     print(index + 1, stars[index])
 ```
 
-We did three things, in order:
+A short record of the investigation is a *log*. Here’s one we
+could keep alongside the code.
 
-1. We made a **guess** about the cause.
-2. We ran a **test** that could show whether the guess was right.
-3. We looked at **what happened**, and it told us why.
-
-Written down, these three lines are a *log*. With a log, you do not test
-the same idea twice, and somebody else can see what you have already
-tried. From now on, every program on this page has a log at the top, for
-you to write.
+- **Guess.** The loop skips the first position.
+- **Test.** Print each index and look for 0.
+- **What happened.** The indices ran from 1 to 4. Starting at 0 and
+  adding 1 to the label gave us all five stars in order.
 
 ## Keeping a log
 
-> "Four players typed in their scores. The high-score table says the best
-> score is 9. I scored 30!"
+**Report.** The high-score table puts 9 ahead of 30.
 
-`input()` always returns text, even when somebody types a number. The list
-`typed` holds the four scores as `input()` returned them.
+The four scores are stored as text, just as `input()` would return
+them. Before changing the program, how could we check whether the
+quotation marks make a difference?
+
+You can use the three comment lines in the cell for your log. Python
+ignores everything after `#` on those lines.
 
 ```python exec
 id: keeping-a-log-1
@@ -127,12 +117,13 @@ best = max(typed)
 print("Best score:", best)
 ```
 
-Can you write your log, and then fix the program? A good first test
-prints something the program uses, to see if it is what you expected.
+Once you have a test, try a repair. **Compare with a solution**
+lets you check the value of `best`. A match tells us about these
+four scores. Which other scores would put your explanation to the test?
 
 ```hint
-What kind of thing is `"30"`? How does Python put two pieces of text in
-order? Try `print("30" < "9")`.
+Compare `print(max(["9", "30"]))` with `print(max([9, 30]))`.
+Which comparison does the high-score table use?
 ```
 
 ```inputs
@@ -146,29 +137,31 @@ scores = [int(score) for score in typed]
 best = max(scores)
 print("Best score:", best)
 ---
-`max` compares text by its characters, one at a time, from the left.
-`"9"` comes after `"3"`, so `"9"` is after `"30"`. `int()` turns
-each piece of text into a whole number, and then `max` compares numbers.
+`max` compares strings one character at a time from the left.
+The first difference decides the order. The digit `9` comes after
+`3`, so `"9"` comes after `"30"`. We can use `int` to turn each
+score into a whole number before comparing the scores.
 
-A log for this one might say:
-
-- Guess: `max` is choosing the wrong score.
-- Test: `print(max(["9", "30"]))`, and `print(type(typed[0]))`.
-- What happened: `max` chose `"9"`, and each score is a `str`, not an
-  `int`.
+- **Guess.** Comparing the scores as text changes which score wins.
+- **Test.** Compare `max(["9", "30"])` with `max([9, 30])`.
+- **What happened.** The first comparison gave `"9"` and the second
+  gave `30`. Converting the scores before calling `max` also gave
+  `30` for the full list.
 ```
 
 ## Four more reports
 
-Each of these has a report, a program, and a log at the top. Try each one
-before you open anything under it.
+You might start with a picture that changes unexpectedly, a fossil
+that escapes a comparison, a launch clock or a star that appears
+in the code but never on screen.
 
 ### A dimmed copy
 
-> "I made a dimmed copy of one row of my rocket sprite, for the night
-> level. Now the day level is dim too."
+**Report.** Dimming a rocket for the night level of a game also
+dims the original rocket in the day level.
 
-Each number is how bright one pixel is, from 0 (dark) to 255 (bright).
+The list represents one row of pixels in the rocket image, or
+*sprite*. Brightness runs from 0 (black) to 255 (white).
 
 ```python exec
 id: a-dimmed-copy-1
@@ -189,17 +182,18 @@ print("dimmed:", dimmed)
 ```predict
 type: choice
 
-Before you run it: what will the line `rocket:` show?
+Which values will appear after `rocket:`?
 
 - [0, 120, 255, 120, 0]
-  - The loop changes `dimmed`, not `rocket`.
+  - The loop writes to `dimmed`. Could both names refer to the same list?
 - [0, 60, 127, 60, 0]
   - `dimmed = rocket` does not make a new list.
 ```
 
 ```hint
-How many lists are there in this program? Count the times a new list is
-made, with square brackets.
+Just after `dimmed = rocket`, try `print(dimmed is rocket)`.
+`is` tells us whether two names refer to the very same object.
+Would comparing the values with `==` answer the same question?
 ```
 
 ```inputs
@@ -217,18 +211,24 @@ for i in range(len(dimmed)):
 print("rocket:", rocket)
 print("dimmed:", dimmed)
 ---
-`dimmed = rocket` gives the one list a second name. It does not make a
-copy. So the loop changes the only list there is, and both names show the
-change. `rocket[:]` makes a new list, as in
+`dimmed = rocket` gives one list two names. Changing a pixel through
+either name changes the same list. With `dimmed = rocket[:]` we get
+a new list. Just before the loop the two lists have equal values,
+but `dimmed is rocket` gives `False`.
+
+After the loop the original centre pixel stays at 255. The copy has
+127 because `// 2` rounds the quotient down. For a grid of rows,
+we’ll need to think about which lists we copy, as in
 [Comprehensions, grids and aliasing](tutorial:comprehensions-and-grids).
 ```
 
 ### The heaviest fossil
 
-> "The museum's screen says the heaviest fossil weighs 2.1 tonnes. The
-> T. rex alone weighs 8.4 tonnes."
+**Report.** A museum display gives 2.1 tonnes as the greatest mass
+in a collection that includes a fossil weighing 8.4 tonnes.
 
-The masses below are made up.
+These masses are invented. If we put the heaviest fossil first,
+should the answer change? You can try both orders in the same cell.
 
 ```python exec
 id: the-heaviest-fossil-1
@@ -247,8 +247,8 @@ print(heaviest([2.1, 8.4, 6.5, 1.2]))
 ```
 
 ```hint
-How many times does the loop go round before the function returns? Can
-you put a `print` inside the loop to count?
+Try `print(mass)` just inside the loop, before the `if`. Which
+masses does the function actually compare before returning?
 ```
 
 ```inputs
@@ -267,20 +267,20 @@ def heaviest(masses):
 
 print(heaviest([2.1, 8.4, 6.5, 1.2]))
 ---
-`return best` was indented one step too far, so it was inside the loop.
-`return` ends the function at once, so the loop stopped after the first
-fossil. When we move it out one step, it runs once, after the loop has
-looked at every fossil.
+The original `return best` ends the function on the first pass
+through the loop. Moving that line back one level lets the loop
+compare every mass before the function returns.
 
-The bug hides when the heaviest fossil comes first in the list. A test on
-that list alone gives the right answer.
+Putting 8.4 first hides the fault. The same two masses in the
+opposite order expose it. Both versions assume the list contains
+at least one fossil.
 ```
 
 ### Stage separation
 
-> "Our rocket drops its first stage 2.5 minutes after launch. The
-> simulation goes one tenth of a minute at a time, and it never drops
-> the stage."
+**Report.** In a launch simulation, the first stage should separate
+2.5 minutes after launch. The clock advances by a tenth of a minute
+at a time. After 50 updates the rocket still has both stages.
 
 ```python exec
 id: stage-separation-1
@@ -303,17 +303,17 @@ print("Separated:", separated)
 ```predict
 type: choice
 
-Before you run it: will the line "First stage away" appear?
+Will the program print a line beginning with "First stage away"?
 
 - Yes, once
-  - 25 steps of 0.1 make 2.5.
+  - On paper 25 tenths make 2.5. How close does the clock get?
 - No
-  - Adding 0.1 so many times may change something.
+  - Look at the stored time just after the 25th addition.
 ```
 
 ```hint
-What is `time` after each step? Print it inside the loop, and look at the
-steps near 2.5.
+Try `print(step + 1, time)` immediately after the addition, inside
+the loop. Compare updates 24, 25 and 26 with the time in the test.
 ```
 
 ```inputs
@@ -332,29 +332,34 @@ for step in range(50):
 
 print("Separated:", separated)
 ---
-After 25 steps, `time` is `2.500000000000001`, not `2.5`. A computer
-stores 0.1 very nearly, but not exactly, and the 25 small differences grow
-into a bigger one.
-`==` asks whether two numbers are exactly the same, so it is never true
-here. `round(time, 1)` rounds the time to one decimal place, so `==`
-compares 2.5 with 2.5.
+After 25 additions the clock reads `2.500000000000001`. Python’s
+binary floating-point numbers can represent 2.5 exactly. They can
+only approximate 0.1, and each addition can introduce rounding.
+Here the clock goes straight past the value required by `==`.
 
-Another way is to count whole steps, which are stored exactly:
-`if step == 24`. `step` counts from 0, so step 24 is the 25th step.
+Our simulation works in tenths of a minute, so we compare the time
+rounded to one decimal place with 2.5. The message still prints
+`2.500000000000001` because `round` leaves `time` unchanged.
+
+Another option for this fixed timetable is `if step == 24`. The loop
+counts from 0. How many times would the message appear if we used
+`time >= 2.5` instead, with no other changes?
 ```
 
 ### A star that was added
 
-This one has two cells. The writer ran the first cell, and later wrote
-the second.
+**Report.** The same loop sometimes prints four stars and sometimes
+stops with a `NameError`. Neither run prints Deneb.
+
+Let’s compare two starting conditions. This first cell
+creates the original list. Let’s run it before trying the new list.
 
 ```python exec
 id: a-star-that-was-added-1
 bright = ["Sirius", "Canopus", "Arcturus", "Vega"]
 ```
 
-> "I made a new list with Deneb added, and ran it. Deneb is not printed.
-> And when my friend runs my new cell, it stops with an error."
+Now run the next cell. The new list includes Deneb.
 
 ```python exec
 id: a-star-that-was-added-2
@@ -368,13 +373,13 @@ for star in bright:
     print(star)
 ```
 
-Run both cells, in order. Can you find why Deneb is missing, and why the
-friend sees an error?
+For the second test, reload the page and run **only** the cell
+containing Deneb. Reloading keeps your saved code but starts a fresh
+Python session. Which name does Python ask about?
 
 ```hint
-Which list does the loop use? What would happen in a Python that has never
-run the first cell? Reloading the page starts Python again, fresh, and
-keeps the code you have saved.
+Compare the name immediately before `=` with the name after `in`.
+Which one did the first cell supply?
 ```
 
 ```inputs
@@ -387,27 +392,31 @@ bright_stars = ["Sirius", "Canopus", "Arcturus", "Vega", "Deneb"]
 for star in bright_stars:
     print(star)
 ---
-The loop still uses the old name, `bright`. Python keeps every name a cell
-makes, until the page is reloaded. So `bright` is still there, from the
-first cell, with only four stars in it.
+The first cell defined `bright`, so the original loop printed the
+four entries in that older list. In a fresh session the second cell
+defines only `bright_stars`. Looking up `bright` raises a `NameError`.
 
-The friend never ran the first cell, so for them `bright` does not exist,
-and the loop stops with a `NameError`. The same code gave two different
-results, because the two Pythons remembered different things.
+Changing the loop to use `bright_stars` prints all five names in
+either session. Both versions create the same five-item list, so
+comparing `bright_stars` alone misses the bug. Check the printed
+names too.
 ```
 
-When code works for you and fails for somebody else, an old name is often
-the cause. The small ⋯ button beside Run opens "Run this cell and all
-above". After a reload, it runs every cell above from the top, the way
-somebody new would.
+The ⋯ menu beside Run offers **Run this cell and all above**.
+That option restarts Python and runs the earlier cells too. Here
+the earlier cell brings `bright` back, hiding the missing name.
 
 ## Checking halfway
 
-> "The table says light from the Sun takes 0.0083 minutes to reach the
-> Earth. That is half a second. I read that it takes about 8 minutes."
+**Report.** A table puts the travel time for sunlight to reach Earth
+at about half a second. We’d expect about eight minutes.
 
-This program has four stages. Each stage is a small function, and each
-gives its result to the next.
+The program reads a name and a distance in millions of kilometres,
+converts the distance to kilometres, calculates the travel time in
+seconds and finally converts seconds to minutes.
+
+We can check the result halfway through. What distance in kilometres
+should we have after the first two stages for `Earth 149.6`?
 
 ```python exec
 id: checking-halfway-1
@@ -432,32 +441,31 @@ name, millions = read_distance("Earth 149.6")
 print(name, to_minutes(light_seconds(to_km(millions))))
 ```
 
-The Earth is 149.6 million km from the Sun. The bug could be in any of the
-four stages. We could check them one at a time, from the top. There is a
-quicker way. We check the middle first.
+The program prints about 0.0083 minutes. To see the distance
+the program actually uses, you can add `print(to_km(millions))`
+just before the final `print` and run the cell again.
 
-What should the second stage give for the Earth, if it is right? Write
-your number down first, then run the cell.
+The next cell tests the conversion on its own. We supply the number
+directly, bypassing `read_distance`.
 
 ```python exec
 id: checking-halfway-2
 print(to_km(149.6))
 ```
 
-149.6 million is 149,600,000. The second stage gives 149,600. So the
-first answer that is wrong comes from the first stage or the second. The
-third and fourth stages are not the cause. They were given a wrong number,
-and used it.
-
-One more check splits the two stages that are left.
+We wanted 149,600,000 km. Even with the correct input, `to_km`
+gives only 149,600 km. We’ve found a fault in the conversion.
+We can also check what the first stage supplied.
 
 ```python exec
 id: checking-halfway-3
 print(read_distance("Earth 149.6"))
 ```
 
-The first stage gives `('Earth', 149.6)`, as it should. So the bug is in
-the second stage, `to_km`. Can you fix it?
+The pair `('Earth', 149.6)` agrees with the original line.
+The next cell gives us a place to repair `to_km`. Once the distance
+is right, check the travel time too. We haven’t tested the last two
+stages yet.
 
 ```python exec
 id: checking-halfway-4
@@ -478,26 +486,27 @@ def to_km(millions):
 
 print(name, to_minutes(light_seconds(to_km(millions))))
 ---
-A million is 1,000,000, not 1,000. Light takes about 8.3 minutes to reach
-the Earth, and about 12.7 minutes to reach Mars.
+Multiplying by 1,000,000 gives 149,600,000 km. Dividing by the
+speed of light used here gives about 499 seconds, or 8.3 minutes.
+For the Mars example, 227.9 million km gives about 12.7 minutes.
+These are estimates for the distances we supplied.
 ```
 
-Two checks found the stage, out of four. Each check cut the search in
-half. This is called *bisection*. You check the middle, keep the half that
-still goes wrong, and then check the middle of that half. With sixteen
-stages, four checks are enough.
-
-To use bisection, you need to know the answer at the middle without the
-program. We knew the distance, and we could multiply by a million in our heads.
-That is why we wrote our number down first.
+Checking halfway is a way of narrowing the search called *bisection*.
+Suppose one stage introduces an error and the error stays visible
+from then on. If we know what the middle result should be, a wrong
+value points us to the first half and a correct one to the second.
+Four such checks can narrow 16 stages down to one.
 
 ## The smallest example that still goes wrong
 
-> "My program reads a ship's log and finds its most common word. It says
-> the most common word is `''`, which is nothing at all."
+**Report.** The most common word in a spacecraft’s log appears to
+have no letters.
 
-The log below is made up. It has two spaces after each full stop, as many
-older typed texts do.
+The invented log is one string. Python joins the three pieces inside
+the brackets. There are two spaces after each full stop, including
+the last one. `repr` shows the quotes around a string, so we can
+see an empty string as `''`.
 
 ```python exec
 id: the-smallest-example-that-still-goes-wrong-1
@@ -523,14 +532,13 @@ def most_common(counts):
 print(repr(most_common(count_words(log))))
 ```
 
-`repr` shows text with its quotes, so an empty piece of text shows as
-`''` and does not disappear.
+There are two jobs here. One function counts words and the other
+chooses a winner. We can check the counts before deciding whether
+the winner makes sense.
 
-The text of the log is three lines long. Something in those three lines
-makes the program go wrong.
-Here is a different way to find it. Make the text shorter, and keep
-making it shorter, as long as it still goes wrong. Can you find the
-smallest text that still gives `''` in `count_words`?
+How short can we make the text and still get an entry for `''`
+between two words? Keep a letter on each side of the gap. The
+empty string needn’t win for us to see the problem.
 
 ```python exec
 id: the-smallest-example-that-still-goes-wrong-2
@@ -542,21 +550,18 @@ print(count_words("day one.  the ship left the moon."))
 ```
 
 ```hint
-Delete one word at a time. After each change, look for `''` in the
-counts. If it is gone, undo your last change.
+Try removing words from either end. Look for an empty key in
+the dictionary after each change. Which spaces can we remove
+without losing the empty key?
 ```
 
 ```hint
 after: 8 runs
-title: some steps
-1. In the cell, delete words from the end of the text, and keep the two
-   spaces after `one.`. Is `''` still there?
-2. Try a text of only four characters: an a, two spaces, and a b.
-3. Print that text split with `.split(" ")`. What is between `'a'` and
-   `'b'`?
-
-**Think about:** what `split(" ")` does when there are two spaces in a
-row, and nothing between them.
+title: A gap between two letters
+1. Keep the two spaces after `one.` and a word on either side.
+2. Try `"a  b"` with two spaces, then `"a b"` with one.
+3. Compare `print("a  b".split(" "))` with `print("a  b".split())`.
+   Which list would you want to count?
 ```
 
 ```python exec
@@ -570,7 +575,8 @@ def count_words(text):
 print(repr(most_common(count_words(log))))
 ```
 
-Now can you fix `count_words`?
+Can you change `count_words` so an empty log gives an empty dictionary
+and the original log counts only words?
 
 ```inputs
 count_words("a  b")     # two spaces between a and b
@@ -587,27 +593,27 @@ def count_words(text):
 
 print(repr(most_common(count_words(log))))
 ---
-`split(" ")` splits at every single space. Between two spaces there is
-nothing, so it makes an empty word, `''`, at every double space. In the
-log it makes ten empty words, and there are only seven of *the*, so `''`
-wins.
-`split()` with nothing in the brackets splits wherever there are one or
-more spaces or new lines, and makes no empty words. The most common word is then `'the'`.
+`split(" ")` treats each space as a separate dividing point.
+Two adjacent spaces leave an empty string between them. Each of the
+nine pairs of spaces leaves an empty string in the gap. There’s
+one more after the very last space. Ten beats the seven occurrences of `the`.
+
+With no argument, `split()` groups consecutive spaces, tabs or
+line breaks and skips empty strings. Now `the` wins. Punctuation
+still belongs to the word beside it.
 ```
 
-The bug was two spaces in a row. A text of four characters, an a, two
-spaces and a b, shows it as well as the whole log does. A text that small has only one
-place for the bug to be.
-
-The smallest program, or the smallest input, that still shows a bug is
-called a *minimal reproduction*. It is also the best thing to send when you
-ask somebody for help. Nobody has to read your whole program to see the
-problem.
+A *minimal reproduction* is a small example stripped of everything
+we can remove while keeping the behaviour we want to explain.
+`"a  b"` shows the gap between words. An empty input also produces
+an empty key in the original function, but for a different reason.
+Which example would help you explain the report?
 
 ## Fixing the symptom or the cause
 
-> "Our dungeon game picks a random room for each turn. Sometimes it
-> crashes. When I run it again, it works."
+**Report.** Each turn of a dungeon game should pick one of five rooms
+with equal chances. Some games stop with an `IndexError`. Others
+finish all five turns.
 
 ```python exec
 id: fixing-the-symptom-or-the-cause-1
@@ -623,13 +629,12 @@ for turn in range(5):
     print(random_room())
 ```
 
-Run it a few times. What happens?
-
-A bug that happens only sometimes is hard to test, because a test can pass
-by luck. In
+A successful run could be a matter of luck. As in
 [Random numbers: pseudo-random numbers and seeds](tutorial:leaving-it-to-chance),
-a seed made random numbers repeat. Here a seed makes the crash repeat. Can
-you find a seed that crashes every time?
+we can use a seed to repeat a sequence. Even if the first cell
+stopped, Python has already defined `random_room`.
+
+Can you find a seed that brings the error back on the same turn?
 
 ```python exec
 id: fixing-the-symptom-or-the-cause-2
@@ -649,22 +654,18 @@ it crashes, run it again with the same seed. Does it crash again?
 
 <details class="dl-answer"><summary>one seed that crashes</summary>
 
-Seed 4 is the first one that crashes. Seed 5 and seed 7 crash too.
+With the original function, seed 4 picks the armoury, library and
+hall, then fails on turn four. Seeds 5 and 7 also expose the bug.
 
 </details>
 
-With a seed that crashes, the program crashes every time, at the same
-turn. Now we can test it. The error is an `IndexError`. It means an index that is
-not in the list. The list has five rooms, with indexes 0 to 4.
-`random.randint(0, len(rooms))` gives a whole number from 0 to 5,
-*including* 5, so about one turn in six asks for `rooms[5]`.
+The *symptom* is the game stopping. The *cause* is a mismatch
+between the possible draws and the indices of the list.
+`random.randint(0, len(rooms))` includes both ends. Six numbers
+can come up, from 0 to 5, but only 0 to 4 are valid indices.
 
-What we can see going wrong is called the *symptom*. Here the symptom is
-the crash. The mistake in the code that makes it happen is the *cause*.
-Here the cause is the 5.
-
-Here is one way to stop the crash. It checks for the index that crashes,
-and uses room 0 in its place.
+Suppose we send a draw of 5 to room 0 instead. The game can now
+finish. Will every room still have the same chance?
 
 ```python exec
 id: fixing-the-symptom-or-the-cause-3
@@ -681,25 +682,25 @@ for turn in range(6000):
 print(counts)
 ```
 
-It never crashes now. The cell picks 6,000 rooms and counts them.
-
 ```predict
 type: choice
 
-Before you run it: how often will the hall be picked, out of 6,000?
+Roughly how many of the 6,000 draws will send us to the hall?
 
 - About 1,200, the same as each other room
-  - The game no longer crashes, so it must work.
+  - Dividing 6,000 by five assumes every room is equally likely. Which draws lead to the hall?
 - About 2,000
   - The hall gets its own turns and the turns that would have crashed.
 ```
 
-The hall is picked about 2,000 times, and each other room about 1,000. The
-crash has gone, and the cause is still there. The turns that crashed now go
-to the hall, so the hall is picked twice as often as it should be. Nobody
-would notice this by playing a few turns.
+Both 0 and 5 lead to the hall. Its chance is 2 in 6, twice the
+chance of each other room. Over 6,000 turns we’d expect about
+2,000 visits to the hall and 1,000 to each other room. A fair draw
+would give about 1,200 visits per room.
 
-This fix treated the symptom. Can you fix the cause?
+The next cell brings back the original fault. Before running the
+6,000 turns, how could you give each room exactly one possible
+draw?
 
 ```python exec
 id: fixing-the-symptom-or-the-cause-4
@@ -730,46 +731,51 @@ for turn in range(6000):
     counts[room] = counts.get(room, 0) + 1
 print(counts)
 ---
-`random.randint(0, len(rooms) - 1)` gives an index from 0 to 4, so every
-room has the same chance, and no index is outside the list.
-`random.choice(rooms)` does the same in one step, and has no index to get
-wrong.
+`random.randint(0, len(rooms) - 1)` gives five equally likely
+indices, 0 to 4. Each leads to a different room. Another option
+is to return `random.choice(rooms)` directly.
+
+The comparison checks whether all five rooms appeared and whether
+the hall came up more than 1,500 times. The expected answers are
+`5` and `False`. The counts vary. The reason to trust the repair
+is the one-to-one match between draws and rooms.
 ```
 
-Running the game again until it works is also a fix for the symptom, the
-most common one. The crash goes away for one run, and the cause stays.
+If you go back to the seed cell now, Python uses the most recent
+definition of `random_room`. To reproduce the original failure,
+run the first dungeon cell again before trying seed 4.
 
-The course description calls these two ways *pragmatic problem-solving*
-(treating the symptom) and *semantic analysis* (finding the cause). You
-may meet those words in an assessment.
+The course uses *pragmatic problem-solving* for a workaround such
+as redirecting 5 to the hall, and *semantic analysis* for examining
+what the code means. Here we traced every possible draw to a room.
 
 ## What you did has names
 
-You have used five habits on this page. The course names each one.
+These examples give us a way to describe the work behind a repair.
 
-- **Initiative.** In the fossil program, a test with the heaviest fossil
-  first would have passed. Trying a second test, when nobody asked for
-  one, catches the bug.
-- **A methodical approach.** The log asks the same three questions for
-  every bug, in the same order.
-- **Logical reasoning.** In the light program, one check showed that
-  stages three and four were not the cause. We used that to choose the
-  next check.
-- **Persistence.** In the dungeon game, the crash stopped. We still
-  counted the rooms, and found the bug that was still in the code.
-- **Lateral thinking.** To test the light program, we used a distance
-  whose answer we already knew. Light takes about 8 minutes from the Sun
-  to the Earth.
+- **Initiative.** Try a different order for the fossils even when
+  the first test passes.
+- **A methodical approach.** Keep a log so the next test can build
+  on the last result.
+- **Logical reasoning.** Supplying the distance directly shows that
+  the conversion can fail even when the input is correct.
+- **Persistence.** Check the chances of visiting each room after the
+  game stops crashing.
+- **Lateral thinking.** Set aside the question of which word wins
+  and look at the gap between two letters.
 
 ## Looking back
 
-You have met nine bugs. Without its report, which bug would take you
-longest to find? What test would find it early?
+Which of your tests would you keep to catch the same fault if it
+came back?
 
-A challenge: plant a bug of your own. Here is a program that works. Can
-you change one character so that it runs with no error and gives a wrong
-answer? Then write the report a user would send, and give the program and
-the report to somebody else.
+You can open the challenge in the Notebook. The program finds the largest
+diameter in a list of four rocky planets. Can you change one character
+so the program finishes but gives the wrong answer?
+
+You could write a report giving the expected and actual results
+without revealing your change. Then swap puzzles with someone or
+design a second list that would hide the bug.
 
 ```python challenge
 # A program that works. Change one character to plant a bug,
