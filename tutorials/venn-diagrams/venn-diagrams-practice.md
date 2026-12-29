@@ -2,25 +2,32 @@
 title: "Venn diagrams: drawing sets and their overlaps — Practice"
 practice_for: venn-diagrams
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.29.1
 worlds:
-  games-of-chance: Dice, cards and coins, and the games people play with them.
-  dinosaurs: Dinosaurs and their fossils, what has been found, where, and how old it is.
-  book-characters: The people in six novels, chapter by chapter.
+  games-of-chance: Which rolls meet exactly two rules?
+  dinosaurs: Which fossil names appear in more than one place?
+  book-characters: Can a chapter mention two names without a third?
 datasets: [dinosaur-finds, book-characters]
 ---
 
 # Venn diagrams: drawing sets and their overlaps — Practice
 
-Here are problems on two and three sets, and three from earlier pages.
-When a question is about three sets, sketch the diagram first, then find
-the answer. The diagram is there to help you think.
+How can a name appear in all three pairs of sets but belong
+to none of the regions marked **exactly two**?
+
+You could start with a sketch, try the Python function in
+problem 5 or explore your world in problem 7.
+The last three questions revisit sets and decisions.
 
 ## Tools
 
-This cell makes a class of nine students, `everyone`, and three sets:
-who knows Python, who knows SQL, and who knows JavaScript. Run it before
-the problems, and use it to check your answers.
+The names below are labels in three example sets, one per
+programming language. `everyone` holds all nine labels.
+Run this cell before using the language sets. The printed
+list shows the names in both `python` and `sql`.
+
+If you’d like to check an expression, you can add a `print`
+line at the end of the cell.
 
 ```python exec
 id: tools-1
@@ -48,60 +55,73 @@ type: fill-in-the-blank
 - Neither Python nor SQL is everything outside the {union|intersection|difference|symmetric difference}.
 ```
 
-<details class="dl-answer"><summary>who they are</summary>
+<details class="dl-answer"><summary>Checking the three groups</summary>
 
-Aoife, Ben and Fiona know Python but not SQL. Aoife, Ben, Fiona, Gearoid
-and Hannah know exactly one. This is the symmetric difference, XOR for sets.
-Only Iarla knows neither.
-
-</details>
-
-**1.** How many regions does a two-circle diagram have, if you count the
-outside?
-
-<details class="dl-answer"><summary>answer</summary>
-
-Four: only in the left circle, only in the right, in both, and in
-neither. The outside region is easy to forget, and it is often the one a
-question asks about.
+`python - sql` contains Aoife, Ben and Fiona. The symmetric
+difference adds the two names in SQL but outside Python,
+Gearoid and Hannah. Only Iarla lies outside both sets.
+You can check with `print(complement(python | sql))`.
 
 </details>
 
-**2.** In a class of 30, 18 students take Maths and 15 take Physics. 7
-take both. How many take neither?
+**1.** How many regions do two overlapping circles make if we
+include the outside? Where would Iarla go?
 
-<details class="dl-answer"><summary>answer</summary>
+<details class="dl-answer"><summary>Following one name</summary>
 
-$18 + 15 - 7 = 26$ take at least one, so $30 - 26 = 4$ take neither.
-You need to subtract the 7, because adding 18 and 15 counts those seven
-students twice.
+There are four regions. A name can be in the left set only,
+the right set only, both or neither. Iarla belongs outside
+both circles but still belongs to `everyone`.
+
+</details>
+
+**2.** A telescope records 30 flashes. A red filter picks up
+18 and a blue filter picks up 15. Both filters pick up 7 of
+the same flashes. How many flashes did neither filter detect?
+
+<details class="dl-answer"><summary>Counting each flash once</summary>
+
+Adding 18 and 15 counts the seven shared flashes twice.
+At least one filter picked up $18 + 15 - 7 = 26$ flashes.
+That leaves $30 - 26 = 4$ missed by both.
 
 </details>
 
 ## Three sets
 
-**3.** How many regions does a three-circle diagram have, if you count
-the outside?
+**3.** How many membership patterns are possible with a third
+circle for JavaScript, counting the outside? Which pattern is
+missing from the nine names?
 
-<details class="dl-answer"><summary>answer</summary>
+<details class="dl-answer"><summary>Adding the third circle</summary>
 
-Eight. For each of the three sets, a person is in it or out of it:
-$2 \times 2 \times 2 = 8$ combinations.
+Each of the four regions splits in two, giving eight possible
+patterns. Iarla is inside the JavaScript circle. Every name
+appears in at least one set, so the outside region is empty.
 
 </details>
 
-**4.** Who knows Python or SQL, but not JavaScript? And who knows all
-three?
+**4.** Which names are in Python or SQL, including both, but
+outside JavaScript? Which names are in all three?
 
-<details class="dl-answer"><summary>answer</summary>
+<details class="dl-answer"><summary>Two ways to use the centre</summary>
 
 `(python | sql) - javascript` gives Aoife, Ben, Cara and Gearoid.
 `python & sql & javascript` gives Dara and Eoin.
 
+**A puzzle with exclusive or.** Does `python ^ sql ^ javascript`
+pick out names in exactly one set? Try printing the result in
+Tools and look for Dara and Eoin.
+
 </details>
 
-**5.** Can you write `exactly_two(a, b, c)`, which gives the elements in
-exactly two of the three sets? Sketch which regions it means first.
+**5.** Can you write `exactly_two(a, b, c)` to return a set
+of the elements that belong to exactly two of the three sets?
+
+The last line sorts the result for display. The unfinished
+function returns `None`, so running the starter as it stands
+gives a `TypeError` when Python tries to sort the result.
+**Compare with a solution** also tries two examples with numbers.
 
 ```python exec
 id: venn-exactly-two
@@ -120,8 +140,8 @@ sorted(exactly_two({1}, {1}, {1}))
 ```
 
 ```hint
-There are three regions, one for each pair: in a and b but not c, in a
-and c but not b, in b and c but not a. Join them with `|`.
+Start with `a & b`. Which elements must you remove to leave
+only the part outside `c`? You can join the three parts with `|`.
 ```
 
 ```solution
@@ -132,35 +152,56 @@ def exactly_two(a, b, c):
 
 print(sorted(exactly_two(python, sql, javascript)))
 ---
-Cara, Fiona and Hannah. The three pair-overlaps each lose the middle,
-since the middle is in all three, not two. Another way is to count.
-An element is in exactly two when `(x in a) + (x in b) + (x in c)` is 2,
-since `True` counts as 1.
+The sorted list is `['Cara', 'Fiona', 'Hannah']`. Each name
+comes from a different pair. Removing the third set from each
+pair leaves out Dara and Eoin.
+
+The number examples give `[1, 2, 3]` and `[]`. In the last
+example, 1 belongs to all three sets. It survives `a ^ b ^ c`
+because each membership switches the result between in and out.
+That expression keeps elements in one **or three** sets.
 ```
 
-**6.** In a survey of 100 people, 60 use email, 45 use messaging and 40
-use the phone. 30 use email and messaging, 20 email and the phone, and 15
-messaging and the phone. 10 use all three. How many use at least one?
+**6.** A survey of 100 people asks about email, messaging and
+phone calls. The totals are 60 for email, 45 for messaging and
+40 for calls. The pairs include anyone who uses all three.
 
-<details class="dl-answer"><summary>answer</summary>
+- 30 use email and messaging.
+- 20 use email and calls.
+- 15 use messaging and calls.
+- 10 use all three.
 
-$60 + 45 + 40 - 30 - 20 - 15 + 10 = 90$. Add the single sets, subtract
-the pairs, then add the triple again. The ten who use all three were
-added three times, once for each single set, then subtracted three times,
-once for each pair. That leaves them counted zero times, so we add them
-once more.
+How many use at least one? How many use exactly two?
+
+<details class="dl-answer"><summary>Where the ten go</summary>
+
+For at least one, inclusion-exclusion gives
+
+$$60 + 45 + 40 - 30 - 20 - 15 + 10 = 90.$$
+
+We counted each person in the centre three times, then
+subtracted them three times. Adding 10 brings them back once.
+
+For exactly two, remove the centre from each pair. The three
+remaining regions give $(30-10) + (20-10) + (15-10) = 35$.
 
 </details>
 
-**7.** Each world has three sets, and a diagram that says something
-about them.
+**7.** Choose a world. Each cell builds three sets. You can
+sketch the regions or add `print` lines to the cell to check
+your reasoning. For a list in order, try `print(sorted(answer))`
+after assigning your set to `answer`.
 
 <div class="dl-world" data-world="games-of-chance">
 
-Roll two dice, with three events: the total is even, the total is at
-least 10, and a double. How
-many outcomes are in exactly two of the three events, and why are none
-of them a double with an odd total?
+The two dice give ordered pairs. Our three tests are an even
+total, a total of at least 10 and a double. How many rolls pass
+exactly two tests?
+
+The cell builds the sets without printing them. If you have
+your function from problem 5, you can add
+`print(sorted(exactly_two(even, high, double)))`. Where do
+`(5, 5)` and `(4, 6)` end up?
 
 ```python exec
 id: venn-world--games-of-chance
@@ -178,22 +219,30 @@ double = {r for r in rolls if r[0] == r[1]}
 two = ((even & high) - double) | ((even & double) - high) | ((high & double) - even)
 print(len(two), sorted(two))
 ---
-Six: the four low doubles, which are even and not high, and (4, 6) and
-(6, 4), which are even and high and not doubles. A double always has an
-even total, so the double circle sits wholly inside the even one, and
-the parts of it outside the even circle are empty. `{r for r in rolls
-if ...}` is a *set comprehension*. It is a list comprehension in
-curly brackets, and it builds a set.
+Six rolls qualify. The doubles from `(1, 1)` to `(4, 4)` have
+even totals below 10. The other two rolls are `(4, 6)` and
+`(6, 4)`. Both total 10 and neither is a double.
+
+Every double has an even total, so a high double like `(5, 5)`
+passes all three tests. No double can pass just the high and
+double tests.
 ```
 
 </div>
 
 <div class="dl-world" data-world="dinosaurs">
 
-This cell finds the dinosaur genera in three countries: the United
-States, China and Argentina. Which genera are found in more than one?
-Draw the diagram in your head before you run the answer. Is any circle
-on its own?
+Which dinosaur names turn up in records from more than one
+of the United States, China and Argentina?
+
+The cell takes the first word of each fossil name as the
+**genus**, a group of closely related species. The plural is
+*genera*. The three printed numbers count distinct genera in
+each country. Could those totals alone tell us which countries
+share a genus?
+
+Try comparing the sets in pairs. A genus recorded in all three
+would also belong to every pair.
 
 ```python exec
 id: venn-world--dinosaurs
@@ -228,21 +277,27 @@ argentina = genera_in("AR")
 print(sorted(us & china))
 print(us & argentina, china & argentina)
 ---
-Eight genera are found in both the United States and China, with the
-copy saved on {{snapshot: dinosaur-finds}}. Argentina shares none with
-either, so its circle stands alone. Through much of the age of dinosaurs,
-South America was part of a southern continent, Gondwana, which was
-separating from the northern lands, and that is likely part of the
-reason.
+The copy saved on {{snapshot: dinosaur-finds}} gives 271, 403
+and 188 genera. The US and China share eight names, including
+`Stegosaurus`. Each intersection with Argentina gives `set()`.
+
+The data note under the cell tells you whether you used live
+records or the saved copy. An empty intersection here means
+we found no shared names in those records. How could a new
+find change the overlap without changing the list for the US?
 ```
 
 </div>
 
 <div class="dl-world" data-world="book-characters">
 
-In *Pride and Prejudice*, Mr Collins marries Charlotte, and works for
-Lady Catherine. Which chapters name Mr Collins and Charlotte, but not
-Lady Catherine? And which name Lady Catherine alone?
+In *Pride and Prejudice*, which chapters mention Mr Collins
+and Charlotte without mentioning Lady Catherine? Which mention
+Lady Catherine but neither of the other two?
+
+The cell builds sets of chapter numbers without printing them.
+You could start with `print(sorted(collins & charlotte))`.
+Which chapters would you still need to remove?
 
 ```python exec
 id: venn-world--book-characters
@@ -262,71 +317,91 @@ catherine = set(pride[pride.character == "Lady Catherine"]["chapter"])
 print(sorted((collins & charlotte) - catherine))
 print(sorted(catherine - collins - charlotte))
 ---
-Chapters 20, 24 and 25 name Mr Collins and Charlotte without Lady
-Catherine, and 58 and 61 name her alone, both near the end of the book,
-after her visit to Longbourn. Fifteen chapters name all three, which
-shows how closely linked the three of them are.
+The two lists are `[20, 24, 25]` and `[58, 61]`.
+Here “Lady Catherine alone” means alone among these three names.
+
+Another 15 chapters match all three. You can check with
+`print(len(collins & charlotte & catherine))`. The table
+counts name matches, so the three people needn’t be in the
+same room or even the same scene.
 ```
 
 </div>
 
 ## De Morgan on sets
 
-**8.** Is the complement of $A \cup B$ the same as the intersection of
-the two complements? And the complement of $A \cap B$, the same as the
-union of the complements?
+**8.** Using `everyone` as the full set, compare these two
+questions. Which names are outside **both** Python and SQL?
+Which are outside **at least one** of the two?
 
-<details class="dl-answer"><summary>answer</summary>
+Can you express each answer in two ways, first using one call
+to `complement` and then using two?
 
-Yes, both. An element outside both circles is outside the first and
-outside the second. An element outside the overlap misses at least one
-of the circles, so it is outside the first or outside the second. Shade
-each pair on a diagram, and they cover the same region.
+<details class="dl-answer"><summary>Testing the two laws</summary>
+
+`complement(python | sql)` and
+`complement(python) & complement(sql)` both give just Iarla.
+A name outside the union must be outside both sets.
+
+`complement(python & sql)` and
+`complement(python) | complement(sql)` both give six names.
+Only Cara, Dara and Eoin belong to both sets. Everyone else
+is missing from at least one.
+
+Try comparing each pair in Tools with `==`. Would checking
+the lengths alone be enough?
 
 </details>
 
 ## Where it runs out
 
-**9.** What still works well at four sets, when four circles cannot draw
-them?
+**9.** Four circles can’t show all 16 membership patterns.
+Suppose we want to know which names occur in all four sets.
+How could you show the answer without circles?
 
-<details class="dl-answer"><summary>answer</summary>
+<details class="dl-answer"><summary>Reading across a table</summary>
 
-The set operations still work. `A & B & C & D` is no harder to compute
-than `A & B`, and inclusion-exclusion works for any number of sets.
+Give each name a row and each set a column. Mark each entry
+yes or no. The rows with four yeses give `a & b & c & d`.
+What would a row for a name in exactly two sets look like?
 
 </details>
 
 ## One longer one
 
-**10.** A support team sorts its tickets by category. There are 120
-hardware tickets, 95 software and 60 network. 30 are both hardware and
-software, 25 hardware and network, and 20 software and network. 10 are in
-all three. There are 250 tickets in total.
+**10.** A support team can put several labels on the same
+ticket. Of 250 tickets, 120 have a hardware label, 95 software
+and 60 network. The pair counts include 10 tickets with all
+three labels.
 
-- (a) How many are in at least one category?
-- (b) How many are in none?
-- (c) How many are hardware only?
+- 30 have hardware and software.
+- 25 have hardware and network.
+- 20 have software and network.
 
-<details class="dl-answer"><summary>answer</summary>
+How many tickets have at least one label? How many have none?
+How many have only the hardware label?
 
-(a) $120 + 95 + 60 - 30 - 25 - 20 + 10 = 210$.
+<details class="dl-answer"><summary>Checking the hardware count two ways</summary>
 
-(b) $250 - 210 = 40$.
+At least one label appears on $120 + 95 + 60 - 30 - 25 - 20 + 10 = 210$
+tickets. That leaves $250 - 210 = 40$ with none.
 
-(c) Start with the 120 hardware tickets. Subtract those also software
-(30) and those also network (25). That subtracts the ten in all three
-twice, so add ten again: $120 - 30 - 25 + 10 = 75$. Without a diagram, it
-is easy to miss that the all-three region was subtracted twice. The
-diagram shows it.
+Of the 120 hardware tickets, 20 have software as their only
+extra label, 15 have network as their only extra label and 10
+have both extra labels. So
+$120 - 20 - 15 - 10 = 75$ have hardware alone.
+
+Using the original pair counts gives $120 - 30 - 25 + 10 = 75$.
+Why do we add 10 here when we subtracted 10 in the first check?
 
 </details>
 
 ## From earlier
 
-**11.** From *Sets*. On that page, `is_subset(a, b)` checked that every
-element of a is in b. Python writes it `a <= b`. With `double` as every
-double on two dice and `even` as every even total, what do these print?
+**11.** For sets, `a <= b` asks whether every member of `a`
+also belongs to `b`. The cell checks both directions for doubles
+and rolls with an even total. Can one roll settle the question
+in either direction?
 
 ```python exec
 id: venn-from-earlier-subset
@@ -337,33 +412,38 @@ print(double <= even, even <= double)
 ```
 
 ```predict
-What will it print?
+Which pair of values will Python print, in order?
 
 - True False
-  - Every double is even, and most even totals are not doubles.
+  - Every double has an even total. Which roll shows why the reverse fails?
 - True True
-  - They are the same kind of roll.
+  - What happens if you try the roll `(2, 4)` in each set?
 - False False
-  - Neither set fits inside the other.
+  - Could a double ever have an odd total?
 ```
 
-**12.** From *Sets*. With inclusion-exclusion, how many cards in a deck
-are hearts or aces?
+**12.** How many cards in a standard 52-card deck are hearts
+or aces, including cards that are both?
 
-<details class="dl-answer"><summary>answer</summary>
+<details class="dl-answer"><summary>One card in two sets</summary>
 
-$13 + 4 - 1 = 16$: 13 hearts, 4 aces, and the ace of hearts is both.
+There are 13 hearts and four aces. Subtract the ace of hearts
+once to get $13 + 4 - 1 = 16$. How would the count change if
+we wanted exactly one of the two properties?
 
 </details>
 
-**13.** From *Making decisions*. The numbers for which `x > 2 and x < 8`
-is true form a set. Is it the intersection or the union of the numbers
-more than 2 and the numbers less than 8?
+**13.** For real numbers `x`, does `x > 2 and x < 8` describe
+the intersection or the union of the two sets? What changes
+if we replace `and` with `or`?
 
-<details class="dl-answer"><summary>answer</summary>
+<details class="dl-answer"><summary>Trying the endpoints</summary>
 
-The intersection. `and` asks for both, the overlap of the two sets. With
-`or`, every number would be in at least one of them, so the union would
-be every number there is.
+`and` gives the intersection, all numbers strictly between
+2 and 8. Neither endpoint passes both tests.
+
+With `or`, even 2 passes because it’s below 8, and 8 passes
+because it’s above 2. Every real number satisfies at least
+one test, so the union is the whole real line.
 
 </details>
