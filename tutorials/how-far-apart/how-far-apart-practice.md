@@ -2,26 +2,26 @@
 title: "How far apart? Distance, midpoint and Pythagoras — Practice"
 practice_for: how-far-apart
 year: "2026-2027"
-version: 2026.09.26.2
+version: 2026.12.30.1
 ---
 
 # How far apart? Distance, midpoint and Pythagoras — Practice
 
-Each problem says what kind it is. **Predict** means guess first, then
-run. **Make** means write something new. **Fix** means find why code
-that looks fine does something else, and change it. **Explain** means
-answer in words. **Another way** means reach the same place by a second
-route. The answers are folded away until you open them. Each is one
-answer, and yours may be different and work too.
+Could a camera miss an entire eclipse between photographs?
+Problem 15 uses the game’s collision test to explore the question.
 
-Your toolkit is loaded on this page, including `distance` and
-`midpoint` from the tutorial and `slope` from
-[Straight lines](tutorial:straight-lines). `math` is not loaded. Each
-cell that needs it starts with `import math`.
+You could start with a prediction in the warm-up, investigate two
+functions that pass their first test in problems 6 and 12, or take
+the frame-by-frame puzzles in 13 and 15 together.
+
+The toolkit brings in `distance` and `midpoint` from the lesson and
+`slope` from [Straight lines](tutorial:straight-lines). The working
+cells import `math` separately. You can paste a short example into
+the working cell for its section and change the numbers there.
 
 ## Warm-up
 
-Use this cell for any of the warm-up problems.
+The warm-up cell has room for your own tests too.
 
 ```python exec
 id: how-far-practice-warm-up
@@ -39,18 +39,19 @@ print(distance((-2, 0), (3, 0)))
 
 <details class="dl-answer"><summary>answer</summary>
 
-`5.0`, `(4.0, 1.0)` and `5.0`.
+The three lines print `5.0`, `(4.0, 1.0)` and `5.0`.
 
-From $(1, 1)$ to $(4, 5)$ is 3 across and 4 up, the 3, 4, 5 triangle
-again. The midpoint of $(0, 0)$ and $(8, 2)$ is halfway in each
-direction. From $-2$ to 3 on one row is 5. If we square the difference and then
-take the *square root*{.term}, we get its size, with no sign.
+Two journeys have the same length. The first goes 3 across and 4 up.
+The last stays on one row, from $-2$ to 3. Squaring the difference
+and taking the *square root*{.term} gives 5 in either direction.
+The middle line gives a position, halfway along the segment.
 
 </details>
 
-**2. Make.** A football pitch in a big stadium is often 105 m long and
-68 m wide. How far is it from one corner flag to the opposite corner
-flag, in a straight line?
+**2. Make.** A rectangular image from a telescope is 105 pixels wide
+and 68 pixels high. Could a straight streak 126 pixels long fit
+entirely inside the image? Treat the image as a rectangle with
+continuous coordinates, measured from its edges.
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -58,35 +59,34 @@ flag, in a straight line?
 print(distance((0, 0), (105, 68)))
 ```
 
-About 125.1 m. The two sides of the pitch meet at a *right angle*{.term} at
-every corner, so the diagonal is the *hypotenuse*{.term}:
-$\sqrt{105^2 + 68^2} = \sqrt{15649}$.
+The longest straight line we can fit runs between opposite corners.
+The sides meet at a *right angle*{.term}, so the diagonal is the
+*hypotenuse*{.term}. Its length is $\sqrt{105^2 + 68^2} = \sqrt{15649}$,
+about 125.1 pixels. Even on the diagonal we’d lose part of the streak.
 
 </details>
 
-**3. Explain.** A carpenter checks that the corner of a new room is
-square like this. She marks a point 3 m along one wall and a point 4 m
-along the other, and measures between the marks. If it is exactly 5 m,
-she knows the corner is a right angle. Why does this work? What would a
-measurement of 4.8 m tell her?
+**3. Explain.** To check a corner of a room, mark a point 3 m
+from the corner along one wall and another 4 m along the other.
+Both marks are at floor level. Why would 5 m between the marks
+indicate a right angle? What would 4.8 m suggest?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Pythagoras says that a right angle makes $3^2 + 4^2 = 5^2$. The
-carpenter uses it the other way round. If the sides are 3, 4 and 5, the
-corner must be a right angle. That rule is true too,
-though the tutorial did not prove it.
+With a right angle, the marks would be $\sqrt{3^2 + 4^2} = 5$ metres
+apart. Now imagine the walls as two arms of a hinge. Keep the marks
+fixed on the arms. Opening the hinge wider moves the marks further
+apart. Closing the hinge brings them closer.
 
-A measurement of 4.8 m is less than 5, so the walls lean in towards
-each other, and the corner is smaller than a right angle. More than 5 m
-would mean the corner is too wide. A wall is not a grid on a page, but
-the maths is the same.
+So 5 m picks out the right angle, while 4.8 m suggests an angle
+smaller than $90^\circ$.
 
 </details>
 
-**4. Predict.** A circle has its centre at $(0, 0)$ and a *radius*{.term} of 5.
-Is the point $(3, 4)$ inside it, outside it, or on its edge? What does
-this print?
+**4. Predict.** A circle has centre $(0, 0)$ and *radius*{.term} 5.
+Which two values will Python print? Then decide whether the first
+point lies inside the circle or exactly on its edge. What extra
+information do you need beyond the first printed value?
 
 ```python
 print(distance((0, 0), (3, 4)) <= 5)
@@ -97,15 +97,17 @@ print(distance((0, 0), (3, 4.1)) <= 5)
 
 `True` and then `False`.
 
-$(3, 4)$ is exactly 5 from the centre, so it is on the edge, and `<=`
-counts the edge as in. $(3, 4.1)$ is about 5.08 from the centre, just
+`True` could mean inside or on the edge. The distance from the
+centre to $(3, 4)$ is exactly 5, so the point lies on the edge.
+$(3, 4.1)$ is about 5.08 from the centre, just
 outside.
 
 </details>
 
 ## Core
 
-A cell for the core problems.
+You can use this cell for the examples below. Problems 6 and 12
+have their own editable functions.
 
 ```python exec
 id: how-far-practice-core
@@ -113,24 +115,21 @@ import math
 # Your working for problems 5 to 12
 ```
 
-**5. Make.** A television is sold as "55 inch". That is the length of
-its diagonal. Its screen has the shape 16:9: 16 units wide for every 9
-units high. How wide and how high is the screen, in inches and in
-centimetres? (1 inch is 2.54 cm.)
+**5. Make.** A 55-inch screen has a diagonal of 55 inches.
+Its width and height are in the ratio 16 to 9. Would the screen
+itself fit in a space 120 cm wide? Find the width and height in
+inches and centimetres. One inch is 2.54 cm.
 
-<details class="dl-hint"><summary>stuck? here are some steps</summary>
+<details class="dl-hint"><summary>Scaling a smaller rectangle</summary>
 
-1. A 16 by 9 screen has a diagonal of `distance((0, 0), (16, 9))`.
-2. The real screen is that shape, made bigger. How many times bigger,
-   to make the diagonal 55?
-3. Multiply 16 and 9 by that number.
-
-**Think about:** why must the width, the height and the diagonal all
-grow by the same amount?
+Start with a rectangle 16 inches wide and 9 inches high. You can
+find the diagonal with `distance((0, 0), (16, 9))`. What factor
+would stretch the diagonal to 55 inches? To keep the shape, the
+width and height need the same factor.
 
 </details>
 
-<details class="dl-answer"><summary>answer</summary>
+<details class="dl-answer"><summary>Checking the fit</summary>
 
 ```python
 small_diagonal = distance((0, 0), (16, 9))
@@ -143,17 +142,18 @@ print(round(width * 2.54, 1), round(height * 2.54, 1), "cm")
 print(distance((0, 0), (width, height)))
 ```
 
-A 16 by 9 screen has a diagonal of about 18.36, so the real screen is
-about 2.996 times bigger. It is about 47.9 inches wide and 27.0 inches
-high, or about 121.8 cm by 68.5 cm. The last line puts the answer back
-in to check it. The diagonal comes out as `55.0`.
+The smaller diagonal is about 18.36 inches. Multiplying all three
+lengths by about 2.996 gives a screen 47.9 inches wide and 27.0 inches
+high, or about 121.8 cm by 68.5 cm. The screen is nearly 2 cm too
+wide. The last line checks the diagonal using the unrounded lengths
+and prints `55.0`.
 
 </details>
 
-**6. Fix.** Schlomo, who is learning Python too, wrote his own
-`distance`. For one step up, from $(0, 0)$ to $(0, 1)$, it gives 1.
-For the 3, 4, 5 triangle, it gives 25, not 5. Can you find what to
-change?
+**6. Fix.** A test can pass even when a formula is incomplete.
+`distance_again` gives 1 for a step from $(0, 0)$ to $(0, 1)$.
+For a move of 3 across and 4 up, the function gives 25. What does
+25 measure? How could you change the function to return a length?
 
 ```python exec
 id: how-far-practice-fix-distance
@@ -178,20 +178,20 @@ def distance_again(p, q):
     x2, y2 = q
     return math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)
 ---
-Schlomo's function stops at $c^2$ and never takes the square root.
-This one takes it, with `import math` at the top of the cell.
+The first version returns $c^2$, the area of a square whose side is
+the distance we want. `math.sqrt` takes us from the area, 25, back
+to the side length, 5.
 
-One step up gave 1 in both versions, because $1^2 = 1$ and $\sqrt{1} = 1$. For
-a distance of 1, it makes no difference whether we take the square
-root. Schlomo tried the smallest distance first. For a distance of 1, the
-square root changes nothing.
+A distance of 1 hides the missing step because $1^2 = 1$. Can you
+find another distance where the two versions agree? Try using the
+same point twice.
 ```
 
-**7. Another way.** In the tutorial's first picture of Pythagoras, the
-tilted square has corners at $(3, 0)$, $(7, 3)$, $(4, 7)$ and
-$(0, 4)$. Find its *area*{.term} a second way: measure one side with
-`distance`, and square it. Then check that all four sides are the same
-length.
+**7. Another way.** In the lesson’s first arrangement of triangles,
+the tilted square has corners at $(3, 0)$, $(7, 3)$, $(4, 7)$ and
+$(0, 4)$. Can we recover the same *area*{.term} by squaring the
+length of one side? Use `distance` to measure the side. Then check
+whether all four lengths agree.
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -203,18 +203,27 @@ for position in range(4):
     print(distance(tilted[position], tilted[(position + 1) % 4]))
 ```
 
-Each side is 5.0, so the area is 25, the same as the white space the
-tutorial found by taking four triangles away from the frame. The
-`% 4` makes the last corner join back to the first, as `%` gave the
-remainder on
+Each side measures 5.0, so the square has area 25. The expression
+`(position + 1) % 4` takes us from index 3 back to 0 for the final
+side. The `%` operator gives the remainder, as in
 [Numbers a computer can hold](tutorial:numbers-a-computer-can-hold).
+
+This checks our calculation against the picture. We used Pythagoras’
+theorem inside `distance`, so we can’t use this result to prove the
+theorem. And four equal sides alone would still allow a shape with
+sharp corners.
 
 </details>
 
-**8. Make.** Ladder safety guidance uses a "1 in 4" rule: the foot of a
-ladder should be 1 m out from the wall for every 4 m of height it
-reaches. A ladder must reach a gutter 6 m up. How far out from the wall
-does its foot go, and how long must the ladder be?
+**8. Make.** A rover points a laser rangefinder at the spot where
+a vertical wall meets the roof of a cave. The beam measures the
+straight-line distance to the spot. The spot is 6 m above the
+sensor, and the sensor is a quarter of the 6 m rise out from
+the wall.
+
+How far does the beam travel to reach the spot? If we used the
+reading as the vertical height above the sensor, how far off
+would we be?
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -224,16 +233,16 @@ out_from_wall = height / 4
 print(out_from_wall, distance((0, 0), (out_from_wall, height)))
 ```
 
-The foot goes 1.5 m out, and the ladder must be at least about 6.18 m
-long. The wall and the ground meet at a right angle, so the ladder is
-the hypotenuse. In practice it should also reach about 1 m above the
-gutter, so a person has something to hold.
+The horizontal distance is 1.5 m. The beam travels about 6.18 m
+to the roof. Using the sloping distance as the height would put
+the roof about 18 cm too high.
 
 </details>
 
-**9. Predict.** A delivery drone flies from its base to a drop point,
-but stops at a charging pad on the way. The map is in kilometres. What
-do these two lines print? Which is bigger?
+**9. Predict.** A drone flies between two points on a flat map
+marked in kilometres. One route stops at a charger. Predict the
+two printed lengths. Then try moving the charger. Where could
+the drone stop without adding any distance?
 
 ```python
 base, charger, drop_point = (0, 0), (6, 8), (12, 0)
@@ -245,31 +254,32 @@ print(distance(base, charger) + distance(charger, drop_point))
 
 `12.0` and `20.0`.
 
-The trip by the charger is two 6, 8, 10 triangles, 10 km each. A trip
-that stops somewhere off the straight line is always longer than the
-straight line. It can only be as short when the charger is on the line
-itself.
+Each leg via the charger is 10 km. To match the direct 12 km
+journey, the charger must lie on the line segment joining the
+endpoints. Try $(6, 0)$ and $(18, 0)$. Both lie on the same line,
+but the second stop takes the drone past its destination and back,
+a total of 24 km.
 
 </details>
 
-**10. Explain.** On the tutorial's first row, $(9, 5)$ to $(2, 5)$, we
-needed `abs()` to turn $-7$ into 7. Why does `distance` never need
+**10. Explain.** Moving from $(9, 5)$ to $(2, 5)$, we used `abs()`
+to turn $-7$ into 7. Why does `distance` never need
 `abs()`, even when a difference is negative?
 
 <details class="dl-answer"><summary>answer</summary>
 
-`distance` squares each difference before it adds them. A negative
-number times itself is positive: $(-7)^2 = 49$, the same as $7^2$. So
-the sign is gone before the square root, and `math.sqrt` returns the
-positive root. If you square a number and then take the square root,
-you get its size: `math.sqrt((-7) ** 2)` is `7.0`.
+Squaring gives the same result for either direction,
+$(-7)^2 = 7^2 = 49$. The square root returns the non-negative
+length, so `math.sqrt((-7) ** 2)` gives `7.0`. If both points
+coincide, the length is zero.
 
 </details>
 
-**11. Make.** A campus map is marked in metres. The library's Wi-Fi
-router is at $(100, 40)$ and the sports hall's is at $(340, 220)$. A
-relay antenna goes halfway between them, to pass the signal along.
-Where is it, and how far is it from each router?
+**11. Make.** Two routers on a campus map are at $(100, 40)$
+and $(340, 220)$ in metres. A relay at $(310, 10)$ is equally
+far from both. Is the relay halfway between them? Find the
+midpoint and compare the distances from each proposed site
+to the routers.
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -280,9 +290,10 @@ relay = midpoint(library_router, hall_router)
 print(relay, distance(relay, library_router), distance(relay, hall_router))
 ```
 
-The relay goes at $(220, 130)$, 150 m from each router. The routers
-are 240 m across and 180 m up from each other, which is the 3, 4, 5
-triangle made 60 times bigger, so they are 300 m apart.
+The midpoint is $(220, 130)$, 150 m from each router. At
+$(310, 10)$ both distances are $\sqrt{210^2 + 30^2}$, about
+212.1 m. Moving the relay off the line can keep the distances
+equal while making both longer.
 
 </details>
 
@@ -317,14 +328,15 @@ comes before addition, as on
 [Numbers a computer can hold](tutorial:numbers-a-computer-can-hold#which-comes-first),
 so `x1 + x2 / 2` halves only `x2`. Brackets make Python add first.
 
-The pair that starts at $(0, 0)$ gave the midpoint it should, because
-it makes no difference whether 0 is added before or after the halving.
-Checks that start at the origin miss many slips like this one.
+When the first point is $(0, 0)$, adding zero before or after
+division gives the same answer. Try swapping the players. The
+midpoint should stay put. Does the first version pass that test?
 ```
 
 ## Stretch
 
-A cell for the stretch problems.
+Frame 0 shows the starting position in problems 13 and 15.
+The stretch cell imports `random` for the comparison in problem 14.
 
 ```python exec
 id: how-far-practice-stretch
@@ -337,7 +349,9 @@ import random
 *vertical line*{.term} $x = 300$. A ball of radius 10 starts with its centre at
 $(200, 150)$ and moves 12 pixels right each frame. The distance from
 the ball's centre to the wall is `abs(300 - x)`. In which frame does
-the ball first touch the wall? By how much does it overlap then?
+the program first record contact or overlap? How far beyond the
+wall is the leading edge then? Assuming steady motion, when
+does the edge first reach the wall?
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -351,31 +365,31 @@ for frame in range(12):
         break
 ```
 
-In frame 8, the centre is at $x = 296$, only 4 pixels from the wall.
-So the ball overlaps it by 6 pixels. In frame 7 the centre was at 284, 16
-pixels away. A real game would push the ball back out and turn it
-round. The distance to a wall that goes straight up is only the
-across part, because the shortest way from a point to that wall is
-flat, at a right angle to it.
+The centre moves from $x = 284$ in frame 7 to $x = 296$ in
+frame 8. The leading edge is 10 pixels further right, so it
+moves from 294 to 306. The edge reaches 300 halfway between
+the two frames. By the first recorded hit in frame 8, the
+ball extends 6 pixels beyond the wall.
 
 </details>
 
-**14. Another way.** Games check for hits many thousands of times a
-second, and a square root is slow next to a multiplication. So games
-often compare squares instead: two circles touch when
-$(x_2 - x_1)^2 + (y_2 - y_1)^2 \le (r_1 + r_2)^2$. Write
-`touch_without_root` like that, and check that it agrees with a version
-that uses `distance`, on 10,000 random pairs of circles.
+**14. Another way.** Can we test for a hit without taking a
+square root? Try writing `touch_without_root` using
 
-<details class="dl-hint"><summary>stuck? here are some steps</summary>
+$$(x_2 - x_1)^2 + (y_2 - y_1)^2 \le (r_1 + r_2)^2.$$
 
-1. Write the version with `distance` first, as in the tutorial.
-2. Write the new version with no `math.sqrt` in it.
-3. In a loop, make random centres and radii with `random.randint`, and
-   `assert` the two versions agree.
+Compare your function with a version using `distance` on 10,000
+random pairs of circles. What could a single disagreement tell us?
+What would a run with no disagreements leave open?
 
-**Think about:** why is it safe to square both sides? Would it be safe
-if one side could be negative?
+<details class="dl-hint"><summary>Two tests on the same circles</summary>
+
+Use `random.randint` to choose two centres and two positive radii.
+Pass the same four arguments to both functions. An `assert` can
+stop the loop if the results differ.
+
+It’s also worth choosing a pair by hand where the edges just touch.
+A random sample might miss the difference between `<` and `<=`.
 
 </details>
 
@@ -405,20 +419,29 @@ for trial in range(10000):
 print("They agree every time.", hits, "of the pairs touched.")
 ```
 
-They agree on every pair. The number of hits changes from run to run,
-since the circles are random. We can square both sides here because
-both sides are 0 or more. For numbers that are not negative, the bigger
-one always has the bigger square. That would not be true if a side
-could be negative, since $-6 < 5$ but $36 > 25$.
+The variable `same` holds the first function’s answer to “Did the
+circles touch?” The `assert` checks agreement. The final count tells
+us how many pairs touched and can vary between runs.
+
+One disagreement would give us a case to investigate. Agreement on
+10,000 pairs still leaves other cases untested. The mathematical
+reason the two tests agree is that the distance and the sum of the
+radii are both non-negative. Squaring preserves their order.
+For negative numbers we’d need more care, since $-6 < 5$ but $36 > 25$.
 
 </details>
 
-**15. Explain.** Schlomi, who is learning Python too, is making a game.
-Her players can shoot very fast, and she tests a ball fired straight
-through the middle of another player. The ball has a radius of 10, the
-player 25, and the player's centre is at $(0, 0)$. Run this. What did
-the game miss, and how could it stop missing it? The tutorial's last
-animation showed the same thing.
+**15. Explain.** Could a camera miss an eclipse? In a model, a
+dark disc of radius 10 pixels moves across the image of a star
+of radius 25 pixels. The star’s centre is $(0, 0)$. Each photograph
+captures one instant. Between photographs the disc moves 100 pixels
+to the right at a steady speed. We’ll assume the star’s brightness
+stays constant and the disc blocks all light behind it.
+
+The code reuses the name `ball_now` for the dark disc’s centre.
+Predict the three positions and the three `True` or `False` values.
+Run the code to check. For what fraction of the time between the
+first two photographs does the disc block at least some light?
 
 ```python
 for frame in range(3):
@@ -428,55 +451,49 @@ for frame in range(3):
 
 <details class="dl-answer"><summary>answer</summary>
 
-It prints `False` three times. In frame 0 the ball is 60 pixels away,
-too far to touch. In frame 1 it is 40 pixels away on the other side,
-still too far. Between the two frames it passed right through the
-player, but the game only checks where the ball is at each frame, not
-where it went in between. This is *tunnelling*{.term}. In frame 2 the ball has
-gone. Schlomi's test found the case her checker misses.
+The disc’s centre moves from $(-60, 0)$ to $(40, 0)$ to $(140, 0)$. Every row
+ends in `False`. Even the closest photograph puts the centres 40
+pixels apart, beyond the limit of 35.
 
-One fix is to move a fast ball in smaller steps, and check after each
-one. Another is to check the whole straight path between the two
-frames. Here, the path from $(-60, 0)$ to $(40, 0)$ passes through
-$(0, 0)$, so it must hit. The first is simple and costs time. The
-second is exact and needs more maths. These are two ways, and yours
-may be a third.
+Halfway between the first two photographs the centre is at $(-10, 0)$.
+The dark disc fits entirely inside the star’s image and blocks some
+of the light. Overlap starts as the centre passes $x=-35$ and ends
+at $x=35$. That’s 70 pixels of a 100-pixel journey. The star looks
+dimmer for 70% of the interval, yet both photographs miss the dip.
+In the game we called this *tunnelling*{.term}.
+
+An extra photograph halfway through would catch this crossing.
+A disc that just grazes the star could still slip between photographs.
+For a straight path we could instead find the closest point on the
+segment between two recorded positions and test the distance there.
 
 </details>
 
-**16. Explain.** The tutorial proved Pythagoras' theorem with a
-picture of four triangles in a frame, before any code used it. Many
-courses only state the theorem, check it on a few triangles, and then
-use it. Which way would you have wanted, and why? There is no
-single answer.
+**16. Explain.** Suppose the tilted shape in the lesson had four
+equal sides but two sharp corners. Which part of the argument for
+Pythagoras’ theorem would fail? You could explain with a sketch or
+by marking angles on a copy of the picture.
 
-<details class="dl-answer"><summary>answer</summary>
+<details class="dl-answer"><summary>Why the corners matter</summary>
 
-An answer might weigh a few things, and can choose either way.
+Four equal sides of length $c$ give us a rhombus. If we push the
+top of a square sideways while keeping the side lengths fixed,
+the height falls below $c$. The area would then be less than $c^2$.
 
-- **Time.** Stating and checking is quicker, and leaves more time to
-  use the theorem.
-- **What a check can say.** A check on a few triangles says the rule
-  worked for those. A *proof*{.term} says why it must work for every
-  *right-angled triangle*{.term}.
-- **What you remember.** Some people remember a picture long after the
-  formula has gone, and can rebuild the formula from it.
-- **Trust in pictures.** A picture proof asks you to trust that the
-  middle shape really is a square. Problem 7 checked it with
-  `distance`, but that is a check, not a proof.
-- **You.** Some people want the reason before they will use a rule.
-  Others are happy to use it first and ask why later.
-
-You might also want a proof for a rule this important, and only a
-check for smaller ones.
+In the frame, each *right-angled triangle*{.term} has two smaller
+angles adding to 90 degrees. At every corner of the tilted shape
+those two angles and the corner fill a straight angle of 180 degrees.
+The corner must therefore measure 90 degrees. Now we can use $c^2$
+for the area. This step completes the *proof*{.term} for any lengths
+of the two shorter sides.
 
 </details>
 
 <aside class="dl-note" id="how-far-practice-note-garfield">
 
-**A president's proof.** In 1876, James Garfield, then a member of the
-US Congress, published a proof of Pythagoras' theorem of his own. It
-uses a trapezium made of three right-angled triangles. Five years
-later he became the 20th President of the United States.
+**A different arrangement.** In 1876 James Garfield published a
+[proof using a trapezium](https://old.maa.org/press/periodicals/convergence/mathematical-treasure-james-a-garfields-proof-of-the-pythagorean-theorem).
+Can you spot where the two smaller angles of the original triangle
+meet in his arrangement?
 
 </aside>
