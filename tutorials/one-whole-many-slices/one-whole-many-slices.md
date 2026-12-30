@@ -1,13 +1,15 @@
 ---
 title: "Fractions: one whole pizza, many slices"
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.30.1
 ---
 
 # Fractions: one whole pizza, many slices
 
-The first question is a very small step. It is not a trick. This page works
-in small steps, and this is the first one.
+Can we shade **more slices** and still cover **less pizza**?
+
+Let’s keep the size of the pizza fixed. We’ll change how we
+cut the circle and see what a count of slices can tell us.
 
 <img src="one-pizza.svg" alt="A round pizza, not cut into slices.">
 
@@ -20,8 +22,8 @@ The picture shows {one|two|half a} pizza.
 
 ## Cutting it again
 
-Here is the same pizza three times. The first is cut into 2 equal
-slices, the next into 4, and the last into 8.
+Imagine cutting the pizza in half, then halving each piece.
+One more round of halving gives us eight equal slices.
 
 <img src="cut-again.svg" alt="Three pizzas of the same size, side by side. The first is cut into 2 equal slices, the second into 4, the third into 8.">
 
@@ -30,27 +32,27 @@ id: cutting-it-again-1
 type: multiple-choice
 answer: 3
 
-The pizza on the right has more slices than the one on the left. Does
-it have more pizza?
+The circle on the left shows two slices. The circle on the right
+shows eight. Is there more pizza on the right?
 
 - Yes, more slices means more pizza
-  - This option reads more pieces as more pizza. Look at the outside edge of each
-    pizza: is any of them bigger?
+  - Eight is four times as many pieces. Compare the outside edges
+    of the two circles. Has the area grown?
 - No, it has less pizza
-  - Cutting does not take any pizza away. Each slice is smaller, but
-    there are more of them.
+  - One of the eight slices is smaller than a half. How many
+    of the eight would cover the left half?
 - No, it has the same amount of pizza
   - The three circles are the same size. Only the cuts are different.
 ```
 
-With more slices, each slice is smaller. The whole pizza stays the same
-size. This is the most important idea on this page. We will use it
-again.
+Four of the eight slices fit into each half. The cuts give us
+smaller pieces while the whole stays the same size.
 
 ## A name for one slice
 
-Four friends share one pizza, cut into 4 equal slices. Each friend gets
-one slice, shaded below.
+Suppose we knew only that one slice was shaded. The three
+pictures above give us three possible sizes for that slice.
+Here’s the one we’ll use first.
 
 <img src="one-of-four.svg" alt="A pizza cut into 4 equal slices. One slice is shaded.">
 
@@ -59,43 +61,40 @@ id: a-name-for-one-slice-1
 type: multiple-choice
 answer: 2
 
-Which sentence describes the shaded slice?
+How much of the pizza is shaded?
 
 - It is 4 pizzas
   - There are 4 slices, but together they make only one pizza.
 - It is 1 out of 4 equal slices of one pizza
-  - One slice, out of the 4 the pizza was cut into.
+  - Four copies of the shaded slice would fill the circle.
 - It is half the pizza
-  - Half would be 2 of the 4 slices. Try shading 2 in your head.
+  - A second shaded slice would bring us up to half.
 ```
 
-We write one slice of a pizza cut into 4 like this:
+We call the shaded part **one quarter**. We can write the
+*fraction* on one line as 1/4 or with one number above the other.
 
 $$\frac{1}{4}$$
 
-We say "one quarter", or "one out of four". A number written like this
-is called a *fraction*.
+- The **bottom number**, 4, tells us how many equal slices
+  make one whole. Each slice is a quarter.
+- The **top number**, 1, counts how many quarters we’ve shaded.
 
-- The number on the **bottom** says how many equal slices the whole was
-  cut into. Here, 4.
-- The number on the **top** says how many of those slices we have. Here,
-  1.
-
-You will also see a fraction on one line, with a slash between the two
-numbers: 1/4. That slash is half of this module's name.
+Equal size matters. If we cut a circle into four uneven pieces,
+the smallest piece and the largest can’t both be a quarter.
 
 ## More than one slice
 
 <img src="more-of-four.svg" alt="Four pizzas, each cut into 4 equal slices. The first has 1 slice shaded, the second 2, the third 3, and the fourth all 4.">
 
-The bottom number stays 4 in every picture, because every pizza is cut
-into 4. Only the top number changes.
+All four pictures use quarters. Reading from left to right,
+which number in the fraction changes as the shading spreads?
 
 ```question
 id: more-than-one-slice-1
 type: fill-in-the-blank
 
-Three shaded slices of a pizza cut into 4 is written {3/4|4/3|1/3}.
+In the third picture, the shaded part covers {3/4|4/3|1/3} of the pizza.
 ```
 
 ```question
@@ -103,28 +102,21 @@ id: more-than-one-slice-2
 type: multiple-choice
 answer: 2
 
-The last pizza has all 4 of its 4 slices shaded. That is 4/4 of a
-pizza. How much pizza is it?
+In the last picture all four quarters are shaded. How much
+pizza does 4/4 represent?
 
 - A quarter of a pizza
   - One quarter is one slice. This pizza has all four.
 - One whole pizza
-  - Every slice of the pizza is there, so it is the whole pizza.
+  - The shading reaches every part of the circle.
 - Four pizzas
   - There are four slices, and all four come from the same pizza.
 ```
 
-<details class="dl-hint"><summary>stuck? here are some steps</summary>
+<details class="dl-hint"><summary>Comparing the last two pictures</summary>
 
-1. Count the pizzas in the last picture. There is one.
-2. Count its shaded slices. There are 4.
-3. Count its slices that are not shaded. There are none.
-
-**Think about:** if every slice is shaded, how much of the pizza is
-missing?
-
-**Try this next:** a pizza cut into 6 slices, all 6 shaded. How much
-pizza is that?
+How much of the third circle is still unshaded? Imagine
+shading just that part. Where would another quarter fit?
 
 </details>
 
@@ -132,8 +124,8 @@ pizza is that?
 
 ## Every slice
 
-Here are four more pizzas. Each one is cut in a different way. In each
-one, every slice is shaded.
+Now the cuts change from picture to picture. Each label
+counts the shaded slices out of the total.
 
 <img src="every-slice.svg" alt="Four pizzas with every slice shaded. The first is cut into 3 slices, the second into 5, the third into 8, the fourth into 12.">
 
@@ -142,39 +134,41 @@ id: every-slice-1
 type: multiple-choice
 answer: 4
 
-Which of these is one whole pizza: 3/3, 5/5, 8/8 or 12/12?
+Which of the fractions 3/3, 5/5, 8/8 and 12/12 represent
+one whole pizza?
 
 - Only 3/3
-  - 3/3 is one whole pizza. Look at the others: is any slice missing?
+  - Three thirds fill the first circle. Is any part of the next
+    circle unshaded?
 - Only 12/12
   - 12/12 has the most slices, but each slice is smaller.
 - None of them
   - Each picture shows a full circle, with nothing missing.
 - All of them
-  - In each one, every slice of the pizza is there.
+  - In every picture the count of shaded slices matches the total.
 ```
 
 ## The idea of this page
 
-Here is what the pictures show. Cut a pizza into any number of equal
-slices. All of those slices together make the whole pizza.
+A whole pizza has several names, depending on how we cut it.
 
-$$\frac{3}{3} = 1 \qquad \frac{5}{5} = 1 \qquad \frac{8}{8} = 1 \qquad \frac{12}{12} = 1$$
+$$\frac{3}{3} = \frac{5}{5} = \frac{8}{8} = \frac{12}{12} = 1$$
 
-Here is the same idea, starting from one slice. Cut a pizza into 5
-slices. Each slice is $\frac{1}{5}$. Put 5 of them together, and you have
-the whole pizza again.
+We can also build a whole one slice at a time. With fifths,
+the sum looks like this.
 
 $$\underbrace{\frac{1}{5} + \frac{1}{5} + \frac{1}{5} + \frac{1}{5} + \frac{1}{5}}_{5 \text{ slices}} = 1$$
 
-The number of slices does not matter. So we can use a shape in place of
-the number. A heart, $\heartsuit$, can be 3, or 12, or a million. It can
-be any number, and
+Could we write the rule before we know the number of slices?
+Let a heart stand for a whole number from 1 upwards. Both
+hearts in the fraction stand for the **same** number.
 
 $$\frac{\heartsuit}{\heartsuit} = 1$$
 
-That is the idea of this page. It is one of the most useful ideas in
-maths. You will see it again with powers, and again with logarithms.
+Even one piece works. An uncut pizza gives us 1/1.
+Zero is different. We can shade zero slices, but we can’t
+divide a whole into zero parts. A fraction needs a non-zero
+bottom number.
 
 ```question
 id: the-idea-of-this-page-1
@@ -187,15 +181,16 @@ Seven slices, each one seventh of a pizza, make {1|7|1/7} whole pizza.
 id: the-idea-of-this-page-2
 type: fill-in-the-blank
 
-A pizza is cut into ♡ equal slices. Then ♡ of those slices make
-{1|♡|1/♡} whole pizza.
+Here ♡ stands for a whole number greater than 1. A pizza has ♡
+equal slices. Together, ♡ slices make {1|♡|1/♡} whole pizza.
 ```
 
 ## Very thin slices
 
 <img src="very-thin.svg" alt="Three pizzas, each with one slice shaded. The first is not cut, so the whole pizza is shaded. The second is cut into 10 slices, the third into 24, and the one shaded slice gets thinner each time.">
 
-More slices means thinner slices.
+This time the top number stays at 1. The bottom numbers are
+1, 10 and 24. What happens to the size of the shaded part?
 
 ```question
 id: very-thin-slices-1
@@ -213,17 +208,22 @@ pizza. How much pizza do all 1000 slices make?
   - All 1000 slices come from the same single pizza.
 ```
 
-One slice of 1000 is almost nothing. It is too thin to hold. But
-1000 of these thin slices still make a whole pizza.
+A thousandth may be hard to see in a drawing. We can still
+tell the difference between 999/1000 and a whole pizza. The
+first is one slice short.
 
 {{include: setup/zen-calm-check.md}}
 
 ## A pizza you can change
 
-The box below is a small Python program. It draws a pizza. You do not
-need to understand the code. The two numbers at the top say how many
-slices to cut, and how many slices to shade. Make a guess before you
-press **Run**.
+Let’s try the opening puzzle. You can draw two circles of the
+same size on paper or use the Python cell below to draw one
+circle at a time.
+
+The first run uses six equal slices. Before pressing **Run**,
+choose the description you expect to match the picture.
+Then compare your choice with the drawing. The circle may
+appear below a list of drawing details.
 
 ```python exec
 id: a-pizza-you-can-change-1
@@ -240,29 +240,46 @@ plt.pie([1] * slices, colors=colours,
 ```predict
 type: choice
 
-Before you run it: with 6 slices and all 6 shaded, what will the
-picture show?
+What will the drawing show when `slices` and `shaded` are both 6?
 
 - One whole pizza, all orange
 - Six pizzas
-  - This option counts six slices as six separate things.
+  - The six slices share a centre. How many circles do they make?
 - Six orange dots
 ```
 
-Now change the numbers and run it again. The first line, `import`,
-gets the drawing tools ready. You do not need to change it.
+To change the drawing, edit just two numbers and run the cell
+again. Use whole numbers throughout.
 
-- Can you make exactly half of the pizza orange? How many different
-  ways can you find?
-- What happens with `slices = 1` and `shaded = 1`?
-- What happens with `slices = 100`?
+- `slices` sets the number of equal parts in the circle.
+  Start at 1 or more.
+- `shaded` counts the orange parts. Choose any number from
+  0 up to `slices`, including both ends.
+
+Try `slices = 3` and `shaded = 2`. Sketch the result or jot
+down the fraction before you run the cell again with
+`slices = 6` and `shaded = 3`. Which drawing has more orange
+slices? Which has more orange **area**?
+
+<details class="dl-answer"><summary>Comparing the two drawings</summary>
+
+Imagine cutting each third in half. The two orange thirds
+become four orange sixths. In the second drawing only three
+sixths are orange. We’ve shaded one more slice, yet the
+orange area has shrunk by one sixth of the circle.
+
+</details>
+
+Three of the six slices cover exactly half the circle. With
+seven equal slices, how close can you get to half if you
+can only shade whole slices?
 
 <details class="dl-answer"><summary>What each line does</summary>
 
-- `slices = 6` and `shaded = 6` keep the two numbers under names we can
-  read.
-- `colours = ...` makes a list of colours, one for each slice: "orange"
-  for each shaded slice, and "none" for the rest.
+- `slices = 6` and `shaded = 6` give names to the total number
+  of slices and the number to shade.
+- `colours = ...` makes a list of colours, one for each slice.
+  `"orange"` fills a slice and `"none"` leaves the inside clear.
 - `plt.pie(...)` draws a circle cut into equal slices, and paints each
   slice with its colour from the list.
 
@@ -270,34 +287,48 @@ gets the drawing tools ready. You do not need to change it.
 
 ## Your rule, in your words
 
-Before you read our version, say the idea of this page in your own
-words. You can write it in the Notes panel or on paper, or say it
-aloud.
+How would you recognise a fraction equal to 1 without drawing
+a circle? You could try explaining your rule aloud, on paper
+or in the Notes panel.
 
-<details class="dl-answer"><summary>one way to say it</summary>
+<details class="dl-answer"><summary>One way to say it</summary>
 
-Cut a whole into equal slices. All the slices together make the whole
-again. So a fraction with the same number on the top and on the bottom
-is exactly 1. Your way of saying it may be clearer than ours.
+The bottom number tells us how many equal parts make a whole.
+When we count exactly that many parts, we have one whole.
+So a fraction with the same non-zero number above and below
+the line equals 1.
 
 </details>
 
 ## Make your own
 
-Can you make five fractions that look big or strange, but are exactly
-one whole pizza? Here is one to start: $\frac{250}{250}$. Can you make
-one with a heart in it? And one with a letter?
+How many different ways can you write 1 using just the
+digits 1, 2 and 3, a fraction line and a plus sign? Use
+each digit once. You can put the sum above or below the line.
+
+<details class="dl-answer"><summary>Checking for another arrangement</summary>
+
+Since $1 + 2 = 3$, both $\frac{1 + 2}{3}$ and
+$\frac{3}{1 + 2}$ work. Swapping the 1 and 2 gives two
+more ways to write the same number. No other pair of
+these digits adds up to the remaining digit.
+
+</details>
 
 ## Looking back
 
-The pizza with 8 slices has more pieces than the pizza with 2. But it
-has the same amount of pizza. Why? A friend says "more slices means more
-pizza". What picture would you show your friend?
+We’ve kept the size of the pizza fixed. Suppose we shade half
+a small pizza and half a large pizza. The fractions match.
+Would the shaded areas match too?
 
-A challenge: draw two pizzas. Cut one into 4 slices and shade 2. Cut
-the other into 8 slices. How many of the 8 slices must you shade, so
-that both pizzas have the same amount shaded? The next page asks this
-question too.
+The next page explores different ways of showing the same
+amount. For a preview, start with two equal circles. Shade
+2 of 4 equal slices in the first. How many of 8 equal slices
+would cover the same area in the second?
+
+You can sketch the two circles or use the Notebook starter
+below. The first run draws the quarters. For the second,
+change `slices` to 8 and choose a value for `shaded`.
 
 ```python challenge
 # Two pizzas. How many of the 8 slices match 2 of the 4?
