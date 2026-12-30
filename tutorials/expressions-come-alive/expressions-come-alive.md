@@ -1,7 +1,7 @@
 ---
 title: "Polynomials: representing and combining them in Python"
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.30.1
 covers:
   expressions-versus-equations:
     covers: [MIT-1.5]
@@ -18,16 +18,23 @@ covers:
   subtracting-and-scaling:
     covers: [MIT-1.6]
 worlds:
-  rockets: Rockets, launches and the arcs they fly. The numbers are made up.
-  electronics: Batteries, resistors and the power between them. The numbers are made up.
+  rockets: Rockets. Can two rockets reach the same height at the same time?
+  electronics: Electronics. Can more current mean less power for a circuit?
 ---
 
 # Polynomials: representing and combining them in Python
 
-A model rocket is launched from a platform 2 m up, at 15 m/s. Its
-height after $t$ seconds is about $2 + 15t - 4.9t^2$ metres. The cell
-keeps the three numbers of that formula in a list, and uses them to
-find the height each second.
+Could we miss the highest point of a rocket’s flight by measuring
+the height once a second?
+
+Let’s start the clock as a model rocket begins to coast, 2 m above
+the ground and travelling straight up at 15 m/s. With the motor off
+and air resistance left out, we can model the height in metres after
+$t$ seconds by $2 + 15t - 4.9t^2$.
+
+The cell uses three numbers to calculate four heights. After
+the run, compare the rows for one and two seconds with your
+prediction.
 
 ```python exec
 id: opening-1
@@ -44,37 +51,38 @@ type: choice
 Is the rocket higher after 1 second or after 2 seconds?
 
 - After 1 second
-  - The $-4.9t^2$ pulls it down, and it grows fast.
+  - From 1 s to 2 s the $15t$ term gains 15 m. How much does the $-4.9t^2$ term take away over the same second?
 - After 2 seconds
 - The same height both times
   - A rocket going up and coming down could pass the same height twice.
 ```
 
-The heights are 2, 12.1, 12.4 and 2.9 m. After 2 seconds the rocket is
-a little higher than after 1, and after 3 it is nearly back down. Three
-numbers in a list were enough to describe the whole flight.
+The rocket is 12.1 m up after one second and 12.4 m up after
+two. The second reading is higher by just 30 cm.
 
-On this page we store expressions like this one as lists of numbers.
-Then we write functions that find their value, add them and multiply
-them. The algebra turns into something we can run and test.
+What happened in between? You could add `1.5` between `1` and `2`
+in the list of times. Would a higher reading rule out 12.4 m as the peak?
+What could a lower reading tell us?
+
+We’ll use lists to store formulae, then write functions to evaluate,
+add and multiply them. You can follow the rocket or investigate
+why a circuit might receive less power as the current rises.
+Both models use example values.
 
 ## Expressions versus equations
 
-An *expression* is a piece of mathematics that has a value, such as
-$3x + 7$, $x^2 - 4$ or $\frac{x+1}{x-1}$. An expression does not claim
-anything. It gives a value once we choose a value for $x$. For example,
-when $x = 5$, the expression $3x + 7$ has the value 22.
+If $x = 5$, we can **evaluate** the *expression* $3x + 7$.
+We substitute 5 for $x$ and get $3 \times 5 + 7 = 22$.
 
-An *equation* is a statement that two expressions are equal, such as
-$3x + 7 = 22$ or $x^2 - 4 = 0$. An equation makes a claim, and the claim
-can be true or false, depending on $x$. The equation $3x + 7 = 22$ is
-true when $x = 5$, and false for every other value of $x$.
+Now suppose we know the answer is 22 and want to find $x$.
+The *equation* $3x + 7 = 22$ says the two sides are equal.
+To **solve** the equation we look for every value of $x$ that
+makes the statement true. Here only 5 works.
 
-| | Expression | Equation |
-|---|---|---|
-| Example | $3x + 7$ | $3x + 7 = 22$ |
-| Has an equals sign? | no | yes |
-| What we do with it | *evaluate* it: find its value | *solve* it: find the $x$ that makes it true |
+| Starting point | What we want to know |
+|---|---|
+| Expression $3x + 7$ | What value do we get for a chosen $x$? |
+| Equation $3x + 7 = 22$ | Which values of $x$ give us 22? |
 
 ### Three kinds of equals
 
@@ -91,21 +99,21 @@ print(x)
 ```predict
 type: choice
 
-What will it print?
+What will `print(x)` show after the second assignment?
 
 - 6
 - 5
-  - $x = x + 1$ can never be true, so Python should leave $x$ alone.
+  - Which value of `x` does Python use on the right of `=`?
     There is [a closer look at this](tutorial:equals-three-ways).
 - An error
-  - This takes an equation with no solution as something Python
-    refuses.
+  - Python can calculate the right-hand side using the value from line 1.
 - False
-  - In maths, $x = x + 1$ is a false statement.
+  - A comparison would use `==` in Python.
 ```
 
-It prints 6. Python's `=` does not claim that two things are equal. And
-`==` asks whether they are:
+Python uses the current value of `x` to calculate `5 + 1`, then
+stores 6 under the name `x`. The next cell uses the new value,
+so we’ll need to run the first cell before trying the comparison.
 
 ```python exec
 id: three-kinds-of-equals-2
@@ -121,17 +129,18 @@ jobs an equals sign can do:
 | `3 * x + 7 == 25` | Python | Are these two values equal? The answer is `True` or `False`. |
 | $3x + 7 = 25$ | maths | A statement, true for some values of $x$. |
 
-So Python's `=` is an instruction, not a claim. Python's `==` is a
-question. The maths $=$ is a claim, and solving an equation means
-finding when the claim is true. We solve equations in
+We’ll return to solving equations in
 [Solving equations: linear, quadratic and simultaneous](tutorial:cracking-equations).
-On this page we evaluate expressions.
+For now, let’s see how Python could evaluate a formula of any length.
 
 ## Representing polynomials
 
-A *polynomial* is an expression made by adding up terms. A *term* is a
-number multiplied by a whole-number power of $x$, such as $3x^2$ or
-$5x$. The number in front of the power is the term's *coefficient*.
+The rocket formula is a *polynomial*. Each piece we add is a
+*term*, such as $15t$ or $-4.9t^2$. The number multiplying the
+power is the *coefficient*, including its sign.
+
+In a polynomial in $x$, the exponents can be 0, 1, 2 and so on.
+A constant has a place too, at exponent 0.
 
 In $3x^2 + 5x - 2$ there are three terms:
 
@@ -141,30 +150,23 @@ In $3x^2 + 5x - 2$ there are three terms:
 | $5x$ | 5 | $x^1$ |
 | $-2$ | $-2$ | $x^0$ |
 
-The last term, $-2$, has no $x$ in it. It is called the *constant term*.
-We can still think of it as $-2 \times x^0$, because $x^0 = 1$ (you saw
-this in [Number types, powers and logarithms](tutorial:numbers-and-their-families)).
-
-The *degree* of a polynomial is the highest power of $x$ in it. So
-$3x^2 + 5x - 2$ has degree 2. Some degrees have their own names: degree
-0 is a constant, degree 1 is *linear*, degree 2 is *quadratic*, and
-degree 3 is *cubic*.
-
-So a polynomial is a list of coefficients, one for each power of $x$.
-We can store it as a Python list. We will use this rule: the item at
-index $i$ is the coefficient of $x^i$. So:
+The *constant term* $-2$ stays the same whatever value we give
+$x$. We put the constant first in our list. Each **index** (position in
+the list, starting at 0) **matches the exponent**.
 
 $$3x^2 + 5x - 2 \quad\leftrightarrow\quad [-2, 5, 3]$$
 
-- The constant term, $-2$ (the coefficient of $x^0$), is at index 0.
-- The coefficient of $x^1$, which is 5, is at index 1.
-- The coefficient of $x^2$, which is 3, is at index 2.
+Reading from index 0 gives us $-2$, then $5x$, then $3x^2$.
+The [page on powers](tutorial:numbers-and-their-families)
+explores what the exponents mean.
 
-In this rule, the index matches the exponent.
-It does mean the list is in the opposite order to the way we usually
-write the polynomial. The rocket's list in the opening cell used the
-same rule. Look at the cubic in the cell below before you run it. Can
-you see why its list has a 0 in it?
+The *degree* is the largest exponent with a non-zero
+coefficient, once we’ve combined like terms. A non-zero constant
+has degree 0. Degrees 1, 2 and 3 give us *linear*, *quadratic*
+and *cubic* polynomials. We’ll treat the all-zero list separately.
+
+In the cubic below, what would happen to the powers if we
+left out the zero?
 
 ```python exec
 id: representing-polynomials-1
@@ -179,8 +181,9 @@ print("Quadratic:", quadratic)
 print("Cubic:", cubic)
 ```
 
-The cubic $2x^3 - 3x^2 + 1$ has no $x$ term. Its coefficient of $x^1$ is
-0, and the list must still keep a place for it.
+In `[1, 0, -3, 2]`, the zero holds the place for $x^1$.
+Removing the zero would give `[1, -3, 2]`, or $2x^2 - 3x + 1$.
+Even the degree would change.
 
 ## Evaluating polynomials
 
@@ -189,26 +192,30 @@ of $x$. For $3x^2 + 5x - 2$ at $x = 4$:
 
 $$3(16) + 5(4) - 2 = 48 + 20 - 2 = 66$$
 
-With our list, the steps are: for each index $i$, multiply the
-coefficient by $x^i$, and then add up all the results. In sigma
-notation, which you met in
-[Repeating steps with loops](tutorial:repeating-yourself), that is:
+Reading the list in index order gives us the same total,
+$-2 + 5(4) + 3(16)$. At each index $i$, we multiply the
+coefficient $c_i$ by $x^i$ and add the result to a running
+total. We can write the loop as a sum, as in
+[Repeating steps with loops](tutorial:repeating-yourself).
 
 $$p(x) = \sum_{i=0}^{n} c_i \cdot x^i$$
 
-Here $c_i$ is the coefficient at index $i$, and $n$ is the degree. A sum
-like this turns straight into a loop.
+Here $\sum$ means add the terms from index 0 to the last index $n$.
 
 ### Your turn
 
-Can you write a function `evaluate_poly(coeffs, x)`? It takes a list of
-coefficients and a value of $x$, and returns the polynomial's value at
-that $x$. The opening cell did the same job for one list of three
-numbers. Yours should work for a list of any length.
+The opening cell used exactly three coefficients. How could
+`evaluate_poly(coeffs, x)` return the value for any non-empty
+list? You could trace a loop for `[-2, 5, 3]` and `x = 4` first.
+
+The starter defines the function. Until you add a `return`
+statement, a call gives `None`. **Compare with a solution**
+shows the returned values for the inputs below the cell.
 
 <div class="dl-world" data-world="rockets">
 
-Test it on the rocket, and on $3x^2 + 5x - 2$.
+The first two calls use time in seconds for `x`. Which
+coefficient alone gives us the rocket’s starting height?
 
 ```python exec
 id: your-turn-1--rockets
@@ -242,19 +249,24 @@ def evaluate_poly(coeffs, x):
         total = total + c * x ** i
     return total
 ---
-`evaluate_poly(rocket, 2)` prints `12.399999999999999`, which is 12.4
-with a rounding error. At $x = 0$ every term but the constant is 0, so
-a polynomial at 0 is always its constant term. That makes an easy test.
+At time zero the terms involving time vanish. The constant
+gives the starting height, 2 m. At two seconds the function
+returns `12.399999999999999`. The earlier cell rounds the
+height to one decimal place for display, so we saw `12.4`.
+
 ```
 
 </div>
 
 <div class="dl-world" data-world="electronics">
 
-A power supply gives 12 volts, but it has a resistance of 2 ohms
-inside it. When a current of $I$ amps flows, the power it delivers, in
-watts, is $12I - 2I^2$. Test your function on that, and on
-$3x^2 + 5x - 2$.
+In this model a supply provides 12 volts with no current
+flowing. Its internal resistance is 2 ohms. As the current $I$
+in amps rises, the voltage across the external circuit falls.
+
+The power reaching the circuit in watts is $12I - 2I^2$.
+Which of the three currents in the table gives the most power?
+We’ll see where the formula comes from when we expand brackets.
 
 ```python exec
 id: your-turn-1--electronics
@@ -288,9 +300,14 @@ def evaluate_poly(coeffs, x):
         total = total + c * x ** i
     return total
 ---
-The supply delivers 10 W at 1 A and 18 W at 3 A, but 0 W at 6 A. At
-6 A all 12 volts are used up inside the supply, and nothing is left for
-whatever it powers.
+At 1 A, 3 A and 6 A the circuit receives 10 W, 18 W and 0 W
+respectively. At 6 A the voltage across the circuit has fallen
+to zero. The supply still produces heat inside. These are
+calculations for the model.
+
+How could we tell whether 3 A gives the most power among
+*all* currents from 0 to 6 A?
+
 [Parabolas: completing the square](tutorial:parabolas) finds the best
 current.
 ```
@@ -299,25 +316,25 @@ current.
 
 ## Displaying polynomials
 
-A list like `[-2, 5, 3]` is good for computing, but it is hard for a
-person to read. Can we write a function that turns it into a string like
-`"3x^2 + 5x - 2"`?
-
-This is trickier than it looks. Here are the cases to handle:
-
-- A coefficient of zero: skip that term.
-- The constant term: it has no "x" part.
-- The $x^1$ term: show it as "x", not "x^1".
-- A coefficient of 1 or −1: show "x^2", not "1x^2".
-- Plus and minus signs: the first term should not start with "+".
+Our list `[-2, 5, 3]` starts with the constant. On paper we
+often start with the highest power. Let’s write a function
+`poly_to_string(coeffs)` to return `"3x^2 + 5x - 2"`.
 
 ### Your turn
 
-How might you write a function `poly_to_string(coeffs)` that returns a
-readable string? Start with a simple version that works for basic cases,
-such as `[-2, 5, 3]`. Then improve it, one case from the list above at a
-time. Many special cases make formatting tricky, so expect to improve
-your function more than once.
+One way in is to start with a single term. Which of these
+examples would you use to test each part of the function?
+
+- `[7]` gives `"7"`. The constant needs no `x`.
+- `[0, 1]` gives `"x"` and `[0, -1]` gives `"-x"`. We keep
+  the minus sign even when we leave out the 1.
+- `[0, 0, 1]` gives `"x^2"`. A zero coefficient leaves no
+  trace in the text, unless every coefficient is zero.
+  Then we want `"0"`.
+
+For several terms, leave off a leading plus sign and put
+spaces around the signs between terms. In the display, `^`
+marks a power. In a Python calculation we use `**`.
 
 ```python exec
 id: your-turn-3
@@ -364,28 +381,29 @@ def poly_to_string(coeffs):
     return text
 ---
 Each term is kept as a sign and a piece, so the first term can be
-treated differently from the rest. A list of all zeros prints as `0`.
+treated differently from the rest. For a list of zeros the function returns `"0"`.
 ```
 
 ## Adding polynomials
 
-To add two polynomials, we add the coefficients of the same power of
-$x$:
+To add two polynomials, we add the coefficients of matching
+powers of $x$.
 
 $$(3x^2 + 5x - 2) + (x^2 - 3x + 7) = 4x^2 + 2x + 5$$
 
-In list form, we add the items at the same index:
+Python’s `+` would join two lists end to end. We want to add
+the numbers at matching indices instead.
 `[-2, 5, 3]` and `[7, -3, 1]` give `[5, 2, 4]`.
 
-Sometimes the two polynomials have different degrees, so their lists
-have different lengths. In that case, we treat the shorter list as if it
-had zeros in the missing places. For example, $2x + 3$ is `[3, 2]`, and
-we treat it as `[3, 2, 0]`.
+When the lists differ in length, a missing coefficient counts
+as zero. To add $2x + 3$ to a quadratic, for example, we can
+treat `[3, 2]` as `[3, 2, 0]`.
 
 ### Your turn
 
-Can you write a function `add_poly(a, b)`? It should return a new list
-for the sum, and it should work when the lists have different lengths.
+Let’s have `add_poly(a, b)` return a new list as long as
+the longer input. If every term cancels, what should remain
+in each position?
 
 ```python exec
 id: your-turn-5
@@ -424,20 +442,22 @@ returns `[0, 0]`, which is the polynomial 0.
 
 ## Multiplying polynomials
 
-It takes more steps to multiply polynomials. To multiply $(2x + 3)(x + 4)$,
-we multiply each term of the first polynomial by every term of the
-second, and then add the results. This is called *expanding the
-brackets*. For two terms times two terms, the *FOIL
-method* gives an order: multiply the First terms, then the Outer, then the Inner, then
-the Last.
+For $(2x + 3)(x + 4)$ we start with two terms in each bracket.
+Each term in the first bracket multiplies every term in the
+second. We call this *expanding the brackets*.
+
+One way to keep track of the four products is **FOIL**.
+We multiply the First terms, then the Outer pair, the Inner
+pair and finally the Last terms. Which two products will
+share a place in the list?
 
 $$(2x + 3)(x + 4) = 2x^2 + 8x + 3x + 12 = 2x^2 + 11x + 12$$
 
 ### Your turn, on paper
 
-Before any code, can you expand these two by hand? Write your answers
-as comments in the cell, highest power first. The code later on the page
-will check them.
+You could work on paper or record the expansions after the
+`#` marks, highest power first. Python skips comments. Later
+we’ll compare these answers with lists, constant first.
 
 - $(x + 3)(x - 2)$
 - $(2x - 1)^2$, which is $(2x - 1)(2x - 1)$
@@ -452,8 +472,7 @@ id: your-turn-on-paper-1
 after: 2 unchanged runs
 Every term in the first bracket meets every term in the second. For
 $(x + 3)(x - 2)$ that is four products: $x \times x$, $x \times (-2)$,
-$3 \times x$ and $3 \times (-2)$. Which two of them have an $x$ in them
-and nothing more?
+$3 \times x$ and $3 \times (-2)$. Which two contribute to the coefficient of $x^1$?
 ```
 
 <details class="dl-answer"><summary>answer</summary>
@@ -466,16 +485,18 @@ $(2x - 1)^2 = 4x^2 - 2x - 2x + 1 = 4x^2 - 4x + 1$.
 
 ### Turning expanding into code
 
-Here is the idea that turns expanding into code. When we multiply a
-term $a_i x^i$ by a term $b_j x^j$, we get $a_i \cdot b_j \cdot x^{i+j}$.
-The coefficients multiply and the powers add. For example,
-$2x \times 4 = 2x^1 \times 4x^0 = 8x^1$.
+In $(2x + 3)(x + 4)$ the $8x$ and $3x$ both belong at
+index 1. The first comes from indices 1 and 0, the other
+from 0 and 1.
 
-So in the answer, the coefficient of $x^k$ is the sum of all the
-products $a_i \cdot b_j$ where $i + j = k$.
+When we multiply $a_i x^i$ by $b_j x^j$, the result is
+$a_i b_j x^{i+j}$. We **multiply the coefficients** and
+**add the indices**. Several products can land at the same
+index, so each one adds to the total already there.
 
-Can you write a function `multiply_poly(a, b)` that returns a new list
-for the product? Then check your two answers from paper with it.
+How could `multiply_poly(a, b)` visit every pair of indices
+and return a new list? In the comparison table, the second
+and third rows correspond to the expansions you tried above.
 
 ```python exec
 id: your-turn-7
@@ -525,9 +546,10 @@ the coefficient at index $j$, lands at index $i + j$.
 
 ### Squaring a sum
 
-Here is a quick question about squaring, with a cell that tests it for
-four values of $x$. The middle column is $(x + 3)^2$ and the last is
-$x^2 + 9$.
+Would a test at $x = 0$ catch a missing middle term?
+The cell prints $x$, then $(x + 3)^2$, then $x^2 + 9$.
+We can compare the last two columns in each row and use
+algebra to decide what happens beyond the four rows.
 
 ```python exec
 id: squaring-a-sum-1
@@ -538,33 +560,33 @@ for x in [0, 1, 2, 10]:
 ```predict
 type: choice
 
-Before you run it: when are $(x + 3)^2$ and $x^2 + 9$ equal?
+When are $(x + 3)^2$ and $x^2 + 9$ equal?
 
 - For every $x$
   - Squaring each part of the sum looks like the way to square the
     whole sum. There is [a closer look at this](tutorial:squaring-a-sum).
 - For one value of $x$ only
 - Never
-  - The brackets change the order of the work, so the answers should
-    always differ.
+  - What happens to each side when $x$ is zero?
 ```
 
-The two columns agree only at $x = 0$. Expand the bracket and you can
-see why: $(x + 3)^2 = x^2 + 6x + 9$. The $6x$ is missing from $x^2 + 9$,
+Only the row for $x = 0$ shows a match. Expanding the brackets
+explains why. We get $(x + 3)^2 = x^2 + 6x + 9$. The $6x$ is missing from $x^2 + 9$,
 and $6x$ is zero only when $x$ is zero. In general,
 $(a + b)^2 = a^2 + 2ab + b^2$, and the $2ab$ in the middle is the term that
 goes missing in $a^2 + b^2$.
 
 ## Checking by evaluating
 
-How can we check what `multiply_poly` returns? Here is one way. If
-$(2x + 3)(x + 4) = 2x^2 + 11x + 12$, then both sides must give the same
-value for every $x$. So we can pick a value, such as $x = 5$, and
-evaluate both sides.
+We have two routes to a number. We can evaluate each bracket
+at $x = 5$ and multiply the values, or multiply the polynomials
+first and evaluate the resulting list.
 
-This cell uses your `evaluate_poly` and `multiply_poly`, so run it after
-you have written both. Do you expect the last line to say `True`? Write
-your guess in a comment first. Then run the cell.
+The cell needs working versions of `evaluate_poly` and
+`multiply_poly` in your chosen world. With the unfinished
+functions, the first route may try to multiply two `None`
+values. Once both functions are ready, what number do you
+expect each route to give?
 
 ```python exec
 id: a-verification-trick-1
@@ -580,26 +602,36 @@ print("2*25 + 11*5 + 12 =", right_side)
 print("Match:", left_side == right_side)
 ```
 
-Both sides give 117.
+The brackets give $13 \times 9 = 117$. The expanded form gives
+$50 + 55 + 12 = 117$. The last line should read `Match: True`.
+One match tells us about $x = 5$. As we saw with the missing
+$6x$, an incorrect expansion can pass a single test.
 
-Look at the two kinds of equation on this page. $3x + 7 = 22$ is true
-for one value of $x$. $(2x + 3)(x + 4) = 2x^2 + 11x + 12$ is true for
-every value of $x$. An equation that is true for every value of $x$ is
-called an *identity*. Every correct expansion is an identity, and
-$(x + 3)^2 = x^2 + 9$ is not one.
+An *identity* is an equation that holds for every allowed
+value of the variable. Every correct expansion is an identity.
+How many exact matches would establish one?
 
-So we can test an expansion by evaluating both sides at several values
-of $x$. If a product of two polynomials of degree 1 agrees with your
-expansion at three values of $x$, the two are the same polynomial. In
-general,
-two polynomials of degree at most $n$ that agree at $n + 1$ values of
-$x$ are the same polynomial.
+Suppose both polynomials have degree at most 2. If they agree
+**exactly** at three different values of $x$, their difference
+has three zeros (inputs where the result is 0). A non-zero
+polynomial of degree at most 2 can have at most two zeros,
+so the difference must be zero everywhere.
+
+More generally, if both degrees are at most $n$, exact
+agreement at $n + 1$ distinct inputs is enough.
+
+That argument checks a particular pair of polynomials. A
+program could still give a different pair the wrong product.
 
 ### Your turn
 
-Can you write a function `test_multiply(a, b)` that does this check for
-you? It evaluates both sides at $x$ = 0, 1, 2, −1 and 10, prints both
-sides for each $x$, and returns `True` if they agree every time.
+Can you automate the two routes in `test_multiply(a, b)`?
+For each of 0, 1, 2, −1 and 10, print the input and both
+results. Return `True` only if every pair agrees.
+
+The table compares return values. To see the five printed
+rows too, you can add `print(test_multiply([3, 2], [4, 1]))`
+below the function, starting at the left margin.
 
 ```python exec
 id: your-turn-9
@@ -656,10 +688,15 @@ example by writing `result[i]` in place of `result[i + j]`, does
 
 <div class="dl-world" data-world="rockets">
 
-The rocket's upward speed after $t$ seconds is $15 - 9.8t$ m/s. The
-energy of its movement depends on the square of its speed,
-$(15 - 9.8t)^2$. Can you expand that square by hand, and write the
-answer as a list? Then check it by evaluating both at a few times.
+At the top of the flight the rocket reverses direction.
+The list called `speed` represents **vertical velocity**,
+$15 - 9.8t$ metres per second. Positive means upwards and
+negative means downwards. Speed is the size of that velocity.
+
+Squaring the velocity loses the sign. Can we still spot the
+turning point? Expand $(15 - 9.8t)^2$ and store the coefficient
+list in `squared`. You can compare the two forms at 0, 1 and
+2 seconds. Which time would you try next?
 
 ```python exec
 id: expanding-in-your-world-1--rockets
@@ -667,8 +704,8 @@ speed = [15, -9.8]    # 15 - 9.8t
 ```
 
 ```hint
-$(15 - 9.8t)^2$ is $(15 - 9.8t)(15 - 9.8t)$. Squaring a sum gives three
-terms, not two. What is the middle one?
+$(15 - 9.8t)^2$ is $(15 - 9.8t)(15 - 9.8t)$. Which two products
+contribute to the coefficient of $t$?
 ```
 
 ```inputs
@@ -683,21 +720,32 @@ for t in [0, 1, 2]:
     print(t, (15 - 9.8 * t) ** 2, by_list)
 ---
 $(15 - 9.8t)^2 = 225 - 294t + 96.04t^2$. The middle term is
-$2 \times 15 \times (-9.8) = -294$. The list prints `96.04000000000002`
-for the last coefficient, which is a rounding error. The two columns
-agree at every $t$, apart from rounding. The speed is zero at about
-1.53 s, the top of the flight, so the square is smallest there.
+$2 \times 15 \times (-9.8) = -294$. Python gives `96.04000000000002` for the last coefficient
+when we multiply `9.8 * 9.8`. Rounding can make the two
+calculations differ slightly even though the algebra agrees.
+At $t = 1$, compare the last few digits in the two results.
+Python’s `==` can give `False` here, while the comparison table
+accepts small rounding differences.
+
+The square is smallest when the velocity is zero, at
+$t = 15/9.8$, about 1.53 s. The peak falls between two of
+our original readings. At 1.5 s the opening cell shows
+13.5 m, above both the one-second and two-second readings.
 ```
 
 </div>
 
 <div class="dl-world" data-world="electronics">
 
-Where does $12I - 2I^2$ come from? The 2 ohms inside the supply use up
-$2I$ volts, so the voltage left for the circuit is $12 - 2I$. Power is
-voltage times current, so the power is $(12 - 2I) \times I$. Can you
-expand that by hand, and write it as a list? Is it the same as
-`supply`?
+The voltage drop across the internal resistance is 2 volts
+for each amp of current. The external circuit gets $12 - 2I$ volts. Power
+in watts is voltage times current.
+
+How can 1 A and 5 A deliver the same power? Expand
+$(12 - 2I) \times I$ and store the result as a coefficient
+list named `expanded`. The table compares your list with
+`supply`. To investigate the two currents, you could work
+out the voltage for each one first.
 
 ```python exec
 id: expanding-in-your-world-1--electronics
@@ -723,6 +771,11 @@ for current in [1, 3, 6]:
 $(12 - 2I) \times I = 12I - 2I^2$, which is `[0, 12, -2]`, the same as
 `supply`. Multiplying by $I$ moves every coefficient up one power, so a
 0 appears at the front for the missing constant term.
+
+You could replace 3 with 5 in the loop to compare 1 A and
+5 A. At 1 A the circuit gets 10 V. At 5 A only 2 V remain.
+Either way the product is 10 W. Where does the extra power
+go? The practice page follows the heat inside the supply.
 ```
 
 </div>
@@ -736,9 +789,13 @@ number. For example, $2 \times (3x^2 + 5x - 2) = 6x^2 + 10x - 4$, so
 
 ### Your turn
 
-Can you write `scale_poly(coeffs, scalar)` and `subtract_poly(a, b)`?
-Subtracting $b$ is the same as adding $b$ scaled by $-1$. Could
-`subtract_poly` use the other two functions?
+Python repeats a list when we multiply the list by 2.
+How could `scale_poly(coeffs, scalar)` multiply each number
+instead and return a new list?
+
+For `subtract_poly(a, b)`, subtracting $b$ is the same as
+adding $b$ scaled by $-1$. You can reuse `add_poly` if
+you’ve already defined and run the function.
 
 ```python exec
 id: your-turn-11
@@ -790,10 +847,19 @@ coefficient of $x^i$. Which of the functions on this page would have
 been harder to write if the list had been in the other order, highest
 power first? Why?
 
-A challenge: the *derivative* of a polynomial follows a short rule.
-Each term $c x^i$ becomes $i c x^{i-1}$. So $3x^2 + 5x - 2$ becomes
-$6x + 5$. Can you write `poly_derivative(coeffs)`? You will meet what
-the derivative means in
+For a challenge, the rocket’s height formula contains a
+second formula hidden in its coefficients. Its *derivative*
+gives the vertical velocity at each instant.
+
+The constant drops out. For each exponent $i$ from 1 upwards,
+$c x^i$ becomes $i c x^{i-1}$. So $3x^2 + 5x - 2$ becomes
+$6x + 5$. Can you write `poly_derivative(coeffs)` and check
+whether `[2, 15, -4.9]` gives `[15, -9.8]`? For a constant
+alone we can return `[0]`.
+
+For the electronics model, where does the derivative of
+$12I - 2I^2$ reach zero? Compare the current you find with
+the power readings from the table. We’ll explore the link in
 [Derivatives: the rate of change of a curve](tutorial:rates-of-change).
 
 ```python challenge
