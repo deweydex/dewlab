@@ -1,7 +1,7 @@
 ---
 title: "Drawing a rule: graphs of functions"
 year: "2026-2027"
-version: 2026.09.25.1
+version: 2026.12.27.1
 covers:
   a-table-then-a-picture:
     covers: [MIT-3.2]
@@ -23,33 +23,17 @@ covers:
 
 # Drawing a rule: graphs of functions
 
-Here is a rule: $y = x^2 - 4$. Put in 3, and 5 comes out. Put in $-3$,
-and 5 comes out again. Two different numbers give the same answer. Put in
-0, and you get $-4$. What does the rule look like when we put in every
-number at once? Pause here and picture it before you read on. And
-where does it cross zero?
+A telescope takes a snapshot of a star every second. The star appears
+in every picture. Could an asteroid have passed in front of the star
+and blocked all its light?
 
-A goalkeeper who kicks a ball high asks the same kind of question
-without knowing it. The ball goes up, slows, turns and comes down.
-When does it land? A table of heights can answer that. A picture
-answers it at once, and shows more too.
+We’ll build a tool to draw a graph from a rule. Then we can look
+between the readings and see what the camera might have missed.
 
-On this page we:
-
-- draw a rule as every *pair*{.term} $(x, y)$ at once, and add `plot_rule` to
-  the toolkit
-- read where a graph crosses zero, and check it by substituting
-- draw straight lines, parabolas and cubics, find where two graphs
-  meet, and watch a ball fly along its graph
-- meet a rule with a gap in it, $\frac{1}{x}$, and two rules that race,
-  $x^2$ and $2^x$
-- see what a graph shows that a table hides
-
-> **The space we're in.** We work with pairs of *real numbers*{.term}, drawn on a flat grid.
-> One line runs across and one runs up, and they cross at 0. A computer
-> cannot draw every real number. It calculates a few hundred points and
-> joins them with short straight lines. We usually do not say it, but a
-> graph shows only the points it was drawn from, and lines between them.
+> **Reading the pictures.** Each dot represents a *pair*{.term} of numbers.
+> The first tells us where to look across the page, the second how far up
+> or down. A line joining two dots is the computer’s way of filling in
+> the space between readings.
 
 ## Warm-up
 
@@ -76,9 +60,20 @@ accepts.
 
 ## A table, then a picture
 
-Let's start with a table. For each whole number $x$ from $-3$ to 3, the
-cell prints $x$ and then $x^2 - 4$. Where do you expect the value to be
-0?
+When an asteroid hides a star from view, astronomers call the event an
+*occultation*. Let’s model the asteroid’s shadow on Earth as a circle
+with a radius of 2 km. Imagine the centre moving in a straight line
+directly over our telescope.
+
+We’ll use $x$ for the position of the centre along that line, in
+kilometres. The telescope is at zero. At $x=-3$ the centre is 3 km away
+and approaching. At $x=3$ the centre has gone 3 km past us.
+
+Squaring gives us the same number on both sides. We can compare $x^2$
+with the square of the radius, $2^2=4$.
+
+What would a **negative** result for $x^2-4$ tell us about the
+telescope? The cell prints each position followed by the result.
 
 ```python exec
 id: drawing-a-table-1
@@ -90,14 +85,16 @@ for x in range(-3, 4):
     print(x, square_minus_four(x))
 ```
 
-The value is 0 at $x = -2$ and at $x = 2$. It is smallest, $-4$, at
-$x = 0$, and the rows above and below 0 match: 5 at $-3$ and at 3.
+At $-2$ and $2$ the result is zero. The telescope is on the edge of the
+shadow. Between those positions the result is negative, so the
+telescope is inside. A positive result puts us outside. The sign tells
+us whether we’re in shadow. The numbers in the second column don’t
+measure the brightness of the star.
 
-Each row of the table is a pair of numbers. Written as $(x, y)$, a pair
-like $(3, 5)$ is a point's *coordinates*: go 3 across, then 5 up. The
-line across is the *x-axis*, and the line up is the *y-axis*. They cross
-at the *origin*, the point $(0, 0)$. A negative $x$ means "go left", and
-a negative $y$ means "go down".
+We can read each row as the *coordinates* of a point. The horizontal
+*x-axis* and vertical *y-axis* meet at the *origin*, $(0,0)$. To find
+$(3,5)$ we move 3 units right and 5 up. Negative coordinates take us
+left or down.
 
 <aside class="dl-note" id="drawing-a-note-descartes">
 
@@ -126,21 +123,23 @@ plt.axhline(0, color="grey")
 plt.axvline(0, color="grey")
 ```
 
-The dots make a U. `"o"` asks for dots with no line between them. But
-what happens between the dots? The rule has a value at $x = 0.5$ and at
-$x = 2.71$ too. The *graph* of a function is the picture of every pair
-$(x, f(x))$, for every $x$ in its *domain*{.term}. We write the rule as
-$y = f(x)$, so that $y$ names the *output*{.term}.
+The dots form a U. The `"o"` asks for a marker at each point. Between
+two dots, say at $x=0.5$, the rule still gives an answer.
+
+The *graph* of a function includes every pair $(x,f(x))$ for $x$ in its
+*domain*{.term}, the set of inputs the rule accepts. We write $y=f(x)$
+to name the *output*{.term}. Here both coordinates can be *real
+numbers*{.term}.
 
 ## A tool that draws any rule
 
-We cannot calculate every real number, but we can calculate a lot of
-them. `plot_rule` calculates 401 evenly spaced points between `low` and
-`high`, and joins them with lines so short that they look like one
-smooth curve.
+How could seven dots become a curve? The next cell adds `plot_rule` to
+your toolkit. The function samples 401 evenly spaced inputs from `low`
+to `high`, including both ends. Matplotlib joins neighbouring points
+with straight lines.
 
-This toolkit tool is written for you. Read it before you run it: which
-lines are the table, and which lines draw?
+Which lines of Python collect the numbers, and where does the drawing
+begin?
 
 ```python exec
 id: drawing-a-toolkit
@@ -169,28 +168,30 @@ def plot_rule(rule, low, high):
     plt.grid(alpha=0.3)
 ```
 
-The loop is the table from the last section, with 401 rows in place of
-7. The rest draws. `rule.__name__` is the name the rule was given with
-`def`, which `plot_rule` uses as a label. The two `if` lines draw an
-axis only where 0 is in view.
+The loop fills `xs` and `ys`. There are 400 gaps between 401 points.
+The call to `plt.plot` draws the line and uses `rule.__name__` as its
+label. The first `if` checks whether the input interval includes zero.
+The second checks whether the sampled outputs reach or span zero.
 
-`plot_rule` is a *procedure*{.term}, as on
-[Machines that take a number](tutorial:machines-that-take-a-number#functions-that-give-back-and-procedures-that-do).
-It draws, and returns `None`. Now the whole of $y = x^2 - 4$:
+Defining `plot_rule` produces no graph. Like the
+*procedure*{.term} we met in
+[Machines that take a number](tutorial:machines-that-take-a-number#functions-that-give-back-and-procedures-that-do),
+the function does a job and returns `None`. Let’s call it for our
+shadow.
 
 ```python exec
 id: drawing-a-toolkit-2
 plot_rule(square_minus_four, -3, 3)
 ```
 
-The U is smooth, with its lowest point at $(0, -4)$. It crosses the
-x-axis at two places, which look like $-2$ and 2. An $x$ where a
-function's value is 0 is a *root* of the function. On a graph, a root
-is a place where the graph meets the x-axis.
+The U looks smooth, with its lowest point at $(0,-4)$. Each meeting
+with the x-axis marks a *root*, an input where the rule gives zero. The
+roots look close to $-2$ and $2$.
 
-Reading a root from a graph is *solving from a graph*. A picture gives
-an answer to the width of a line, so we check it by substituting, as
-on the last page. Will both lines print 0?
+Reading an estimate from the picture is called *solving from a graph*.
+To check the estimate, we can put each input back into the rule. The
+next cell does the calculation two ways. What numbers do you expect on
+each line?
 
 ```python exec
 id: drawing-a-toolkit-3
@@ -198,21 +199,28 @@ print(square_minus_four(-2), square_minus_four(2))
 print(evaluate([-4, 0, 1], -2), evaluate([-4, 0, 1], 2))
 ```
 
-Both give 0. The last page expanded $(x - 2)(x + 2)$ into $x^2 - 4$,
-and the brackets tell us the same roots: $x - 2$ is 0 when $x$ is 2,
-and $x + 2$ is 0 when $x$ is $-2$.
+Each line prints `0 0`. We can also see why both answers work in the
+factorisation $(x-2)(x+2)$. At $2$ the first bracket is zero. At $-2$
+the second is zero.
+
+We now know **where** the shadow begins and ends. To find out **when**
+the telescope loses sight of the star, we’ll need the speed of the
+shadow. First let’s see how a graph can show a change of another kind.
 
 ## Straight lines, and where two meet
 
-An app sends each request to a server, and the server answers. Two
-servers could do the job. Server A answers in 8 milliseconds (ms,
-thousandths of a second), plus 2 ms for every thousand people using the
-app at that moment. Server B answers in 20 ms, however many people use
-it. (The numbers are made up, and real servers slow down in more
-complicated ways, so a straight line is a *model*{.term}.) Which server is
-faster? It depends on how many people are using the app. Here are both
-on one picture. `plt.legend()` shows which line is which. Before you
-run it, predict the shape of each line.
+An app can send a request to either of two servers. A faster reply
+takes fewer milliseconds (ms). One millisecond is a thousandth of a
+second.
+
+In our *model*{.term}, server A takes 8 ms plus 2 ms for every thousand
+people using the app. Server B takes 20 ms regardless of demand. These
+are invented times. A real server’s response can vary even with the
+same number of users.
+
+Which server would you choose for 1,000 people? Would you switch for
+10,000? The two calls to `plot_rule` share a picture, and
+`plt.legend()` labels the lines.
 
 ```python exec
 id: drawing-a-lines-1
@@ -233,17 +241,17 @@ plt.ylabel("ms to answer")
 plt.legend()
 ```
 
-Both graphs are straight lines. Server A starts at 8 and climbs 2 for
-every step to the right. Server B is flat. A *linear function* is a
-function whose graph is a straight line. Its rule has the shape
-$y = mx + c$. The number $m$ in front of $x$ says how steep the line is,
-and $c$ is where it crosses the y-axis. Server A is $y = 2x + 8$.
-[Straight lines](tutorial:straight-lines) looks at steepness properly.
+A *linear function* has a straight-line graph. We write the rule as
+$y=mx+c$, where $m$ gives the slope and $c$ tells us where the line
+meets the y-axis.
 
-The lines cross at about 6 thousand people and 20 ms. Left of the
-crossing, server A is faster. Right of it, server B is faster. Where two graphs
-meet, the two rules give the same value, so the crossing answers the
-equation $2x + 8 = 20$. Let's check by substituting:
+For A, $y=2x+8$. Each step of one thousand people adds 2 ms. B’s line
+is flat. The lines appear to cross at $(6,20)$. At a crossing both
+rules give the same output, so we have an estimate for the solution of
+$2x+8=20$.
+
+The next cell checks the crossing and two points on either side. Which
+numbers would support switching from A to B?
 
 ```python exec
 id: drawing-a-lines-2
@@ -251,18 +259,24 @@ print(server_a(6), server_b(6))
 print(server_a(5), server_a(7))
 ```
 
-With 6 thousand people, both answer in 20 ms. With 5 thousand, server A
-takes 18 ms, and with 7 thousand it takes 22. The graph gave the
-answer, and *substitution*{.term} checked it.
-[Solving for x](tutorial:solving-for-x) finds the same answer with no
-picture at all.
+The first line prints `20 20`. Both servers take 20 ms at 6,000 users.
+The second prints `18 22`. At 5,000 people A beats B. At 7,000 B wins.
+Putting numbers back into the rules like this is called
+*substitution*{.term}.
+[Solving for x](tutorial:solving-for-x)
+finds the crossing without a graph.
 
 ### Your turn
 
-1. Server C answers in 15 ms, plus 1.2 ms for every thousand people.
-   Write `server_c` and draw all three servers from 0 to 15.
-2. Read from the graph where server C crosses each of the others.
-3. Check each crossing by substituting. How close do the two times come?
+A third server starts at 15 ms and adds 1.2 ms per thousand people.
+Could C beat **both** other servers at once?
+
+You can write `server_c` in the cell below and draw all three rules
+from 0 to 15. One way to decide is to follow the lowest line. Another
+is to estimate where C crosses each of the others and check the times
+by substitution.
+[Straight lines](tutorial:straight-lines)
+returns to the question.
 
 ```python exec
 id: drawing-a-lines-your-turn
@@ -271,11 +285,14 @@ id: drawing-a-lines-your-turn
 
 ## Curves that bend: parabolas and cubics
 
-Back to the goalkeeper. In a simple model with rounded numbers, a ball
-kicked straight up at 20 metres a second is $20t - 5t^2$ metres high,
-$t$ seconds after the kick. (The model leaves out the air. The 5 is half
-of 10, the pull of *gravity*{.term} rounded: about 10 metres a second, every
-second.) What shape will its graph be? Where will it cross zero?
+Before we point the camera at the sky, let’s test the timing on a
+flight we can replay. If we take one picture a second, will the highest
+point of a vertical kick appear in any of the pictures?
+
+The next cell models a launch at 20 metres per second. We ignore air
+resistance and round the effect of *gravity*{.term} to a loss of 10
+metres per second of upward velocity each second. After $t$ seconds the
+height in metres is $20t-5t^2$.
 
 ```python exec
 id: drawing-a-curves-1
@@ -289,16 +306,18 @@ plt.xlabel("seconds after the kick")
 plt.ylabel("height in metres")
 ```
 
-The graph is an upside-down U. It starts at 0, rises to a top of 20
-metres after 2 seconds, and comes back to 0 after 4 seconds. The ball
-lands then, and `ball_height(4)` is 0. [The top of the curve](tutorial:the-top-of-the-curve)
-looks at the highest point.
+The graph rises from zero to 20 metres at 2 seconds and returns to zero
+at 4 seconds. A camera taking pictures at 0, 1, 2, 3 and 4 seconds
+would catch the highest point.
 
-The graph is not the ball's path. The ball goes straight up and down,
-and the graph spreads its heights out along a line of time. This
-animation shows both, side by side. After you have watched it once,
-change `launch_speed` on the first line to 15. Before you run it again,
-guess: will the ball land sooner or later, and when?
+In the animation, the ball on the left moves straight up and down. The
+dot on the right moves across as time passes. The two markers always
+have the same height. A curved graph can describe motion in a straight
+line.
+
+After one run, try changing `launch_speed` to `15`. Before running
+again, sketch where you expect the top to move. Would a picture at
+every whole second still catch the highest point?
 
 ```python exec
 id: drawing-a-curves-animation
@@ -335,17 +354,29 @@ figure.tight_layout()
 FuncAnimation(figure, draw_frame, frames=25, interval=200)
 ```
 
-At 20 metres a second the ball lands after 4 seconds. At 15, the grey
-curve is lower and narrower, and the ball lands after 3 seconds. Each
-landing time is a root of the rule, and
-[Solving for x](tutorial:solving-for-x) finds roots like these with no
-picture. The animation loops. Run the cell again to watch it from the
-start.
+At 15 metres per second, the ball lands at 3 seconds. The animation
+uses `max` to hold the height at zero after landing. Each frame
+advances the model by a quarter of a second. We can read the time on
+the graph regardless of how quickly the animation plays.
 
-The graph of a *quadratic*{.term} function is a curve called a *parabola*. When
-the $x^2$ *term*{.term} has a positive *coefficient*{.term}, as in $x^2 - 4$, the
-parabola opens upwards, like a U. When it is negative, as in
-$-5t^2 + 20t$, it opens downwards.
+<details class="dl-answer"><summary>How much height did the camera miss?</summary>
+
+At both 1 and 2 seconds the height is 10 metres. The top comes halfway
+between the pictures. At 1.5 seconds the height is
+$15(1.5)-5(1.5)^2=11.25$ metres. Even the best picture misses 1.25
+metres of the climb.
+
+Keeping one picture per second, we could start half a second later.
+Which flight would we now measure more accurately?
+
+</details>
+
+The graph of a *quadratic*{.term} function is called a *parabola*. A
+positive *coefficient*{.term} of the squared *term*{.term} gives an
+upward-opening U, as in $x^2-4$. With a negative coefficient, as in
+$20t-5t^2$, the parabola opens downwards.
+[The top of the curve](tutorial:the-top-of-the-curve)
+explores how to find the turning point.
 
 What about a *cubic*{.term}? On the last page, three brackets made a cubic. Here
 is $x^3 - 4x$, which is $x(x - 2)(x + 2)$, using `evaluate`. How many
@@ -361,17 +392,19 @@ def cubic(x):
 plot_rule(cubic, -3, 3)
 ```
 
-It crosses three times: at $-2$, 0 and 2, one root for each bracket. A
-cubic's graph can turn twice, so it can cross the x-axis up to three
-times. A parabola turns once, and crosses at most twice. A straight line
-that is not flat crosses exactly once.
+The graph crosses at $-2$, 0 and 2. Each factor in $x(x-2)(x+2)$ gives
+one root. A cubic can cross the x-axis up to three times. A parabola
+can meet the axis twice, touch once or miss altogether.
 
 ### Your turn
 
-1. Draw `ball_height` from $-1$ to 5. What does the graph say the height
-   is at $t = 5$?
-2. The rule gives an answer, but the ball is on the grass by then. Which
-   inputs belong in this model's domain?
+The earlier `ball_height` function still uses the original speed of 20
+metres per second. Try drawing the rule from $-1$ to 5. At five
+seconds, would you trust the formula or the animation to tell you where
+the ball is?
+
+The formula gives an answer even before the kick. Which times belong in
+the domain of the flight model?
 
 ```python exec
 id: drawing-a-curves-your-turn
@@ -407,12 +440,15 @@ def one_over(x):
 plot_rule(one_over, -5, 5)
 ```
 
-Read the last line of the error, as on
-[When Python says no](tutorial:when-python-says-no):
-`ZeroDivisionError: float division by zero`. One of the 401 points was
-exactly 0.0, a *float*{.term} 0, and $\frac{1}{0}$ has no value. So 0 is not in the domain of
-this function. The graph has a gap there. We can draw it in two pieces,
-one on each side of the gap:
+The last line reads `ZeroDivisionError: float division by zero`. One of
+the 401 inputs was `0.0`, a *float*{.term}. The rule has no value
+there, so zero lies outside its domain.
+[When Python says no](tutorial:when-python-says-no)
+shows how to trace an error back to the line that caused it.
+
+To draw both sides of the gap, we can make two separate calls. The
+negative inputs help us explore the maths even though a game can’t
+display a negative number of frames per second.
 
 ```python exec
 id: drawing-a-gaps-2
@@ -445,19 +481,28 @@ plot_rule(two_to_the, 0, 6)
 plt.legend()
 ```
 
-The graphs meet at $x = 2$ and $x = 4$. Between them $x^2$ is ahead,
-and after 4, $2^x$ grows faster. At 6 it is 64, and the square is 36. The
-curve of $2^x$ is the rumour from
-[Doubling and halving](tutorial:doubling-and-halving#a-rumour-that-doubles),
-flat at first and then steep. That page also drew $\log_2 x$, which is
-the same curve reflected, so it grows very slowly.
+In this window the graphs meet at $x=2$ and $x=4$. Between the
+crossings $x^2$ is ahead. At 6, the square is 36 and the exponential is
+64.
+
+A change of window can uncover another meeting. At $x=-1$ the square is
+larger. At $x=0$ the exponential is larger. Where must the two curves
+cross?
+
+The rule $2^x$ also modelled the rumour in
+[Doubling and halving](tutorial:doubling-and-halving#a-rumour-that-doubles).
+Reflecting its graph in the line $y=x$ gives the graph of the inverse
+rule, $\log_2 x$.
 
 ### Your turn
 
-1. Check the two meeting points: is `squared(4) == two_to_the(4)`? And
-   at 2?
-2. Draw `math.log2` from 0.5 to 64. Then try it from 0. What does the
-   error say about the domain of $\log_2 x$?
+You could look for the third crossing by drawing both rules from $-1$
+to 0. How closely can you match the two outputs by choosing an input
+between those limits?
+
+Or try drawing `math.log2` from 0.5 to 64. Predict what will happen if
+you start at zero instead. How does the result fit with the outputs we
+can get from $2^x$?
 
 ```python exec
 id: drawing-a-gaps-your-turn
@@ -467,8 +512,21 @@ import math
 
 ## What a graph shows that a table hides
 
-Here is one more rule, $y = x^2 - 7x + 12.24$. The table calculates
-the value for every whole number from 0 to 7. Does the rule ever cross zero?
+Back at the telescope, we’ll take eight very brief snapshots at whole
+seconds from 0 to 7. Suppose the centre of our shadow passes over the
+telescope at 3.5 seconds, moving at 20 km per second. These are numbers
+for our model.
+
+At time $t$ seconds the centre’s position in kilometres is $20(t-3.5)$.
+We can put that expression in place of $x$ in our original test,
+$x^2-4$. Dividing by 400 makes the numbers smaller and keeps the sign
+the same.
+
+$$\frac{[20(t-3.5)]^2-4}{400}=(t-3.5)^2-0.01=t^2-7t+12.24$$
+
+In the cell below, `x` now stands for **time in seconds**. A negative
+result still means the telescope is in shadow. Which snapshots, if any,
+would show the star missing?
 
 ```python exec
 id: drawing-a-hides-1
@@ -481,9 +539,12 @@ for x in range(0, 8):
     print(x, round(close_call(x), 2))
 ```
 
-Every value in the table is above 0, and the smallest are 0.24, at 3
-and at 4. From the table, the rule never reaches zero. Now draw it.
-`plt.figure()` starts a second picture, which zooms in between 3 and 4.
+All eight results are positive. The lowest readings are 0.24 at 3 and 4
+seconds. The star would appear in every snapshot.
+
+What happened between those two pictures? The first plot covers all
+seven seconds. The call to `plt.figure()` starts a fresh picture so we
+can focus all 401 points on the interval from 3 to 4 seconds.
 
 ```python exec
 id: drawing-a-hides-2
@@ -492,12 +553,13 @@ plt.figure()
 plot_rule(close_call, 3, 4)
 ```
 
-In the first picture, the curve seems to touch the x-axis and go no
-further. The zoom shows something different. The curve dips below the
-axis, between two rows of the table, with two roots at about 3.4 and
-3.6. I like this one. The table is true in every row, and the picture
-is true at its size, but both miss the dip. Let's check the roots
-by substituting, with `close_enough`, since the values are floats:
+On the wider view the curve appears to touch the axis. The closer view
+shows two crossings, near 3.4 and 3.6 seconds. Between them the result
+is negative.
+
+The first print statement checks both times by substitution. The second
+uses `close_enough` to allow for rounding. Will Python print two exact
+zeros?
 
 ```python exec
 id: drawing-a-hides-3
@@ -505,25 +567,46 @@ print(close_call(3.4), close_call(3.6))
 print(close_enough(close_call(3.4), 0), close_enough(close_call(3.6), 0))
 ```
 
-Both are 0, to within a tiny float error. A table gives exact values,
-one row at a time. A graph shows the shape at once: where it rises
-and falls, where it turns, and how many times it crosses. A graph drawn
-from the table's 8 rows would have missed the dip as well, so
-`plot_rule` calculates 401 points.
+The first line shows two tiny numbers with opposite signs. Rounding
+in the calculation puts one just below zero and the other just above.
+Both pass the check, so the second line prints `True True`.
+
+The star disappears for just $3.6-3.4=0.2$ seconds. At 20
+km per second the shadow moves 4 km in that time, exactly the diameter
+we started with.
+
+**Same camera, different timing.** Suppose we could repeat the
+observation with the same eight snapshots. How would you time them to
+catch the star disappearing?
+
+<details class="dl-answer"><summary>One way to catch the shadow</summary>
+
+Starting half a second later gives us a picture at 3.5 seconds. You can
+try `print(close_call(3.5))` in the last cell. The result is about
+$-0.01$, so the telescope is inside the shadow.
+
+We planned that picture knowing when the centre would pass. If we knew
+only that the star would disappear for 0.2 seconds, how far apart could
+we safely space the snapshots? Think about what happens if two pictures
+fall exactly on the edges of the shadow.
+
+</details>
+
+Astronomers working on
+[NASA’s Lucy mission](https://www.nasa.gov/missions/lucy/watching-the-blink-of-a-star-to-size-up-asteroids-for-nasas-lucy-mission/)
+timed a star’s disappearance from several places. A telescope away from
+the centre line sees a shorter passage if the shadow still reaches the telescope.
+Comparing timings from different locations can help reveal the shape of
+an asteroid.
 
 <details class="dl-why"><summary>Why this way?</summary>
 
-This page let the computer draw every graph, from 401 points. The usual
-school way is to plot by hand: make a table of about seven values, mark
-each point on squared paper, and join them with a pencil.
+A table lets us check individual values. A graph helps us decide where
+to look next. Here we could test the time halfway between the two
+lowest readings before drawing a single line.
 
-Plotting by hand is slow on purpose. Each point is one you calculated
-yourself, and after a few you know the shapes of lines and parabolas by
-heart. It is also what many exams ask for.
-
-We drew by computer because it makes a graph cheap, so we could draw
-many and compare them. The cost is that a picture on a screen shows
-only what its points show, and the last section shows this.
+A program can miss a crossing too. In problem 16 of the practice, even
+401 points leave room for a dip between them.
 
 </details>
 
@@ -531,10 +614,10 @@ only what its points show, and the last section shows this.
 
 | The question | On this page |
 |---|---|
-| What is named here? | a point, by its coordinates $(x, y)$; the output, $y = f(x)$; a root; a rule, by `rule.__name__` |
-| What is promised? | `plot_rule` promises the graph of any rule over a range, with the axes through 0; a graph promises no more than its points show |
-| What happens when? | the table of points is calculated first, then drawn; left of a crossing one server is faster, right of it the other |
-| What does this space let us do? | a flat grid of pairs; $\frac{1}{x}$ has a gap at 0 and $\log_2 x$ needs $x > 0$; the ball's model means nothing after it lands |
+| What is named here? | A pair of coordinates places a point. The axes tell us what the numbers measure. |
+| What is promised? | If the rule works at every sampled input, `plot_rule` joins the resulting points. |
+| What happens when? | The camera catches the shadow only if a snapshot falls during the passage. |
+| What does this space let us do? | A graph can show a formula at negative times even if the model starts at zero. |
 
 ## What we have now
 
@@ -543,11 +626,11 @@ only what its points show, and the last section shows this.
 | coordinates, $(x, y)$ | a pair of numbers that places a point: $x$ across, $y$ up |
 | x-axis, y-axis, origin | the line across, the line up, and the point $(0, 0)$ where they cross |
 | graph of a function | the picture of every pair $(x, f(x))$ for $x$ in the domain |
-| `plot_rule(rule, low, high)` | your toolkit tool: draws the graph of `rule` from `low` to `high`, with the axes through 0 |
-| root | an $x$ where a function's value is 0; where its graph meets the x-axis |
-| solving from a graph | reading an answer from a graph, then checking it by substituting |
-| linear function, $y = mx + c$ | a straight-line graph; $m$ says how steep, $c$ where it crosses the y-axis |
-| where two graphs meet | the $x$ where two rules give the same value |
+| `plot_rule(rule, low, high)` | draws straight segments through 401 sampled points |
+| root | an input where the rule gives zero |
+| solving from a graph | estimating an answer visually, then checking by substitution |
+| linear function, $y = mx + c$ | a straight line with slope $m$ and y-intercept $c$ |
+| where two graphs meet | a point where both rules give the same output for the same input |
 | parabola | the graph of a quadratic: a U when the $x^2$ coefficient is positive, upside down when negative |
 | a cubic's graph | turns up to twice, crosses the x-axis up to three times |
 | a gap in a graph | an $x$ outside the domain, like 0 for $\frac{1}{x}$ |
@@ -557,7 +640,7 @@ For more, the page
 [Functions and their graphs](tutorial:drawing-functions), from another
 course, draws more curves and reads answers from them.
 
-The practice page is next. On the next page,
+After the practice, in
 [Solving for x](tutorial:solving-for-x), we find where the servers'
 lines meet with no picture at all.
 

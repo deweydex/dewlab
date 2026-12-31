@@ -2,27 +2,27 @@
 title: "Drawing a rule: graphs of functions — Practice"
 practice_for: drawing-a-rule
 year: "2026-2027"
-version: 2026.09.25.1
+version: 2026.12.27.1
 ---
 
 # Drawing a rule: graphs of functions — Practice
 
-Each problem says what kind it is. **Predict** means guess first, then
-run. **Make** means write something new. **Fix** means find why code
-that looks fine does something else, and change it. **Explain** means answer in words. **Another
-way** means reach the same place by a second route. The answers are
-folded away until you open them.
+A graph can miss two crossings. A search can print three lines for two
+roots. How could we tell when to trust the result?
 
-Your toolkit is loaded on this page, including `plot_rule` from the
-tutorial, `evaluate` from
-[Rules with letters in them](tutorial:rules-with-letters-in-them), and
-`close_enough`. Each call to `plot_rule` in one cell draws on the same
-picture. The first cell below imports `matplotlib.pyplot` as `plt`, for
-`plt.legend()` and the other drawing tools, and `math`.
+You could start with symmetry in problem 2, investigate the extra line
+in problem 9 or try to catch the dip in problem 16. The answer panels
+open when you want to compare approaches.
+
+Your toolkit includes `plot_rule`, `close_enough` and `evaluate` from
+[Rules with letters in them](tutorial:rules-with-letters-in-them).
+Running the warm-up cell makes `plt` and `math` available for the rest
+of the page. Calls to `plot_rule` in the same cell share a picture.
 
 ## Warm-up
 
-Use this cell for any of the warm-up problems.
+The cell below has room for your own tests. The imports on their own
+produce no picture.
 
 ```python exec
 id: drawing-a-practice-warm-up
@@ -84,8 +84,9 @@ is 0, so 3 is the root.
 
 </details>
 
-**4. Predict.** How many times will $y = x^2 + 1$ cross the x-axis?
-Guess, then draw it from $-3$ to 3.
+**4. Predict.** What happens to the two crossings of $y=x^2-4$ if we
+lift the entire curve by 5 units? You can check by drawing $y=x^2+1$
+from $-3$ to 3.
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -109,17 +110,20 @@ builds a bigger space where it has two.
 
 ## Core
 
-A cell for the core problems.
+The next cell is a place to try your own rules. Problems 6 and 15 have
+separate cells with a mistake to investigate.
 
 ```python exec
 id: drawing-a-practice-core
 # Your working for problems 5 to 11
 ```
 
-**5. Make.** On a weather app, $-40$ degrees is the one temperature
-that is the same in Celsius and in Fahrenheit. Draw your toolkit's
-`celsius_to_fahrenheit` and the rule $y = x$ on one picture, from $-60$
-to 40, and find where they meet. Check by substituting.
+**5. Make.** Could a weather app switch between Celsius and Fahrenheit
+without changing the number on the display?
+
+One way to find out is to draw `celsius_to_fahrenheit` and the line
+$y=x$ together from $-60$ to 40. What does a meeting point mean here?
+You can check your reading by substitution.
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -140,10 +144,13 @@ the number it was given.
 
 </details>
 
-**6. Fix.** Schlomo, who is learning Python too, wants to draw an arch,
-$y = 4 - x^2$. He remembers that some calculators and spreadsheets
-write a *power*{.term} with `^`, so he tries it. His cell stops with an error.
-Read the error, then change the rule.
+**6. Fix.** The arch $y=4-x^2$ should be symmetrical. At $x=2$ and
+$x=-2$ we expect the same height. A spreadsheet might use `^` for a
+*power*{.term}. What happens when Python meets the same symbol below?
+
+Before changing the function, you could try `print(arch(2), arch(-2))`
+in the working cell after the error. Why might one test alone convince
+us the rule works?
 
 ```python exec
 id: drawing-a-practice-fix-arch
@@ -158,9 +165,17 @@ plot_rule(arch, -3, 3)
 
 The last line of the error is
 `TypeError: unsupported operand type(s) for ^: 'float' and 'int'`.
-In Python, `^` is not a power. It is *XOR*{.term}, from
-[Bits that flip](tutorial:bits-that-flip), and it works only on whole
-numbers, so the *float*{.term} `-3.0` makes it stop. The power is `**`:
+In Python, `^` between integers means *XOR*{.term}, as in
+[Bits that flip](tutorial:bits-that-flip).
+The first input from `plot_rule` is the *float*{.term} `-3.0`, so
+Python cannot apply XOR to the result of the subtraction and the
+integer `2`.
+
+With integer inputs, Python reads the expression as `(4 - x) ^ 2`. The
+two tests print `0 4`. The first answer happens to be right. The second
+breaks the symmetry.
+
+Python uses `**` for powers.
 
 ```python
 def arch(x):
@@ -170,11 +185,9 @@ def arch(x):
 plot_rule(arch, -3, 3)
 ```
 
-Now it draws an upside-down U, with its top at $(0, 4)$ and roots at
-$-2$ and 2. Spreadsheets do write powers with `^`, as Schlomo
-remembered. Python keeps that sign for XOR. With whole numbers only,
-`4 - x ^ 2` would have run and given other numbers with no error at
-all, which is harder to notice.
+With the corrected rule the top is at $(0,4)$, and both ends of the
+arch meet the x-axis at the expected heights. The two tests now print
+`0 0`.
 
 </details>
 
@@ -188,26 +201,29 @@ and spreadsheets and some languages still use it for powers.
 
 </aside>
 
-**7. Make.** A basketball leaves a player's hands 2 m above the floor.
-In a simple *model*{.term}, its height after $t$ seconds is $2 + 8t - 5t^2$
-metres. If nobody catches it, when does it hit the floor? Draw the rule,
-read the answer to one decimal place, then check by substituting.
+**7. Make.** A video shows a basketball in the air at 1.8 seconds and
+on the floor at 1.9 seconds. Could a camera taking a picture every
+tenth of a second have caught the exact moment of landing?
+
+The ball starts 2 m above the floor. In our *model*{.term}, its height
+in metres after $t$ seconds is $2+8t-5t^2$ until the ball lands. You
+can draw the rule or test individual times. How closely can you pin
+down the landing between those two frames?
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. Write `basketball_height(seconds)`, which returns the height.
-2. Draw it from 0 to 2 seconds. Where does it meet the x-axis?
-3. Substitute your reading, and the numbers either side of it. Which
-   side of 0 is each?
+The function `basketball_height(seconds)` can return the value of the
+formula. Look for a change of sign near the end of the interval from 0
+to 2 seconds.
 
-**Think about:** you can read a graph only to about the width of its
-line. How could you get the second decimal place?
+How could you use steps of 0.01 seconds to narrow the interval?
 
 </details>
 
 <details class="dl-answer"><summary>answer</summary>
 
-Here is one answer. Yours may be different and work too.
+The graph gives an estimate. Two substitutions let us check which side
+of the landing each picture falls on.
 
 ```python
 def basketball_height(seconds):
@@ -218,18 +234,23 @@ plot_rule(basketball_height, 0, 2)
 print(basketball_height(1.8), basketball_height(1.9))
 ```
 
-The graph meets the x-axis at about 1.8 seconds. The height at 1.8 is
-about 0.2 m, and at 1.9 it is below 0, so the ball lands between the
-two, closer to 1.8. Drawing again from 1.8 to 1.85 gives about 1.82.
+The first value is about 0.2 m. The second is about $-0.85$ m. The
+formula has continued below the floor, so we’ve passed the end of the
+flight.
+
+At 1.81 seconds the result is still positive. At 1.82 seconds the
+result is about $-0.002$ m. The landing falls between those times, so
+neither of the original frames catches the instant of contact.
 
 </details>
 
-**8. Predict.** Two ways to back up the photos on a phone. Method A
-takes 4 minutes to start, then 1.5 minutes for each gigabyte. Method B
-takes 6 minutes to start, then 1.2 minutes for each gigabyte. (The
-times are made up.) Which is faster for a small backup, and which for a
-large one? Guess about where they take the same time, then draw both
-from 0 to 15 GB and check.
+**8. Predict.** Two methods can back up the photos on a phone. In this
+example, A takes 4 minutes to start and 1.5 minutes per gigabyte. B
+takes 6 minutes to start and 1.2 minutes per gigabyte.
+
+Which would you choose for 1 GB? What about 15 GB? A graph of both
+times could help you decide when to switch. How could you check the
+crossing without relying on the thickness of a line?
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -255,27 +276,29 @@ and both times print as `14.0`.
 
 </details>
 
-**9. Another way.** Find the roots of $y = x^2 - 4$ with no picture. Go
-along $x$ from $-3$ to 3 in steps of 0.01, and print every place where
-the value changes from negative to positive, or back.
+**9. Another way.** Can we find the roots of $y=x^2-4$ without drawing
+the graph? Let’s search from $-3$ to 3 in steps of 0.01.
+
+We want to report an exact zero or a change from one side of zero to
+the other. The worked example prints **three lines**. Which lines
+actually identify roots? You can try your own search first or
+investigate the extra line in the example.
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. Start a name, `before`, at the value when $x$ is $-3$.
-2. Make each next $x$ as `step / 100`, for `step` in
-   `range(-299, 301)`. After each check, the new value becomes
-   `before`.
-3. When `before` and the new value have different signs, or the new
-   value is 0, print $x$.
+Start with `before` holding the value at $-3$. A loop over
+`range(-299, 301)` gives the remaining inputs as `step / 100`. After
+each comparison, the new value becomes `before`.
 
-**Think about:** `plot_rule` calculates a table like this and draws it.
-What do you get from the table that the picture did not give you?
+How could you distinguish a jump from positive to negative from a step
+starting at zero?
 
 </details>
 
 <details class="dl-answer"><summary>answer</summary>
 
-Here is one answer. Yours may be different and work too.
+Here’s a first attempt. The test `now < 0` puts zero and positive
+numbers in the same group.
 
 ```python
 before = evaluate([-4, 0, 1], -3)
@@ -287,42 +310,45 @@ for step in range(-299, 301):
     before = now
 ```
 
-It prints `-2.0 0.0`, then `-1.99`, then `2.0 0.0`. The roots are $-2$
-and 2. The line at $-1.99$ is where the value first goes below 0, one
-step after the root. A table like this gives numbers you can print. A
-picture shows the shape at once. Here the search found each root
-exactly, because $-2$ and 2 are on the table's steps.
+The first and last lines give exact zeros at $-2$ and $2$. The extra
+line starts with `-1.99`. The previous value was zero and the new value
+is negative. The comparison changed from `False` to `True`, so the loop
+printed again.
+
+At the other root we move from zero to a positive value. Both
+comparisons give `False`, so there’s no extra line.
+
+One repair is to keep `now == 0` and test for strictly opposite signs
+with `before * now < 0`. For a continuous rule, opposite signs put a
+root **between** the inputs. Neither input has to be a root.
+
+For a harder test, imagine two crossings between consecutive inputs.
+Would the repaired search always find them?
 
 </details>
 
-**10. Explain.** The graph of $y = \frac{1}{x}$ creeps towards the
-x-axis and never reaches it. Schlomi, who is learning Python too, is
-not so sure. "Take $x$ big enough and it does reach 0. Python says so."
-She runs `print(1 / 10 ** 400)`, and it prints `0.0`. Which should we
-believe, the graph or Python? Why?
+**10. Explain.** In the working cell, what do you expect
+`print(1 / 10 ** 400)` to show? Compare your prediction with Python’s
+output. Does the result give us a root of $y=1/x$?
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. What number, times $x$, makes 1? Could that number be 0?
-2. Try `print(1 / 10 ** 300)` and `print(1 / 10 ** 330)`.
-3. Which space is each answer in: the *real numbers*{.term}, or Python's floats?
+You might compare `print(1 / 10 ** 300)` with `print(1 / 10 ** 330)`.
+In the *real numbers*{.term}, what should happen when you multiply each
+reciprocal by the original number?
 
 </details>
 
 <details class="dl-answer"><summary>answer</summary>
 
-We can believe both, each in its own space. In the real numbers, $\frac{1}{x}$ is
-the number that, times $x$, makes 1. If it were 0, then 0 times $x$
-would be 1, but 0 times any number is 0. So $\frac{1}{x}$ can be as
-small as you like, when $x$ is large, but never 0. The *equation*{.term}
-$\frac{1}{x} = 0$ has no answer in $\mathbb{R}$.
+Python prints `0.0` for the first experiment with the exponent 400. But
+if $1/x$ were zero, multiplying by $x$ would give zero instead of one.
+The *equation*{.term} $1/x=0$ has no real solution.
 
-Schlomi's `0.0` is true of floats. A float cannot hold a number much
-smaller than about $10^{-308}$ in the usual way, and nothing below
-about $5 \times 10^{-324}$ at all, so $10^{-400}$ is rounded to 0.0.
-`1 / 10 ** 300` still prints `1e-300`. Her experiment found the edge of
-Python's number space, which the graph, drawn in $\mathbb{R}$, does not
-have.
+The division produces a float. Python can represent a value close to
+$10^{-300}$ and prints `1e-300`. Both $10^{-330}$ and $10^{-400}$ are
+so small that they round to `0.0` here. This loss of a tiny value is
+called *underflow*.
 
 </details>
 
@@ -347,25 +373,30 @@ for people in range(1, 11):
 plt.plot(dots_x, dots_y, "o")
 ```
 
-The dots tell the truth. People come in whole numbers, so the *domain*{.term}
-of this rule is 1, 2, 3 and so on. The curve has a value at 2.5 people,
-24 GB, which means nothing. A curve says "every value in between makes
-sense". For a speed, a temperature, or a time, it does. For a
-count of people, it does not.
+The dots show the possible shares for one to ten people. The curve
+includes $(2.5,24)$, but we can’t divide the drive among two and a half
+people. The *domain*{.term} of this model contains only positive whole
+numbers. Drawing the curve can help us see a trend even when some
+points have no practical meaning.
 
 </details>
 
 ## Stretch
 
-A cell for the stretch problems.
+The cell below is for your experiments. If you started here, the
+warm-up cell loads `math` and `plt`.
 
 ```python exec
 id: drawing-a-practice-stretch
 # Your working for problems 12 to 16
 ```
 
-**12. Predict.** Which is bigger at $x = 10$: $x^3$ or $2^x$? Guess,
-then draw both from 0 to 12, and find where they meet.
+**12. Predict.** Which is larger at $x=10$, $x^3$ or $2^x$? The example in
+the answer prints the two values in that order. Before checking, you
+might try estimating how close they are.
+
+A graph from 0 to 12 shows a race with two changes of lead. If one
+crossing is hard to spot, which part of the graph would you enlarge?
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -384,17 +415,21 @@ plt.legend()
 print(cubed(10), two_to_the(10))
 ```
 
-$2^{10}$ is 1,024 and $10^3$ is 1,000, so $2^x$ is barely ahead. The
-graphs meet twice, at about 1.4 and about 9.9. Between those, $x^3$ is
-ahead. After 9.9, $2^x$ pulls away and stays ahead. Every power
-of $x$, however high, is overtaken by $2^x$ in the end.
+The cell prints `1000 1024`. The exponential is just ahead at 10.
+
+The vertical scale on the full picture makes the first crossing hard to
+see. You can draw both curves again from 1 to 2 and from 9 to 10 in
+separate runs. The crossings are near 1.37 and 9.94. Between them the
+cube is ahead. Beyond the second crossing the exponential pulls away.
 
 </details>
 
-**13. Make.** Draw the *cubic*{.term} $y = (x + 1)(x - 1)(x - 3)$. First expand
-it by hand, or with the tutorial's grid, into a list for `evaluate`.
-Before you draw it, say where its roots will be. Then check them by
-substituting.
+**13. Make.** The *cubic*{.term} $y=(x+1)(x-1)(x-3)$ gives us the roots
+almost for free. Which input makes each bracket zero?
+
+For a check on the expansion, you can turn the product into a list of
+coefficients for `evaluate`. Does the expanded rule still give zero at
+all three inputs?
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -416,9 +451,13 @@ cubic can.
 
 </details>
 
-**14. Another way.** When is $2^x = 10$? Draw $2^x$ and the flat line
-$y = 10$ from 0 to 5, and read where they meet. Then find the same
-answer another way, with a function from
+**14. Another way.** How many doublings would take us from 1 to 10? You
+can use part of a doubling. Where would you expect $2^x$ to meet the
+line $y=10$?
+
+The example below uses `two_to_the` from problem 12. If you’re starting
+here, you can run that definition first in the stretch cell. Compare
+the graph with the inverse function from
 [Doubling and halving](tutorial:doubling-and-halving#doublings-add-up).
 
 <details class="dl-answer"><summary>answer</summary>
@@ -440,8 +479,10 @@ routes to one answer.
 
 </details>
 
-**15. Fix.** This cell should draw server A's time from the tutorial.
-It stops with a `TypeError`. Find the line that causes it.
+**15. Fix.** Server A should take 8 ms to respond at zero load. The
+graph below stops with a `TypeError`. After the error you can try
+`print(server_time(0))` on its own. Does the cause lie in the
+calculation or in how the result gets back to `plot_rule`?
 
 ```python exec
 id: drawing-a-practice-fix-return
@@ -476,9 +517,12 @@ what happened, and the lines above say where it came from.
 
 </details>
 
-**16. Explain.** Run this cell. The tutorial said `plot_rule` calculates
-401 points so that it does not miss a dip. Does this graph cross zero?
-Then substitute 3.002. What happened, and how could you have found out?
+**16. Explain.** A table with eight rows missed the asteroid’s shadow.
+Could a graph with 401 points miss **both** roots of a quadratic?
+
+First look at the graph from 0 to 7. Then try
+`print(narrow_dip(3.002))` in the stretch cell. How could you change
+the picture to show what happens near that input?
 
 ```python exec
 id: drawing-a-practice-narrow
@@ -491,20 +535,48 @@ plot_rule(narrow_dip, 0, 7)
 
 <details class="dl-answer"><summary>answer</summary>
 
-The graph seems to touch 0 and stay above it. Every one of the 401
-points is above 0. The smallest is about 0.00006. But the rule has two
-roots, 3.001 and 3.003, and between them it dips below 0:
+All 401 sampled values are positive, so `plot_rule` draws no horizontal
+axis at zero. The lowest sample is about 0.000063 at $x=3.01$. Yet the
+two factors in the formula give roots at 3.001 and 3.003.
 
 ```python
 print(narrow_dip(3.002))
 plot_rule(narrow_dip, 3, 3.004)
 ```
 
-`narrow_dip(3.002)` is about $-0.000001$. The points of the graph are
-0.0175 apart, and the whole dip is only 0.002 wide, so no point landed
-in it. More points would help for this rule, but some other rule will
-always have a narrower dip. Zooming in near where a graph comes close
-to 0 is one way to find out. Algebra is another: the brackets show the
-two roots with no picture at all.
+The printed value is about $-0.000001$. In the first picture the gap
+between samples is $7/400=0.0175$. The inputs 2.9925 and 3.01 sit on
+either side of the whole dip. The segment joining those points stays
+above zero.
+
+The new window is only 0.004 wide. With the same 401 points the gap
+shrinks to 0.00001. Now the graph shows both crossings.
+
+</details>
+
+**One more point.** Suppose we keep the window from 0 to 7 and
+space the points evenly again. With 402 points we catch the dip.
+Would 403 points catch it too?
+
+<details class="dl-hint"><summary>A way to test the spacing</summary>
+
+With 402 points there are 401 gaps. The input after 172 gaps is
+`7 * 172 / 401`. You can try that number in `narrow_dip` in the
+stretch cell.
+
+With 403 points there are 402 gaps. Where do we land after 172
+and 173 gaps?
+
+</details>
+
+<details class="dl-answer"><summary>Where the extra point lands</summary>
+
+With 402 points, the input after 172 gaps is about 3.00249, inside
+the dip. With 403 points the two nearest inputs on either side are
+about 2.9950 and 3.0124. Both miss.
+
+Adding a point and spacing the whole set evenly moves the earlier
+samples. Keeping the original 402 points and adding a reading of
+your own would preserve the one inside the dip.
 
 </details>
