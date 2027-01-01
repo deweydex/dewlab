@@ -1,7 +1,7 @@
 ---
 title: "Logic: truth tables, XOR and De Morgan's laws"
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2027.01.01.1
 worlds:
   games-of-chance: Dice, cards and coins, and the games people play with them.
   dinosaurs: Dinosaurs and their fossils, what has been found, where, and how old it is.
@@ -22,8 +22,8 @@ covers:
 
 # Logic: truth tables, XOR and De Morgan's laws
 
-Here is a game. Roll two dice. You win on a double, or when they add up
-to 7. A friend writes the rule in code, and it works:
+Here is a dice game. Roll two dice. You win on a double, or when they add up
+to 7. Before simplifying the rule, predict which of these rolls should win:
 
 ```python exec
 id: logic-a-tangled-rule
@@ -34,9 +34,9 @@ def wins(first, second):
 print(wins(3, 3), wins(2, 5), wins(1, 4))
 ```
 
-It works, and it is hard to read: two `!=`, an `and`, and a `not` around
-all of it. On this page we see why it gives the right answers, and how
-to write it more simply.
+The rule works, but it is hard to read: two `!=`, an `and`, and a `not` around
+all of it. This page checks why it gives the right answers, then shows how
+to write the same rule more simply.
 
 You have been writing `and`, `or` and `not` since
 [Making decisions](tutorial:making-decisions). On the last two pages,
@@ -94,7 +94,8 @@ What does `True or True` give?
 ```
 
 The logical `or` includes "both". Everyday English usually does not. If
-someone asks "tea or coffee?", they do not expect "both". The two meanings are worth keeping apart.
+someone asks "tea or coffee?", they usually expect one choice. Keep those
+two meanings separate when you translate a sentence into code.
 
 ### Your turn
 
@@ -536,9 +537,9 @@ print("not (A and B):       ", sorted(complement(a & b)))
 print("(not A) or (not B):  ", sorted(complement(a) | complement(b)))
 ```
 
-A statement is true or false. An element is in a set or out of it. They
-are the same kind of question, asked about different things, and so a law
-proved in one place holds in the other. The Venn page showed it with a
+A statement is true or false. An element is in a set or outside it. Both
+questions have two possible answers, so a law proved in one setting also
+works in the other. The Venn page showed it with a
 picture. This page proved it by trying every row.
 
 ## Looking back
@@ -550,8 +551,8 @@ version, without running anything?
 A challenge: four cards lie on a table, showing `A`, `K`, `4` and `7`.
 Each has a letter on one side and a number on the other. The rule says: "if a
 card has a vowel on one side, it has an even number on the other." Which
-cards must you turn over to check the rule? The most common choice is the A
-and the 4. Can you write a program that tries every possible hidden side, and finds the cards that must be turned?
+cards must you turn over to check the rule? Many first attempts choose A and 4. Check whether each card can actually
+break the rule before deciding. Can you write a program that tries every possible hidden side, and finds the cards that must be turned?
 
 ```python challenge
 cards_showing = ["A", "K", "4", "7"]
