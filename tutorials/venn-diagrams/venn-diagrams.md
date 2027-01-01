@@ -1,7 +1,7 @@
 ---
 title: "Venn diagrams: drawing sets and their overlaps"
 year: "2026-2027"
-version: 2026.12.29.1
+version: 2027.01.01.1
 worlds:
   games-of-chance: Which patterns of heads and tails are impossible?
   dinosaurs: Which locations have fossil records from more than one period?
@@ -26,7 +26,8 @@ have nothing in common?
 Let’s start with two dice, one red and one blue. We write the red
 die first, so `(2, 6)` and `(6, 2)` are different outcomes. There
 are 36 ordered pairs. An **event** is a set of outcomes, such as
-rolling a double or getting a total of 8.
+rolling a double or getting a total of 8. We will use the picture to
+check which outcomes belong to one event, both events, or neither.
 
 The first cell builds both sets and draws a **Venn diagram**.
 Each circle represents a set. You can follow the two `if` tests
@@ -625,7 +626,7 @@ The challenge opens in a notebook with a deck of 52 cards. Picture cards are
 jacks, queens and kings. Before running the code, look for a
 region that must be empty because all hearts are red.
 
-Can you change just the hearts test and its label so all seven
+Can you change just the `hearts` test and its label so all seven
 inside regions have a non-zero count? Or choose three events
 from a different game and see which combinations are possible.
 
@@ -685,3 +686,4 @@ uses shading to explore De Morgan’s laws.
 
 Can a set contain itself? Jade Tan-Holmes explores the puzzle
 in Up and Atom’s [Russell’s Paradox: A Ripple in the Foundations of Mathematics](https://www.youtube.com/watch?v=xauCQpnbNAM).
+

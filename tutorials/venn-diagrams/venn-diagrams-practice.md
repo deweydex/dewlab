@@ -2,7 +2,7 @@
 title: "Venn diagrams: drawing sets and their overlaps — Practice"
 practice_for: venn-diagrams
 year: "2026-2027"
-version: 2026.12.29.1
+version: 2027.01.01.1
 worlds:
   games-of-chance: Which rolls meet exactly two rules?
   dinosaurs: Which fossil names appear in more than one place?
@@ -12,8 +12,9 @@ datasets: [dinosaur-finds, book-characters]
 
 # Venn diagrams: drawing sets and their overlaps — Practice
 
-How can a name appear in all three pairs of sets but belong
-to none of the regions marked **exactly two**?
+How can a name belong to all three sets, and therefore to all
+three pairwise overlaps, but belong to none of the regions marked
+**exactly two**?
 
 You could start with a sketch, try the Python function in
 problem 5 or explore your world in problem 7.
@@ -232,7 +233,7 @@ double tests.
 
 <div class="dl-world" data-world="dinosaurs">
 
-Which dinosaur names turn up in records from more than one
+Which dinosaur genera turn up in records from more than one
 of the United States, China and Argentina?
 
 The cell takes the first word of each fossil name as the
@@ -447,3 +448,4 @@ because it’s above 2. Every real number satisfies at least
 one test, so the union is the whole real line.
 
 </details>
+
