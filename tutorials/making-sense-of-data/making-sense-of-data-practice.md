@@ -2,7 +2,7 @@
 title: "Statistics: averages, spread and frequency — Practice"
 practice_for: making-sense-of-data
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2027.01.01.1
 worlds:
   exoplanets: Planets around other stars, and the ways they were found.
   dinosaurs: Dinosaurs and their fossils, what has been found, where, and how old it is.
@@ -100,7 +100,7 @@ value happens to repeat, or there is none. That is why the tutorial's
 mode of the planets' radii came from rounding.
 
 The mode is the only sensible average for categorical data.
-`["red", "blue", "red"]` has no mean and no median, but its mode is
+[`"red", "blue", "red"`] has no mean and no median, but its mode is
 "red".
 
 </details>
@@ -197,9 +197,9 @@ long as 10 cm?
 
 0 °C is where water freezes, a point somebody chose. It does not mean no
 heat. 0 cm means no length. Ratios only make sense when zero means none.
-The shirt number is the trap in the question above. A program will
-calculate the mean of shirt numbers without a warning, and the answer
-means nothing.
+A football-shirt number is the trap in the question above. A program will
+calculate the mean of shirt numbers without a warning, even though the
+result has no useful interpretation.
 
 </details>
 
