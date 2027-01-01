@@ -100,7 +100,7 @@ value happens to repeat, or there is none. That is why the tutorial's
 mode of the planets' radii came from rounding.
 
 The mode is the only sensible average for categorical data.
-[`"red", "blue", "red"`] has no mean and no median, but its mode is
+`["red", "blue", "red"]` has no mean and no median, but its mode is
 "red".
 
 </details>
