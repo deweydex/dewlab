@@ -1,7 +1,7 @@
 ---
 title: "Probability: simple, compound and conditional"
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2027.01.01.1
 worlds:
   games-of-chance: Dice, cards and coins, and the games people play with them.
   dinosaurs: Dinosaurs and their fossils, what has been found, where, and how old it is.
@@ -20,9 +20,10 @@ covers:
 
 # Probability: simple, compound and conditional
 
-Roll two dice, and add the two numbers. The total can be anything from 2
-to 12. In a game, you choose one total, and win if you roll it. Which
-total would you choose?
+Roll two dice and add the numbers. The total can be anything from 2
+to 12. This page compares a simulation with exact counting, then uses the
+same ideas to reason about conditional probability. In the opening game,
+you choose one total and win if you roll it. Which total would you choose?
 
 Here is one roll. Run it a few times.
 
@@ -364,9 +365,9 @@ on the first draw.
 
 ## A test for a rare disease
 
-A disease affects 1 person in 10,000. A test for it is right 99% of the
-time. It says "positive" for 99% of people who have the disease, and
-"negative" for 99% of people who do not. You take the test, and it says
+A disease affects 1 person in 10,000. The test gives a positive result for
+99% of people who have the disease, and a negative result for 99% of people
+who do not. You take the test, and it says
 positive. How likely is it that you have the disease?
 
 Before anything else, make a guess. Then this cell tests a town of a
@@ -402,7 +403,7 @@ Out of every 100 people who test positive, how many have the disease?
 ```
 
 It is about 1 in 100. Studies have found that many doctors give a much
-higher answer. The first line of the loop makes
+higher answer. The base rate makes
 the difference. `sick` is `True` for only 1 person in 10,000. The test
 is wrong for 1% of the well people, and there are so many well people
 that their 1% outnumbers the sick people's 99%.
@@ -436,14 +437,14 @@ the outcomes where A happened, it is the share where B happened too.
 
 $$P(B \mid A) = \frac{P(A \text{ and } B)}{P(A)}$$
 
-The table has two of them, and they are very different:
+The table gives both conditional probabilities, and they are very different:
 
 - $P(\text{positive} \mid \text{sick}) = \frac{99}{100} = 0.99$: among
   the sick, the share who test positive.
 - $P(\text{sick} \mid \text{positive}) = \frac{99}{10{,}098} \approx
   0.0098$: among the positives, the share who are sick.
 
-The test's makers can promise the first. A patient wants to know the
+A test report often gives the first figure. A patient wants to know the
 second. The guess of 99% is the first. The question asked for
 the second. *Bayes' theorem* is the rule that turns one into the other.
 The table above is that rule, written as a count.

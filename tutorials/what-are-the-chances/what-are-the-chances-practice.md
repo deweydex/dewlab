@@ -2,7 +2,7 @@
 title: "Probability: simple, compound and conditional — Practice"
 practice_for: what-are-the-chances
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2027.01.01.1
 worlds:
   games-of-chance: Dice, cards and coins, and the games people play with them.
   dinosaurs: Dinosaurs and their fossils, what has been found, where, and how old it is.
@@ -174,7 +174,7 @@ whether it is a face card.
 
 </details>
 
-**6.** A coin has landed heads five times in a row. What is the chance
+**6.** A fair coin has landed heads five times in a row. What is the chance
 of heads next? This cell flips six coins, 100,000 times, keeps the runs
 that start with five heads, and looks at the sixth flip.
 
@@ -292,7 +292,7 @@ the 26 red cards, and 13 of them are hearts: $\frac{13}{26}$.
 
 </details>
 
-**9.** A family has two children, and at least one is a girl. What is
+**9.** Assume each birth is independently and equally likely to be a girl or a boy. A family has two children, and at least one is a girl. What is
 the chance both are?
 
 <details class="dl-answer"><summary>answer</summary>
@@ -306,8 +306,8 @@ page. The answer depends on exactly what you were told.
 </details>
 
 **10.** In the tutorial's test for a rare disease, a positive test
-meant about a 1% chance of having it. A doctor sends you for a second,
-separate test, just as good, and it is positive too. What is the chance
+meant about a 1% chance of having it. A doctor sends you for a second test with the same accuracy and independent
+errors, and it is positive too. What is the chance
 now? Can you calculate it by following the people who tested positive
 once?
 
@@ -356,7 +356,7 @@ It is about 0.495, just under a half. Of the 10,098 people with one positive
 test, 99 are sick. The second test finds about 98 of them, and wrongly
 flags about 100 of the 9,999 well ones. A third positive test would raise
 it to 0.99. The answer after each test becomes the base rate for the
-next, which is Bayes' theorem used again and again. It only works if the
+next. This is Bayes' theorem used again and again. It only works if the
 two tests make their mistakes separately. A second test that fails on
 the same people as the first adds nothing.
 ```
