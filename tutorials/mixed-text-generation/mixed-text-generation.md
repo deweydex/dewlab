@@ -5,7 +5,7 @@ practice_across:
   - how-much-it-remembers
   - whose-voice-is-this
 year: "2026-2027"
-version: 2026.09.27.1
+version: 2026.12.29.1
 datasets: [the-time-machine, dracula, dubliners, irish-fairy-tales, treasure-island]
 worlds:
   the-time-machine: The Time Machine, by H. G. Wells (1895), a journey to the far future.
@@ -17,10 +17,16 @@ worlds:
 
 # Mixed problems: text generation
 
-These problems move between the pages of the series on purpose, and do
-not say which page each one comes from. Choosing the tool is part of
-the problem. The first cell loads `chain_from()`, which builds a
-dictionary of dictionaries from a list of words.
+Could a passage get a high score from a word chain even if the
+chain could never write it? You can explore the puzzle in problem 5
+or try a related question in your book. How well can a program
+spot the start of a sentence?
+
+The first cell builds a chain called `tiny`. Each word with a
+follower has a dictionary of counts. For example, `tiny["cat"]`
+tells us how often each word came straight after `cat`.
+Start here for problems 1, 2, 3 and 5. The other problems each
+stand on their own.
 
 ```python exec
 id: mixed-text-generation-tools
@@ -41,35 +47,47 @@ tiny = chain_from("the cat sat on the mat and the cat ran on the mat".split())
 
 ## 1.
 
-A chain is built from "the cat sat on the mat and the cat ran". What
-is the chance that "cat" comes after "the"? Which word of the sentence
-has no followers at all?
+Suppose we finish a little earlier than `tiny` does, at the word `ran`.
+
+> the cat sat on the mat and the cat ran
+
+If we pick at random from the three places where `the` appears,
+what’s the chance the next word is `cat`? Which word has no
+followers in this shorter text?
 
 ```python exec
 id: mixed-text-generation-by-hand
 ```
 
-<details class="dl-hint"><summary>hint</summary>
+<details class="dl-hint"><summary>Finding the pairs</summary>
 
-Write out each pair of words that sit side by side, and count the ones
-that start with "the".
+You could mark each `the` and the word beside it on the right.
+Which pair appears twice?
 
 </details>
 
-<details class="dl-answer"><summary>one way through it</summary>
+<details class="dl-answer"><summary>Comparing the two chains</summary>
 
-"the" is followed by "cat" twice and by "mat" once, so the chance of
-"cat" is 2 in 3. "ran" is the last word, so nothing ever follows it,
-and it is not a key in the chain. A chain that reaches "ran" has to
-stop. `chain_from("the cat sat on the mat and the cat ran".split())`
-checks both.
+We find `the cat` twice and `the mat` once, so the chance is
+2 in 3. The only `ran` comes at the end. You can check the
+dictionary in the blank cell above with
+`print(chain_from("the cat sat on the mat and the cat ran".split()))`.
+
+There’s no key for `ran`. The generator in problem 2 would raise
+a `KeyError` if we asked for another word after `ran` in this chain.
+
+In `tiny`, the extra words are `on the mat`. Try `print(tiny["the"])`.
+How can three more words change the chance of `cat` without
+adding a single cat?
 
 </details>
 
 ## 2.
 
-A classmate wants your chain's sentence, exactly. The cell writes from
-the chain `tiny` twice, with the same seed each time.
+Let’s try to repeat a random sequence. Each call to `generate`
+starts with `the` and adds eight words. A follower with twice the
+count has twice the chance of being chosen. Just before each call,
+`random.seed(7)` sets the starting point for the random numbers.
 
 ```python exec
 id: mixed-text-generation-same-seed
@@ -93,22 +111,45 @@ print(first == second)
 ```predict
 type: choice
 
-Will the two sentences be the same? What will the last line print?
+What will `print(first == second)` show?
 
 - True
+  - Both calls start the same sequence of random numbers. Where does the chain offer a choice?
 - False
-  - The words are chosen at random, so it seems they must differ.
+  - A random choice can go either way. What does resetting the seed repeat?
 ```
 
-The seed fixes every random choice that follows it. So a classmate who
-builds the chain from the same book, and uses the same seed and the
-same start, gets your sentence word for word.
+Would two matching lines be enough to tell us the seeds were the
+same? You can test the idea by changing **only the second** seed
+to 49.
+
+<details class="dl-answer"><summary>Two ways to get the same words</summary>
+
+With 7 both times, the last line is `True`. We repeat the same
+random choices with the same starting word, followers in the same
+order, weights and number of steps.
+
+With 7 and 49, the last line is still `True` here. Both runs give
+`the cat sat on the mat and the mat`. Different random numbers can
+pick the same word. And after `sat`, the only option is `on`.
+
+</details>
 
 ## 3.
 
-This generator is meant to walk through the chain. Instead, every word
-it writes is a follower of the first word. What is wrong? Can you write
-`generate(chain, start, steps, seed)`, which walks the chain properly?
+The next cell prints the result of `generate_broken`. Which
+pair of neighbours in the output is the first to break the
+rules of `tiny`?
+
+Can you complete `generate(chain, start, steps, seed)` so each
+choice follows the **last word added**? Keep the weighted choice
+from the loop and set the seed once at the start of the function.
+Use `tiny`, where every word has a follower.
+
+The print line still calls the broken version. **Compare with a
+solution** tries your function with two starting words. This cell
+replaces the three-argument `generate` from problem 2. If you go
+back to that problem, run this cell again before comparing here.
 
 ```python exec
 id: mixed-text-generation-never-moves
@@ -132,8 +173,8 @@ def generate(chain, start, steps, seed):
 ```
 
 ```hint
-Which word's followers does the loop look up each time? Does that word
-ever change?
+After the first pass through the loop, compare `current` with
+`result[-1]`. Which one does `chain[current]` use on the next pass?
 ```
 
 ```inputs
@@ -153,32 +194,49 @@ def generate(chain, start, steps, seed):
         result.append(current)
     return result
 ---
-The broken version never changes `current`, so it looks up the followers of the first word every time: every word it writes is "cat" or "mat". Giving the chosen word the name `current` moves the chain one step along.
+The broken version prints `the cat mat cat mat mat cat`.
+We have `the cat`, but `cat mat` never occurs. The loop keeps
+looking up `the` because `current` never changes.
+
+Here the chosen word becomes `current` before we add the word to
+the list. With seed 3 the result begins `the cat ran`. The next
+choice has to be `on`. You can check why with `print(tiny["ran"])`.
 ```
 
 ## 4.
 
-A chain that keys on two words uses keys such as `("the", "cat")`. Why
-a tuple? Try `{["the", "cat"]: 1}` in the cell.
+To choose a word after `the cat`, we could look up both words
+together. Try `print({["the", "cat"]: 1})` in the blank cell.
+Python will raise an error. What changes if you replace the
+square brackets with round brackets?
 
 ```python exec
 id: mixed-text-generation-tuple-keys
 ```
 
-<details class="dl-answer"><summary>answer</summary>
+<details class="dl-answer"><summary>What makes a useful key?</summary>
 
-It gives `TypeError: unhashable type: 'list'`. A dictionary needs keys
-that can never change, and a list can change: you can append to it at
-any time. A tuple cannot be changed after it is made, so it can be a
-key.
+Python reports `TypeError: unhashable type: 'list'`. A dictionary
+uses a number called a *hash* to help find a key. The hash must
+stay the same while the key is in use. Lists can change and
+Python gives them no hash.
+
+`("the", "cat")` is a tuple of two strings. Both strings are
+hashable, so the tuple is too. For a further test, try
+`print({("the", ["cat"]): 1})`. The list inside
+prevents Python from hashing the tuple.
 
 </details>
 
 ## 5.
 
-The score of a passage under a chain is the average chance the chain
-gives each next word. The cell scores "cat sat on the mat" under
-`tiny`.
+For each neighbouring pair, `score` looks up the chance of the
+second word following the first. A missing pair contributes zero.
+The function returns the average of those chances, so we need
+at least two words.
+
+For `cat sat on the mat`, we start with `cat sat`, then `sat on`.
+You can check the counts with `print(tiny)` in problem 1.
 
 ```python exec
 id: mixed-text-generation-score
@@ -196,19 +254,39 @@ print(score(tiny, "cat sat on the mat".split()))
 ```predict
 type: number
 
-`tiny` was built from "the cat sat on the mat and the cat ran on the
-mat". What score will it give "cat sat on the mat"?
+Using `tiny`, what number will the cell print for `cat sat on the mat`?
 ```
 
-There are four chances. "sat" after "cat" is 1 in 2, "on" after "sat"
-is certain, "the" after "on" is certain, and "mat" after "the" is 2 in
-4. The average of 0.5, 1, 1 and 0.5 is 0.75.
+**Same score, different story.** Try `sat on the sat on` in the
+print line. Could the chain generate both passages? A single
+pair of words can settle the question.
+
+<details class="dl-answer"><summary>Comparing the four chances</summary>
+
+For `cat sat on the mat`, the chances are 0.5, 1, 1 and 0.5.
+Half the visits to `cat` lead to `sat`. Both `sat` and `on` have
+only one follower each. In `tiny`, `mat` follows `the` twice
+out of four. The average is 0.75.
+
+For `sat on the sat on`, the chances are 1, 1, 0 and 1.
+The average is still 0.75. But `the` never leads to `sat`, so
+the chain has no way through the middle of the passage.
+
+To find the chance of generating a particular sequence from its
+first word, we’d multiply the chances along the way. A single
+zero makes the product zero.
+
+</details>
 
 ## 6.
 
-Can you write `strip_gutenberg(raw)`? It returns the text between the
-`*** START OF` line and the `*** END OF` line, without either marker
-line, and without blank lines at the ends.
+If we count words in a downloaded book, we might end up learning
+the language of the licence. The sample below has one start marker
+and one end marker, each on a line of its own.
+
+Can you write `strip_gutenberg(raw)` to return just the two lines
+of the story, keeping the line break between them? Leave out the
+marker lines and any spaces or blank lines at the two ends.
 
 ```python exec
 id: mixed-text-generation-strip
@@ -228,9 +306,9 @@ def strip_gutenberg(raw):
 ```
 
 ```hint
-`raw.find("*** START OF")` finds where the start line begins. The text
-begins after the end of that line: look for the next `"\n"` from there.
-`.strip()` removes the blank lines.
+`raw.find("*** START OF")` gives the position of the first star.
+How far along the line do we need to go? `raw.index("\n", start)`
+finds the first line break from position `start` onwards.
 ```
 
 ```inputs
@@ -243,35 +321,75 @@ def strip_gutenberg(raw):
     start = raw.find("*** START OF")
     end = raw.find("*** END OF")
     return raw[raw.index("\n", start):end].strip()
+---
+The slice starts at the line break after the first marker and
+stops before the second marker. `.strip()` removes whitespace at
+both ends. The line break between `Once upon a time.` and
+`The end.` stays in place. A contents page between the markers
+would stay too.
 ```
 
 ## 7.
 
-A chain keyed on one word writes nonsense that sounds like its book. A
-chain keyed on three words writes whole sentences from its book. You
-want to tell whether a passage was written by Stoker or by Shelley.
-Which chain would you build from each book to score the passage with?
-Why?
+Suppose a chain using the previous three words often repeats
+whole lines from *Dracula*. A chain using just one word jumps
+between phrases. Now we want to tell whether a passage comes
+from *Dracula* or *Frankenstein*.
 
-<details class="dl-answer"><summary>answer</summary>
+We can build a chain from each book and see which gives the
+passage a higher score. How would you decide whether to use
+one, two or three words as the key?
 
-A one-word or two-word chain. A three-word chain has seen so few
-three-word runs that almost every run in a new passage is missing from
-both chains, and both give it a score near 0. A shorter key has been
-seen often enough to give a useful chance for most pairs in a new
-passage. The chain that writes the best sentences is not the one that
-scores new text best.
+<details class="dl-answer"><summary>Giving each key length a fair trial</summary>
+
+We could set aside passages from both books before building any
+chains. For each key length, we’d train on the same sections of
+each book and test on the passages we set aside. To compare like with like, we can
+start scoring at the fourth word so even the longest key has
+enough words to look back at.
+
+For each passage we can record which chain scored higher or
+whether the scores tied. Keeping
+separate results for each book could reveal a method that nearly
+always picks the same book.
+
+A longer key can pick up a distinctive phrase. But if neither
+book has the three words together in the training text, both
+chains give the next word zero. How often do those gaps
+occur with each key length? Even a good result here might depend on
+names or places particular to these two books.
 
 </details>
 
 ## In your world
 
-Which word most often starts a sentence in your book? Can you write
-`most_common_start(words)`? It counts each word that follows a word
-ending in a full stop, but only if it starts with a capital letter, and
-returns the word with the highest count.
+Which word most often starts a sentence in your book? Let’s see
+how close we can get with one rule. The cell splits the text at
+spaces, line breaks and other whitespace. We keep the punctuation.
+Each piece we get from `.split()` is a **token**.
+
+Can you write `most_common_start(words)` to return the most
+frequent token that meets both conditions?
+
+- The previous token ends in a full stop.
+- The token itself begins with a capital letter.
+
+For example, `night. The` counts towards `The`, but `night. “The`
+doesn’t. Keep the spelling and punctuation of each token you count.
+In a tie, return the one you counted first. Each book has matches.
+
+**Compare with a solution** checks the winning token. To see the
+evidence behind the result, you can print a count inside your
+function before returning, for example `print(counts.get("I", 0))`
+if you named your dictionary `counts`. To call the function, add
+`print(most_common_start(words))` below the function. The book
+cell loads its own text.
 
 <div class="dl-world" data-world="the-time-machine">
+
+In *The Time Machine*, the traveller describes his own journey.
+Which would you expect to lead the count, `I` or `The`? Two
+other tokens, `And` and `It`, give us a way to test the tie rule.
 
 ```python exec
 id: in-your-world-1--the-time-machine
@@ -287,10 +405,9 @@ def most_common_start(words):
 ```
 
 ```hint
-Loop over `zip(words, words[1:])`. When the first word ends with `"."`
-and the second starts with a capital (`next_word[:1].isupper()`), add
-1 to the second word's count. Then find the word with the largest
-count.
+`zip(words, words[1:])` gives neighbouring pairs. When a pair
+qualifies, add one to the second token’s count. If two totals
+match, should a later token replace the first one?
 ```
 
 ```inputs
@@ -298,7 +415,7 @@ most_common_start(words)
 ```
 
 ```solution
-title: with what you've met so far
+title: Keeping the highest count in a loop
 def most_common_start(words):
     """The capitalised word that most often follows a word ending in a full stop."""
     counts = {}
@@ -311,11 +428,14 @@ def most_common_start(words):
             best = word
     return best
 ---
-"I", 305 times: the Time Traveller tells most of the book himself. "The" is next, with 167.
+`I` comes first with 305 matches, ahead of `The` with 167.
+We also get 72 each for `And` and `It`. The loop visits the
+dictionary in the order we first counted each token. A strict
+`>` keeps the earlier one in a tie.
 ```
 
 ```solution
-title: a shorter way you'll meet later
+title: Choosing a key with max
 def most_common_start(words):
     """The capitalised word that most often follows a word ending in a full stop."""
     counts = {}
@@ -323,11 +443,20 @@ def most_common_start(words):
         if word.endswith(".") and next_word[:1].isupper():
             counts[next_word] = counts.get(next_word, 0) + 1
     return max(counts, key=counts.get)
+---
+`max` compares the counts using `counts.get` and returns the
+first key with the highest count. After counting, you could try
+`print(max(["And", "It"], key=counts.get))` inside the function.
+Would reversing the list change the result?
 ```
 
 </div>
 
 <div class="dl-world" data-world="dracula">
+
+In *Dracula*, `Dr. Van Helsing` gives us a test case. Does
+`Van` pass both checks? Would you count the name as the start
+of a sentence?
 
 ```python exec
 id: in-your-world-1--dracula
@@ -343,10 +472,9 @@ def most_common_start(words):
 ```
 
 ```hint
-Loop over `zip(words, words[1:])`. When the first word ends with `"."`
-and the second starts with a capital (`next_word[:1].isupper()`), add
-1 to the second word's count. Then find the word with the largest
-count.
+Try `"Dr.".endswith(".")` and `"Van"[:1].isupper()`. For
+each pair from `zip(words, words[1:])` where both tests pass,
+which token goes into the dictionary of counts?
 ```
 
 ```inputs
@@ -354,7 +482,7 @@ most_common_start(words)
 ```
 
 ```solution
-title: with what you've met so far
+title: Keeping the highest count in a loop
 def most_common_start(words):
     """The capitalised word that most often follows a word ending in a full stop."""
     counts = {}
@@ -367,11 +495,17 @@ def most_common_start(words):
             best = word
     return best
 ---
-"I", 1,049 times, more than twice as often as "The". The book is told in letters and diaries, each written by an "I".
+`I` leads with 1,049 matches. Several people write letters and
+diary entries in *Dracula*. How many of them could the word
+`I` refer to? The count alone can’t tell us.
+
+`Van` has 135 matches. To check the effect of one abbreviation,
+try excluding pairs where the first token is exactly `Dr.`.
+Would the winner change?
 ```
 
 ```solution
-title: a shorter way you'll meet later
+title: Choosing a key with max
 def most_common_start(words):
     """The capitalised word that most often follows a word ending in a full stop."""
     counts = {}
@@ -379,11 +513,20 @@ def most_common_start(words):
         if word.endswith(".") and next_word[:1].isupper():
             counts[next_word] = counts.get(next_word, 0) + 1
     return max(counts, key=counts.get)
+---
+`max` uses the count for each key to choose the winner. We
+can learn something from the other counts too. Excluding just
+`Dr.` brings `Van` down to 78. The 57 pairs we removed show how
+a full stop can mark an abbreviation inside a sentence.
 ```
 
 </div>
 
 <div class="dl-world" data-world="dubliners">
+
+In *Dubliners*, would you expect `I` or `She` to appear more
+often in the count? We can also try letting in speech that
+begins with an opening quotation mark.
 
 ```python exec
 id: in-your-world-1--dubliners
@@ -399,10 +542,9 @@ def most_common_start(words):
 ```
 
 ```hint
-Loop over `zip(words, words[1:])`. When the first word ends with `"."`
-and the second starts with a capital (`next_word[:1].isupper()`), add
-1 to the second word's count. Then find the word with the largest
-count.
+For each pair in `zip(words, words[1:])`, look for a full
+stop at the end of the first token. Test the first character
+of the second with `next_word[:1].isupper()`. Does `“I` pass?
 ```
 
 ```inputs
@@ -410,7 +552,7 @@ most_common_start(words)
 ```
 
 ```solution
-title: with what you've met so far
+title: Keeping the highest count in a loop
 def most_common_start(words):
     """The capitalised word that most often follows a word ending in a full stop."""
     counts = {}
@@ -423,11 +565,16 @@ def most_common_start(words):
             best = word
     return best
 ---
-"He", 487 times, with "The" at 333 and "She" at 170. Most of the stories are told from outside, about "he" or "she", not by an "I".
+`He` leads with 487 matches. `She` has 170 and `I` has 129.
+But the rule leaves out a speaker who begins with `“I`.
+
+After checking the original rule, try adding
+`next_word = next_word.lstrip("“")` inside the loop, before
+the test. How does the order of `She` and `I` change?
 ```
 
 ```solution
-title: a shorter way you'll meet later
+title: Choosing a key with max
 def most_common_start(words):
     """The capitalised word that most often follows a word ending in a full stop."""
     counts = {}
@@ -435,11 +582,19 @@ def most_common_start(words):
         if word.endswith(".") and next_word[:1].isupper():
             counts[next_word] = counts.get(next_word, 0) + 1
     return max(counts, key=counts.get)
+---
+The winning key is still `He` after we remove opening double
+quotation marks. But now `I` has 198 matches and `She` has 171.
+Looking only at the return value would hide the reversal.
 ```
 
 </div>
 
 <div class="dl-world" data-world="irish-fairy-tales">
+
+In *Irish Fairy Tales*, a storyteller can introduce a speaker
+with a full stop. Should `“I` and `I` count together? We can
+try the original rule first and then compare.
 
 ```python exec
 id: in-your-world-1--irish-fairy-tales
@@ -455,10 +610,10 @@ def most_common_start(words):
 ```
 
 ```hint
-Loop over `zip(words, words[1:])`. When the first word ends with `"."`
-and the second starts with a capital (`next_word[:1].isupper()`), add
-1 to the second word's count. Then find the word with the largest
-count.
+`zip(words, words[1:])` lets us test the end of one token
+and the start of the next. In `nodded. “I`, what does
+`next_word[:1]` give us? Only count a token when that first
+character passes `.isupper()` and the previous token ends in `.`.
 ```
 
 ```inputs
@@ -466,7 +621,7 @@ most_common_start(words)
 ```
 
 ```solution
-title: with what you've met so far
+title: Keeping the highest count in a loop
 def most_common_start(words):
     """The capitalised word that most often follows a word ending in a full stop."""
     counts = {}
@@ -479,11 +634,17 @@ def most_common_start(words):
             best = word
     return best
 ---
-"He", 209 times. "“I" would come second, but it starts with a quotation mark, not a capital, so the test leaves it out. Should it? What would you change to count it?
+`He` leads with 209 matches. We count `I` only 36 times.
+There are another 142 cases where the token after a full stop
+is `“I`. The opening quotation mark keeps every one out.
+
+What if we removed the opening mark before testing **and**
+counting? Try `next_word = next_word.lstrip("“")` at the
+start of the loop after you’ve compared the original result.
 ```
 
 ```solution
-title: a shorter way you'll meet later
+title: Choosing a key with max
 def most_common_start(words):
     """The capitalised word that most often follows a word ending in a full stop."""
     counts = {}
@@ -491,11 +652,20 @@ def most_common_start(words):
         if word.endswith(".") and next_word[:1].isupper():
             counts[next_word] = counts.get(next_word, 0) + 1
     return max(counts, key=counts.get)
+---
+With the opening mark removed, `I` rises to 178, ahead of
+`The` at 168. `He` rises too, to 235. We’ve changed which
+words qualify as well as which spellings we group together.
 ```
 
 </div>
 
 <div class="dl-world" data-world="treasure-island">
+
+Could the most common token after a full stop in *Treasure
+Island* be another full stop? Once you’ve tested the function,
+try dropping just the capital letter check. Where in the book
+would you look for an explanation?
 
 ```python exec
 id: in-your-world-1--treasure-island
@@ -511,10 +681,9 @@ def most_common_start(words):
 ```
 
 ```hint
-Loop over `zip(words, words[1:])`. When the first word ends with `"."`
-and the second starts with a capital (`next_word[:1].isupper()`), add
-1 to the second word's count. Then find the word with the largest
-count.
+As you go through `zip(words, words[1:])`, `word.endswith(".")`
+accepts even a lone dot. What does `next_word[:1].isupper()`
+do when the next token is also a dot?
 ```
 
 ```inputs
@@ -522,7 +691,7 @@ most_common_start(words)
 ```
 
 ```solution
-title: with what you've met so far
+title: Keeping the highest count in a loop
 def most_common_start(words):
     """The capitalised word that most often follows a word ending in a full stop."""
     counts = {}
@@ -535,11 +704,14 @@ def most_common_start(words):
             best = word
     return best
 ---
-"I", 233 times: Jim Hawkins tells the story. Without the capital-letter test, the top answer would be a lone full stop, 333 times. The book's table of contents joins each chapter title to its page number with a row of dots, ". . . .".
+`I` has 233 matches, just five more than `The`. Without the
+capital letter check, a lone `.` wins with 333 matches.
+The contents page uses rows of spaced dots between chapter
+titles and page numbers.
 ```
 
 ```solution
-title: a shorter way you'll meet later
+title: Choosing a key with max
 def most_common_start(words):
     """The capitalised word that most often follows a word ending in a full stop."""
     counts = {}
@@ -547,6 +719,11 @@ def most_common_start(words):
         if word.endswith(".") and next_word[:1].isupper():
             counts[next_word] = counts.get(next_word, 0) + 1
     return max(counts, key=counts.get)
+---
+`max` picks the token with the largest count. To see where
+the dots came from, try `print(words[:400])` below the
+function. Removing the licence still leaves the contents page
+in the text we count.
 ```
 
 </div>
