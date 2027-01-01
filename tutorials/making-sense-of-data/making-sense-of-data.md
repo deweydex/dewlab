@@ -1,7 +1,7 @@
 ---
 title: "Statistics: averages, spread and frequency"
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2027.01.01.1
 worlds:
   exoplanets: Planets around other stars, and the ways they were found.
   dinosaurs: Dinosaurs and their fossils, what has been found, where, and how old it is.
@@ -23,10 +23,11 @@ covers:
 
 # Statistics: averages, spread and frequency
 
-How big is a typical planet around another star? Astronomers have
-confirmed more than 6,000 of them, and NASA keeps a list. This
-cell loads the list, as it stood on {{snapshot: exoplanets}}, and shows
-its first five rows.
+How big is a typical planet around another star? This page uses an
+archived NASA exoplanet list to compare centres, spread and shape, while
+also asking what the list leaves out. Astronomers have confirmed more
+than 6,000 planets, and NASA keeps a record. This cell loads the list as
+it stood on {{snapshot: exoplanets}} and shows its first five rows.
 
 ```python exec
 id: data-first-look
@@ -117,7 +118,7 @@ middle, and the median is their mean: the median of 2, 4, 9 and 11 is
 The *mode* is the value that appears most often. The mode of 3, 5, 5
 and 8 is 5.
 
-The mean is one line. Can you write `median(data)`? Python's `sorted()`
+The mean is already defined. Can you write `median(data)`? Python's `sorted()`
 returns a new sorted list, and leaves the old one as it was.
 
 ```python exec
@@ -243,8 +244,9 @@ Which of the three will be largest?
   - The commonest size is the typical size.
 ```
 
-The mean is 5.88 Earth radii, the median 2.87, and the mode 12.8. These are
-three "typical" sizes, and no two of them agree. 59 planets share
+The mean is 5.88 Earth radii, the median 2.87, and the mode 12.8. These
+three “typical” sizes disagree, so the choice of summary changes the
+story. 59 planets share
 the mode, and 48 of those were found by the wobble of their star, which
 measures a planet's mass but not its size. For them, the archive
 estimated the radius from the mass, and the estimates for heavy planets
@@ -285,7 +287,7 @@ from its star that one year there lasts about a million of ours:
 
 An *outlier* is a value far away from the rest of the data. A measure is
 *robust* when an outlier hardly changes it. The median is robust, and
-the mean is not. Data is *skewed* when it has a long tail of values on
+the mean is not. A dataset is *skewed* when it has a long tail of values on
 one side, as the orbits do. Nearly half the planets go round in under 10
 days, and a few take centuries or more. For skewed data, the median is
 usually the better answer to "what is typical?". The mean answers a
@@ -460,6 +462,8 @@ What shape will the histogram have?
 
 There are two humps: a crowd of small planets, one to four times the
 Earth's size, and a second crowd near Jupiter's size, about 11 to 14.
+The two peaks are a feature of this sample, not a claim that every planetary
+population has exactly two groups.
 The mean, the red line, falls in the valley between them, where fewer
 than one planet in twenty sits. It is a size hardly any planet has. A
 histogram with one peak is *unimodal*. With two, it is *bimodal*. Two
