@@ -2,22 +2,23 @@
 title: "The Monty Hall problem: three doors and a simulation — Practice"
 practice_for: three-doors
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2027.01.01.1
 ---
 
 # The Monty Hall problem: three doors and a simulation — Practice
 
 The tutorial changed the host once, and the answer moved from two thirds
-to a half. These problems change him three more ways, and add a door.
-For each one, guess first, then play it thousands of times, then count
-the cases. The simulation shows what happens, and the count explains why.
+to a half. These problems change the host’s rules in three more ways and
+add a fourth door. For each one, guess first, then play it thousands of
+times, then count the cases. The simulation shows what happens, and the count explains why.
 
 ## A host with a favourite door
 
-**1.** You always pick door 1. When the host has a choice between door 2
-and door 3, which happens when the car is behind door 1, he always opens
-door 3. He still never opens the car. Suppose he opens door 3. Should
-you switch? And if he opens door 2?
+**1.** You always pick door 1. When the car is behind door 1, the host can
+choose between doors 2 and 3, and he always opens door 3. When the car is
+behind either other door, he has only one goat door to open. He never opens
+the car. If he opens door 3, should you switch? What about if he opens
+door 2?
 
 Can you finish the game in this cell, and count separately how often
 switching wins after each door he opens?
@@ -165,11 +166,10 @@ car would make switching lose every time.
 
 ## Four doors
 
-**4.** There are four doors and one car. You pick a door. The host, who
-knows where the car is, opens one of the other doors with a goat behind
-it. Two doors besides yours are still shut. If you switch, you choose
-one of the two at random. How often does switching win? How often does
-staying?
+**4.** There are four doors and one car. You pick a door. The host,
+who knows where the car is, opens one other door with a goat behind it.
+Two doors besides yours remain shut. If you switch, you choose one of
+those two at random. How often does switching win? How often does staying?
 
 ```python exec
 id: doors-four-doors
