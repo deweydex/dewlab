@@ -2,7 +2,7 @@
 title: "Counting: factorials, permutations and combinations — Practice"
 practice_for: counting-carefully
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2027.01.01.1
 worlds:
   games-of-chance: Dice, cards and coins, and the games people play with them.
   book-characters: The people in six novels, chapter by chapter.
@@ -18,7 +18,8 @@ from earlier pages. Before you start each one, ask two questions:
 2. Can the same thing be chosen more than once?
 
 The two answers tell you which count to use. Choosing the count is the
-hard part of these problems. The arithmetic after it is easy.
+hard part of these problems. Once the count is chosen, the arithmetic
+follows directly.
 
 ## Tools
 
@@ -384,7 +385,7 @@ $72^{10} \approx 3.7 \times 10^{18}$, against $10{,}000^4 = 10^{16}$,
 about 370 times fewer. From a list of 50,000 words, four give
 $6.25 \times 10^{18}$, slightly more than the characters.
 
-The count does not tell you everything. People can remember four words.
+The count does not tell you everything. A person may remember four words.
 Ten random characters get written on a note, and then the password is only
 as safe as the note.
 

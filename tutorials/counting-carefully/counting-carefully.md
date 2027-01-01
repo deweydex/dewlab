@@ -1,7 +1,7 @@
 ---
 title: "Counting: factorials, permutations and combinations"
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2027.01.01.1
 worlds:
   games-of-chance: Dice, cards and coins, and the games people play with them.
   book-characters: The people in six novels, chapter by chapter.
@@ -18,7 +18,7 @@ covers:
 
 # Counting: factorials, permutations and combinations
 
-Five friends sit down to dinner at a round table. How many different
+Five people sit down to dinner at a round table. How many different
 ways can they sit? Python can list every order they could sit in:
 
 ```python exec
@@ -222,9 +222,10 @@ print(len(list(itertools.permutations(range(8), 3))))
 ---
 Both ways give 336. The division always gives a whole number, since
 $(n-r)!$ is the last part of $n!$. `//` keeps the answer an `int` rather
-than a float. With $r > n$ there is no way to choose, and `factorial` of a
-negative number gives 1 here, which would be wrong. A careful version
-returns 0 when `r > n`.
+than a float. With $r > n$ there is no way to choose. The simple formula above should
+not be used for that case: this page's `factorial` returns 1 for a
+negative input, which would hide the problem. A careful version returns 0
+when `r > n`.
 ```
 
 ## Combinations: order does not matter
@@ -373,9 +374,10 @@ The last line asks which gives more passwords: 12 lowercase letters, or
   - 72 choices a character is nearly three times 26.
 ```
 
-Length wins, because the length is the power in $k^r$. Adding to the
-power makes a number grow faster than adding to the base. That is why
-password advice asks for length first.
+Length wins here because the length is the power in $k^r$. Adding to the
+power makes a number grow faster than adding a modest number of extra
+choices to the base. For randomly generated passwords, that is why length
+usually contributes more possibilities than a small expansion of the character set.
 
 Suppose a computer tests a billion ($10^9$) passwords a second. Can you
 write `crack_time(possibilities, per_second)`, which says how long trying
