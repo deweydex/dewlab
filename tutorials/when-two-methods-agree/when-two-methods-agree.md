@@ -1,7 +1,7 @@
 ---
 title: "Checking: a closer look at two methods that agree"
 year: "2026-2027"
-version: 2026.11.04.3
+version: 2027.01.01.1
 ---
 
 # Checking: a closer look at two methods that agree
@@ -40,9 +40,9 @@ print("counted:  ", counted)
 print("simulated:", round(simulated, 2))
 ```
 
-The two methods agree: 2.5, and about 2.5. Idea A says the average roll of
-a die is 2.5. Idea B says the agreement cannot tell us that. Both methods
-could share a mistake.
+The two methods agree: 2.5, and about 2.5. Idea A treats that agreement as
+evidence that the average roll of a die is 2.5. Idea B points out that both
+methods could share a mistake.
 
 The next cell finds the average of the faces of a real die, 1 to 6.
 
@@ -111,8 +111,9 @@ print("a real die, faces 1 to 6:", sum([1, 2, 3, 4, 5, 6]) / 6)
 Move the slider from 10 up to 5,000. What happens to the gap between the
 first two lines? Does the third line move?
 
-A second method helps most when it starts from somewhere different. For a
-die, that might be a real die, rolled by hand 60 times.
+A second method is most useful when it starts somewhere different. For a
+die, that might mean rolling a physical die by hand 60 times, rather than
+simulating the same zero-to-five model again.
 
 ## Where else it happens
 
