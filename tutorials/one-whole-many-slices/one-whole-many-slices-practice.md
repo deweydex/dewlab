@@ -2,19 +2,22 @@
 title: "Fractions: one whole pizza, many slices — Practice"
 practice_for: one-whole-many-slices
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2026.12.30.1
 worlds:
-  numbers: Normal numbers, like 3 and 10.
-  squiggles: Shapes like ♡ and △, which can stand for any number.
-  letters: Letters like n and k, which can stand for any number.
+  numbers: Count the slices and work backwards from the size of one piece.
+  squiggles: Try different numbers in place of a triangle or heart.
+  letters: Use n and k to describe a rule for different numbers of slices.
 ---
 
 # Fractions: one whole pizza, many slices — Practice
 
-These small problems are about one idea. All the slices of a pizza
-make the whole pizza. Try each problem before you open anything under it. There is no
-hurry, and no score. Some problems come with numbers, shapes or letters.
-Choose the way you like in the box under the title.
+A single slice can be a whole pizza or a millionth of one.
+What do we need to know about the cuts before we can tell?
+
+In problems 3 and 4 you can switch between **Numbers**,
+**Squiggles** and **Letters**. A shape or letter stands for
+a whole number greater than 1 in these two problems. Use
+the same number each time the same symbol appears.
 
 ## 1. Whole, or not?
 
@@ -26,12 +29,12 @@ answer: 1
 Which of these is exactly one whole pizza?
 
 - 9/9
-  - 9 slices out of the 9 the pizza was cut into: every slice.
+  - Nine ninths fill the circle.
 - 9/1
-  - The pizza was cut into 1 slice, and we have 9 of them. That is 9
-    whole pizzas.
+  - The bottom number is 1, so each piece is a whole pizza.
+    Nine such pieces give nine pizzas.
 - 1/9
-  - One thin slice, out of 9.
+  - One ninth covers only one of the nine equal slices.
 ```
 
 ## 2. Name the picture
@@ -42,7 +45,7 @@ Which of these is exactly one whole pizza?
 id: name-the-picture-1
 type: fill-in-the-blank
 
-The second pizza has {2/4|4/2|2/2} of the pizza shaded.
+In the second picture, {2/4|4/2|2/2} of the pizza is shaded.
 ```
 
 ## 3. How many slices make the whole?
@@ -53,8 +56,8 @@ The second pizza has {2/4|4/2|2/2} of the pizza shaded.
 id: how-many-slices-1--numbers
 type: fill-in-the-blank
 
-A pizza is cut into 10 equal slices. The whole pizza is {10|1|5} of
-those slices.
+A pizza is cut into 10 equal slices. Five make half a pizza.
+We need {10|1|5} slices altogether for the whole pizza.
 ```
 
 </div>
@@ -65,8 +68,8 @@ those slices.
 id: how-many-slices-1--squiggles
 type: fill-in-the-blank
 
-A pizza is cut into △ equal slices. The whole pizza is {△|1|△ − 1} of
-those slices.
+A pizza is cut into △ equal slices. We lift one out. When
+we put the slice back, the circle contains {△|1|△ − 1} slices.
 ```
 
 </div>
@@ -77,8 +80,8 @@ those slices.
 id: how-many-slices-1--letters
 type: fill-in-the-blank
 
-A pizza is cut into n equal slices. The whole pizza is {n|1|n − 1} of
-those slices.
+A pizza has n equal slices. We shade one slice and leave
+n − 1 unshaded. Counting both groups gives {n|1|n − 1} slices.
 ```
 
 </div>
@@ -91,8 +94,8 @@ those slices.
 id: how-many-of-these-1--numbers
 type: fill-in-the-blank
 
-Each slice is 1/8 of a pizza. It takes {8|1|16} of them to make one
-whole pizza.
+Each slice covers 1/8 of a pizza. We need {8|1|16} slices to
+fill the circle.
 ```
 
 </div>
@@ -103,8 +106,8 @@ whole pizza.
 id: how-many-of-these-1--squiggles
 type: fill-in-the-blank
 
-Each slice is 1/♡ of a pizza. It takes {♡|1|2 × ♡} of them to make one
-whole pizza.
+Suppose each slice covers 1/♡ of a pizza. Without choosing
+a number for ♡, we can say that {♡|1|2 × ♡} slices make a whole.
 ```
 
 </div>
@@ -115,28 +118,25 @@ whole pizza.
 id: how-many-of-these-1--letters
 type: fill-in-the-blank
 
-Each slice is 1/k of a pizza. It takes {k|1|2k} of them to make one
-whole pizza.
+If each slice covers 1/k of a pizza, {k|1|2k} slices make
+one whole. Would doubling k change the size of each slice?
 ```
 
 </div>
 
-<details class="dl-hint"><summary>stuck? here are some steps</summary>
+<details class="dl-hint"><summary>Reading the fraction backwards</summary>
 
-1. The bottom of a fraction says how many slices the whole was cut into.
-2. So a slice of 1/8 comes from a pizza cut into 8 slices.
-3. How many slices did that pizza have in total?
-
-**Think about:** what the bottom number of a fraction counts.
-
-**Try this next:** each slice is 1/3 of a pizza. How many make a whole?
+The part after the slash tells us how many equal pieces fill
+the circle. In 1/8, each piece is an eighth. If you have 1/♡
+or 1/k, try using 8 in place of the symbol, then try 6.
+Which part of the fraction changes?
 
 </details>
 
 ## 5. Nothing, a half, or a whole?
 
-No counting needed here. Picture each pizza, and guess which of three
-amounts it is closest to.
+Imagine three marks on a line at 0, half and 1. Where would
+you put each fraction? Here “nothing” means none of the pizza.
 
 ```question
 id: nothing-half-or-whole-1
@@ -151,21 +151,28 @@ type: fill-in-the-blank
 99/100 of a pizza is closest to {a whole pizza|half a pizza|nothing}.
 ```
 
-<details class="dl-hint"><summary>stuck? here are some steps</summary>
+<details class="dl-hint"><summary>Measuring the gap</summary>
 
-1. Picture a pizza cut into 10 slices.
-2. Shade 1 slice. Is most of the pizza shaded, or most of it empty?
-3. Now shade 9. Which is most of it now?
+In tenths, the three marks are 0/10, 5/10 and 10/10.
+From 9/10, how many steps would take you to each mark?
+For the last fraction, you could use hundredths instead.
 
-**Think about:** how many slices are *missing* in each case.
+</details>
 
-**Try this next:** is 49/100 closer to nothing, a half or a whole?
+Could two marks tie for closest? A circle cut into quarters
+might help.
+
+<details class="dl-answer"><summary>Finding a tie</summary>
+
+At 1/4 we’re halfway between 0 and a half. At 3/4 we’re
+halfway between a half and 1. In each case the two nearest
+marks are a quarter of a pizza away.
 
 </details>
 
 ## 6. A long sum
 
-A pizza is cut into 7 slices, and we put all 7 back together:
+Each term below represents one of seven equal slices.
 
 $$\frac{1}{7} + \frac{1}{7} + \frac{1}{7} + \frac{1}{7} + \frac{1}{7} + \frac{1}{7} + \frac{1}{7}$$
 
@@ -173,116 +180,123 @@ $$\frac{1}{7} + \frac{1}{7} + \frac{1}{7} + \frac{1}{7} + \frac{1}{7} + \frac{1}
 id: a-long-sum-1
 type: fill-in-the-blank
 
-All seven slices make {1|7/49|7} whole pizza.
+Together, the seven slices make {1|7/49|7} whole pizza.
 ```
 
-<details class="dl-answer"><summary>one way through it</summary>
+<details class="dl-answer"><summary>Counting in sevenths</summary>
 
-Seven slices of one seventh are all the slices of one pizza. So the sum
-is $\frac{7}{7} = 1$.
+As we add the slices, we get one seventh, two sevenths,
+three sevenths and so on, up to $\frac{7}{7} = 1$.
 
-If you chose 7/49, you added the tops *and* the bottoms. Many people
-guess this. But the slices are still sevenths, however many we have. So
-the bottom number stays 7.
+Adding the bottom numbers as well would give 7/49. We’d
+be counting seven much smaller pieces, each only 1/49 of
+a pizza. Where would the extra cuts have come from?
 
 </details>
 
 ## 7. Very, very thin
 
-A pizza is cut into a million equal slices. Each slice is
-$\frac{1}{1000000}$ of the pizza. It is much too thin to see.
+Imagine dividing a pizza into a million equal slices.
+If we shaded 999,999 of them, a drawing might look complete.
+What fraction would still be missing?
 
-How many of those slices make the whole pizza? And if you had 999,999
-of them, how much pizza would be missing?
+<details class="dl-answer"><summary>What the picture might hide</summary>
 
-<details class="dl-answer"><summary>answer</summary>
+One slice is missing, or $\frac{1}{1{,}000{,}000}$ of the pizza.
+Shading the last slice takes us from almost a whole to exactly
+one whole.
 
-A million of them make the whole pizza. With 999,999, one slice is
-missing. That slice is one millionth of a pizza. Nobody would notice it.
+The same fraction can describe time. A millionth of a second
+is a **microsecond**. A clock showing only whole seconds
+could hide the difference between two events a microsecond
+apart.
 
 </details>
 
 ## 8. The same, with more slices
 
-Why is $\frac{12}{12}$ the same amount of pizza as $\frac{3}{3}$, when
-12 is so much bigger than 3?
+Two pizzas of the same size are cut into thirds. We leave
+one pizza alone and cut each third of the other into four
+equal pieces. How many pieces are there now in the second
+pizza? How would you explain why 3/3 and 12/12 cover the
+same area?
 
-<details class="dl-answer"><summary>one answer</summary>
+<details class="dl-answer"><summary>One way to group the pieces</summary>
 
-Both are every slice of one pizza. The pizza for 12/12 was cut into
-more slices, so each slice is smaller. More slices, each smaller, make
-the same whole. Your way of saying it may be clearer than this one.
+Each group of four small pieces fits one original third.
+Three groups of four give twelve pieces. The cuts change
+how we count the parts and leave the area unchanged.
 
 </details>
 
 ## 9. What could 0/4 mean?
 
-A pizza is cut into 4 slices, and you have none of them. How would you
-write that as a fraction, and how much pizza is it?
+A pizza has four equal slices and none are shaded.
+What does the zero in 0/4 count? Could we swap the numbers
+and still draw the fraction?
 
-<details class="dl-answer"><summary>answer</summary>
+<details class="dl-answer"><summary>Where the zero goes</summary>
 
-$\frac{0}{4}$: zero slices out of 4. It is no pizza at all, which is
-the same as 0.
+The zero counts shaded quarters. We can draw four equal
+parts and leave them all unshaded, so $\frac{0}{4} = 0$.
+
+For 4/0 we’d first have to divide the whole into zero equal
+parts. There’s no such slice to count. Division by zero is
+undefined, including 0/0.
 
 </details>
 
 ## 10. More than one pizza
 
-This problem goes one step past the page. What could $\frac{5}{4}$
-mean? Can you draw it?
+How would you draw $\frac{5}{4}$ using pizzas of the same
+size? What would you need to add to reach two whole pizzas?
 
-<details class="dl-hint"><summary>stuck? here are some steps</summary>
+<details class="dl-hint"><summary>Finding room for a fifth quarter</summary>
 
-1. The bottom number, 4, says every pizza is cut into 4 slices.
-2. The top number, 5, says we have 5 of those slices.
-3. One pizza only has 4 slices. Where could the fifth come from?
-
-**Think about:** what 4 of the 5 slices make on their own.
-
-**Try this next:** what could $\frac{8}{4}$ mean?
+Each circle holds four quarters. Once you’ve shaded the
+first circle, where could the next quarter go?
 
 </details>
 
-<details class="dl-answer"><summary>one way through it</summary>
+<details class="dl-answer"><summary>Counting in quarters</summary>
 
-Five quarter slices. Four of them make one whole pizza. The fifth slice
-is one quarter of a second pizza. So $\frac{5}{4}$ is one whole pizza
-and one more quarter. And $\frac{8}{4}$ is two whole pizzas.
+Five quarters fill one circle and a quarter of the next.
+Three more quarters fill the second circle. In all we’ve
+shaded eight quarters, so $\frac{8}{4} = 2$.
 
 </details>
 
 ## 11. From earlier: folding paper
 
-From *Before we start*. A sheet of paper is folded in half 5 times. How
-many layers thick is it now?
+In *Before we start*, each fold doubled the number of layers.
+Imagine folding a sheet in half five times. How many layers
+are in the stack? What fraction of the original area does
+the folded sheet cover on the table?
 
-<details class="dl-hint"><summary>stuck? here are some steps</summary>
+<details class="dl-hint"><summary>Following one fold at a time</summary>
 
-1. Before any folds, there is 1 layer.
-2. Each fold doubles the layers.
-3. Double 1, five times.
-
-**Think about:** what one fold does to any number of layers.
-
-**Try this next:** how many layers after 6 folds?
+After one fold, two layers cover half the original area.
+After two folds, four layers cover a quarter. You could
+keep two columns, one for layers and one for the fraction
+of the original sheet’s area still covered by the stack.
 
 </details>
 
-<details class="dl-answer"><summary>answer</summary>
+<details class="dl-answer"><summary>After five folds</summary>
 
-32 layers: 1, 2, 4, 8, 16, 32.
+Starting with one layer, we get 2, 4, 8, 16 and finally 32.
+The stack covers $\frac{1}{32}$ of the original area.
+Imagine unfolding the sheet. The 32 equal sections together
+cover $\frac{32}{32}$ of the sheet.
 
 </details>
 
 ## 12. Five of your own
 
-Can you make five fractions that are exactly one whole pizza? Make each
-one a little stranger. Here are some ideas:
+Can you make five fractions equal to 1, then change one
+to fall just short of 1? You could use sums,
+large numbers or a shape standing for a positive whole number.
 
-- one with a very big number
-- one with a shape
-- one with a letter
-- one where the top is a sum, like $\frac{3 + 4}{7}$
-
-Which of your fractions looks least like 1?
+For example, $\frac{30 + 40}{70}$ is a whole. What happens
+if you change 40 to 39? How could you spot the odd one in
+your own set without a calculator?
