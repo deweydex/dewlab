@@ -1,7 +1,7 @@
 ---
 title: "The Monty Hall problem: three doors and a simulation"
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2027.01.01.1
 covers:
   the-argument-for-one-in-two:
     touches: [MIT-5.6]
@@ -21,14 +21,13 @@ Behind each of the other two is a goat.
 You choose a door. Say you choose door 1. It stays shut for now.
 
 The host knows what is behind every door. He opens one of the two doors
-you did not choose, and he always opens one with a goat behind it. Say
-he opens door 3, and there is the goat.
+you did not choose, always choosing a door with a goat behind it. Then he
+offers you a choice: keep door 1, or switch to the one other door still
+shut. The host’s knowledge and this rule for opening a door are part of
+the puzzle.
 
-Then he offers you a choice. You can keep door 1, or you can switch to
-door 2.
-
-Does it matter which you do? Before you continue, make your own guess,
-and write it down.
+Does switching help? Before you continue, make your own guess and write
+it down.
 
 This puzzle is called the *Monty Hall problem*, after the host of an
 old American game show. On this page we:
@@ -96,8 +95,8 @@ print("Staying wins?      ", first_pick == car)
 print("Switching wins?    ", other_door == car)
 ```
 
-Sometimes staying wins, and sometimes switching wins. One game tells us
-nothing about which is better. That is why we need a lot of games.
+Sometimes staying wins, and sometimes switching wins. One game cannot tell
+us which strategy is better. That is why we need many games.
 
 ## Playing it ten thousand times
 
@@ -330,16 +329,15 @@ So the first argument, "one in two", holds for this game with a
 careless host, but not for the original game. Against a careless host,
 the two shut doors are equally good. The two thirds came from the host
 knowing where the car was, and from the fact that in two cases out of
-three he had no choice. It never came from the number of doors that were
-still shut.
+three he had no choice. The advantage does not come simply from having two doors still shut.
 
 ### Your turn
 
 What happens to the original game with a hundred doors instead of
-three? You pick one door. The host, who knows where the car is, opens
-ninety-eight doors with goats behind them. One other door is still shut.
-How often does switching win now? Make a guess. Then can you write a
-simulation of the hundred-door game?
+three? You pick one door. The host knows where the car is and opens
+ninety-eight other doors with goats behind them, leaving one other door
+shut. You switch to that remaining door. How often does switching win?
+Make a guess, then write a simulation of the hundred-door game?
 
 ```python exec
 id: your-turn-2
