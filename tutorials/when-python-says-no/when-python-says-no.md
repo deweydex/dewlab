@@ -1,7 +1,7 @@
 ---
 title: "When Python says no: reading error messages"
 year: "2026-2027"
-version: 2026.09.25.1
+version: 2026.12.29.1
 covers:
   the-last-line-first:
     covers: [PDP-LO9]
@@ -21,40 +21,29 @@ covers:
 
 # When Python says no: reading error messages
 
-You press Run, and instead of an answer, red text appears under the
-cell. It is not a judgement on you. Python
-is telling you, as exactly as it can, which move it could not make, and
-where. Every programmer sees these messages every day, including the
-ones who wrote Python.
+A display is meant to show the last digit of 2026. Python stops
+on the second line, before a single digit appears. How much can
+we find out from the message alone?
 
-This page is about reading them. Our code comes from the digit display
-this unit is building. It finds a number's digits, and a *pixel*{.term}'s row and
-column, with a mistake in each on purpose.
+We’ll follow a missing letter, a number stored as text and a
+screen with a width of zero. Several cells contain deliberate
+mistakes. Each time, we can use the message to choose one change
+and test the result.
 
-On this page we:
-
-- read an error message from its last line up
-- meet the five errors people see most often when they start
-- follow an error back through two functions to the line responsible
-- see how Python's messages compare with a compiler's and a linker's
-- fix a broken piece of display code, one error at a time
-
-> **The space we're in.** Python reads a whole cell before it runs any
-> of it, to check that it is written in Python at all. Then it runs the
-> lines from the top down. If a line asks for a move that is not allowed
-> here, Python stops at that line and reports it. The lines above it
-> have already run. Almost every cell on this page is meant to fail, so
-> red text here means the page is working.
+> **The space we’re in.** Python checks the grammar of the whole
+> cell before running any lines. Once the cell starts, an error
+> can stop the run partway through. Watch for anything the cell
+> managed to print before stopping.
 
 ## Warm-up
 
-Two questions from earlier pages.
+We’ll use a row of pixels and two ways of dividing numbers.
 
 ```question
 id: when-python-warm-up-1
 type: fill-in-the-blank
 
-On [Everything is ones and zeros](tutorial:everything-is-ones-and-zeros),
+In [Everything is ones and zeros](tutorial:everything-is-ones-and-zeros),
 `pixel_row(5)` gives the string "{.#.#}".
 ```
 
@@ -63,23 +52,22 @@ id: when-python-warm-up-2
 type: multiple-choice
 answer: 2
 
-On [Numbers a computer can hold](tutorial:numbers-a-computer-can-hold),
+In [Numbers a computer can hold](tutorial:numbers-a-computer-can-hold),
 what kind of number does Python give for `7 / 2`?
 
 - an int
-  - `7 // 2` gives an int, 3; one slash gives a float.
+  - Two slashes give us `7 // 2`, which is the integer `3`.
 - a float
-  - `/` gives a float, 3.5, even when the answer is whole.
+  - `7 / 2` gives `3.5`. Even `8 / 2` gives a float, `4.0`.
 - a string
-  - Dividing two numbers gives a number; a string is text in quotes.
+  - `7 / 2` gives a number. The quotes in `"3.5"` would make the result text.
 ```
 
 ## The last line first
 
-The cell below should find the ones digit of 2026, for the right-hand
-digit of a display. It has a typing mistake in it, on purpose. Before
-you run it, can you find the mistake? What do you think Python will say
-about it?
+The remainder after dividing 2026 by 10 gives us the ones
+digit. Before running the cell, see if you can spot which
+name Python will have trouble finding.
 
 ```python exec
 id: when-python-last-line-1
@@ -88,8 +76,9 @@ ones = numbr % 10
 print(ones)
 ```
 
-Python stops, and shows this report. A report like this is called a
-*traceback*, because it traces back the steps that led to the problem.
+A *traceback* shows how the program reached the point where
+Python stopped. Here’s one way the report can look. The marks
+under the code and the spelling suggestion can vary.
 
 <div class="dl-drawn dl-traceback">
 <p class="dl-tb-edge">The top says a report is starting.</p>
@@ -103,19 +92,18 @@ Python stops, and shows this report. A report like this is called a
 <p class="dl-tb-edge">The last line says what went wrong. Read it first.</p>
 </div>
 
-We read a traceback from the bottom up. The last line has three parts:
+Let’s start at the bottom. **NameError** tells us Python
+couldn’t find a name. After the colon we can see the exact
+spelling Python looked for, `numbr`. Sometimes Python also
+suggests a similar name.
 
-1. **The kind of error**, before the colon: `NameError`.
-2. **What happened**, after the colon: the name `numbr` is not defined.
-3. **Sometimes, a suggestion**: did you mean `number`?
+Now look just above the message. Line 2 tells us where Python
+needed `numbr`. Line 1 gave a value to `number`. A single missing
+letter makes those two different names.
 
-Then the lines above say where: line 2 of this cell, with a copy of
-the line and marks under the part Python could not use.
-
-A *NameError* means Python met a name that points at nothing. Ask the
-first of the four questions, *what is named here?* We named `number`
-and `ones`. We never named `numbr`. To Python, `numbr` is a new
-word it has never been told about, not a spelling mistake.
+What about `ones`? Python has to work out the right-hand side
+before assigning the result. On this run, `ones` never gets
+a new value.
 
 <aside class="dl-note" id="when-python-note-bug">
 
@@ -130,18 +118,20 @@ Smithsonian's National Museum of American History.
 
 ### Your turn
 
-1. Fix the typing mistake in the cell above, and run it again. You should
-   see `6`.
-2. Now change `print` to `Print`, with a capital P, and run it.
-3. Read the last line of the new message. What does Python suggest?
-4. Change it back.
+1. With the spelling corrected, does the cell print `6`?
+2. Try changing `print` to `Print`. Which name does Python say
+   is missing now? Switching back to a small `p` lets us check
+   whether capital letters matter even for built-in names.
 
 ## A move from another space
 
-On [Four questions for any puzzle](tutorial:four-questions), `*` did
-one job with numbers and another with text. The same is true of `+`.
-It adds two numbers, and it joins two *strings*{.term}. What do you think happens
-when we ask it to join a string and a number? Run it to check.
+In [Four questions for any puzzle](tutorial:four-questions),
+`*` could multiply numbers or repeat text. The meaning of `+`
+also depends on the values on either side. We can add two
+numbers or join two *strings*{.term}.
+
+Here we want the display to read `Ones digit: 6`. What kinds
+of value will `+` have to work with?
 
 ```python exec
 id: when-python-other-space-1
@@ -149,22 +139,22 @@ ones = 6
 print("Ones digit: " + ones)
 ```
 
-The last line says:
+The last line gives us a word for joining text.
 
 ```text
 TypeError: can only concatenate str (not "int") to str
 ```
 
-A *TypeError* means a move was used on the wrong kind of value.
-"Concatenate" is a long word for "join". `str` is Python's short name for
-a string, so the message says: I can only join a string to a string, and
-you gave me an *int*{.term}.
+**Concatenate** means join end to end. Python calls a string
+`str` and a whole number *int*{.term}. Here the `TypeError`
+tells us we’ve tried to join text to an integer.
 
-The move `+` is fine in the space of numbers, and fine in the space of
-strings. It has no meaning between them. Python will not guess what we
-wanted, so it asks us to choose. Here are two ways. `str()` turns a
-number into a string, and `print` with a comma shows several things with
-a space between them.
+We have a choice. To make one string, we can convert the digit
+to text with `str()` and join the two strings. To show both
+values on screen, we can pass them separately to `print`.
+
+Both lines below give the same spacing. Where does the space
+after the colon come from in each line?
 
 ```python exec
 id: when-python-other-space-2
@@ -173,10 +163,12 @@ print("Ones digit: " + str(ones))
 print("Ones digit:", ones)
 ```
 
-Here is a harder one, and I think it is the strangest message on this
-page. Someone types 2026 into a box on a web page. Boxes return
-text, so `number` is the string `"2026"`, not the number. Before you
-run it, what do you think Python will say?
+The first line of output gets its space from inside the quotes.
+In the second, `print` puts a space between the values by default.
+
+Now suppose we read `2026` from a text box. The digits look
+familiar, but the quotes make a difference. Will the remainder
+calculation still give us `6`?
 
 ```python exec
 id: when-python-other-space-3
@@ -184,37 +176,38 @@ number = "2026"
 print(number % 10)
 ```
 
-The message is:
+Python reports a problem with *formatting*.
 
 ```text
 TypeError: not all arguments converted during string formatting
 ```
 
-This message does not mention digits. Here is what happened.
-With numbers, `%` gives a remainder. With text, `%` does a different
-job. It is an old way of filling gaps in a piece of text, a little like
-filling in a form. Python tried to put the 10 into a gap in `"2026"`,
-found no gap, and said the 10 was "not converted".
-
-So when a message makes no sense, ask what kind of value each name
-holds. Here, the words after the colon were about text. That was
-the clue that `number` was text.
+With integers, `%` gives a remainder. With a string on the
+left, `%` looks for places to insert values into text. For
+example, `"Digit %s" % 6` fills the gap marked `%s` and gives
+`"Digit 6"`. In `"2026"` there’s no gap for the `10`.
 
 ### Your turn
 
-1. `int()` turns text like `"2026"` into the whole number `2026`. In the
-   cell above, change the first line to `number = int("2026")`.
-2. Run it. You should see `6`. (`float()` does the same for text with a
-   decimal point, like `"2.5"`.)
+We can keep the text from the box and convert the digits with
+`int("2026")`. Where would you put the conversion so the display
+shows `6`? You could change the assignment or the calculation.
+
+For text such as `"2.5"`, `float()` lets us keep the fractional
+part.
 
 ## Following the trail back
 
-Sometimes the line that fails is not the line that is wrong. Here are
-two small functions. `row_of` finds a pixel's row, as on
-[Numbers a computer can hold](tutorial:numbers-a-computer-can-hold).
-`show_position` uses it and prints the result. The last line asks about
-a screen whose width was never set, so it is 0. This cell is meant to
-fail.
+Can two screens of different widths put *pixel*{.term} 37 in
+the same row? Let’s number the pixels from 0, going from left
+to right across each row. The top row is row 0.
+
+As in [Numbers a computer can hold](tutorial:numbers-a-computer-can-hold),
+`row_of` counts how many full rows come before the pixel.
+`show_position` calls `row_of` and prints the result.
+
+The last line gives the screen a width of 0. Where will Python
+first need the width for a calculation?
 
 ```python exec
 id: when-python-trail-1
@@ -229,7 +222,7 @@ def show_position(pixel, width):
 show_position(37, 0)
 ```
 
-The traceback now names three places:
+Three places appear in the traceback.
 
 ```text
 Traceback (most recent call last):
@@ -245,50 +238,63 @@ Traceback (most recent call last):
 ZeroDivisionError: integer division or modulo by zero
 ```
 
-The last line names a *ZeroDivisionError*, which means the code tried
-to divide by zero. "Integer division" is `//` on whole numbers, and
-"modulo" is `%`. Either one can fail this way. In mathematics, dividing
-by zero has no answer in any of the number families we have met, and
-Python follows the same rule.
+The last line names a **ZeroDivisionError**. The message mentions
+both integer division (`//`) and modulo (`%`, the remainder).
+Neither works with zero on the right. Which operation did we use?
 
-Now read upwards. The words "most recent call last" tell us the order.
-The places are listed in the order they happened, oldest first:
+Reading upwards from the error takes us back through the calls.
 
-1. Line 9 of the cell called `show_position`, with a width of 0.
-2. Inside `show_position`, line 6 called `row_of`.
-3. Inside `row_of`, line 2 tried to divide, and stopped.
+1. On line 2, `row_of` tried to divide 37 by zero.
+2. On line 6, `show_position` passed the width to `row_of`.
+3. On line 9, `show_position(37, 0)` supplied the zero. The label
+   `<module>` means we’re outside the functions.
 
-`in <module>` means the main part of the cell, outside any function.
-
-Which line should we fix? Line 2 is where Python stopped, but
-`pixel // width` is a perfectly good line. The 0 came from line 9. So
-the line that *failed* and the line that is *responsible* can be far
-apart, and the traceback is the trail between them. The most useful
-line to look at first is often the lowest one that you wrote or changed
-most recently.
+The division on line 2 works for a screen with a positive whole
+number of pixels per row. We can test that idea by changing
+just the width on line 9.
 
 ### Your turn
 
-Your *toolkit*{.term} has `digit_at` from
-[Numbers a computer can hold](tutorial:numbers-a-computer-can-hold),
-already loaded on this page. Its third input is the base.
+With 10 pixels per row, pixel 37 is in row 3. How many other
+whole-number widths would put pixel 37 in row 3? You could vary
+the width in the cell or sketch where rows 3 and 4 begin.
 
-1. Run the cell below as it is. The trail goes into your toolkit's own
-   code.
-2. Read the last line of the message. What kind of error is it?
-3. Which line of *this* cell is responsible? Change the 0 to a base that
-   makes sense, and run it again.
+<details class="dl-answer"><summary>Where the row changes</summary>
+
+Two other widths work. At 11 pixels across, row 3 runs from
+pixel 33 to 43. At 12 across, row 3 runs from 36 to 47.
+
+At 9 across, row 4 has already started by pixel 37. At 13
+across, row 3 only starts at pixel 39. Narrower screens put
+pixel 37 in row 4 or later, and wider screens put the pixel
+in row 2 or earlier.
+
+</details>
+
+Let’s follow a call into the *toolkit*{.term}. The third
+argument (the third value we pass to `digit_at`) sets the base.
+Can you trace the divisor back to a value in the call below?
 
 ```python exec
 id: when-python-trail-2
 print(digit_at(2026, 1, 0))
 ```
 
+The reference function divides by the base raised to the
+power of the place. Here the divisor is zero to the power
+of one, which is zero.
+
+For decimal digits the base is 10. Place 0 gives the ones, so
+`digit_at(2026, 1, 10)` gives the tens digit, `2`. If your saved
+function behaves differently, you can choose **Reference** beside
+**My code** above the first code cell, then run the call again.
+Switching back restores the use of your own functions.
+
 ## Mistakes Python finds before it starts
 
-Every error so far happened while the cell was running. Some mistakes
-Python finds earlier, while it reads the cell, before it runs a single
-line. Before you run this one, do you think the first line will print?
+So far the mistakes have come to light while the code was
+running. Here the last line is incomplete. Will we see
+`Starting the display` before the error?
 
 ```python exec
 id: when-python-before-1
@@ -297,7 +303,7 @@ digit = 7
 print("Showing:", digit
 ```
 
-Nothing is printed, not even the first line. The message is:
+The first line prints nothing. Python points to line 3.
 
 ```text
   File "<cell when-python-before-1>", line 3
@@ -306,18 +312,17 @@ Nothing is printed, not even the first line. The message is:
 SyntaxError: '(' was never closed
 ```
 
-A *SyntaxError* means the code is not written in valid Python. *Syntax*
-is the grammar of a language: which words and marks may go where. It is
-like a sentence with a missing full stop. Python cannot run a cell it
-cannot read, so it runs none of it.
+*Syntax* is the grammar of a language. In this cell an opening
+bracket has no closing partner. Python finds the `SyntaxError`
+before the cell starts, so there are no calls to trace back.
 
-Notice there is no "Traceback" line at the top. No line ran, so there
-is nothing to trace back through. That is a quick way to tell the two
-kinds apart.
+We can test the difference with one more change. Once the
+bracket is closed, try spelling `digit` as `digt` on line 3
+only. Which line of output now appears before the error?
 
-Python also cares about the spaces at the start of a line. The lines
-inside a function are pushed in, or *indented*, to show that they belong
-to it. This cell is meant to fail.
+Spaces can also be part of Python’s grammar. We *indent* the
+lines of a function by moving them in from the left. Where
+should the function body start here?
 
 ```python exec
 id: when-python-before-2
@@ -329,16 +334,16 @@ return number % 10
 IndentationError: expected an indented block after function definition on line 1
 ```
 
-An *IndentationError* is a kind of SyntaxError about those spaces.
-Python saw `def` on line 1, and expected the next line to be pushed in.
+An **IndentationError** is a kind of `SyntaxError`. Four spaces
+before `return` put the line inside the function. The repaired
+cell defines a function without calling it, so a successful run
+prints nothing.
 
 ### Your turn
 
-The cell below has one mistake that stops Python reading it.
-
-1. Run it, and read the last line.
-2. Look at where the `^` points, and fix the line.
-3. Run it again. It should print `6`.
+The indentation is in place this time. Can you use the last
+line of the message and the `^` mark to find the missing
+character? After the repair the call should print `6`.
 
 ```python exec
 id: when-python-before-3
@@ -350,78 +355,67 @@ print(ones_digit(2026))
 ```
 
 ```hint
-The last line says what Python expected. Where on the line does the
-`^` point, and what is missing at that place?
+Compare the end of the `def` line with the one in the previous
+cell. Which mark introduces the function body?
 ```
 
 ## Compilers, linkers and Python
 
-In many languages, such as C or C++, two tools handle a program
-before it runs.
-
-A *compiler* reads the whole program first and translates it into
-instructions the machine can follow. If the program breaks the
-language's grammar, the compiler refuses, and nothing runs. A C compiler
-might say something like this:
+The same habit of looking for a clue and a location helps
+with other languages. In C, a *compiler* checks and translates
+source code, often one file at a time. Here’s a message we
+might see before the program runs.
 
 ```text
 display.c:6:5: error: expected ';' before 'return'
 ```
 
-A *linker* runs next. It joins your program to other pieces of code it
-uses, like a library of maths tools. If your program uses a name that
-none of the pieces defines, the linker says so:
+The compiler reached `return` on line 6, column 5 of `display.c`.
+The missing semicolon might belong at the end of line 5.
+
+A *linker* joins compiled pieces of a program. Suppose one file
+declares a function called `draw_digt` and calls it, but the
+only definition we supply is for `draw_digit`. The linker might
+report the name it couldn’t match.
 
 ```text
 undefined reference to `draw_digt'
 ```
 
-Python does both jobs itself, as it goes. Before a cell runs, Python compiles
-it, and a SyntaxError is Python's version of a compiler error. While the
-cell runs, Python looks up each name at the moment it is used, and a
-NameError is Python's version of a linker's "undefined reference". So
-the skills are the same in every language:
+Python compiles a cell before running it. A missing bracket
+can stop the cell at this stage. Python looks up a name like
+`numbr` when the calculation runs. A `NameError` and the
+linker message both give us a spelling to check, but the
+timing is different.
 
-| Look for | In Python | From a compiler or linker |
+| Clue | Python cell | C program |
 |---|---|---|
-| the kind of error | `SyntaxError`, `NameError` | `error:`, `undefined reference` |
-| where | `File "<cell …>", line 3` | `display.c:6:5` (file, line 6, column 5) |
-| what happened | the words after the colon | the words after `error:` |
+| Where did the check fail? | Line 3 in the cell | Line 6, column 5 in `display.c` |
+| Which mark is missing? | Closing bracket | Semicolon |
+| When was a name missing? | While running the calculation | While linking the compiled files |
 
 ## Which question is the error asking?
 
-Each error we met is one of the four questions, asked by Python.
+The four questions can lead us to different parts of a
+program. Asking “What does this space let us do?” takes us
+to the division by zero. Asking “What is promised?” takes us
+back to the call where we supplied the width.
 
-| Error | What it means | The question to ask |
-|---|---|---|
-| `NameError` | a name points at nothing | What is named here? |
-| `TypeError` | a move used on the wrong kind of value | What does this space let us do? |
-| `ZeroDivisionError` | dividing by zero | What does this space let us do? |
-| `SyntaxError`, `IndentationError` | not written in valid Python | What does this space let us do? Only valid Python can be read |
-
-So when red text appears, there is a routine to follow:
-
-1. Read the last line: the kind of error, and what happened.
-2. Find the line it names, and look at the marks under it.
-3. Ask which question the error is about.
-4. Change one thing, and run again.
-
-An error is a fact about one line, on one run. It says nothing about
-whether you can learn to program. If you are stuck after the routine,
-the Reference panel on this page has every error named here, and the
-practice page has more to try.
+A useful first step is to read the kind of error and the
+message on the last line. From there, we can find the line
+where Python stopped and follow a value back to its source.
+Changing one thing at a time lets us see which change helped.
 
 ### Your turn
 
-This piece of display code finds the row and column of pixel 13 on a
-screen 4 pixels wide. It has three mistakes. Python reports only one
-at a time.
+Pixel 13 belongs in row 3, column 1 on a screen four pixels
+wide. Both counts start at zero. Three mistakes stand between
+us and `Row 3 column 1`.
 
-1. Run the cell, and fix the mistake the message names.
-2. Run it again, and fix the next one.
-3. Keep going until it prints `Row 3 column 1`.
-
-Which mistake did Python report first? Why that one?
+Before the first run, which mistake do you expect Python to
+report first? After each repair, see whether the next message
+points to the same line. Once the display works, how could
+you check the position by counting pixels?
 
 ```python exec
 id: when-python-routine-1
@@ -433,8 +427,8 @@ print("Row", row, "column", colum
 ```
 
 ```hint
-Which kind of error comes first: one Python finds while reading the
-cell, or one it finds while running it?
+Can Python read the whole cell yet? The order of the checks
+matters as much as the order of the lines.
 ```
 
 ```hint
@@ -444,24 +438,16 @@ title: some steps
 2. The next is a TypeError on line 3. What kind of value is `width`?
 3. The last is a NameError. Which name did we define on line 4?
 
-**Think about:** why a SyntaxError is always reported before the others.
+Row 3 begins at pixel 12. How far along the row is pixel 13?
 ```
 
 <details class="dl-why"><summary>Why this way?</summary>
 
-A whole page on error messages came in the first unit, before most of
-the code in this course. Many courses leave errors until later, or explain
-each one when it happens.
-
-There is a real reason to leave them until later. With little code there is
-little to go wrong, and a beginner can spend the first weeks writing
-things that work.
-
-We put this page early because the red text comes anyway, usually on the
-first day. If nobody has said what it is, it can look like a mark against
-you. If you read tracebacks early, you see Python answering one of the
-four questions: which move is not allowed here, and where? A mistake becomes
-information about one line.
+The first message points to the last line. After one repair,
+Python stops two lines earlier. Following the messages in
+order lets us see when Python checks the grammar and when
+the calculation actually starts. We can use the same test
+later, even when the program is too long to follow line by line.
 
 </details>
 
@@ -469,35 +455,35 @@ information about one line.
 
 | Question | On this page |
 |---|---|
-| What is named here? | `numbr` and `colum` were never named, so Python could not find them |
-| What is promised? | a traceback promises the kind of error, what happened and where |
-| What happens when? | Python reads the whole cell, then runs it line by line; a traceback lists calls oldest first |
-| What does this space let us do? | `+` joins strings or adds numbers, not both at once; `%` finds a remainder, but on text it fills gaps; nothing divides by zero |
+| What is named here? | `number` and `numbr` are different names. |
+| What is promised? | `row_of` expects a positive whole number for the width. |
+| What happens when? | Python checks the grammar before running the cell. The traceback lists calls with the most recent last. |
+| What does this space let us do? | `%` finds a remainder with integers and fills gaps with text on the left. |
 
 ## What we have now
 
 | Term | What it means |
 |---|---|
-| traceback | Python's report of an error; read it from the last line up |
-| `NameError` | a name that points at nothing |
-| `TypeError` | a move used on the wrong kind of value |
-| `ZeroDivisionError` | a division by zero |
-| `SyntaxError` | code that is not valid Python; nothing in the cell runs |
-| `IndentationError` | the spaces at the start of a line are not what Python expected |
-| `str()`, `int()`, `float()` | turn a number into text; turn text into a whole number, or into a float |
-| compiler, linker | tools that check a program before it runs; Python does their jobs itself, as it goes |
-| failed and responsible | the line where Python stopped, and the line that caused it |
+| traceback | The sequence of calls leading to an error. Read back up from the message to follow the calls. |
+| `NameError` | Python couldn’t find a name where we used it. |
+| `TypeError` | An operation received the wrong kind of value, or a call didn’t match the function’s inputs. |
+| `ZeroDivisionError` | We tried to divide by zero or take a remainder with a divisor of zero. |
+| `SyntaxError` | In these examples the cell breaks a grammar rule before any line can run. |
+| `IndentationError` | The spacing at the start of a line breaks a rule about grouping lines. |
+| `str()`, `int()`, `float()` | `str(6)` gives `"6"`, `int("6")` gives `6` and `float("2.5")` gives `2.5`. |
+| compiler, linker | A compiler translates source code. A linker joins compiled pieces. |
 
-That is the end of Unit 1. Next is its practice page, and after it the
-[mixed problems](tutorial:mixed-instructions-for-a-machine), which draw on
-every page of the unit.
+In the practice problems, a game is meant to double the number
+of lives. Can the program run and still give the wrong answer?
+The [mixed problems](tutorial:mixed-instructions-for-a-machine)
+bring together the ideas from Unit 1.
 
 ## Where to read more
 
-The dewlab page [Reading an error message](tutorial:reading-an-error-message)
-covers the same errors with other examples, and adds the errors that
-give no message at all.
+[Reading an error message](tutorial:reading-an-error-message)
+includes examples where the program runs but gives the wrong
+answer.
 
-The Python documentation's list of built-in exceptions,
-[docs.python.org/3/library/exceptions.html](https://docs.python.org/3/library/exceptions.html),
-names every kind of error Python can report, with a sentence on each.
+The Python guide to
+[built-in exceptions](https://docs.python.org/3/library/exceptions.html)
+groups related errors and explains what can cause them.

@@ -2,23 +2,24 @@
 title: "When Python says no: reading error messages — Practice"
 practice_for: when-python-says-no
 year: "2026-2027"
-version: 2026.09.25.1
+version: 2026.12.29.1
 ---
 
 # When Python says no: reading error messages — Practice
 
-Most cells on this page are meant to fail, the way they were on the
-tutorial page. Each problem says what kind it is: **Predict**, **Make**,
-**Fix**, **Explain** or **Another way**. Before you open an answer, try
-the routine: read the last line, find the line it names, ask which of
-the four questions it is about, change one thing, and run again. If red
-text still worries you a little, come back to that routine. This page
-is a place to practise it.
+A GPS calculation works once and fails the next time. A game
+runs without a single error message but gives us a reason to
+check the result. How would you investigate each one?
+
+Several cells contain deliberate mistakes. You can try a repair
+before opening the answer, or use the worked example to trace
+one value back through the code.
 
 ## Warm-up
 
-**1. Predict.** Before you run this cell, say which kind of error it
-will give, and what Python will suggest.
+**1. Predict.** Which name will Python look for on line 2?
+Before running the cell, decide whether Python will print
+`28` or report an error.
 
 ```python exec
 id: when-python-practice-typo
@@ -32,18 +33,19 @@ print(pixel_cuont)
 NameError: name 'pixel_cuont' is not defined. Did you mean: 'pixel_count'?
 ```
 
-The name on line 2 has the `o` and the `u` swapped, so it points at
-nothing. Python looks for a name that is spelled nearly the same, and
-suggests `pixel_count`.
+The `o` and `u` have changed places. Python can find
+`pixel_count`, but the call asks for `pixel_cuont`. The
+`NameError` gives us the exact spelling to check, even if
+there’s no suggestion.
 
 </details>
 
 <aside class="dl-note" id="when-python-practice-note-did-you-mean">
 
-**A newer kind of help.** Python has not always suggested a name. The
-"Did you mean" line arrived with Python 3.10, in October 2021. When a
-name points at nothing, Python searches the names that do exist for one
-spelled nearly the same.
+**Did you mean…?** Python can suggest a name with a similar
+spelling. If we’d written `pixel_cost` and a price had already
+been stored under that name, Python could print the price
+without warning us.
 
 </aside>
 
@@ -52,17 +54,16 @@ reading it at the last line?
 
 <details class="dl-answer"><summary>answer</summary>
 
-The last line says what went wrong: the kind of error, and a sentence
-about what happened. Everything above it says where, and how the program
-got there. When we know *what* happened, we know what to look for in
-the *where*. The places above are listed oldest first ("most recent call
-last"), so the bottom is also where Python stopped.
+In the first problem, `NameError` tells us to look for a name
+and `pixel_cuont` tells us which one. The line above shows
+where Python tried to use the name. For a longer chain of calls
+we can keep reading upwards to see how we got there.
 
 </details>
 
-**3. Fix.** A display runs these steps when it is switched on. The
-cell will not run. Read the message, then fix it so that it prints both
-steps.
+**3. Fix.** A display lights every segment before showing
+`0000`. Both steps belong inside `startup_steps`. What change
+would let the function print both instructions?
 
 ```python exec
 id: when-python-practice-startup
@@ -76,14 +77,14 @@ startup_steps()
 
 <details class="dl-answer"><summary>answer</summary>
 
-The message is:
+Python expected the function body to start after line 1.
 
 ```text
 IndentationError: expected an indented block after function definition on line 1
 ```
 
-Both steps belong to the function, so both must be pushed in by the
-same amount:
+The two steps sit at the same level inside the function. Four
+spaces before each `print` put the instructions in line.
 
 ```python
 def startup_steps():
@@ -94,20 +95,23 @@ def startup_steps():
 startup_steps()
 ```
 
-Many devices light every *segment*{.term} for a moment when they start. This
-shows at once if a segment is broken.
+Why light every *segment*{.term} first? A zero leaves the
+middle bar dark. A broken middle bar could go unnoticed if
+the only test were to show `0000`.
 
 </details>
 
-**4. Another way.** A game's score display has this line, which gives a
-`TypeError`:
+**4. Another way.** The scoreboard should read
+`Goals this season: 14`. This attempt gives a `TypeError`.
 
 ```python
 goals = 14
 print("Goals this season: " + goals)
 ```
 
-Find two different ways to fix it. Try both in the cell below.
+Can you get the same spacing in two different ways? In one
+version, keep `+`. In the other, leave `goals` as a number
+and pass both values to `print`.
 
 ```python exec
 id: when-python-practice-goals
@@ -123,16 +127,17 @@ print("Goals this season: " + str(goals))
 print("Goals this season:", goals)
 ```
 
-Both lines print `Goals this season: 14`. The first turns the number
-into a *string*{.term}, so `+` joins two strings. The second gives `print` two
-things, separated by a comma, and `print` puts a space between them.
+The first line joins two strings, including the space after
+the colon. The call to `str(goals)` gives us the *string*{.term}
+`"14"`. The second line lets `print` add the space between the
+label and the number. Both show `Goals this season: 14`.
 
 </details>
 
 ## Core
 
-**5. Predict.** The display on a DART train shows the stops. Will the
-first line of this cell print? Say your answer before you run it.
+**5. Predict.** The DART display has three messages ready.
+How many will appear before Python stops?
 
 ```python exec
 id: when-python-practice-dart
@@ -152,19 +157,20 @@ No. Nothing prints at all.
 SyntaxError: unterminated string literal (detected at line 3)
 ```
 
-The string on line 3 opens with a quote mark and never closes, so this
-cell is not valid Python. Python reads the whole cell before running
-any of it, so a SyntaxError on the last line stops the first line too.
-There is no "Traceback" line at the top, because nothing ran.
+The final message has no closing quotation mark. Python
+checks the grammar of all three lines before running the first
+one. Once you close the string, all three messages print.
 
 </details>
 
-**6. Explain.** A GPS logger records how far you went, in metres, and
-how long it took, in seconds, and reports your speed. Run the cell. The
-first report works and the second does not. Schlomo, who is learning
-Python too, says line 2 must be the problem, because that is where
-Python stopped. Where does his idea work, and where does it stop
-working? Which line failed, and which line is responsible? Answer in the *comments*{.term} at the end.
+**6. Explain.** A GPS logger estimates average speed from
+distance in metres and time in seconds. Both readings cover
+300 metres. Why can we calculate a speed for only one of them?
+
+After running the cell, use the *comments*{.term} at the end
+to identify where the division failed and where the second
+reading entered the program. What evidence do we have that the
+formula can work?
 
 ```python exec
 id: when-python-practice-speed
@@ -185,7 +191,8 @@ report(300, 0)
 
 <details class="dl-answer"><summary>answer</summary>
 
-The first report prints `Speed: 5.0 metres per second`. Then:
+The first report prints `Speed: 5.0 metres per second`.
+The second gives a traceback.
 
 ```text
 Traceback (most recent call last):
@@ -201,16 +208,20 @@ Traceback (most recent call last):
 ZeroDivisionError: division by zero
 ```
 
-Schlomo's idea works for half of the question. Line 2, inside `speed`,
-is the line that failed, because the division happens there. But the line
-responsible is line 10, `report(300, 0)`, which asked for a speed over
-0 seconds. Line 2 did its job for `report(300, 60)`. Most people start
-with his idea. The traceback leads us from line 2 back to line 10.
+The first call used line 2 to divide 300 by 60. The same
+division fails when line 10 supplies zero seconds. Line 6
+passes the zero along to `speed`.
+
+We can test the formula with a new reading of 300 metres in
+30 seconds. We’d expect `10.0` metres per second. For the
+original reading we’d need to check the times before we could
+report a speed.
 
 </details>
 
-**7. Fix.** This cell should print the average rainfall over three
-days. It stops with an error instead. Find why, and change it.
+**7. Fix.** What was the average daily rainfall over these
+three days? Once you’ve repaired the cell, decide whether the
+dry day belongs in the count.
 
 ```python exec
 id: when-python-practice-rain
@@ -229,15 +240,16 @@ NameError: name 'wendesday_mm' is not defined. Did you mean: 'wednesday_mm'?
 
 On line 4, `wendesday_mm` has two letters swapped. Change it to
 `wednesday_mm`, and the cell prints `Average rainfall: 3.9 mm`. The sum
-is $4.2 + 0.0 + 7.5 = 11.7$, and $11.7 \div 3 = 3.9$.
+is $4.2 + 0.0 + 7.5 = 11.7$ mm. Tuesday contributes no rain
+but still counts as a day, so we divide by three. Dividing by
+two would give the average for the wet days alone.
 
 </details>
 
-**8. Make.** A small game keeps a score. In the cell below, write three
-short lines, each one about the score, and each one causing a different
-kind of error: a `NameError`, a `TypeError` and a `ZeroDivisionError`.
-Run them one at a time: put a `#` in front of the other two lines while
-you run each one.
+**8. Make.** Can the same score produce three different errors?
+Keep `score = 250` and invent one line each for a `NameError`,
+a `TypeError` and a `ZeroDivisionError`. To test one line at a
+time, put a `#` in front of the other two.
 
 ```python exec
 id: when-python-practice-make-errors
@@ -247,20 +259,19 @@ score = 250
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. For a `NameError`, use a name that was never given a value.
-2. For a `TypeError`, use a move between two kinds of value that do not
-   go together.
-3. For a `ZeroDivisionError`, divide by something that is zero.
+1. Which change of spelling would introduce a new name?
+2. Which operation on two numbers would fail if one became text?
+3. Can you make a divisor equal to zero without typing `0`?
 
-**Think about:** which of the four questions each error is about.
-
-**Try this next:** can you make a `SyntaxError` with a single character?
+For another challenge, can you introduce a `SyntaxError` by
+removing a single character?
 
 </details>
 
 <details class="dl-answer"><summary>answer</summary>
 
-Here is one answer. Yours may be different and work too.
+With the assignment in place, each of these lines can be
+tested separately.
 
 ```python
 score = 250
@@ -269,14 +280,23 @@ print("Score: " + score)    # TypeError: joining a string and an int
 print(score / (score - 250))  # ZeroDivisionError: score - 250 is 0
 ```
 
-Each line alone raises the error named in its comment. And one
-character is enough for a `SyntaxError`: delete a closing bracket, or a
-quote mark.
+The divisor `score - 250` is zero for this particular score.
+For a divisor that stays zero whatever whole number we use,
+we could try `score - score`. Removing a closing bracket from
+any active line gives a `SyntaxError`.
 
 </details>
 
-**9. Predict.** A game keeps the number of lives as `"3"`, because it
-was read from a settings file. What does this print? Is it an error?
+**9. Predict.** A game reads the number of lives from a
+settings file as text. A bonus is meant to double the number
+of lives. What will Python print?
+
+After the run, compare the display with the bonus we intended.
+What would change if we started with `"12"`?
+
+For a puzzle, try a few starting values from `"1"` to `"9"`.
+How many times as large as the starting number is the number
+on screen? Does the same pattern hold for two digits?
 
 ```python exec
 id: when-python-practice-lives
@@ -286,20 +306,29 @@ print(lives * 2)
 
 <details class="dl-answer"><summary>answer</summary>
 
-It prints `33`, and there is no error.
+Python prints `33`. The game should award a total of six lives.
 
-`lives` is a string, and `*` between a string and a whole number writes
-the string out that many times, like `3 * "ha "` on
-[Four questions for any puzzle](tutorial:four-questions). So Python
-does exactly what it was asked. The move is allowed in the space of
-strings. It is not the move we meant.
+As in [Four questions for any puzzle](tutorial:four-questions),
+multiplying a string by 2 repeats the text. We get two copies
+of `"3"` side by side. With `"12"` we’d see `1212`, although
+twice 12 is 24. Both runs follow Python’s rules, so we get no
+error message.
 
-This is worse than an error. An error stops and tells us. A wrong
-answer with no error does not stop, and says nothing. `int(lives) * 2` gives `6`.
+Converting first with `int(lives) * 2` gives us the intended
+total.
+
+The original version has a pattern of its own. In 33, the
+first 3 is worth 30 and the second is worth 3. So the
+display shows **11 times** the starting number. The same
+reasoning works for every digit from 1 to 9.
+
+Repeating two digits shifts the first copy two places to the
+left. Now $1212 = 1200 + 12$, or **101 times** 12. What
+multiplier would you expect for three digits?
 
 </details>
 
-**10. Explain.** A student writing a program in C sees this message:
+**10. Explain.** Here’s a message from a C compiler.
 
 ```text
 scores.c:12:9: error: 'totl' undeclared (first use in this function)
@@ -310,22 +339,30 @@ closest to this one?
 
 <details class="dl-answer"><summary>answer</summary>
 
-The file is `scores.c`, the line is 12, and the 9 is the column, the
-place along the line. The problem is that the name `totl` was never
-declared, which in C means it was never named before it was used.
+The *compiler*{.term} reached line 12, column 9 in `scores.c`.
+At that point there’s no declaration telling the compiler what
+`totl` stands for. We could look for a similar name, such as
+`total`, in the declarations above.
 
-The closest Python error is a `NameError`. The difference is when it is
-found. The C *compiler*{.term} finds it before the program runs, and Python
-finds it when it reaches that line.
+Python’s `NameError` gives a similar clue. The C compiler spots
+the problem before the program runs. Python looks up a name
+like `totl` when the line runs.
 
 </details>
 
 ## Stretch
 
-**11. Fix.** On [Everything is ones and zeros](tutorial:everything-is-ones-and-zeros)
-we built `to_hex`. Here a brightness has come from a form, as text.
-Run the cell. The error is a kind we have not met. Read it anyway, and
-fix the cell so it prints `FF`.
+**11. Fix.** A form sends a brightness reading as text. We
+want the display to show `FF`, the hexadecimal form of 255.
+Can you keep the text on line 1 and change only the call on
+line 2?
+
+We’ll use `to_hex` from
+[Everything is ones and zeros](tutorial:everything-is-ones-and-zeros).
+If your saved function still has `"?"` in the `format` call,
+even a whole number will give an error. You can choose
+**Reference** beside **My code** above the first code cell
+to try the finished function, then switch back.
 
 ```python exec
 id: when-python-practice-hex
@@ -335,48 +372,47 @@ print(to_hex(brightness))
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. Read the last line. What kind of value does it say it was given?
-2. What kind of value does `to_hex` promise to work with?
-3. `float()` turns text into a *float*{.term}. Is there a matching way to turn
-   text into a whole number?
-
-**Think about:** the words after the colon told you the fix, even
-though the kind of error was new.
-
-**Try this next:** what happens with `to_hex(int("twelve"))`?
+The reference function uses `X` to write whole numbers in
+hexadecimal. The word `str` in the message tells us what the
+function received. Would converting the text to a *float*{.term}
+give us a whole-number type?
 
 </details>
 
 <details class="dl-answer"><summary>answer</summary>
 
-The last line says:
+The reference function gives us this message.
 
 ```text
 ValueError: Unknown format code 'X' for object of type 'str'
 ```
 
-A `ValueError` means a function was given a value it cannot work with.
-The important words are at the end. They say the object
-was a `str`, a string. `to_hex` promises to work with a whole number,
-so turn the text into one with `int()`:
+The format code `X` doesn’t work on a string. We can convert
+the text just for this call with `print(to_hex(int(brightness)))`.
+If we need the number again later, we could convert the text
+when we first store the reading instead.
 
 ```python
 brightness = int("255")
 print(to_hex(brightness))
 ```
 
-This prints `FF`. We had never seen `ValueError` before, and the message
-still told us what was wrong. That is why we read the last line
-first.
+Both versions print `FF`. Fifteen sixteens and fifteen ones
+give us 255.
+
+For a different `ValueError`, try `to_hex(int("twelve"))`.
+Here `int` can’t read the word as digits. Python stops before
+it can call `to_hex`.
 
 </details>
 
-**12. Another way.** A paint program fills an image of 120 pixels. It
-has painted 45 pixels red and 75 blue, and it shares 50 seconds among
-the rows it still has to paint. The cell stops with a
-`ZeroDivisionError` on line 7. The traceback says where it stopped, but
-not where the 0 came from. Find the responsible line a second way: add
-`print` lines that show the value of each name, and run again.
+**12. Another way.** A paint program shares 50 seconds equally
+among the rows still to paint. The program stops on line 7.
+Could the error be a sign that the picture is complete?
+
+To find out where the zero comes from, you could print `left`
+after line 4 and `rows_needed` just before the division. How
+would the results change with 65 blue pixels instead of 75?
 
 ```python exec
 id: when-python-practice-paint
@@ -391,6 +427,10 @@ seconds_per_row = 50 / rows_needed
 
 <details class="dl-answer"><summary>answer</summary>
 
+Here’s the part of the calculation up to the final division.
+You can leave the division in the cell and still see both
+values before the error.
+
 ```python
 pixels = 120
 painted_red = 45
@@ -402,18 +442,25 @@ rows_needed = left / pixels_per_row
 print("rows_needed:", rows_needed)
 ```
 
-This prints `left: 0` and `rows_needed: 0.0`. Every *pixel*{.term} is painted,
-so line 4 makes `left` zero, and the 0 travels down to line 7. Line 7
-has no mistake in it. The question it asks has no answer when no rows
-are left. You can also print values to follow the trail, and this works
-even when there is no error to read.
+The two lines print `left: 0` and `rows_needed: 0.0`. All 120
+*pixels*{.term} are painted. Both zeros are correct. The last
+line assumes there’s at least one row to paint. When the image
+is complete, the program should skip the division.
+
+With 65 blue pixels, 10 pixels remain. A single row gets all
+50 seconds. The final assignment stores `50.0` without
+printing the value. To see the time, you can add
+`print(seconds_per_row)` at the end.
 
 </details>
 
-**13. Predict.** Your *toolkit*{.term}'s `digit_at` from
+**13. Predict.** Our *toolkit*{.term} function `digit_at` from
 [Numbers a computer can hold](tutorial:numbers-a-computer-can-hold)
-takes a number and a place. What do you think happens here? Which of
-the four questions is the error about?
+can return a digit from any place in a number. Given just
+`2026`, will the reference function pick a place for us?
+
+After running the cell, compare the inputs we supplied with
+the ones the function expects.
 
 ```python exec
 id: when-python-practice-missing-place
@@ -426,39 +473,37 @@ print(digit_at(2026))
 TypeError: digit_at() missing 1 required positional argument: 'place'
 ```
 
-`digit_at` promises the digit of a number in a given place. We gave
-only the number. So this is about *what is promised*. A function's
-promise holds only when it gets everything it asked for. An *argument*
-is Python's word for a value given to a function when it is called.
-`digit_at(2026, 0)` keeps the promise, and gives `6`. The base could be
-left out, because it has a *default value*{.term}, 10.
+An *argument* is a value supplied in a call. Here Python
+has a value for `number` but none for `place`. The call fails
+before the calculation starts.
+
+We can ask for the ones with `digit_at(2026, 0)` and get `6`,
+or for the tens with `digit_at(2026, 1)` and get `2`. We can
+leave out the base because its *default value*{.term} is 10.
+There’s no default for `place`.
 
 </details>
 
-**14. Make.** Write a cell with exactly three mistakes of three
-different kinds, for a friend to fix. Before you run it, write down the
-order in which Python will report them. Then run it and fix one
-mistake at a time, to check your order.
+**14. Make.** Can you design a puzzle where Python reports
+the last line first? Choose three different kinds of mistake.
+You could sketch the code on paper or reuse the cell in
+problem 8 after keeping a copy of your work.
+
+Predict the order of the three messages. If you run the puzzle,
+repair one mistake at a time to check your prediction.
 
 <details class="dl-hint"><summary>stuck? here are some steps</summary>
 
-1. Choose one mistake Python finds before it runs anything, such as a
-   missing bracket.
-2. Choose two it finds while running, such as a misspelled name and a
-   division by zero.
-3. Remember that Python runs from the top down.
-
-**Think about:** why one kind of mistake always comes first, wherever
-it is in the cell.
-
-**Try this next:** swap the order of your two running mistakes. Does the
-order of the reports change?
+A missing bracket can stop the whole cell before any line
+runs. For the other two mistakes, choose lines that fail only
+when Python reaches them. Would swapping those lines change
+the order of the messages?
 
 </details>
 
 <details class="dl-answer"><summary>answer</summary>
 
-Here is one:
+Here’s one possible puzzle.
 
 ```python
 pixels = 12
@@ -467,39 +512,37 @@ print("Rows:", pixels // width)
 print("Pixels:", pixls
 ```
 
-Python reports the `SyntaxError` on line 4 first, because it reads the
-whole cell before running any of it. Once the bracket is closed, the
-`ZeroDivisionError` on line 3 comes next, because line 3 runs before
-line 4. Once `width` is not zero, the `NameError` for `pixls` on line 4
-comes last. This is one answer. Yours will be different, and the
-order of its reports follows the same rule. A mistake Python finds while reading always comes first.
-After that, running mistakes come in the order of the lines.
+1. A `SyntaxError` on line 4 stops the cell before the division.
+   Closing the bracket lets the cell start.
+2. Line 3 now gives a `ZeroDivisionError`. With a width of 4,
+   the first call prints `Rows: 3`.
+3. Python reaches `pixls` on line 4 and raises a `NameError`.
+   Changing the spelling to `pixels` gives us `Pixels: 12` too.
+
+With the two original `print` lines swapped, the bracket still
+needs attention first. This time the misspelt name comes up
+before the division.
 
 </details>
 
-**15. Explain.** This page on error messages comes in the first
-unit of the course. Some courses leave errors until later, and explain
-each one when it happens. If you were planning a course for people who are
-new to programming, where would you put a page like this one: in the first
-week, after a few weeks, or nowhere, with errors met one at a time? Give a
-reason, and say what your choice costs.
+**15. Explain.** Which problem would you choose for a first
+encounter with error messages? You might start with a short
+example in the first week, wait until there’s a longer program
+to investigate, or work with errors as they arise.
+
+What would your choice help someone notice? What might they
+miss?
 
 <details class="dl-answer"><summary>answer</summary>
 
-Here is one answer. It looks at a few things.
+I’d start with the DART display. Three lines are enough to
+test whether a mistake at the end can stop the first message
+from appearing.
 
-- **In the first week.** Errors arrive on the first day anyway, and a
-  reader who expects to fail may read red text as a mark against them.
-  If they read this page early, that changes. The cost is that, with
-  little code written, most of the examples have to be made up.
-- **After a few weeks.** By then a reader has met real errors of their
-  own, and the page can use them. The cost is that nobody explains the
-  red text in those first weeks.
-- **Nowhere, one error at a time.** Each error is met in a real place,
-  when it matters. The cost is that nobody may ever say the routine
-  that works for every error, last line first.
-
-Whichever you choose, say who the course is for, because that changes
-which cost matters most.
+On its own, the display could leave the impression that an
+error always prevents *all* output. I’d follow up with the
+GPS logger. The first speed appears before the second reading
+causes trouble. Together the examples give us a way to tell
+when Python found each problem.
 
 </details>
