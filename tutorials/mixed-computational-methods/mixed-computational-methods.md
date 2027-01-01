@@ -15,7 +15,7 @@ practice_across:
   - three-ways-to-make-change
   - finding-where-it-went-wrong
 year: "2026-2027"
-version: 2026.09.27.1
+version: 2027.01.01.1
 datasets: [the-time-machine, dracula, dubliners, irish-fairy-tales, treasure-island]
 worlds:
   the-time-machine: The Time Machine, by H. G. Wells (1895), a journey to the far future.
@@ -29,8 +29,8 @@ worlds:
 
 These problems come from every series of the course, in no order, and
 do not say which series each one comes from. Choosing the idea is the
-first half of every problem. The set ends with something to make: two
-bots, and a test that tells them apart.
+first half of every problem; explaining why it fits is the second. The
+set ends with something to make: two bots, and a test that tells them apart.
 
 ```python exec
 id: mixed-computational-methods-tools
@@ -41,8 +41,8 @@ import random
 ## 1.
 
 A 2×2 matrix has a determinant of 0. What does it do to a picture? Can
-another matrix undo it? Try `[[1, 2], [2, 4]]` on the corners of a
-square.
+another matrix undo it? Using the column-vector convention from the
+matrices pages, try `[[1, 2], [2, 4]]` on the corners of a square.
 
 ```python exec
 id: mixed-computational-methods-flat
@@ -60,9 +60,9 @@ from. That is why a matrix with a determinant of 0 has no inverse.
 
 ## 2.
 
-You and a classmate both build a chain from the same book, and both
-write with `random.seed(7)`. Your sentences are different. Name two
-things that could explain it.
+Two chains built from the same book both use `random.seed(7)`, yet they
+write different sentences. Name two things that could explain the
+difference.
 
 <details class="dl-answer"><summary>answer</summary>
 
@@ -119,8 +119,8 @@ In what order will it print the folders?
 
 "music" waits for both its subfolders. "rock" waits for "live", so
 "live" prints first, then "rock", then "jazz", and "music" last. Moving
-one `print` from before the loop to after it turns the whole order
-round.
+one `print` from before the loop to after it changes the traversal from
+before-children to after-children.
 
 ## 4.
 
@@ -179,7 +179,8 @@ Every pair of words in this sentence appears once, so every key has one follower
 
 ## 5.
 
-Can you write `first_failure(coins, limit)`? It returns the smallest
+Can you write `first_failure(coins, limit)`? Assume `coins` includes a
+1-unit coin, so every amount in the range can be made. The function returns the smallest
 amount, from 1 to `limit`, for which greedy change uses more coins than
 the fewest possible, or `None` if there is no such amount.
 
@@ -243,8 +244,8 @@ With [1, 3, 4], greedy first fails at 6: 4 + 1 + 1 against 3 + 3. With [1, 5, 6,
 
 ## 6.
 
-This loop is meant to drop a ball from 60 metres. It never finishes.
-Why? Read it: do not run it.
+This loop models a landing capsule descending through a 60-metre test
+chamber. It never finishes. Why? Read it: do not run it.
 
 ```python
 height = 60
@@ -373,6 +374,10 @@ write `estimate_share(words, target, n, seed)`? It sets the seed, picks
 `n` words with `random.choice(words)`, and returns the share of them
 that equal `target` when put in lower case.
 
+Use the same target in each world so the estimates can be compared
+across the books. The measure counts whitespace-separated tokens, so
+punctuation remains attached to a word.
+
 <div class="dl-world" data-world="the-time-machine">
 
 ```python exec
@@ -411,7 +416,7 @@ def estimate_share(words, target, n, seed):
             hits += 1
     return hits / n
 ---
-The whole book gives 0.0695. 500 words give 0.054, and 5,000 give 0.064: the larger sample is closer, as more darts were. A computer can count every word of a book, so here the sample is only practice. Sampling matters when counting everything is impossible: a poll before an election, or a survey of the fish on a reef.
+The whole book gives 0.0695. 500 words give 0.054, and 5,000 give 0.064. In these seeded runs, the larger sample is closer; more draws usually make an estimate more stable, but a larger sample can still land farther away on an individual run. A computer can count every word of a book, so here the sample is only practice. Sampling matters when counting everything is impossible: a poll before an election, or a survey of the fish on a reef.
 ```
 
 </div>
@@ -454,7 +459,7 @@ def estimate_share(words, target, n, seed):
             hits += 1
     return hits / n
 ---
-The whole book gives 0.0484. 500 words give 0.044, and 5,000 give 0.0458: the larger sample is closer, as more darts were. A computer can count every word of a book, so here the sample is only practice. Sampling matters when counting everything is impossible: a poll before an election, or a survey of the fish on a reef.
+The whole book gives 0.0484. 500 words give 0.044, and 5,000 give 0.0458. In these seeded runs, the larger sample is closer; more draws usually make an estimate more stable, but a larger sample can still land farther away on an individual run. A computer can count every word of a book, so here the sample is only practice. Sampling matters when counting everything is impossible: a poll before an election, or a survey of the fish on a reef.
 ```
 
 </div>
@@ -497,7 +502,7 @@ def estimate_share(words, target, n, seed):
             hits += 1
     return hits / n
 ---
-The whole book gives 0.0595. 500 words give 0.056, and 5,000 give 0.0566: the larger sample is closer, as more darts were. A computer can count every word of a book, so here the sample is only practice. Sampling matters when counting everything is impossible: a poll before an election, or a survey of the fish on a reef.
+The whole book gives 0.0595. 500 words give 0.056, and 5,000 give 0.0566. In these seeded runs, the larger sample is closer; more draws usually make an estimate more stable, but a larger sample can still land farther away on an individual run. A computer can count every word of a book, so here the sample is only practice. Sampling matters when counting everything is impossible: a poll before an election, or a survey of the fish on a reef.
 ```
 
 </div>
@@ -540,7 +545,7 @@ def estimate_share(words, target, n, seed):
             hits += 1
     return hits / n
 ---
-The whole book gives 0.0585. 500 words give 0.066, and 5,000 give 0.061: the larger sample is closer, as more darts were. A computer can count every word of a book, so here the sample is only practice. Sampling matters when counting everything is impossible: a poll before an election, or a survey of the fish on a reef.
+The whole book gives 0.0585. 500 words give 0.066, and 5,000 give 0.061. In these seeded runs, the larger sample is closer; more draws usually make an estimate more stable, but a larger sample can still land farther away on an individual run. A computer can count every word of a book, so here the sample is only practice. Sampling matters when counting everything is impossible: a poll before an election, or a survey of the fish on a reef.
 ```
 
 </div>
@@ -583,7 +588,7 @@ def estimate_share(words, target, n, seed):
             hits += 1
     return hits / n
 ---
-The whole book gives 0.0634. 500 words give 0.06, and 5,000 give 0.0602: the larger sample is closer, as more darts were. A computer can count every word of a book, so here the sample is only practice. Sampling matters when counting everything is impossible: a poll before an election, or a survey of the fish on a reef.
+The whole book gives 0.0634. 500 words give 0.06, and 5,000 give 0.0602. In these seeded runs, the larger sample is closer; more draws usually make an estimate more stable, but a larger sample can still land farther away on an individual run. A computer can count every word of a book, so here the sample is only practice. Sampling matters when counting everything is impossible: a poll before an election, or a survey of the fish on a reef.
 ```
 
 </div>
@@ -626,8 +631,10 @@ print("B:", " ".join(write(bot_b, seed=1)))
 
 Now make a test: a function that reads a passage and answers `"A"` or
 `"B"`. Choose it by looking at passages from seeds 0 to 49. Then score
-it on seeds 50 to 99, which played no part in choosing it. How often
-is it right? What does a test that always says "A" score?
+it on seeds 50 to 99, which played no part in choosing it. Keep those
+seeds as a held-out test: a useful rule should do better than a rule that
+always says `"A"`. How often is your test right? What does the baseline
+test score?
 
 ```python exec
 id: mixed-computational-methods-your-test
@@ -638,3 +645,4 @@ The Machine Learning course takes this further, in [Make it: two bots,
 and a test that tells them
 apart](tutorial:two-bots-and-a-test): harder pairs of bots, and tests
 that stop working when the bots get closer.
+
