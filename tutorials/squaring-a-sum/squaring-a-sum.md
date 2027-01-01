@@ -1,16 +1,16 @@
 ---
 title: "Squaring: a closer look at (a + b)²"
 year: "2026-2027"
-version: 2026.11.04.3
+version: 2027.01.01.1
 ---
 
 # Squaring: a closer look at (a + b)²
 
 In [Polynomials](tutorial:expressions-come-alive#multiplying-polynomials),
 multiplying two brackets meant multiplying every term by every term.
-$(a + b)^2$ is two brackets, $(a + b)(a + b)$, but it does not look like
-two. Here are two ideas about it. Both are reasonable, and they cannot
-both be true.
+$(a + b)^2$ is two brackets, $(a + b)(a + b)$, even though the compact
+notation can hide that structure. Here are two ideas about the expansion.
+Both sound plausible, but they cannot both be true.
 
 **Idea A.** Squaring a sum squares each part: $(a + b)^2 = a^2 + b^2$.
 
@@ -19,7 +19,7 @@ every term. That gives $a^2 + 2ab + b^2$.
 
 ## An experiment
 
-Try both ideas on some numbers.
+Try both ideas on a few numerical pairs, then compare the results.
 
 ```python exec
 id: an-experiment-1
@@ -57,7 +57,7 @@ other pair, $(a + b)^2$ and $a^2 + b^2$ are different numbers.
 
 ## What each idea counts
 
-Idea A counts two pieces, a square with side $a$ and a square with side
+Idea A counts only two pieces: a square with side $a$ and a square with side
 $b$. Idea B counts four pieces, because every term multiplies every term:
 $a \cdot a$, $a \cdot b$, $b \cdot a$ and $b \cdot b$.
 
@@ -88,12 +88,12 @@ ax.set_aspect("equal")
 ax.set_title("A square with sides a + b")
 ```
 
-The whole square is $(a + b)^2$. Inside it are the two squares idea A
-counts, $a^2$ and $b^2$, and two rectangles, each $a$ by $b$. Idea A leaves
-out the two rectangles. They add $2ab$ to the area, so the two ideas differ
-by $2ab$ and agree only when that is 0.
+The whole square has area $(a + b)^2$. Inside it are the two squares from
+Idea A, with areas $a^2$ and $b^2$, plus two rectangles, each $a$ by $b$.
+Idea A leaves out both rectangles. Their combined area is $2ab$, so the
+two expressions differ by $2ab$ and agree only when that area is zero.
 
-Let's change the sides ourselves. The sliders set $a$ and $b$.
+Now vary the side lengths. The sliders set $a$ and $b$.
 
 ```python exec
 id: what-each-idea-counts-1
@@ -117,8 +117,9 @@ print("the two squares:", a ** 2 + b ** 2)
 print("the two rectangles:", 2 * a * b)
 ```
 
-Can you set $a$ and $b$ so that the two rectangles have the same area as
-the two squares together? Can you make the rectangles larger?
+Can you choose $a$ and $b$ so the two rectangles have the same area as
+the two squares together? What happens to both areas when the common side
+length grows?
 
 ## Where else it happens
 
