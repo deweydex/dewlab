@@ -2,7 +2,7 @@
 title: "Rearranging formulae: changing the subject — Practice"
 practice_for: rearranging-formulae
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2027.01.01.1
 worlds:
   rockets: Rockets, probes and the orbits they reach.
   electronics: Batteries, resistors and the voltages between them.
@@ -171,7 +171,7 @@ that mean?
 
 <details class="dl-answer"><summary>answer</summary>
 
-$R = 0$. A resistance of zero is a perfect wire. Put a perfect wire
+$R = 0$ when $a$ is non-zero. A resistance of zero is a perfect wire. Put a perfect wire
 beside a resistor, and all the current takes the wire, so the pair has
 no resistance at all. (A real wire has a tiny resistance, so a real
 pair has almost none.)
@@ -213,7 +213,7 @@ print(a / 2 + b / 2)
 
 <details class="dl-answer"><summary>answer</summary>
 
-The second and the fourth. They print 8.0, the average. The first and
+The second and the fourth lines. Both print 8.0, the average. The first and
 the third print 11.0, because Python divides only $b$ by 2.
 
 On paper, the fraction bar groups $a + b$ as if it had brackets. On one
@@ -270,7 +270,7 @@ values, does that prove it is correct?
 
 <details class="dl-answer"><summary>answer</summary>
 
-No. It is strong evidence, but it is not a proof. Compare
+No. Agreement is strong evidence, but it is not a proof. Compare
 [Logic: truth tables, XOR and De Morgan's laws](tutorial:logic-and-truth).
 There, we checked all four rows, and that *was* a proof, because there were only four
 cases.
