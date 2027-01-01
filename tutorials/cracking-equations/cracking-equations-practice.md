@@ -2,7 +2,7 @@
 title: "Solving equations: linear, quadratic and simultaneous — Practice"
 practice_for: cracking-equations
 year: "2026-2027"
-version: 2026.09.27.1
+version: 2027.01.01.1
 worlds:
   music: A band, its gigs and its tickets. The numbers are made up.
   electronics: Batteries, resistors and the voltages between them.
@@ -17,8 +17,8 @@ root you find yourself: put it back into the equation, and see whether
 you get zero. This is called *substituting* the root back in. So you can
 find a wrong answer yourself, and fix it.
 
-The factorising and quadratic problems are adapted from an earlier
-worksheet on factorising.
+The factorising and quadratic problems revisit useful patterns from an
+earlier worksheet, then connect them to the quadratic formula.
 
 ## Linear equations
 
@@ -445,22 +445,22 @@ meets only one condition is not a solution.
 
 </details>
 
-**22.** A ball is thrown straight up at 20 m/s. Its height after $t$
-seconds is $h = 20t - 4.9t^2$. When is it at a height of 15 m?
+**22.** During a simplified re-entry test, a spacecraft’s height above a
+landing zone is modelled by $h = 120 + 2t - 0.5t^2$ kilometres, where $t$
+is measured in minutes. At what two times is the spacecraft 121 km up?
 
 <details class="dl-answer"><summary>answer</summary>
 
-At about 0.99 s on the way up and about 3.09 s on the way down.
+At about 0.59 minutes and 3.41 minutes.
 
-Set $h = 15$, so $15 = 20t - 4.9t^2$. Then add $4.9t^2$ to both sides
-and take $20t$ from both sides: $4.9t^2 - 20t + 15 = 0$.
-The discriminant is $400 - 294 = 106$, so the roots are
-$t = \frac{20 \pm \sqrt{106}}{9.8}$.
+Set $h = 121$, so $121 = 120 + 2t - 0.5t^2$. Rearranging gives
+$0.5t^2 - 2t + 1 = 0$. The discriminant is $4 - 2 = 2$, so the roots are
+$t = \frac{2 \pm \sqrt{2}}{1}$, or about 0.59 and 3.41 minutes.
 
-There are two answers, and both make sense. Often a quadratic from a
-real problem has one root you want and one you must think about. Here
-you want them both. The ball passes 15 m once going up and once coming
-down.
+Both answers belong to the stated model: the spacecraft passes 121 km once
+on the way up through the modelled arc and once on the way down. The
+numbers are a simplified example, so the important work is reading the
+quadratic and interpreting both times.
 
 </details>
 
