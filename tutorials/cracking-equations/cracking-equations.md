@@ -1,7 +1,7 @@
 ---
 title: "Solving equations: linear, quadratic and simultaneous"
 year: "2026-2027"
-version: 2026.09.27.1
+version: 2027.01.01.1
 covers:
   solving-linear-equations:
     touches: [MIT-1.7]
@@ -252,7 +252,8 @@ give a number very close to zero instead.
 
 The cell below uses your `solve_quadratic`, so run it after you have
 written that function. It puts each root back into $x^2 - 4x + 3$.
-What values do you expect it to print?
+Before running the cell, predict the roots and the value printed for each
+substitution. Then run it and compare the output with your prediction.
 
 ```python exec
 id: verifying-solutions-1
