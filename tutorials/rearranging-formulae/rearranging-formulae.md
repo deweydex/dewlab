@@ -1,7 +1,7 @@
 ---
 title: "Rearranging formulae: changing the subject"
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2027.01.01.1
 covers:
   the-same-formula-four-ways:
     covers: [MIT-1.7]
@@ -24,9 +24,9 @@ worlds:
 
 # Rearranging formulae: changing the subject
 
-A formula usually has one letter on its own on the left. That letter is
-called the *subject* of the formula. It is the quantity that the person
-who first wrote the formula wanted to find.
+Many formulae place one letter on its own on the left. The named letter is
+called the *subject* of the formula: it is the quantity the formula was
+written to find.
 
 For example, $v = u + at$ is written for somebody who wants the final
 speed, $v$. But what if you know the final speed and want the time, $t$?
@@ -40,9 +40,8 @@ usually none of them teach it.
 
 You have already done half of the work. In
 [Functions and their graphs](tutorial:drawing-functions) we undid a
-function, step by step, in reverse order. Rearranging a formula is the
-same idea, with letters: we take the formula apart, and build it again
-so that it answers a different question.
+function, step by step, in reverse order. The same reverse-the-steps idea works with letters: we take the formula
+apart and build it again so that it answers a different question.
 
 ## The same formula, four ways
 
@@ -56,9 +55,9 @@ acceleration $a$ times the time $t$.
 There are four letters in the formula. So there are four questions you
 might ask, one for each letter. The cell below has one function for each
 question. Read the four functions and compare them. The first line
-finds a final speed. Can you predict what the other three lines
-print, as they work backwards from that answer? Write your guess in a
-comment first. Then run the cell.
+finds a final speed. Before you run the cell, predict what the other three lines
+will print as they work backwards from the first answer. Write your guess
+in a comment, then run the cell.
 
 ```python exec
 id: the-same-formula-five-ways-1
@@ -314,8 +313,9 @@ you already know.
 <div class="dl-world" data-world="rockets">
 
 A probe is dropped from a tower 100 m up. After $t$ seconds its height
-is $h = 100 - 4.9t^2$ metres. Can you make $t$ the subject, and write
-`time_at_height(h)`? When is the probe 20 m up?
+is $h = 100 - 4.9t^2$ metres. For heights from the ground to the tower,
+can you make $t$ the subject and write `time_at_height(h)`? When is the
+probe 20 m up?
 
 ```python exec
 id: behind-a-minus-sign-1--rockets
