@@ -2,7 +2,7 @@
 title: "Logic: truth tables, XOR and De Morgan's laws — Practice"
 practice_for: logic-and-truth
 year: "2026-2027"
-version: 2026.09.26.1
+version: 2027.01.01.1
 worlds:
   games-of-chance: Dice, cards and coins, and the games people play with them.
   dinosaurs: Dinosaurs and their fossils, what has been found, where, and how old it is.
@@ -14,7 +14,8 @@ datasets: [dinosaur-finds, exoplanets]
 
 Here are problems on truth tables, exclusive or and De Morgan's laws,
 and three from earlier pages. Several ask you to predict a table before
-you make it. The prediction is the exercise, so try it first.
+you make it. Treat the prediction as part of the exercise: write down what
+you expect, then use the cell to check and interpret the result.
 
 ## Tools
 
@@ -237,7 +238,9 @@ one of the most common slips in conditions.
 <div class="dl-world" data-world="exoplanets">
 
 `~(big | far)` keeps the planets that are not (more than 2 Earths across
-or 100 light-years or more away). Can you set `rewritten` to the same
+or 100 light-years or more away). This is a useful edge case: with missing
+radius values, boolean negation and a rewritten comparison do not make the
+same choice. Can you set `rewritten` to the same
 filter with `<=` and `<`, and no `~` at all, and compare the counts?
 
 ```python exec
@@ -318,8 +321,8 @@ builds `from_us` and `older` first, as columns of `True` and
 <div class="dl-world" data-world="games-of-chance">
 
 A dice game pays you unless the roll is a double or adds up to more than
-9. Can you count the paying rolls a second way, with De Morgan's law,
-and check the counts agree?
+9. Can you count the paying rolls a second way, using De Morgan's law,
+and check that both counts agree?
 
 ```python exec
 id: logic-pandas--games-of-chance
