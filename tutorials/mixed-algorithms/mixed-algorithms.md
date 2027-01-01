@@ -8,7 +8,7 @@ practice_across:
   - three-ways-to-make-change
   - a-puzzle-of-your-own
 year: "2026-2027"
-version: 2026.09.27.1
+version: 2027.01.01.1
 worlds:
   mazes-and-dungeons: A maze of corridors, and the dead ends in it.
   maps-and-networks: A railway between towns. The towns are made up.
@@ -19,19 +19,21 @@ worlds:
 # Mixed problems: algorithms
 
 These problems move between the pages of the series on purpose, and do
-not say which page each one comes from. Choosing the tool is part of
-the problem.
+not name the method you need. Choosing the tool is part of the problem.
+Look for the clue in each setting, choose a method, and explain why it fits.
 
 ## 1.
 
-A list of 1,000 names is in alphabetical order. What is the largest
-number of names binary search could need to look at, to find one or to
-be sure it is not there? And a linear search?
+A catalogue of 1,000 stars is sorted by distance from Earth. Using the
+halving method from the search page, what is the largest number of stars
+binary search could inspect to find one or to be sure it is absent? How
+many could a linear search inspect?
 
 <details class="dl-hint"><summary>hint</summary>
 
 Each look at the middle halves what is left. How many halvings take
-1,000 down to 1?
+1,000 down to 1? The exact count depends on the search convention, so
+use the one practised on the earlier page.
 
 </details>
 
@@ -47,7 +49,7 @@ search up to 1,000,000.
 
 ## 2.
 
-This bubble sort counts its comparisons. It always makes every pass,
+Here is a bubble sort counting its comparisons. It always makes every pass,
 even when the list is already in order.
 
 ```python exec
@@ -80,7 +82,7 @@ $O(n^2)$ means.
 
 ## 3.
 
-This function walks a tree of folders, and prints each folder's name as
+A recursive function walks a tree of folders and prints each folder's name as
 it arrives.
 
 ```python exec
@@ -123,8 +125,10 @@ it starts the next: depth-first.
 
 ## 4.
 
-A currency is safe for greedy change when greedy always uses the fewest
-coins. Can you write `greedy_is_safe(coins, limit)`? It returns `True`
+For positive coin values, a currency is safe for greedy change when
+choosing the largest coin first always uses the fewest coins. The examples
+include a 1-unit coin, so every amount can be made. Can you write
+`greedy_is_safe(coins, limit)`? It returns `True`
 if `greedy(amount, coins)` equals `fewest(amount, coins)` for every
 amount from 1 to `limit`, and `False` otherwise.
 
@@ -197,8 +201,8 @@ def greedy_is_safe(coins, limit):
 
 ## 5.
 
-This search is meant to list every place that can be reached from a
-start. On a map with a loop, it never finishes. Can you write
+A route search should list every place reachable from a start. On a map
+with a loop, the version below never finishes. Can you write
 `reachable(graph, start)`, which finishes, and returns the places in
 alphabetical order?
 
@@ -337,7 +341,8 @@ The maze has 3 dead ends. A ring of corridors, like the second maze, has none: e
 <div class="dl-world" data-world="maps-and-networks">
 
 Which town has the most lines out of it? Can you write
-`busiest(graph)`? It returns the town with the most neighbours.
+`busiest(graph)`? It returns the town with the most neighbours. If two towns
+tie, return the first town in the dictionary.
 
 ```python exec
 id: in-your-world-1--maps-and-networks
@@ -392,7 +397,7 @@ def busiest(graph):
 
 <div class="dl-world" data-world="collections">
 
-A drawer of fossils, with their ages in millions of years. Can you
+A museum drawer holds fossils with ages in millions of years. Can you
 write `oldest_first(fossils)`? It returns the fossils in order from the
 oldest to the youngest.
 
@@ -443,7 +448,7 @@ def oldest_first(fossils):
 
 <div class="dl-world" data-world="puzzles">
 
-In Sudoku, every row must hold each of the numbers 1 to 9 exactly once.
+In Sudoku, every row must contain each of the numbers 1 to 9 exactly once.
 Can you write `row_ok(row)`? It returns `True` if the row keeps that
 rule.
 
